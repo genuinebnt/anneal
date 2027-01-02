@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Back, NextContext, Musts, Page, Pager, PickStep, Progress, ReadTick, SkillLinks, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Chevron, Out, TickMark } from "../../security/icons";
+import { useNarrow } from "../../security/narrow";
 import { done, host, mastered, nextOf, tone, type Model, type Skill, type Step } from "../../security/model";
 import { TrailContext } from "../../security/trail";
 
@@ -43,11 +44,19 @@ function One({ m, k }: { m: Model; k: Skill }) {
     const first = list || learned ? [] : basis(false);
     const known = learned ? k.needs : basis(true);
     const why = learned ? "More practice" : done(m, once) ? "Carry on with" : "Start with";
-    const aside = !list || known.length > 0 || k.opens.length > 0;
+    const narrow = useNarrow(980);
     const near = m.skills.filter((x) => x.topic === k.topic);
     const at = near.indexOf(k);
     const turn = (x: Skill | undefined) => x && { title: x.name, link: (c: React.ReactNode, cls?: string) => <Link className={cls} to="/security/skills/$id" params={{ id: x.id }}>{c}</Link> };
     const [more, setMore] = useState(false);
+    /** What is around this skill: beside what to read first, so that the exercises have the whole width; after them on a narrow screen. */
+    const around = (!list || known.length > 0 || k.opens.length > 0) && (
+        <aside className="hx-rail hx-ks">
+            {known.length > 0 && <section><h2>Builds on</h2><Names m={m} ids={known} /></section>}
+            {k.opens.length > 0 && <section><h2>Opens the way to</h2><p><SkillLinks m={m} ids={k.opens} /></p></section>}
+            {!list && <section><h2>On the path</h2><p>{k.kind === "side" ? "A side skill: useful in contests, and not needed on the path." : <>Starts at <Link className="hx-x" to="/security/path" search={{ level: k.level }}>level {k.level}</Link>.</>}</p></section>}
+        </aside>
+    );
     return (
         <TrailContext value={{ to: `/security/skills/${k.id}${asked ? `?show=${asked}` : ""}`, label: k.name, within: " in this skill", ids: [...rows, ...(more ? again : [])].map((s) => s.id) }}>
             <div className="hx-top" style={tone(k.topic)}>
@@ -64,36 +73,33 @@ function One({ m, k }: { m: Model; k: Skill }) {
                     </div>
                     {next && <PickStep s={next} why={why} />}
                 </div>
-                <div className={aside ? "hx-two" : "hx-one"}>
-                    <div>
+                {(k.learn.length > 0 || (around && !narrow)) && (
+                    <div className={around && !narrow ? "hx-two" : "hx-one"}>
                         {k.learn.length > 0 && (
                             <section className="hx-lrn">
                                 <h2 className="hx-h2">Read first</h2>
                                 <ul>{k.learn.map(([label, to]) => <Learn key={to} m={m} label={label} to={to} />)}</ul>
                             </section>
                         )}
-                        <div className="hx-exh">
-                            <h2 className="hx-h2">{list ? "Sites and sets" : "Exercises"}<small>{list ? `${once.length}` : "from the easiest up"}</small></h2>
-                            {offered.length > 1 && (
-                                <div className="hx-segm" role="group" aria-label="Show">
-                                    {offered.map(([id, name, l]) => <button key={id} type="button" aria-pressed={chosen === id} onClick={() => void navigate({ to: "/security/skills/$id", params: { id: k.id }, search: id === "most" ? {} : { show: id }, replace: true, resetScroll: false })}>{name} <small>{l.length}</small></button>)}
-                                </div>
-                            )}
-                        </div>
-                        <NextContext value={next?.id}><ol className="hx-steps">{rows.map((s) => <StepRow key={s.id} m={m} s={s} where={!s.own} bare />)}</ol></NextContext>
-                        {again.length > 0 && (
-                            <details className="hx-hint" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
-                                <summary>{again.length === 1 ? "One more is a repeat" : `${again.length} more are repeats`} of a task you meet elsewhere<Chevron /></summary>
-                                <ol className="hx-steps" style={{ padding: "0 16px 10px" }}>{again.map((s) => <StepRow key={s.id} m={m} s={s} where={!s.own} bare />)}</ol>
-                            </details>
-                        )}
+                        {!narrow && around}
                     </div>
-                    {aside && <aside className="hx-rail hx-ks">
-                        {known.length > 0 && <section><h2>Builds on</h2><Names m={m} ids={known} /></section>}
-                        {k.opens.length > 0 && <section><h2>Opens the way to</h2><p><SkillLinks m={m} ids={k.opens} /></p></section>}
-                        {!list && <section><h2>On the path</h2><p>{k.kind === "side" ? "A side skill: useful in contests, and not needed on the path." : <>Starts at <Link className="hx-x" to="/security/path" search={{ level: k.level }}>level {k.level}</Link>.</>}</p></section>}
-                    </aside>}
+                )}
+                <div className="hx-exh">
+                    <h2 className="hx-h2">{list ? "Sites and sets" : "Exercises"}<small>{list && `${once.length}, `}from the easiest up</small></h2>
+                    {offered.length > 1 && (
+                        <div className="hx-segm" role="group" aria-label="Show">
+                            {offered.map(([id, name, l]) => <button key={id} type="button" aria-pressed={chosen === id} onClick={() => void navigate({ to: "/security/skills/$id", params: { id: k.id }, search: id === "most" ? {} : { show: id }, replace: true, resetScroll: false })}>{name} <small>{l.length}</small></button>)}
+                        </div>
+                    )}
                 </div>
+                <NextContext value={next?.id}><ol className="hx-steps">{rows.map((s) => <StepRow key={s.id} m={m} s={s} where={!s.own} bare />)}</ol></NextContext>
+                {again.length > 0 && (
+                    <details className="hx-hint" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
+                        <summary>{again.length === 1 ? "One more is a repeat" : `${again.length} more are repeats`} of a task you meet elsewhere<Chevron /></summary>
+                        <ol className="hx-steps" style={{ padding: "0 16px 10px" }}>{again.map((s) => <StepRow key={s.id} m={m} s={s} where={!s.own} bare />)}</ol>
+                    </details>
+                )}
+                {narrow && around}
                 <Pager prev={turn(near[at - 1])} next={turn(near[at + 1])} within={` in ${m.topics[k.topic]!.toLowerCase()}`} />
             </div>
         </TrailContext>

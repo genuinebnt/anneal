@@ -162,9 +162,10 @@ function Dump({ m }: { m: Model }) {
             return;
         }
         if (packed) return; // a strip moves its own squares
-        const all = [...dump.current!.querySelectorAll<HTMLElement>("[data-b]")].filter((x) => x.offsetParent);
-        const at = all.indexOf(b);
-        let to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];
+        // only the bytes of the chosen topic. A faded one can still be tapped, and the way on from it is to the nearest that counts
+        const all = [...dump.current!.querySelectorAll<HTMLElement>("[data-b]:not(.off)")].filter((x) => x.offsetParent);
+        const before = all.filter((x) => x.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING).length;
+        let to = { ArrowRight: before + Number(all[before] === b), ArrowLeft: before - 1, Home: 0, End: all.length - 1 }[e.key];
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             const r = b.getBoundingClientRect();
             const way = e.key === "ArrowDown" ? 1 : -1;

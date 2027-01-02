@@ -3,13 +3,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { SecStepView } from "../../api";
-import { Actions, Back, Bar, MiniRow, Page, Pager, SkillLink, SkillLinks, StepLink, Waiting, groupLink, stepTurn } from "../../security/bits";
+import { Actions, Back, Bar, MiniRow, Musts, Page, Pager, SkillLink, SkillLinks, StepLink, Waiting, groupLink, stepTurn } from "../../security/bits";
 import { restart, stepQuery, useProgress, useSecurity, useStep } from "../../security/data";
 import { dropDraft, keepDraft, noteOf, withDraft } from "../../security/drafts";
 import { Digits } from "../../security/digits";
 import { Rich, Txt } from "../../security/html";
 import { Chevron, Down, Left, Out, TickMark } from "../../security/icons";
-import { DIFFICULTY, PRIORITY, RELEVANCE, after, alike, byteOf, capital, done, facts, host, learned, levelOf, notesOf, platformOf, sources, tone, type Group, type Model, type Step } from "../../security/model";
+import { DIFFICULTY, PRIORITY, RELEVANCE, after, alike, byteOf, capital, done, facts, host, learned, levelOf, notesOf, platformOf, sources, tone, type Group, type Model, type Skill, type Step } from "../../security/model";
 import { useNarrow } from "../../security/narrow";
 import { InRoles, NextInRole } from "../../security/roles";
 import { others, pick, whyPicked } from "../../security/pick";
@@ -181,7 +181,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                         <section className="hx-sks1">
                             <h2>{s.skill.kind === "list" ? "In the collection" : "The skill it trains"}</h2>
                             <p className="nm"><SkillLink m={m} id={s.skill.id} />{s.skill.kind !== "list" && learned(m, s.skill) && <em><TickMark />Learned</em>}</p>
-                            <div className="hx-tkf"><Bar value={done(m, s.skill.once)} of={s.skill.once.length} /><span>{done(m, s.skill.once)} of {s.skill.once.length}</span></div>
+                            <HowFar m={m} k={s.skill} />
                             {full.also.length > 0 && <p className="al">Also uses <SkillLinks m={m} ids={full.also} /></p>}
                         </section>
                     )}
@@ -190,6 +190,19 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                 <Pager prev={stepTurn(list[at - 1])} next={stepTurn(list[at + 1])} within={within} />
             </div>
         </TrailContext>
+    );
+}
+
+/** How far a skill is: its must-learns, which are what makes it learned. One without any has only how much of it is solved. */
+function HowFar({ m, k }: { m: Model; k: Skill }) {
+    const must = k.kind === "list" ? [] : k.once.filter((s) => s.priority === "must");
+    const all = `${done(m, k.once)} of ${k.once.length} solved`;
+    if (!must.length) return <div className="hx-tkf"><Bar value={done(m, k.once)} of={k.once.length} /><span>{all}</span></div>;
+    return (
+        <>
+            {!learned(m, k) && <div className="hx-mus"><Musts m={m} k={k} /><span>{done(m, must)} of {must.length} must-learn{must.length === 1 ? "" : "s"}</span></div>}
+            <p className="ct">{all}</p>
+        </>
     );
 }
 

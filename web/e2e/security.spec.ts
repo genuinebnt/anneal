@@ -29,6 +29,9 @@ test("every page opens, fits a phone and a desktop, and logs no error", async ({
     expect(errors).toEqual([]);
 });
 
+/** A message: what happened, and to what. */
+const told = (page: Page, state: string, what: string) => page.locator(".k-tt", { has: page.locator("b", { hasText: new RegExp(`^${state}$`) }) }).filter({ hasText: what });
+
 test("solving a challenge lights its byte, survives a reload and can be undone", async ({ page }) => {
     await clear(page, "t-hex");
     await page.goto("/security");
@@ -219,7 +222,7 @@ test("solved is only said once it is saved, and once however fast it is pressed"
     });
     await page.goto("/security/c/t-gdb");
     await page.getByRole("button", { name: "Mark solved" }).click();
-    await expect(page.getByText("GDB: watch it run was not saved")).toBeVisible();
+    await expect(told(page, "Not saved", "GDB: watch it run")).toBeVisible();
     await expect(page.getByRole("button", { name: "Mark solved" })).toBeVisible();
     await expect(page.locator(".k-tt").filter({ hasText: "solved" })).toHaveCount(0);
     down = false;
@@ -326,7 +329,7 @@ test("a skill lists its exercises, the address keeps the choice, and its challen
     await expect(page).toHaveURL(/show=must/);
     const must = k.steps.filter((s) => s.priority === "must" && !s.repeats);
     await expect(page.locator(".hx-exh ~ ol.hx-steps > li")).toHaveCount(must.length);
-    await page.locator(".hx-two ol.hx-steps").getByRole("link", { name: must[0]!.title }).first().click();
+    await page.locator("ol.hx-steps").getByRole("link", { name: must[0]!.title }).first().click();
     await expect(page.getByRole("link", { name: `Back to ${k.name}` })).toBeVisible();
     await page.getByRole("link", { name: `Back to ${k.name}` }).click();
     await expect(page).toHaveURL(/skills\/vm-simple\?show=must/);
@@ -480,7 +483,7 @@ test("a skill starts where the path first asks for it, and all of it can be solv
     await page.goto("/security/skills/vm-simple?show=all");
     await expect(page.locator(".hx-skh").getByText("Learned")).toBeVisible();
     await expect(page.locator(".hx-pick")).toHaveCount(0);
-    const n = await page.locator(".hx-two > div > .hx-steps > li").count();
+    const n = await page.locator(".hx-exh + .hx-steps > li").count();
     await expect(page.locator(".hx-skh .hx-tkf")).toHaveText(`${n} of ${n} solved`);
     const first = o.groups.find((g) => g.kind === "level" && g.path.some((id) => k.steps.includes(id) && o.groups.some((x) => x.steps.some((s) => s.id === id && s.priority === "must"))))!;
     await expect(page.getByText(`Starts at level ${first.number}.`)).toBeVisible();
@@ -675,7 +678,7 @@ test("on a phone the topics of the skills fold, and Back finds them as they were
     await crypto.click();
     await expect(crypto).toHaveAttribute("aria-expanded", "true");
     await page.locator("#sk-5").getByRole("link").first().click();
-    await expect(page.locator(".hx-mus, .hx-two").first()).toBeVisible();
+    await expect(page.locator(".hx-mus").first()).toBeVisible();
     await page.goBack();
     await expect(crypto).toHaveAttribute("aria-expanded", "true");
 });
@@ -1373,12 +1376,12 @@ test("a message that something was not saved names it, and goes once it is", asy
     await page.goto("/security/path?level=1");
     const tick = page.locator('[data-row="t-pe"] button').first();
     await tick.click();
-    const lost = page.getByText("PE viewers, readelf and otool was not saved");
+    const lost = told(page, "Not saved", "PE viewers, readelf and otool");
     await expect(lost).toBeVisible();
     down = false;
     await page.waitForTimeout(600); // a second press this soon would count as a double click
     await tick.click();
-    await expect(page.getByText("PE viewers, readelf and otool solved")).toBeVisible();
+    await expect(told(page, "Solved", "PE viewers, readelf and otool")).toBeVisible();
     await expect(lost).toHaveCount(0);
     await clear(page, "t-pe");
 });
@@ -1416,12 +1419,12 @@ test("without a connection nothing looks solved, read or ticked that is not", as
     await expect(solve).toBeVisible();
     await context.setOffline(true);
     await solve.click();
-    await expect(page.getByText("GDB: watch it run was not saved")).toBeVisible();
+    await expect(told(page, "Not saved", "GDB: watch it run")).toBeVisible();
     await expect(page.getByText("It is back to how it was.").first()).toBeVisible();
     await expect(solve).toBeVisible();
     await expect(page.locator(".hx-opc.done")).toHaveCount(0);
     await task.click();
-    await expect(page.getByText("Task 1 was not saved")).toBeVisible();
+    await expect(told(page, "Not saved", "Task 1")).toBeVisible();
     await expect(task).toHaveAttribute("aria-pressed", "false");
     await page.getByRole("link", { name: "Map", exact: true }).click();
     await expect(page.locator('[data-b="t-gdb"]')).not.toHaveClass(/done/);
@@ -1541,7 +1544,7 @@ test("a level joins other words, and solved and unsolved can be typed", async ({
     await expect(page.getByText("Only the ones you have not solved.")).toBeVisible();
     // a row that was just ticked stays where it is
     await page.locator('[data-row="t-gdb"] button').first().click();
-    await expect(page.getByText("GDB: watch it run solved")).toBeVisible();
+    await expect(told(page, "Solved", "GDB: watch it run")).toBeVisible();
     await expect(page.locator('[data-row="t-gdb"]')).toBeVisible();
     await expect(page.locator("#res [role=status]")).toHaveText("0 challenges");
     await box.fill("solved gdb: watch");
@@ -1980,7 +1983,7 @@ test("a message with something to press stays while the pointer is on it", async
     await page.clock.install();
     await page.goto("/security/challenges?q=gdb: watch");
     await page.locator('[data-row="t-gdb"] button').first().click();
-    const toast = page.locator(".k-tt", { hasText: "GDB: watch it run solved" });
+    const toast = told(page, "Solved", "GDB: watch it run");
     await toast.hover();
     await page.clock.runFor(20_000);
     await expect(toast).toBeVisible();
@@ -2824,14 +2827,14 @@ test("a solve that was not saved can be tried again from its message, and nobody
     await page.locator(".hx-act").getByRole("button", { name: "Mark solved" }).waitFor();
     await page.route("**/api/**", (r) => (down ? r.abort() : r.fallback()));
     await page.locator(".hx-act").getByRole("button", { name: "Mark solved" }).click();
-    const lost = page.locator(".k-tt").filter({ hasText: "GDB: watch it run was not saved" });
+    const lost = told(page, "Not saved", "GDB: watch it run");
     await expect(lost).toBeVisible();
     await expect(page.locator(".cn-bar")).toContainText("Your last change was not saved");
     await expect(page.locator(".cn-bar")).not.toContainText("not lost");
     down = false;
     await page.waitForTimeout(600);
     await lost.getByRole("button", { name: "Try again" }).click();
-    await expect(page.locator(".k-tt").last()).toContainText("GDB: watch it run solved");
+    await expect(told(page, "Solved", "GDB: watch it run")).toBeVisible();
     await expect(page.locator(".cn-bar")).toHaveCount(0);
     await expect.poll(async () => !!(await guide(page)).progress.solved["t-gdb"]).toBe(true);
     await clear(page, "t-gdb");
@@ -2913,19 +2916,19 @@ test("a save that takes long says so, and is put back when no answer comes", asy
     const saving = page.locator(".k-tt").filter({ hasText: "Saving…" });
     await expect(saving).toHaveCount(0);
     await page.clock.fastForward(2_100);
-    await expect(saving).toContainText("GDB: watch it run is not saved yet.");
+    await expect(saving).toContainText("GDB: watch it run");
     // it stays for as long as it is true
     await page.clock.fastForward(10_000);
     await expect(saving).toBeVisible();
     await page.clock.fastForward(3_000);
-    const lost = page.locator(".k-tt").filter({ hasText: "GDB: watch it run was not saved" });
+    const lost = told(page, "Not saved", "GDB: watch it run");
     await expect(lost).toBeVisible();
     await page.clock.fastForward(400);
     await expect(saving).toHaveCount(0);
     await expect(mark).toBeVisible();
     stuck = false;
     await lost.getByRole("button", { name: "Try again" }).click();
-    await expect(page.locator(".k-tt").filter({ hasText: "GDB: watch it run solved" })).toBeVisible();
+    await expect(told(page, "Solved", "GDB: watch it run")).toBeVisible();
     await expect.poll(async () => !!(await guide(page)).progress.solved["t-gdb"]).toBe(true);
     await clear(page, "t-gdb");
 });
@@ -3230,7 +3233,7 @@ test("a message with a long button keeps its words clear of it", async ({ page }
         await page.setViewportSize({ width, height });
         await page.goto("/security/c/t-pe");
         await page.getByRole("button", { name: "Mark solved" }).first().click();
-        const lost = page.locator(".k-tt").filter({ hasText: "was not saved" }).last();
+        const lost = page.locator(".k-tt").filter({ hasText: "Not saved" }).last();
         const again = lost.getByRole("button", { name: "Try again" });
         await expect(again).toBeVisible();
         const clear = await lost.evaluate((e) => {
@@ -3703,4 +3706,119 @@ test("a finished library says so and stands after the others", async ({ page }) 
     const row = page.locator(`.hx-lib a[href="/security/tracks/${lib.id}"]`);
     await expect(row).toContainText("Done");
     expect(await row.evaluate((e) => e === e.parentElement!.lastElementChild)).toBe(true);
+});
+
+test("with a topic chosen the arrows go from one of its bytes to the next, like the card's buttons", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security?topic=8");
+    const first = page.locator('.hx-dump [data-b][tabindex="0"]');
+    await first.focus();
+    const at = () => page.evaluate(() => (document.activeElement as HTMLElement).dataset.b);
+    for (const key of ["ArrowRight", "ArrowRight", "ArrowDown", "ArrowDown", "ArrowUp", "ArrowLeft", "End", "Home"]) {
+        const was = await at();
+        await page.keyboard.press(key);
+        expect(await at(), key).not.toBe(was);
+        await expect(page.locator(":focus")).not.toHaveClass(/\boff\b/);
+        await expect(page.locator(":focus")).toHaveAttribute("aria-label", /\. Malware, /);
+    }
+    const from = await at();
+    await page.keyboard.press("ArrowRight");
+    const right = await at();
+    await page.keyboard.press("ArrowLeft");
+    expect(await at()).toBe(from);
+    await page.locator(".hx-insp").getByRole("button", { name: /Next/ }).first().click();
+    await expect(page.locator(".hx-b.sel")).toHaveAttribute("data-b", right!);
+});
+
+test("a challenge shows what its skill still needs to be learned", async ({ page }) => {
+    const o = await guide(page);
+    const k = o.skills.find((x) => x.id === "pwn-stack")!;
+    const musts = o.groups.flatMap((g) => g.steps).filter((s) => k.steps.includes(s.id) && s.priority === "must" && !s.repeats).map((s) => s.id);
+    const open = async (done: string[]) => {
+        const solved = Object.fromEntries(done.map((s) => [s, "2027-01-01T00:00:00Z"]));
+        await page.route("**/api/security", (r) => r.fulfill({ json: { ...o, progress: { ...o.progress, solved } } }));
+        await page.goto(`/security/c/${musts[0]}`);
+    };
+    const box = page.locator(".hx-sks1");
+    await open([musts[0]!]);
+    await expect(box).toContainText(`1 of ${musts.length} must-learns`);
+    await expect(box).toContainText(/1 of \d+ solved/);
+    await expect(box.locator(".mu i")).toHaveCount(musts.length);
+    await expect(box).not.toContainText("Learned");
+    await open(musts);
+    await expect(box).toContainText("Learned");
+    await expect(box).not.toContainText("must-learn");
+    await expect(box).toContainText(new RegExp(`${musts.length} of \\d+ solved`));
+});
+
+test("every bit of a register is as wide as the others, and the arrow stands clear of its instruction", async ({ page }) => {
+    for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/security/lessons/keygen");
+        await page.getByRole("button", { name: "Step forward" }).click();
+        const [bits, gaps] = await page.locator(".hx-bits").first().evaluate((e) => {
+            const r = [...e.children].map((x) => x.getBoundingClientRect());
+            return [r.map((x) => x.width), r.slice(1).map((x, i) => x.left - r[i]!.right)];
+        });
+        expect(Math.max(...bits) - Math.min(...bits), `${width}`).toBeLessThan(0.1);
+        // the bytes stand apart
+        for (const i of [7, 15, 23]) expect(gaps[i]!).toBeGreaterThan(gaps[0]! + 1.5);
+        const clear = await page.locator(".asm .nx").evaluate((e) => {
+            const s = getComputedStyle(e, "::before");
+            const text = document.createRange();
+            const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+            let n = walk.nextNode()!;
+            while (!n.textContent!.trim()) n = walk.nextNode()!;
+            const skip = n.textContent!.search(/\S/);
+            text.setStart(n, skip);
+            text.setEnd(n, skip + 1);
+            return text.getBoundingClientRect().left - e.getBoundingClientRect().left - parseFloat(s.left) - parseFloat(s.width);
+        });
+        expect(clear, `${width}`).toBeGreaterThan(6);
+    }
+});
+
+test("a message says what happened before it names the challenge, and the next one is named under its label", async ({ page }) => {
+    await clear(page, "t-hex");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/c/t-hex");
+    await page.locator(".hx-act").getByRole("button", { name: "Mark solved" }).click();
+    await expect(told(page, "Solved", "Hex editors: see the bytes")).toBeVisible();
+    const next = page.locator(".hx-act .hx-onto");
+    await expect(next).toContainText("Next");
+    const [label, all] = await next.evaluate((e) => [e.querySelector("small")!.getBoundingClientRect().height, e.querySelector("span")!.getBoundingClientRect().height]);
+    expect(all).toBeGreaterThan(label * 1.7);
+    await page.waitForTimeout(600); // a second press this soon would count as a double click
+    await page.locator(".hx-act").getByRole("button", { name: "Mark unsolved" }).click();
+    await expect(told(page, "Marked unsolved", "Hex editors: see the bytes")).toBeVisible();
+    await clear(page, "t-hex");
+});
+
+test("a topic's count and its arrow share a line when the name takes two", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/skills");
+    const row = page.locator(".hx-sks h2 button", { hasText: "Crackmes and keygens" });
+    await expect(row).toBeVisible();
+    const off = await row.evaluate((e) => {
+        const mid = (x: Element) => x.getBoundingClientRect().top + x.getBoundingClientRect().height / 2;
+        return Math.abs(mid(e.querySelector("small")!) - mid(e.querySelector("svg")!));
+    });
+    expect(off).toBeLessThan(2);
+});
+
+test("a skill's exercises go from the easiest up over the whole page, with what is around it beside the reading", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const id of ["set-site", "pwn-heap", "cr-classic"]) {
+        await page.goto(`/security/skills/${id}?show=all`);
+        await expect(page.locator(".hx-exh h2")).toContainText("from the easiest up");
+        const hard = await page.locator(".hx-steps").first().locator(".hx-b").evaluateAll((l) => l.map((e) => parseInt(e.textContent!.trim().slice(-1), 16)));
+        expect(hard.length).toBeGreaterThan(20);
+        expect(hard, id).toEqual([...hard].sort((a, b) => a - b));
+        expect((await page.locator(".hx-steps").first().boundingBox())!.width, id).toBeGreaterThan(1380);
+    }
+    await page.goto("/security/skills/pwn-heap");
+    const around = page.locator(".hx-ks");
+    expect((await around.boundingBox())!.y).toBeLessThan((await page.locator(".hx-steps").boundingBox())!.y);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(async () => (await around.boundingBox())!.y > (await page.locator(".hx-steps").boundingBox())!.y).toBe(true);
 });

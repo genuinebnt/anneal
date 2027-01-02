@@ -153,12 +153,16 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - In the code editor the coloured code and the field over it are one sheet, and only the box around them scrolls.
 - What a button turned into keeps the keyboard: one button that changes its words, or the focus is handed on.
 - Every list says what to open next (`.hx-way`), chosen as its card on the tracks page or the map chooses it.
+- A skill's exercises go from the easiest up; equals keep the order of the guide (`once` in `model.ts`).
+- A skill is learned by its must-learns, so a challenge page shows those as squares and how many are solved only as a number.
+- With a topic chosen the arrow keys on the map stop only at its bytes.
 - A contest or library without a route goes from the easiest up inside each part (`shelves` in `model.ts`), a must-learn first among equals,
   and its card names the easiest must-learn that is left. Tracks and routes keep the order the guide gives them.
 - A skill's page is one sequence: how far it is, what to learn first, what to read, the exercises; the one to open has a card when it is not the first row.
 - The way back from a challenge names it (`?step=`), and the list lands on its row (`landOn`).
 - What can't be saved goes back to what the server has (`change` in `data.tsx`), without asking it: there may be no connection.
-- A message that something was not saved names it, and goes once it is saved.
+- A message has what happened as its first line ("Solved", "Not saved") and the challenge's name as the second, because many names hold a
+  colon or end in a verb. One that something was not saved goes once it is saved.
 - Solving changes the big byte's fill, never its size. What floats over the map stands beside the block it is about, not on it.
 - An answer without a sentence of ours (a proxy's 502) is put in words, never shown.
 - "Annealing a new version" is only for a 502, 503 or 504 that isn't JSON. The app's own 502, for Compiler Explorer, stays in the bench.

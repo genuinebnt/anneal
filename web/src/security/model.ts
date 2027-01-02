@@ -144,7 +144,8 @@ export function guideOf(o: SecOverview): Guide {
         g.steps.forEach((s) => (s.level = g.number ?? undefined));
     }
     for (const k of skill.values()) {
-        k.once = k.steps.filter((s) => !s.repeats);
+        // from the easiest up, as the page says. Equals keep the order the guide gives them
+        k.once = k.steps.filter((s) => !s.repeats).sort((a, b) => a.difficulty - b.difficulty);
         const met = k.once.flatMap((s) => (s.priority === "must" && s.level ? [s.level] : []));
         if (met.length) k.level = Math.min(...met);
     }

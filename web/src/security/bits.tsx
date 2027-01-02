@@ -297,8 +297,8 @@ export function Actions({ m, s, ids, open = false, small = false, quiet = false 
             ) : null}
             <button type="button" className={`hx-btn${on || open || quiet ? " hx-quiet" : ""}`} onClick={() => p.solve(s, !on)}><span>{say[Number(on)]}</span></button>
             {/* after the button, which stays where it was pressed */}
-            {!open && go && <StepLink id={go.step.id} className="hx-btn hx-onto" data-next><span><small>{go.label}:</small> {go.step.title}</span></StepLink>}
-            {open && go && <StepLink id={go.step.id} within=".hx-insp,.hx-sheet" className="hx-btn hx-onto"><span><small>{go.label}:</small> {go.step.title}</span></StepLink>}
+            {!open && go && <StepLink id={go.step.id} className="hx-btn hx-onto" data-next><span><small>{go.label}</small> {go.step.title}</span></StepLink>}
+            {open && go && <StepLink id={go.step.id} within=".hx-insp,.hx-sheet" className="hx-btn hx-onto"><span><small>{go.label}</small> {go.step.title}</span></StepLink>}
         </>
     );
 }

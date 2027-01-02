@@ -115,7 +115,7 @@ function tell() {
         telling = undefined;
         return;
     }
-    const text = slow.size > 1 ? `${slow.size} changes are not saved yet.` : `${[...slow.values()][0]} is not saved yet.`;
+    const text = slow.size > 1 ? `${slow.size} changes` : [...slow.values()][0]!;
     if (telling === undefined) telling = notice("Saving…", text);
     else updateToast(telling, { text });
 }
@@ -151,7 +151,7 @@ export function useProgress() {
         const failed = (key: string, what: string, again: () => void, ids: string[] = []) => {
             saved(key);
             markUndone();
-            unsaved.set(key, toast("er", `${what} was not saved`, "It is back to how it was.", { label: "Try again", run: again }));
+            unsaved.set(key, toast("er", "Not saved", what, { label: "Try again", run: again }, <span className="hx-tl">It is back to how it was.</span>));
             void qc.invalidateQueries({ queryKey: KEY });
             void qc.invalidateQueries({ queryKey: COUNT });
             for (const id of ids) void qc.invalidateQueries({ queryKey: stepKey(id) });
@@ -199,7 +199,8 @@ export function useProgress() {
                 const done = m && skill && skill.kind !== "list" && skill.once.some((x) => x.id === s.id) && learned(m, skill) ? skill : undefined;
                 const ready = done ? done.opens.flatMap((k) => m!.skill.get(k) ?? []).filter((k) => !learned(m!, k) && k.needs.every((n) => mastered(m!, m!.skill.get(n)!))) : [];
                 const opens = ready.length > 0 && <span className="hx-opn">Opens the way to {ready.slice(0, 2).map((k, i) => <Fragment key={k.id}>{i > 0 && (ready.length > 2 ? ", " : " and ")}<Link to="/security/skills/$id" params={{ id: k.id }} onClick={() => dismissToast(id)}>{k.name}</Link></Fragment>)}{ready.length > 2 && ` and ${ready.length - 2} more`}</span>;
-                const what = s.own ? (on ? "stand-in done" : "marked not done") : on ? "solved" : "marked unsolved";
+                // the state is a label of its own: many titles hold a colon or end in a verb
+                const what = s.own ? (on ? "Stand-in done" : "Marked not done") : on ? "Solved" : "Marked unsolved";
                 // the byte lights up in the message too, because on a long page the one that changed may be out of sight
                 const byte = on ? <i className="hx-b hx-lit" style={tone(s.topic)} aria-hidden="true"><Digits code={byteOf(s)} lit from={false} /></i> : undefined;
                 const showing = said && Date.now() < said.until ? said : undefined;
@@ -210,7 +211,8 @@ export function useProgress() {
                 // where else it is ticked now
                 const roles = on ? (m?.inRoles.get(s.id) ?? []) : [];
                 const shared = roles.length > 1 ? `Ticked in ${roles.length} tracks${matchMedia("(max-width:720px)").matches ? "" : `: ${named(roles)}`}` : undefined;
-                const id = toast(on ? "ok" : "in", level ? `Level ${level} must-learns done` : done ? `${done.name} learned` : `${s.title} ${what}`, done ? (level ? `${done.name} learned` : `${s.title} ${what}`) : on && steps.size > 1 ? `${steps.size} solved just now` : shared, { label: on && steps.size > 1 ? `Undo all ${steps.size}` : "Undo", run: () => { said = undefined; for (const x of on ? steps : [s.id]) void mark(x, !on); } }, opens || undefined, byte);
+                const more = on && steps.size > 1 ? `${steps.size} solved just now` : shared;
+                const id = toast(on ? "ok" : "in", level ? `Level ${level} must-learns done` : done ? "Skill learned" : what, done ? done.name : s.title, { label: on && steps.size > 1 ? `Undo all ${steps.size}` : "Undo", run: () => { said = undefined; for (const x of on ? steps : [s.id]) void mark(x, !on); } }, opens || (more && !done ? <span className="hx-tl">{more}</span> : undefined), byte);
                 said = { id, until: Date.now() + 9000, steps };
                 requestAnimationFrame(() => uncover(id));
             },
