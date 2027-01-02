@@ -178,7 +178,7 @@
     .hx-fo{display:none}.hx-fo,.hx-rh>.hx-lk{margin-left:-2px}.hx-stage{scroll-margin-top:0px}
 
     /* ---- challenges ---- */
-    @media (min-width:1181px){.hx-st:not(.mn) .hx-tags{display:grid;grid-template-columns:128px 98px;justify-content:start;justify-items:start;gap:0 14px}.hx-st .hx-tags:has(.tw){grid-template-columns:132px 128px 98px}.hx-st .hx-tags .hx-pr{grid-column:-2}.hx-tags>*{grid-row:1;max-width:100%;overflow:hidden;text-overflow:ellipsis}.hx-tags .hx-pr.practice,.hx-tags .hx-pr.optional,.hx-tags .hx-pr:not(.must){padding-left:9px}
+    @media (min-width:1181px){.hx-st:not(.mn) .hx-tags{display:grid;grid-template-columns:128px 98px;justify-content:start;justify-items:start;gap:0 14px}.hx-st .hx-tags:has(.tw){grid-template-columns:132px 128px 98px}.hx-st .hx-tags .hx-pr{grid-column:-2}.hx-tags>*{grid-row:1;max-width:100%;overflow:hidden;text-overflow:ellipsis}
       #res .hx-st{grid-template-columns:26px 36px minmax(0,1fr) 512px}#res .hx-st .hx-tags{grid-template-columns:240px 126px 98px}}
     @media (min-width:1360px){#res .hx-st{grid-template-columns:26px 36px minmax(0,1fr) 576px}#res .hx-st .hx-tags{grid-template-columns:304px 126px 98px}}
     .hx-code1{margin:0 0 8px;font-size:15px;color:var(--mut)}.hx-code1 b{display:inline-grid;place-items:center;width:34px;height:28px;margin-right:9px;border:1px solid var(--t);border-radius:5px;font:600 14px var(--mono);text-transform:uppercase;color:var(--t)}
@@ -482,7 +482,7 @@
     .cno .hx-row{gap:8px 16px}.cno .hx-row .hx-lk{min-height:44px}
     .hx-nx div{min-width:0}.hx-nx div strong{display:block}.hx-nx small{display:block;text-wrap:pretty;font-size:13px;line-height:1.4;color:var(--dim)}
     .hx-key{gap:8px!important;padding-top:12px!important}.hx-key button{padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}@media (hover:hover){.hx-key button:hover{border-color:var(--sc)}}
-    .hx-veil{position:fixed;inset:0;z-index:19;background:rgb(0 0 0/.35)}
+    .hx-veil{position:fixed;inset:0;z-index:19}
     .hx-sks h2>small{font:500 15px var(--mono);letter-spacing:0;color:var(--dim)}
     @media (min-width:721px){.hx-js:has(>:nth-child(6):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}.hx-js:has(>:nth-child(7):last-child){grid-template-columns:repeat(7,minmax(0,1fr))}.hx-js:has(>:nth-child(8):last-child){grid-template-columns:repeat(8,minmax(0,1fr))}}
     @media (min-width:721px) and (max-width:1280px){.hx-js:has(>:nth-child(8):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}@media (min-width:721px) and (max-width:1140px){.hx-js:has(>:nth-child(7):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}@media (min-width:721px) and (max-width:980px){.hx-js:has(>:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -521,6 +521,12 @@
     @container (max-width:999px){.cmp[data-n="3"] .cnm{display:none}}@media (max-width:720px){.cmp .cnm{display:none}.cmp:has(.hx-cd.on) .cpane .cl{scroll-margin-top:180px}}
     /* round 43: matching again comes first when lines were shown */
     .hx-btn.cag{min-height:36px;margin:0 10px 0 8px;padding:0 14px;font-size:14px}.cag+.hx-onw{margin-right:0}@media (max-width:720px){.hx-btn.cag{margin:6px 12px 0 0}}
+
+    /* round 44 */
+    .hx-lead{display:block}
+    @media (min-width:1200px){.hx-lead{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:40px}.hx-lead .hx-way{grid-template-columns:minmax(0,1fr);align-content:start;margin-top:6px;gap:14px}}
+    .hx-st .hx-pr.must{padding:0;background:none;font-weight:500}.hx-st.ok .hx-pr.must{color:var(--dim)}
+    @media (min-width:1001px) and (max-width:1250px){.hx-fp{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:10px}.hx-fp .hx-sel select{min-width:0;padding:0 28px 0 12px}.hx-fp .hx-sel svg{right:9px}}
 
     /* only here, not in the mockup: what React draws anew fades in, and what a live compiler says */
     .hx-drop{animation:hxdrop .2s cubic-bezier(.16,1,.3,1)}.hx-insp [aria-live],.hx-fade{display:grid;gap:inherit}.hx-fade{animation:hxfade .15s cubic-bezier(.16,1,.3,1)}

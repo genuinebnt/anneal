@@ -171,6 +171,19 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
         setCursor(live[to]!.id);
         if (!live[to]!.asks) onPin(live[to]!.line, true, live[to]!.id);
     };
+    /** The instruction a finger has just chosen comes out from behind the button that says how many more there are. */
+    const foot = useRef<HTMLButtonElement>(null);
+    const pressed = useRef({ id: "", at: 0 });
+    useEffect(() => {
+        const e = document.getElementById(pressed.current.id);
+        if (!e || !foot.current || performance.now() - pressed.current.at > 1500 || !matchMedia("(pointer:coarse)").matches) return;
+        const over = e.getBoundingClientRect().bottom - foot.current.getBoundingClientRect().top + 6;
+        if (over <= 0 || over > 90) return;
+        const b = box.current!;
+        const own = Math.min(over, b.scrollHeight - b.clientHeight - b.scrollTop);
+        if (own > 1) b.scrollBy({ top: own, behavior: calm() ? "instant" : "smooth" });
+        scrollPage(over - Math.max(0, own));
+    }, [edge.down, lit]);
     const jump = (up: boolean) => {
         const b = box.current!;
         const t = tops();
@@ -202,13 +215,13 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
                 onPointerLeave={() => onHover(0)}
             >
                 {rows.map((r) => (
-                    <RowView key={r.id} r={r} style={r.tinted ? hue(r.line) : undefined} hot={hot(r)} cur={name !== "source" && cursor === r.id} picked={name === "source" && pinned > 0 && pinned === r.line} onPick={() => (setCursor(r.id), onPin(r.line, false, r.id))}>
+                    <RowView key={r.id} r={r} style={r.tinted ? hue(r.line) : undefined} hot={hot(r)} cur={name !== "source" && cursor === r.id} picked={name === "source" && pinned > 0 && pinned === r.line} onPick={() => ((pressed.current = { id: r.id, at: performance.now() }), setCursor(r.id), onPin(r.line, false, r.id))}>
                         {name === "source" && pinned > 0 && pinned === r.line && under}
                     </RowView>
                 ))}
             </div>
             {edge.up > 0 && <button type="button" className="cmo up" tabIndex={-1} onClick={() => jump(true)}>{edge.up} more above</button>}
-            {edge.down > 0 && <button type="button" className="cmo dn" tabIndex={-1} onClick={() => jump(false)}>{edge.down} more below</button>}
+            {edge.down > 0 && <button type="button" className="cmo dn" ref={foot} tabIndex={-1} onClick={() => jump(false)}>{edge.down} more below</button>}
         </>
     );
 }

@@ -61,12 +61,16 @@ function Track({ m, r }: { m: Model; r: Role }) {
         <TrailContext value={trailOf(r, core ? r.core : r.steps)}>
             <div className="hx-top">
                 <Back to="/security/tracks">All tracks</Back>
-                <h1 className="hx-h1 sm">{r.name}</h1>
-                <p className="hx-sub">{r.goal} {r.fit}</p>
-                <div className="hx-way">
-                    <Progress m={m} steps={r.core} more=" solved" />
-                    {next && <PickStep s={next} why={done(m, r.core) ? "Carry on with" : "Start with"} />}
-                </div>
+                <header className="hx-lead">
+                    <div>
+                        <h1 className="hx-h1 sm">{r.name}</h1>
+                        <p className="hx-sub">{r.goal} {r.fit}</p>
+                    </div>
+                    <div className="hx-way">
+                        <Progress m={m} steps={r.core} more=" solved" />
+                        {next && <PickStep s={next} why={done(m, r.core) ? "Carry on with" : "Start with"} />}
+                    </div>
+                </header>
                 <section className="hx-rt-how">
                     <h2>What this track is made of</h2>
                     <Mix m={m} r={r} big />

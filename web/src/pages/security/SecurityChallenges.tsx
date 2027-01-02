@@ -29,7 +29,11 @@ const shown = new Map<string, number>();
 
 function List({ m }: { m: Model }) {
     const given = useSearch({ strict: false });
-    const f = useMemo(() => readFilters(given), [given]);
+    const f = useMemo((): Filters => {
+        const { language, ...rest } = readFilters(given);
+        const known = language && m.languages.find(([l]) => l.toLowerCase() === language.toLowerCase())?.[0];
+        return known ? { ...rest, language: known } : rest;
+    }, [given, m.languages]);
     const navigate = useNavigate();
     const box = useRef<HTMLInputElement>(null);
     const [text, setText] = useState(f.q ?? "");
@@ -109,6 +113,7 @@ function List({ m }: { m: Model }) {
         ...[...(f.diff ?? "")].map((d): [string, Partial<Filters>] => [DIFFICULTY[Number(d)]!, { diff: f.diff!.replace(d, "") }]),
         ...(f.priority ? [[PRIORITY[f.priority], { priority: undefined }] as [string, Partial<Filters>]] : []),
         ...(f.platform ? [[PLATFORM[f.platform]!, { platform: undefined }] as [string, Partial<Filters>]] : []),
+        ...(f.language ? [[f.language, { language: undefined }] as [string, Partial<Filters>]] : []),
         ...(f.from ? [[FROM[f.from], { from: undefined }] as [string, Partial<Filters>]] : []),
         ...(f.state ? [[STATE[f.state], { state: undefined }] as [string, Partial<Filters>]] : []),
         ...(f.topic !== undefined && m.topics[f.topic] ? [[m.topics[f.topic]!, { topic: undefined }] as [string, Partial<Filters>]] : []),
@@ -121,6 +126,12 @@ function List({ m }: { m: Model }) {
     }).filter((w) => w.n).sort((a, b) => b.n - a.n);
     const inPanel = on.length - (f.topic !== undefined ? 1 : 0) - (f.q?.trim() ? 1 : 0);
     const order = <Pick name="Order" wide any={f.q?.trim() ? "Best match first" : "As in the guide"} value={f.sort} of={[["easy", "Easiest first"], ["hard", "Hardest first"]]} onChange={(v) => set({ sort: v as Filters["sort"] })} />;
+    /** The languages of what the other choices leave. */
+    const written = useMemo(() => {
+        const n = new Map<string, number>();
+        for (const s of find(m, { ...live, language: undefined })) if (s.language) n.set(s.language, (n.get(s.language) ?? 0) + 1);
+        return m.languages.flatMap(([l]): [string, string][] => (n.has(l) || l === f.language ? [[l, `${l} (${count(n.get(l) ?? 0)})`]] : [])).sort((a, b) => (n.get(b[0]) ?? 0) - (n.get(a[0]) ?? 0));
+    }, [m, live, f.language]);
     const filters = (
         <div className={`hx-fp${panel ? " on" : ""}`} id="filters">
             <div className="hx-lab">
@@ -134,6 +145,7 @@ function List({ m }: { m: Model }) {
             </div>
             <Pick name="Priority" any="Any priority" value={f.priority} of={Object.entries(PRIORITY)} onChange={(v) => set({ priority: v as SecPriority })} />
             <Pick name="Platform" any="All platforms" value={f.platform} of={Object.entries(PLATFORM).filter(([k]) => m.steps.some((s) => s.platform === k))} onChange={(v) => set({ platform: v })} />
+            <Pick name="Language" wide any="Any language" value={f.language} of={written} onChange={(v) => set({ language: v })} />
             <Pick name="From" any="Anywhere" value={f.from} of={Object.entries(FROM).filter(([k]) => k !== "more" || f.from === "more")} onChange={(v) => set({ from: v as From })} />
             <Pick name="Progress" any="Solved or not" value={f.state} of={Object.entries(STATE)} onChange={(v) => set({ state: v as Filters["state"] })} />
             {phone && order}
@@ -162,8 +174,9 @@ function List({ m }: { m: Model }) {
                     </div>
                     {search.level && <p className="hx-code1">Level {search.level} is {m.groups.find((g) => g.kind === "level" && g.number === search.level)?.name}. Its challenges come first.</p>}
                     {search.state && !live.state && <p className="hx-code1">Only the ones you have {search.state === "done" ? "solved" : "not solved"}.</p>}
+                    {search.language && !live.language && <Spoken m={m} names={search.language} onOnly={(l) => (setText(""), set({ q: undefined, language: l }))} />}
                     {codes.map((c) => (
-                        <p key={c} className="hx-code1" style={tone(parseInt(c[0]!, 16))}><b>{c}</b>means {m.topics[parseInt(c[0]!, 16)]}{c[1] && `, ${DIFFICULTY[Number(c[1])]!.toLowerCase()}`}</p>
+                        <p key={c} className="hx-code1" style={tone(parseInt(c[0]!, 16))}><b>{c}</b>means {m.topics[parseInt(c[0]!, 16)]}{c[1] && `, ${DIFFICULTY[Number(c[1])]!.toLowerCase()}`}{c === search.text && !live.language && m.languages.filter(([l]) => l.toLowerCase() === c).map(([l, x]) => <Fragment key={l}>. For the language, <button type="button" className="hx-lk" onClick={() => (setText(""), set({ q: undefined, language: l }))}>show only {l}</button> ({count(x)}).</Fragment>)}</p>
                     ))}
                     {ways.length > 0 && <p className="hx-code1">In order, as {ways.length > 1 ? "skills" : "a skill"}: {ways.map((k, i) => <Fragment key={k.id}>{i > 0 && " and "}<Link className="hx-x" to="/security/skills/$id" params={{ id: k.id }}>{k.name}</Link> ({count(k.once.length)} challenges)</Fragment>)}.</p>}
                     {found.length ? (
@@ -191,6 +204,18 @@ function List({ m }: { m: Model }) {
                 </div>
             </div>
         </TrailContext>
+    );
+}
+
+/** What is said when a language is all that was searched for, with the way to only that one. */
+function Spoken({ m, names, onOnly }: { m: Model; names: string[]; onOnly: (l: string) => void }) {
+    const of = names.map((l) => [l, m.languages.find(([x]) => x === l)![1]] as const);
+    const n = of.reduce((sum, [, x]) => sum + x, 0);
+    return (
+        <p className="hx-code1">
+            {names.length > 1 ? "These are languages" : `${names[0]} is a language`}, and the {n === 1 ? "challenge" : `${count(n)} challenges`} written in {names.length > 1 ? "them" : "it"} come{n === 1 ? "s" : ""} first.{" "}
+            {of.length === 1 ? <button type="button" className="hx-lk" onClick={() => onOnly(names[0]!)}>Show only {names[0]}</button> : <>Show only {of.map(([l, x], i) => <Fragment key={l}>{i > 0 && (i < of.length - 1 ? ", " : " or ")}<button type="button" className="hx-lk" onClick={() => onOnly(l)}>{l}</button>{` (${count(x)})`}</Fragment>)}.</>}
+        </p>
     );
 }
 

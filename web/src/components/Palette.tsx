@@ -12,7 +12,7 @@ import { toast } from "./toasts";
 import { useDialog } from "./useDialog";
 import { plain } from "./InlineMd";
 import { useSecurity } from "../security/data";
-import { DIFFICULTY, LOOSE, away, byteOf, capital, count, done, find, home, isInteractive, listed, mastered, meant, nextIn, nextInRole, nextOf, writeFilters, type Model, type Step } from "../security/model";
+import { DIFFICULTY, LOOSE, away, byteOf, capital, count, done, find, home, isInteractive, listed, mastered, meant, nextIn, nameOf, nextInRole, nextOf, writeFilters, type Model, type Step } from "../security/model";
 import { dropTrail } from "../security/trail";
 
 /** Something a result can do: the first runs on ↵, the second on ⌘↵, all of them from Tab. */
@@ -422,7 +422,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
             const go = close(() => nav({ to: "/security/skills/$id", params: { id: k.id } }), `seck-${k.id}`);
             const first = k.needs.filter((n) => !mastered(security!, security!.skill.get(n)!)).map((n) => security!.skill.get(n)!.name);
             const must = k.kind === "list" ? [] : k.once.filter((s) => s.priority === "must");
-            hits.push({ key: `seck-${k.id}`, label: k.name, kind: "Skill", glyph: k.topic.toString(16).toUpperCase(), color: `var(--tp${k.topic})`, cls: " hx-ink", sub: `security · ${security!.topics[k.topic]} · ${k.once.length} challenges`, about: k.kind === "list" ? "A collection, in its own order." : `Learn to ${k.goal}.`, squares: must.map((s) => security!.solved.has(s.id)), rows: [...(must.length ? [["Must-learns", `${done(security!, must)} of ${must.length}`] as [string, string]] : []), ...solvedRows(security!, k.once, nextOf(security!, k)), ...(first.length ? [["Learn first", first.join(", ")] as [string, string]] : [])], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/skills/${k.id}`, "_blank", "noopener") }] });
+            hits.push({ key: `seck-${k.id}`, label: k.name, kind: "Skill", also: nameOf(k) === k.name ? undefined : `skill ${nameOf(k).slice(k.name.length + 1)}`, glyph: k.topic.toString(16).toUpperCase(), color: `var(--tp${k.topic})`, cls: " hx-ink", sub: `security · ${security!.topics[k.topic]} · ${k.once.length} challenges`, about: k.kind === "list" ? "A collection, in its own order." : `Learn to ${k.goal}.`, squares: must.map((s) => security!.solved.has(s.id)), rows: [...(must.length ? [["Must-learns", `${done(security!, must)} of ${must.length}`] as [string, string]] : []), ...solvedRows(security!, k.once, nextOf(security!, k)), ...(first.length ? [["Learn first", first.join(", ")] as [string, string]] : [])], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/skills/${k.id}`, "_blank", "noopener") }] });
         }
         const lessonRows = (l: SecLessonRow, time = "Time"): [string, string][] => {
             const use = l.next.flatMap((id) => security!.step.get(id) ?? []);
@@ -516,6 +516,13 @@ export function Palette({ onClose }: { onClose: () => void }) {
 
     const read = useMemo(() => (o && raw && !/^[>~#]/.test(raw) && !raw.toLowerCase().startsWith("log ") ? readAs(raw, o) : null), [o, raw]);
 
+    /** In the security section: what a word that nothing has was probably meant to be. Everything of the section is then searched for that. */
+    const fixed = useMemo(() => {
+        const text = raw.toLowerCase().replace(/^#/, "");
+        if (!security || lens || !text || /^[>~]/.test(text) || !location.pathname.startsWith("/security") || find(security, { q: text }).length) return undefined;
+        const has = all.some((h) => (TAUGHT.has(h.kind) ? away(`${h.label} ${h.also ?? h.kind}`, text) !== null : text.split(/\s+/).every((w) => h.label.toLowerCase().includes(w))));
+        return has ? undefined : meant(security, text);
+    }, [all, raw, security, lens]);
     const shown = useMemo<Hit[]>(() => {
         if (lensHits) return lensHits;
         const low = raw.toLowerCase();
@@ -568,11 +575,11 @@ export function Palette({ onClose }: { onClose: () => void }) {
         if (!words.length) return pool.slice(0, 16);
         const asNumber = /^\d+$/.test(text) ? text : null;
         // scattered letters are for typos and abbreviations: they only count when nothing holds the words as they were typed
-        const named = new Map<Hit, number | null>(actionsOnly || !words.length ? [] : pool.filter((h) => TAUGHT.has(h.kind) || h.kind === "Security").map((h) => [h, away(`${h.label} ${h.also ?? h.kind}`, text)]));
+        const named = new Map<Hit, number | null>(actionsOnly || !words.length ? [] : pool.filter((h) => TAUGHT.has(h.kind) || h.kind === "Security").map((h) => [h, away(`${h.label} ${h.also ?? h.kind}`, fixed ?? text)]));
         const whole = (h: Hit) => named.has(h) ? named.get(h) !== null : words.every((w) => `${h.label} ${h.also ?? h.kind}`.toLowerCase().includes(w));
         const exact = pool.some(whole);
         const scored = pool
-            .filter((h) => !exact || whole(h))
+            .filter((h) => !exact || whole(h) || (fixed && !named.has(h)))
             // letters that are only scattered through a name mean nothing for a short word of the section
             .filter((h) => whole(h) || !named.has(h) || words.every((w) => w.length > 4))
             .map((h) => ({ h, base: named.get(h) != null ? 40 - Math.min(30, named.get(h)!) + Math.max(0, 3 - h.label.length / 30) : score(`${h.label} ${h.also ?? h.kind}`, words) }))
@@ -592,7 +599,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
             : [];
         // grouped, each group keeping the best-first order inside it
         const loose = (h: Hit) => (named.get(h) ?? 0) >= LOOSE;
-        const taught = scored.some((h) => h.kind === "Lesson" && away(h.label, text) !== null && !loose(h));
+        const taught = scored.some((h) => h.kind === "Lesson" && away(h.label, fixed ?? text) !== null && !loose(h));
         // the section you are in comes first, and in it what teaches the thing that was typed
         const here = location.pathname.startsWith("/security") ? (taught ? ["Lesson", "Skill", "Shelf", "Security"] : ["Skill", "Shelf", "Security", "Lesson"]) : [];
         // a byte of the map means the same here as it does there
@@ -605,8 +612,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
         }
         // the search of the section also reads what a challenge is about, so its order counts here too: these are the first rows of its page
         const look = security && !actionsOnly && (here.length > 0 || scored.some((h) => h.kind === "Security"));
-        // with a word that nothing has, what was probably meant, as on that page
-        const asked = look && here.length > 0 && !exact ? (find(security, { q: text }).length ? text : (meant(security, text) ?? text)) : text;
+        const asked = fixed ?? text;
         const wide = look ? find(security, { q: asked }) : [];
         const total = wide.length;
         if (total) {
@@ -627,11 +633,11 @@ export function Palette({ onClose }: { onClose: () => void }) {
             return [...l.slice(0, FEW), { key: `more-${g}`, label: `Show ${l.length - FEW} more`, kind: g, total: l.length, here: true, glyph: "+", color: "var(--lt)", go: more } satisfies Hit];
         });
         // a group that has the words themselves comes before one that only has longer words with them
-        const sure = (g: string) => (g === "Security" ? wide.slice(0, FEW).some((s) => (away(`${s.title} ${s.new}`, text) ?? LOOSE) < LOOSE) : scored.some((h) => h.kind === g && !loose(h)));
+        const sure = (g: string) => (g === "Security" ? wide.slice(0, FEW).some((s) => (away(`${s.title} ${s.new}`, asked) ?? LOOSE) < LOOSE) : scored.some((h) => h.kind === g && !loose(h)));
         here.sort((a, b) => Number(!sure(a)) - Number(!sure(b)));
         return [...of(here), ...readHits, ...of(GROUPS.filter((g) => !here.includes(g)))];
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [all, raw, recent, o, lensHits, read, meaning.data, meaning.isError, meaningText, tilde, did, security, wider]);
+    }, [all, raw, recent, o, lensHits, read, meaning.data, meaning.isError, meaningText, tilde, did, security, wider, fixed]);
 
     useEffect(() => {
         setWider(new Set());
@@ -640,7 +646,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
     useEffect(() => {
         list.current?.querySelector<HTMLElement>("li .hd-sel")?.scrollIntoView({ block: "nearest" });
     }, [sel, shown]);
-    const words = raw.toLowerCase().replace(/^[>#~]/, "").split(/\s+/).filter(Boolean);
+    const words = (fixed ?? raw.toLowerCase().replace(/^[>#~]/, "")).split(/\s+/).filter(Boolean);
     const counts = new Map<string, number>();
     for (const h of shown) if (!h.total) counts.set(h.kind, (counts.get(h.kind) ?? 0) + 1);
     const totals = new Map(shown.flatMap((h) => (h.total ? [[h.kind, h.total] as const] : [])));
@@ -661,6 +667,8 @@ export function Palette({ onClose }: { onClose: () => void }) {
         tilde ? <>Searching by meaning for <b>“{tilde}”</b>{meaning.data?.phase === "ready" ? <>: vectors from a small local model, every one of {meaning.data.compared.toLocaleString()} problems compared.</> : meaning.isError || meaning.data ? <>: the model isn't loaded, so this ranks by the tags of the best title match.</> : "…"}</> : <>Type what a problem is about: <b>~ two numbers that add up to a target</b></>
     ) : read ? (
         <>Read as: <b>Problems</b>{read.parts.map(([k, v]) => <span key={k}> · {k} <b>{v}</b></span>)} → {read.match.length} problem{read.match.length === 1 ? "" : "s"}.{read.leftover || shown[0]?.key !== "read-open" ? "" : " Press ↵ to open the list with these filters."}</>
+    ) : fixed ? (
+        <>Nothing has “{raw}”. These are the results for <b>{fixed}</b>.</>
     ) : null;
 
     const onActsKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {

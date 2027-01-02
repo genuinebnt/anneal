@@ -127,7 +127,7 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
     };
     const rows = Array.from({ length: Math.ceil(bytes.length / n) }, (_, r) => bytes.slice(r * n, r * n + n).map((v, j) => ({ v, i: r * n + j })));
     return (
-        <div className="hx-bench" role="group" aria-label="Hex editor" ref={box}>
+        <div className="hx-bench" role="group" aria-label="Hex editor: the program's read-only data" ref={box}>
             <header>
                 <h2>The program's read-only data</h2>
                 <p><Txt>These are the real bytes of `lock`, built with GCC. Change some, then run the program and see what it prints.</Txt></p>

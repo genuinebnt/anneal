@@ -74,7 +74,12 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
     const bench = stepBench(s.id, (again) => <Onward m={m} s={s} ids={ids} quiet={again} />, () => setProved(true));
     // where the tool is a desktop program, a phone does the work on the page
     const here = bench && !s.own && open.length > 0 ? ON_PAGE[s.id] : undefined;
-    const toBench = here && <button type="button" className={`hx-btn two${phone ? "" : " hx-quiet"}`} onClick={() => jumpTo("bench", 14)}><span>{here}<small>on this page</small></span><Down /></button>;
+    const toWork = () => {
+        jumpTo("bench", 14);
+        // the keys go to the byte that is chosen. On a phone that would only move the page again
+        if (!phone) document.querySelector<HTMLElement>("#bench [data-h][tabindex='0']")?.focus({ preventScroll: true });
+    };
+    const toBench = here && <button type="button" className={`hx-btn two${phone ? "" : " hx-quiet"}`} onClick={toWork}><span>{here}<small>on this page</small></span><Down /></button>;
     const task = (i: number) => p.task(s.id, i, tasks.map((t, j) => (i === j ? !t : t)));
     return (
         <TrailContext value={null}>
@@ -170,7 +175,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                             <div><dt>Difficulty</dt><dd>{DIFFICULTY[s.difficulty]}{s.estimated && ", estimated"}<span className="hx-pips" aria-hidden="true">{[1, 2, 3, 4, 5].map((d) => <i key={d} className={d <= s.difficulty ? "on" : undefined} />)}</span></dd></div>
                             <div><dt>Priority</dt><dd>{[PRIORITY[s.priority], ...notesOf(m, s).map((n) => n.toLowerCase())].join(", ")}</dd></div>
                             <div><dt>Platform</dt><dd>{platformOf(s)}</dd></div>
-                            {s.language && <div><dt>Language</dt><dd>{s.language}</dd></div>}
+                            {s.language && <div><dt>Language</dt><dd><Link className="hx-x" to="/security/challenges" search={{ language: s.language }} title={`All challenges in ${s.language}`}>{s.language}</Link></dd></div>}
                             {s.format && s.format !== "Any" && <div><dt>Format</dt><dd>{s.format}</dd></div>}
                             <div><dt>Kind</dt><dd>{s.kind}</dd></div>
                             {s.relevance && <div><dt>Useful for reversing</dt><dd>{RELEVANCE[s.relevance]}</dd></div>}

@@ -1026,7 +1026,7 @@ test("a search puts a word of its own before the inside of another, marks it, an
     await page.goto("/security/challenges?q=rsa");
     await expect(rows.first().locator("strong mark")).toHaveText(/^rsa$/i);
     await expect(rows.filter({ hasText: /conversation|universal|traversal/i }).filter({ hasNot: page.locator("mark") })).toHaveCount(0);
-    for (const [q, title] of [["rop", /\bROP\b/], ["go", /\bGo\b/i], ["rootme", /^Root-Me/]] as const) {
+    for (const [q, title] of [["rop", /\bROP\b/], ["gdb", /\bGDB\b/i], ["rootme", /^Root-Me/]] as const) {
         await page.goto(`/security/challenges?q=${q}`);
         await expect(rows.first().locator("strong")).toHaveText(title);
     }
@@ -3288,7 +3288,7 @@ test("the hex editor on the page is offered beside the tool, and first on a phon
     const ways = page.locator(".hx-links .hx-btn");
     await expect(ways).toHaveText([/Get ImHex/, /Change the bytes here/]);
     await ways.nth(1).click();
-    await expect(page.getByRole("heading", { name: "The program's read-only data" })).toBeFocused();
+    await expect(page.locator("#bench [data-h].sel")).toBeFocused();
     await expect(page.getByRole("button", { name: "Run lock" })).toBeInViewport();
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(ways).toHaveText([/Change the bytes here/, /Get ImHex/]);
@@ -3986,4 +3986,127 @@ test("the first run of the lock tries a wrong password", async ({ page }) => {
     await page.getByLabel("Password to try").fill("");
     await page.getByRole("button", { name: "Run lock" }).click();
     await expect(page.locator(".hx-out")).toContainText("usage: lock");
+});
+
+test("a language can be searched for by any of its names, and leads to its skill", async ({ page }) => {
+    await page.goto("/security/challenges");
+    const box = page.getByLabel("Search challenges");
+    const first = page.locator("#res .hx-steps .hx-st").first();
+    const line = page.locator("#res .hx-code1");
+    for (const [typed, says, skill] of [["go", "Go is a language", "Go"], ["golang", "Go is a language", "Go"], [".net", "These are languages", ".NET"], ["c#", "C# is a language", ".NET"], ["vb6", "Visual Basic 6 is a language", "Old Visual Basic"], ["java", "Java is a language", "Android and Java apps"], ["c language", "C is a language", "Assembly to C"]] as const) {
+        await box.fill(typed);
+        await expect(line.first(), typed).toContainText(says);
+        await expect(line.getByRole("link").first(), typed).toHaveText(skill);
+        await expect(first, typed).toBeVisible();
+    }
+    // the dot is a part of the name, and a word alone is not a language
+    await box.fill(".net");
+    await expect(first).not.toContainText("net0");
+    await box.fill("shell");
+    await expect(line.first()).not.toContainText("language");
+    await box.fill("go");
+    await page.getByRole("button", { name: "Show only Go" }).click();
+    await expect(page).toHaveURL(/language=Go$/);
+    await expect(box).toHaveValue("");
+    await expect(page.getByRole("combobox", { name: "Language" })).toHaveValue("Go");
+});
+
+test("challenges can be filtered by the language they are written in", async ({ page }) => {
+    await page.goto("/security/c/t-hex");
+    await page.getByRole("link", { name: "C", exact: true }).click();
+    await expect(page).toHaveURL(/\/security\/challenges\?language=C$/);
+    const pick = page.getByRole("combobox", { name: "Language" });
+    const total = page.locator(".hx-rh [role=status]");
+    const n = async () => Number((await total.textContent())!.replace(/\D/g, ""));
+    await expect(pick).toHaveValue("C");
+    const said = async () => Number((await pick.locator("option:checked").textContent())!.match(/\((.*)\)/)![1]!.replace(/\D/g, ""));
+    expect(await said()).toBe(await n());
+    await page.getByLabel("Priority").selectOption("must");
+    await expect.poll(async () => (await said()) === (await n())).toBe(true);
+    await page.getByRole("button", { name: "Remove C", exact: true }).click();
+    await expect(pick).toHaveValue("");
+    await page.goto("/security/challenges?language=rust");
+    await expect(pick).toHaveValue("Rust");
+    await page.goto("/security/challenges?language=Klingon");
+    await expect(pick).toHaveValue("");
+    await expect(page.locator("#res .hx-st").first()).toBeVisible();
+});
+
+test("⌘K reads a misspelt word once, for everything of the section", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.locator("[data-b]").first()).toBeVisible();
+    await page.keyboard.press("ControlOrMeta+k");
+    const box = page.getByRole("dialog", { name: "Search" });
+    await box.getByLabel("Search").fill("keygne");
+    await expect(box).toContainText("Nothing has “keygne”. These are the results for keygen.");
+    await expect(box.getByText("SECURITY SKILLS")).toBeVisible();
+    await expect(box.locator("mark").first()).toHaveText(/keygen/i);
+    await box.getByLabel("Search").fill(".net");
+    await expect(box).toContainText(".NET");
+    await expect(box).not.toContainText("net0");
+    await expect(box).not.toContainText("Nothing has");
+});
+
+test("the way to the hex editor puts the keys on its byte", async ({ page }) => {
+    await page.goto("/security/c/t-hex");
+    await page.getByRole("button", { name: /^Change the bytes here/ }).click();
+    await expect(page.locator("#bench [data-h].sel")).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator("#bench [data-h].sel")).toBeFocused();
+    await expect(page.locator("#bench [data-h].sel")).toHaveAttribute("data-h", "47");
+});
+
+test("the card on a phone is small while its byte is behind it", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security");
+    for (const i of [20, 60, 110, 150]) {
+        await page.locator("[data-b]").nth(i).click();
+        const id = (await page.locator("[data-b]").nth(i).getAttribute("data-b"))!;
+        for (const name of ["Names", "Digits"]) {
+            await page.getByRole("button", { name, exact: true }).evaluate((e: HTMLElement) => e.click());
+            for (const by of [0, 90, 90, 90, -200, -200]) {
+                await page.evaluate((top) => scrollBy({ top, behavior: "instant" }), by);
+                await page.waitForTimeout(by ? 60 : 800);
+                const [low, card, small] = await page.evaluate((b) => {
+                    const r = document.querySelector(`[data-b="${b}"]`)!.getBoundingClientRect();
+                    return [r.top + r.height / 2, document.querySelector(".hx-sheet")!.getBoundingClientRect().top, !!document.querySelector(".hx-sheet .min")] as const;
+                }, id);
+                expect(small || low < card + 1, `${id}, ${name}, ${by}: ${low} ${card}`).toBe(true);
+            }
+        }
+    }
+});
+
+test("from 1200 pixels what to go on with stands beside the name of a track and of a skill", async ({ page }) => {
+    for (const path of ["/security/roles/malware", "/security/tracks/crypto", "/security/tracks/lib-rootme", "/security/skills/lang-go"])
+        for (const width of [1440, 1200, 1100, 390]) {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto(path);
+            const card = (await page.locator(".hx-pick").first().boundingBox())!;
+            const text = (await page.locator(".hx-sub").first().boundingBox())!;
+            expect(card.x > text.x + 300 && card.y < text.y + text.height, `${path} at ${width}`).toBe(width >= 1200);
+            expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+            if (path.includes("roles")) expect((await page.locator(".hx-rt-mix.big").boundingBox())!.width).toBeGreaterThan((await page.locator(".hx-rt-how").boundingBox())!.width - 2);
+        }
+});
+
+test("on a phone the instruction just chosen comes out from behind the count of the others", async ({ browser, baseURL }) => {
+    const page = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await page.goto("/security/c/hello");
+    for (const line of [8, 10]) {
+        await page.locator(`.csrc .hx-lines [data-c="${line}"]`).first().tap();
+        const row = page.locator(`.cpane .hx-lines[role=listbox] [data-c="${line}"]:visible`).first();
+        await expect(row).toBeVisible();
+        await page.waitForTimeout(500);
+        await row.evaluate((e) => {
+            const dock = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dock-h")) || 0;
+            scrollBy({ top: e.getBoundingClientRect().bottom - innerHeight + dock + 14, behavior: "instant" });
+        });
+        await row.tap();
+        const more = page.locator(".cmo.dn:visible");
+        await expect(more).toHaveText(/more below$/);
+        await expect.poll(async () => (await more.boundingBox())!.y - (await row.boundingBox())!.y - (await row.boundingBox())!.height).toBeGreaterThan(0);
+    }
+    await page.close();
 });

@@ -99,6 +99,15 @@ function Dump({ m }: { m: Model }) {
             if (middle || at.y < low || at.y > high) scrollBy({ top: at.y - (low + high) / 2, behavior: jump || calm() ? "instant" : "smooth" });
         });
     };
+    /** How tall the whole card is, known from when it was last shown. */
+    const tall = useRef(200);
+    /** Whether a byte is where the whole card leaves it in sight: under the header, and not behind the card. */
+    const clear = (at: { y: number; h: number }) => {
+        const card = document.querySelector<HTMLElement>(".hx-sheet");
+        if (card && !card.querySelector(".min")) tall.current = card.offsetHeight;
+        const [top, bottom] = sight();
+        return at.y + at.h >= top && at.y + at.h / 2 <= bottom - (card?.offsetHeight ? tall.current + 10 : 0);
+    };
     const telling = useRef(0);
     /** Names the byte the arrows came to where no panel stands beside the map and the sheet is shut. Scrolling takes a name away, so it waits for that. */
     const tell = (to: Step) => {
@@ -125,9 +134,8 @@ function Dump({ m }: { m: Model }) {
             const wait = going.current - performance.now();
             if (wait > 0) return void (late = window.setTimeout(look, wait));
             const at = spot(s);
-            const [top, bottom] = sight();
             // the buttons the keyboard is on stay where they are
-            if (at && !document.querySelector(".hx-sheet :focus-visible")) setSmall(at.y + at.h < top || at.y > bottom);
+            if (at && !document.querySelector(".hx-sheet :focus-visible")) setSmall(!clear(at));
         };
         addEventListener("scroll", look, { passive: true });
         return () => {
@@ -219,7 +227,7 @@ function Dump({ m }: { m: Model }) {
             scrollBy({ top: dump.current.getBoundingClientRect().top - top, behavior: "instant" });
             // the page stays with the switch that was pressed. A card whose byte is now somewhere else gets small and leads to it
             const at = sheet && spot(s);
-            if (at) setSmall(at.y + at.h < sight()[0] || at.y > innerHeight - 300);
+            if (at) setSmall(!clear(at));
             if (from) turn(dump.current, from, on);
         });
     };

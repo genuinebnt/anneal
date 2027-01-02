@@ -9,7 +9,7 @@
     .hx-rt-mix i{display:block;min-width:3px;border-radius:3px;background:color-mix(in oklab,var(--t) 30%,transparent);overflow:hidden}
     .hx-rt-mix i::after{content:"";display:block;height:100%;background:var(--t);transform:scaleX(var(--v));transform-origin:0 0;transition:transform var(--m4) var(--out)}
     /* with its digit in it, a part fills along its foot, so the digit is never cut by the fill */
-    .hx-rt-mix.big{height:30px;max-width:880px}
+    .hx-rt-mix.big{height:30px}
     .hx-rt-mix.big i{position:relative;container-type:inline-size;border-radius:5px}
     .hx-rt-mix.big i::after{position:absolute;inset:auto 0 0;height:5px}
     .hx-rt-mix.big b{position:absolute;inset:0 0 5px 8px;font:600 14px/25px var(--mono);color:var(--fg)}
@@ -33,10 +33,9 @@
         .hx-rt-run li{display:inline}
         .hx-rt-run li:not(:last-child)::after{content:", "}
     }
-    .hx-rt-core{padding:3px 9px;border-radius:6px;background:color-mix(in oklab,var(--sc) 14%,transparent);color:var(--sc);font-weight:600}
-    .hx-rt-extra{padding-left:9px}
-    @media (max-width:720px){.hx-tags .hx-rt-extra{padding-left:0}}
-    .hx-rt-first{padding:2px 8px;border:1px solid color-mix(in oklab,var(--sc) 40%,transparent);border-radius:6px;color:var(--sc)}
+    .hx-rt-core{color:var(--sc)}
+    .ok .hx-rt-core,.ok .hx-rt-first{color:var(--dim)}
+    .hx-rt-first{color:var(--mut)}
     .hx-rt-in{margin:0;padding:0;list-style:none}
     .hx-rt-in a{display:grid;grid-template-columns:minmax(0,1fr) 104px 120px 62px;gap:14px;align-items:center;min-height:52px;border-bottom:1px solid var(--line2);font-size:15px;color:var(--fg)}
     .hx-rt-in .hx-pr{justify-self:start}

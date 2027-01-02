@@ -131,13 +131,19 @@ test("walkthroughs are told from the challenge itself", () => {
 });
 
 test("solved and unsolved are a filter, but not inside the name of a challenge", () => {
-    const g = { topics: ["Crypto"], steps: [{ hay: ["rsa numbers nobody has solved here", "", "", ""], topic: 0, difficulty: 1 }] } as unknown as Parameters<typeof readSearch>[0];
+    const g = { topics: ["Crypto"], languages: [], steps: [{ hay: ["rsa numbers nobody has solved here", "", "", ""], topic: 0, difficulty: 1 }] } as unknown as Parameters<typeof readSearch>[0];
     const state = (q: string) => readSearch(g, q).state;
     assert.equal(state("RSA numbers nobody has solved here"), undefined);
     assert.equal(state("nobody has solved"), undefined);
     assert.equal(state("rsa solved"), "done");
     assert.equal(state("solved"), "done");
     assert.equal(state("rsa not solved"), "todo");
+});
+
+test("a language answers to its names, and a plain word is one only beside the word language", () => {
+    const g = { topics: ["Crypto"], languages: [["C", 9], ["Go", 9], ["Shell", 9], ["Objective-C", 9], ["C#", 9], ["F#", 1]], steps: [] } as unknown as Parameters<typeof readSearch>[0];
+    for (const [typed, names] of [["go", ["Go"]], ["golang", ["Go"]], [".NET", ["C#", "F#"]], ["dotnet", ["C#", "F#"]], ["f#", undefined], ["c", undefined], ["C language", ["C"]], ["language c", ["C"]], ["objective-c", ["Objective-C"]], ["shell", undefined], ["shell language", ["Shell"]], ["google", undefined], ["go crackme", undefined]] as const)
+        assert.deepEqual(readSearch(g, typed).language, names, typed);
 });
 
 test("a track by job counts its own part of the shared challenges, and one tick counts in all of them", () => {

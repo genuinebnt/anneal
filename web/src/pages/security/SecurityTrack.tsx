@@ -50,12 +50,16 @@ function Track({ m, g }: { m: Model; g: Group }) {
         <TrailContext value={{ to: `/security/tracks/${g.id}`, label: capital(g.name), within: g.kind === "track" ? " in this track" : " in this list", ids: all.map((s) => s.id) }}>
             <div className="hx-top">
                 <Back to="/security/tracks">All tracks</Back>
-                <h1 className="hx-h1 sm">{capital(g.name)}</h1>
-                <p className="hx-sub">{route?.summary ? <Rich html={route.summary} /> : g.summary}{common && <> <Txt>{common}</Txt></>}{folder && ` ${folder}`}{system && (system === "Any system" ? " They run on any system." : ` All of them: ${system}.`)}</p>
-                <div className="hx-way">
-                    <Progress m={m} steps={all} more={g.kind === "library" ? " entries solved" : " solved"} />
-                    {next && <PickStep s={next} why={done(m, all) ? "Carry on with" : "Start with"} />}
-                </div>
+                <header className="hx-lead">
+                    <div>
+                        <h1 className="hx-h1 sm">{capital(g.name)}</h1>
+                        <p className="hx-sub">{route?.summary ? <Rich html={route.summary} /> : g.summary}{common && <> <Txt>{common}</Txt></>}{folder && ` ${folder}`}{system && (system === "Any system" ? " They run on any system." : ` All of them: ${system}.`)}</p>
+                    </div>
+                    <div className="hx-way">
+                        <Progress m={m} steps={all} more={g.kind === "library" ? " entries solved" : " solved"} />
+                        {next && <PickStep s={next} why={done(m, all) ? "Carry on with" : "Start with"} />}
+                    </div>
+                </header>
                 {all.length > g.steps.length && <p className="hx-n2">{g.steps.length} belong to this track. The other {all.length - g.steps.length} are borrowed from the path and other tracks, and count in both places.</p>}
                 <NextContext value={next?.id}>{route ? <Stages m={m} id={g.id} stages={route.stages.map((s) => ({ ...s, steps: stepsOf(m, s.items), beside: s.links.length > 0 && <ul className="hx-read">{s.links.map(([label, url]) => <li key={url}><a className="hx-x" href={url} target="_blank" rel="noopener">{label}</a></li>)}</ul>, rows: s.items.map((item) => <Item key={item} m={m} item={item} />) }))} rest={rest} step={step} /> : <List m={m} parts={parts} common={common} bare={!!system} />}</NextContext>
             </div>

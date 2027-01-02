@@ -61,18 +61,22 @@ function One({ m, k }: { m: Model; k: Skill }) {
         <TrailContext value={{ to: `/security/skills/${k.id}${asked ? `?show=${asked}` : ""}`, label: k.name, within: " in this skill", ids: [...rows, ...(more ? again : [])].map((s) => s.id) }}>
             <div className="hx-top" style={tone(k.topic)}>
                 <p className="hx-bks"><Back to="/security/skills">All skills</Back><Back bare to="/security/skills" search={{ topic: k.topic }}>{m.topics[k.topic]}</Back></p>
-                <h1 className="hx-h1 sm">{k.name}</h1>
-                <p className="hx-sub">{list ? k.intro || "A collection: whole sites and contests, each in its own order." : <>Learn to {k.goal}. {k.intro}</>}</p>
-                <div className={next && "hx-way"}>
+                <header className="hx-lead">
                     <div>
-                        <div className="hx-skh">
-                            {musts.length > 0 && <div className="hx-mus" role="status"><Musts m={m} k={k} />{!learned && <span>{done(m, musts)} of {musts.length} must-learn{musts.length === 1 ? "" : "s"}</span>}</div>}
-                            <Progress m={m} steps={once} more=" solved" />
-                        </div>
-                        {first.length > 0 && <p className="hx-fst"><b>Learn first</b> <SkillLinks m={m} ids={first} /></p>}
+                        <h1 className="hx-h1 sm">{k.name}</h1>
+                        <p className="hx-sub">{list ? k.intro || "A collection: whole sites and contests, each in its own order." : <>Learn to {k.goal}. {k.intro}</>}</p>
                     </div>
-                    {next && <PickStep s={next} why={why} />}
-                </div>
+                    <div className={next && "hx-way"}>
+                        <div>
+                            <div className="hx-skh">
+                                {musts.length > 0 && <div className="hx-mus" role="status"><Musts m={m} k={k} />{!learned && <span>{done(m, musts)} of {musts.length} must-learn{musts.length === 1 ? "" : "s"}</span>}</div>}
+                                <Progress m={m} steps={once} more=" solved" />
+                            </div>
+                            {first.length > 0 && <p className="hx-fst"><b>Learn first</b> <SkillLinks m={m} ids={first} /></p>}
+                        </div>
+                        {next && <PickStep s={next} why={why} />}
+                    </div>
+                </header>
                 {(k.learn.length > 0 || (around && !narrow)) && (
                     <div className={around && !narrow ? "hx-two" : "hx-one"}>
                         {k.learn.length > 0 && (
