@@ -12,7 +12,7 @@ import { toast } from "./toasts";
 import { useDialog } from "./useDialog";
 import { plain } from "./InlineMd";
 import { useSecurity } from "../security/data";
-import { DIFFICULTY, byteOf, capital, count, done, find, home, listed, mastered, nextIn, nextOf, writeFilters, type Model, type Step } from "../security/model";
+import { DIFFICULTY, byteOf, capital, count, done, find, home, listed, mastered, nextIn, nextInRole, nextOf, writeFilters, type Model, type Step } from "../security/model";
 import { dropTrail } from "../security/trail";
 
 /** Something a result can do: the first runs on ↵, the second on ⌘↵, all of them from Tab. */
@@ -396,6 +396,10 @@ export function Palette({ onClose }: { onClose: () => void }) {
             const level = g.kind === "level";
             const go = close(() => void (level ? nav({ to: "/security/path", search: { level: g.number! } }) : nav({ to: "/security/tracks/$id", params: { id: g.id } })), `secg-${g.id}`);
             hits.push({ key: `secg-${g.id}`, label: level ? `Level ${g.number}: ${g.name}` : capital(g.name), kind: "Shelf", also: `${g.kind} ${g.kind === "contest" ? "ctf" : ""}`, glyph: level ? `L${g.number}` : "≡", color: "var(--lt)", sub: `security · ${g.kind} · ${done(security!, steps)} of ${steps.length} solved`, about: g.summary, rows: [...solvedRows(security!, steps, nextIn(security!, g))], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(level ? `/security/path?level=${g.number}` : `/security/tracks/${g.id}`, "_blank", "noopener") }] });
+        }
+        for (const r of security?.roles ?? []) {
+            const go = close(() => nav({ to: "/security/roles/$id", params: { id: r.id } }), `secr-${r.id}`);
+            hits.push({ key: `secr-${r.id}`, label: r.name, kind: "Shelf", also: "track", glyph: "≡", color: "var(--lt)", sub: `security · track · ${done(security!, r.core)} of ${r.core.length} solved`, about: r.goal, rows: [...solvedRows(security!, r.core, nextInRole(security!, r))], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/roles/${r.id}`, "_blank", "noopener") }] });
         }
         for (const k of security?.skills ?? []) {
             const go = close(() => nav({ to: "/security/skills/$id", params: { id: k.id } }), `seck-${k.id}`);

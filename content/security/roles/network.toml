@@ -1,0 +1,51 @@
+name = "Network pentester"
+goal = "Get a foothold on a host, raise your rights, and move through a Windows domain."
+fit = "For internal tests: Linux, Windows, Active Directory and the cloud."
+
+[[stages]]
+title = "1. Hosts and traffic"
+text = "The command line, a server you set up yourself, and its packets."
+main = ["tool-shell", "net-server", "net-read"]
+lighter = ["tool-script", "misc-osint"]
+lessons = ["linux-server", "packets", "protocols"]
+items = ["pc-linux-luminarium-17-modules-128-challenges", "nt-sad-command-line-murders", "xdownunderctf-2024-babys-first-forensics", "xcsaw-quals-2024-zipzipzip", "xla-ctf-2023-cats", "otw-levels-0-to-6", "xgoogle-ctf-2019-beginners-satellite", "pc-pwntools-tutorials-12-challenges", "otw-levels-7-to-12", "kr-fd-1", "pg-general-skills-easy-2019-to-2022", "pg-general-skills-easy-2023-and-later", "nt-linux-upskill", "n-wireshark", "fl-dnschess", "t-python", "nt-sad-saint-john", "xla-ctf-2023-ebe", "xsekaictf-2023-eval-me", "t-r2", "t-script", "xla-ctf-2026-cat-bomb", "otw-levels-13-to-17", "otw-levels-18-to-21", "pc-program-misuse-51-challenges", "nt-sad-saskatoon", "rmx-network-26-tasks", "adv-hackaday-ghidra", "otw-levels-27-to-33", "nt-nmap-first-scan", "ee-fabled-scorpion", "rz-sysadmin-linux-parts-1-to-8", "nt-sad-easy", "pc-intercepting-communication-29-challenges", "orce-idapython", "xdicectf-2025-dicecap"]
+extra = ["pc-linux-luminarium-17-modules-128-challenges", "xcsaw-quals-2024-zipzipzip", "pg-general-skills-easy-2019-to-2022", "fl-dnschess", "xla-ctf-2023-ebe", "xla-ctf-2026-cat-bomb", "rmx-network-26-tasks", "otw-levels-27-to-33", "rz-sysadmin-linux-parts-1-to-8", "orce-idapython", "xdicectf-2025-dicecap"]
+first = ["t-r2", "otw-levels-13-to-17", "otw-levels-18-to-21"]
+
+[[stages]]
+title = "2. The way in"
+text = "The web bugs that most often lead to a shell."
+lighter = ["web-base", "web-access", "web-sql", "web-path", "web-rce"]
+lessons = ["http", "server"]
+items = ["pc-talking-web-36-challenges", "xdownunderctf-2024-parrot-the-emu", "xla-ctf-2023-college-tour", "w-setup", "ps-access-control", "ps-path-traversal", "xgoogle-ctf-2017-mindreader", "ps-os-command-injection", "ps-file-upload", "xcsaw-quals-2023-philanthropy", "otw-natas-every-level", "xuiuctf-2022-frame", "w-server", "ps-sql-injection", "ps-server-side-template-injection", "xcsaw-quals-2023-cookie-injection", "xdownunderctf-2025-request-handling", "xutctf-2024-range", "xsekaictf-2023-frog-waf"]
+extra = ["xdownunderctf-2024-parrot-the-emu", "xla-ctf-2023-college-tour", "xcsaw-quals-2023-philanthropy", "otw-natas-every-level", "xuiuctf-2022-frame", "xcsaw-quals-2023-cookie-injection", "xdownunderctf-2025-request-handling", "xutctf-2024-range"]
+
+[[stages]]
+title = "3. Shells and rights"
+text = "Keep a shell, then climb from a user to root or SYSTEM."
+main = ["net-shell", "net-privesc", "net-privwin"]
+lighter = ["misc-jail"]
+lessons = ["shells", "shellcode", "linux-privesc", "windows-privesc"]
+items = ["px-first-reverse-shell", "rmx-app-script-28-tasks", "px-htb-starting-point", "xcsaw-quals-2024-diving-into-null", "px-thm-linux-privesc", "px-what-the-shell", "px-basic-pentesting", "px-web-shells", "px-thm-windows-privesc", "px-pwncollege-privesc", "px-thm-windows-arena", "xdicectf-2024-zshfuck", "px-linsecurity", "px-msfvenom-payloads", "px-potato-seimpersonate"]
+extra = ["xdicectf-2024-zshfuck"]
+
+[[stages]]
+title = "4. The domain and the cloud"
+text = "Active Directory, unknown services, and accounts that own too much."
+main = ["net-ad", "misc-cloud"]
+lighter = ["net-proto", "cr-classic", "cr-hash"]
+items = ["ch-xor", "xla-ctf-2025-bit-by-bit", "k-hash", "xla-ctf-2023-new-challenge", "xla-ctf-2025-broken-ships", "lo-protostar-net0", "adv-flaws-cloud", "k-start", "rmx-forensics-windows-domains", "rmx-network-windows-logins", "ad-goad-minilab", "xgoogle-ctf-2017-ascii-art", "xdownunderctf-2025-mary-had-a-little-lambda", "xla-ctf-2024-my-smart-git", "chk-collisions", "rmx-app-script-containers-and-apparmor", "rmx-forensics-images-and-packages", "xgoogle-ctf-2018-finals-distributed", "adv-big-iam-challenge", "nt-implement-dns", "shl-cloud", "rmx-realist-windows-networks", "ad-goad-light", "wsi-ch11", "wsi-ch14"]
+extra = ["k-start", "xla-ctf-2024-my-smart-git", "chk-collisions", "rmx-forensics-images-and-packages", "xgoogle-ctf-2018-finals-distributed", "adv-big-iam-challenge", "wsi-ch14"]
+
+[[stages]]
+title = "5. Whole machines"
+text = "Nobody tells you which bug it is: scan, get in, get to the top, write it up."
+items = ["rmx-machines-start-here", "rmx-machines-middle", "rmx-realist-machines-to-root"]
+
+[[stages]]
+title = "6. What the other side sees"
+text = "The same attacks from the logs, and one look at writing an exploit."
+lighter = ["for-log", "for-net", "asm-read", "pwn-stack"]
+lessons = ["log-forensics"]
+items = ["shl-brutus", "pfo-pcap-start", "pc-nibbling-on-numbers", "phx012", "cdl-hammered", "reb-code-patterns", "cdl-hacked", "cdl-packetmaze", "phx345", "hkr-logs26", "dfc-hadi-linux"]
+extra = ["shl-brutus", "reb-code-patterns", "cdl-packetmaze", "phx345", "hkr-logs26"]

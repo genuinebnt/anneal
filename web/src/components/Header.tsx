@@ -109,7 +109,7 @@ const TABS: Record<AreaId, Tab[]> = {
         { to: "/security" as Tab["to"], label: "Map", match: (p) => p === "/security" },
         { to: "/security/path" as Tab["to"], label: "Path", match: (p) => p.startsWith("/security/path") },
         { to: "/security/skills" as Tab["to"], label: "Skills", match: (p) => p.startsWith("/security/skills") },
-        { to: "/security/tracks" as Tab["to"], label: "Tracks", match: (p) => p.startsWith("/security/tracks") },
+        { to: "/security/tracks" as Tab["to"], label: "Tracks", match: (p) => p.startsWith("/security/tracks") || p.startsWith("/security/roles") },
         { to: "/security/challenges" as Tab["to"], label: "Challenges", match: (p) => p.startsWith("/security/challenges") || p.startsWith("/security/c/") },
         { to: "/security/lessons" as Tab["to"], label: "Lessons", match: (p) => p.startsWith("/security/lessons") },
     ],

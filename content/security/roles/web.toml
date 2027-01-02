@@ -1,0 +1,50 @@
+name = "Web pentester"
+goal = "Test a web application end to end and prove what each bug is worth."
+fit = "For bug bounties and application tests. Almost all web, with a little shell work at the end."
+
+[[stages]]
+title = "1. How sites work"
+text = "Requests, cookies and a proxy, plus the encodings you will see everywhere."
+main = ["web-base"]
+lighter = ["tool-shell", "tool-script", "net-read", "cr-classic"]
+lessons = ["http"]
+items = ["pc-talking-web-36-challenges", "otw-levels-0-to-6", "pc-pwntools-tutorials-12-challenges", "xdownunderctf-2024-babys-first-forensics", "ch-xor", "xla-ctf-2023-college-tour", "xla-ctf-2025-lucky-flag", "otw-levels-7-to-12", "w-setup", "ps-information-disclosure", "xdownunderctf-2025-mini-me", "t-python", "n-wireshark", "k-start", "htb-web-first-steps", "w-recon", "otw-natas-every-level", "xb01lers-ctf-2025-trouble-at-the-spa", "w-server"]
+extra = ["xla-ctf-2025-lucky-flag", "otw-levels-7-to-12", "ps-information-disclosure", "t-python", "n-wireshark", "k-start", "htb-web-first-steps", "xb01lers-ctf-2025-trouble-at-the-spa"]
+first = ["w-recon"]
+
+[[stages]]
+title = "2. The bugs you will report most"
+text = "Access control, injection, file paths and scripts in the page."
+main = ["web-access", "web-sql", "web-path", "web-xss"]
+lessons = ["server", "client"]
+items = ["xgoogle-ctf-2023-under-construction", "ps-cross-site-scripting-apprentice", "ps-path-traversal", "ps-access-control", "xcsaw-quals-2023-c2", "w-client", "xcsaw-quals-2023-philanthropy", "xgoogle-ctf-2017-mindreader", "xla-ctf-2025-purell", "xla-ctf-2023-uuid-hell", "ps-file-upload", "xgoogle-ctf-2020-pasteurize", "htb-secure-coding", "xuiuctf-2022-frame", "hkr-first-levels", "xdownunderctf-2025-philtered", "xdownunderctf-2024-zoo-feedback-form", "ps-sql-injection", "xla-ctf-2024-la-housing-portal", "xdicectf-2021-missing-flavortext", "xcsaw-quals-2023-cookie-injection", "xdef-con-quals-2023-rawwater", "ps-cross-site-scripting-practitioner", "xdef-con-quals-2025-petshop-gate", "xuiuctf-2025-ruler-of-the-universe", "ps-authentication", "pg-databases", "xla-ctf-2025-mavs-fan", "xla-ctf-2024-new-housing-portal", "ps-graphql", "xb01lers-ctf-2025-defense-in-depth", "xutctf-2024-range", "lo-google-ctf-2020-tech-support", "rmx-web-server-apis-and-graphql", "xla-ctf-2026-blogler", "rmx-web-client-cross-site-scripting", "xgoogle-ctf-2019-glotto", "xb01lers-ctf-2025-njaas", "rz-sql-injection-5-points-and-up", "xsekaictf-2024-funny-lfr", "xuiuctf-2023-adminplz"]
+extra = ["xcsaw-quals-2023-c2", "xla-ctf-2023-uuid-hell", "xgoogle-ctf-2020-pasteurize", "htb-secure-coding", "xdownunderctf-2024-zoo-feedback-form", "xdicectf-2021-missing-flavortext", "xdef-con-quals-2025-petshop-gate", "xuiuctf-2025-ruler-of-the-universe", "pg-databases", "ps-graphql", "lo-google-ctf-2020-tech-support", "rmx-web-server-apis-and-graphql", "xla-ctf-2026-blogler", "rmx-web-client-cross-site-scripting", "rz-sql-injection-5-points-and-up", "xsekaictf-2024-funny-lfr"]
+first = ["xla-ctf-2025-mavs-fan"]
+
+[[stages]]
+title = "3. Server side"
+text = "Tokens, races, requests the server makes for you, and code it runs for you."
+main = ["web-token", "web-logic", "web-ssrf", "web-rce"]
+lighter = ["cr-hash"]
+lessons = ["tokens"]
+items = ["xdownunderctf-2024-parrot-the-emu", "k-hash", "xcsaw-quals-2024-logmein1", "ps-business-logic", "xla-ctf-2026-lactf-invoice-generator", "xdicectf-2022-knock-knock", "xla-ctf-2024-flaglang", "xdownunderctf-2024-hah-got-em", "ps-os-command-injection", "xdownunderctf-2025-stonks", "lo-internetwache-ctf-2016-web50-web60-web80", "w-auth", "ps-server-side-request-forgery", "ps-jwt", "xla-ctf-2023-queue-up", "xuiuctf-2024-log-action", "xla-ctf-2026-glotq", "xdownunderctf-2025-gomail", "xuiuctf-2025-shipping-bay", "xdicectf-2021-watermark-as-a-service", "xsekaictf-2024-intruder", "chk-collisions", "xdownunderctf-2024-i-am-confusion", "xla-ctf-2026-narnes-and-bobles", "xhitcon-ctf-2025-no-man-s-echo", "ps-server-side-template-injection", "xla-ctf-2024-jason-web-token", "ps-race-conditions", "htb-files-xml-and-server-side-requests", "xdownunderctf-2025-request-handling", "k-modes", "xla-ctf-2023-zero-trust", "xla-ctf-2026-single-trust", "t-r2", "t-script", "xcsaw-quals-2023-tradinggame", "hkr-middle-levels", "xdicectf-2025-pyramid", "rz-web-3-to-5-points", "xdicectf-2023-geminiblog", "ps-oauth", "xdicectf-2023-unfinished", "xb01lers-ctf-2025-link-shortener", "xgoogle-ctf-2018-bookshelf", "lo-cscg-2021-screenshotter", "xsekaictf-2023-frog-waf"]
+extra = ["xdicectf-2022-knock-knock", "xdownunderctf-2025-stonks", "lo-internetwache-ctf-2016-web50-web60-web80", "xla-ctf-2023-queue-up", "xdicectf-2021-watermark-as-a-service", "xsekaictf-2024-intruder", "chk-collisions", "xdownunderctf-2024-i-am-confusion", "xla-ctf-2026-narnes-and-bobles", "xla-ctf-2024-jason-web-token", "htb-files-xml-and-server-side-requests", "xdownunderctf-2025-request-handling", "hkr-middle-levels", "rz-web-3-to-5-points", "xdicectf-2023-geminiblog", "xgoogle-ctf-2018-bookshelf", "lo-cscg-2021-screenshotter"]
+first = ["k-modes", "xla-ctf-2023-zero-trust", "t-r2", "t-script"]
+
+[[stages]]
+title = "4. Browsers and libraries"
+text = "Content policies, origins, deserialisation and prototype pollution."
+main = ["web-csp", "web-deser", "web-proto"]
+lighter = ["web-browser"]
+items = ["xdicectf-2023-recursive-csp", "gf-php-insecure-deserialization", "fl-credchecker", "w-js", "xutctf-2024-mergers", "gf-picoctf-super-serial", "xdownunderctf-2024-co2", "ps-csrf", "xsekaictf-2024-tagless", "htb-objects-and-prototypes", "xdownunderctf-2024-co2v2", "xla-ctf-2024-ctf-wiki", "xdicectf-2021-babier-csp", "xb01lers-ctf-2025-no-code", "ee-selfish-dragonfly-and-wild-jellyfish", "xla-ctf-2023-california-state-police", "xdownunderctf-2025-mutant", "w-server2", "ps-insecure-deserialization", "xgoogle-ctf-2025-inspector-gadget", "xuiuctf-2022-modernism", "xgoogle-ctf-2022-log4j", "xsekaictf-2024-lookup", "ps-prototype-pollution", "xdef-con-quals-2023-brinebid", "xdicectf-2022-vm-calc", "rmx-web-server-deserialisation", "xsekaictf-2025-vite", "xsekaictf-2024-htmlsandbox", "ps-dom-based-flaws", "xgoogle-ctf-2019-pastetastic", "rmx-web-server-node-js", "rmx-web-client-content-security-policies", "xhitcon-ctf-2023-amf", "xgoogle-ctf-2022-horkos", "xdicectf-2023-jwtjail"]
+extra = ["gf-picoctf-super-serial", "htb-objects-and-prototypes", "xdownunderctf-2024-co2v2", "xla-ctf-2024-ctf-wiki", "ee-selfish-dragonfly-and-wild-jellyfish", "xuiuctf-2022-modernism", "rmx-web-server-deserialisation", "rmx-web-server-node-js", "rmx-web-client-content-security-policies", "xgoogle-ctf-2022-horkos"]
+first = ["fl-credchecker", "w-js", "w-server2", "xgoogle-ctf-2022-log4j", "xdicectf-2022-vm-calc", "ps-dom-based-flaws"]
+
+[[stages]]
+title = "5. Chains"
+text = "Caches and smuggling, side channels, and several small bugs joined into one large one."
+main = ["web-http", "web-chain"]
+lighter = ["web-leak", "web-ext", "misc-cloud", "net-shell", "net-privesc"]
+items = ["px-first-reverse-shell", "xgoogle-ctf-2021-filestore", "xla-ctf-2025-broken-ships", "rmx-app-script-28-tasks", "adv-flaws-cloud", "px-what-the-shell", "px-thm-linux-privesc", "ps-http-host-header", "xb01lers-ctf-2024-ghost-note", "ps-essential-skills", "ee-touchy-owl", "ps-web-cache-deception", "xdicectf-2022-carrot", "xdicectf-2025-old-site-b-side", "xuiuctf-2025-supermassive-black-hole", "xdicectf-2021-build-a-panel", "xuiuctf-2024-pwnypass", "xdicectf-2024-another-csp", "ps-request-smuggling-basics", "rmx-realist-mixed-targets", "xcsaw-quals-2023-smug-dino", "ps-web-cache-poisoning", "xsekaictf-2023-chunky", "xgoogle-ctf-2020-littlethings", "rz-web-6-points-and-up", "xuiuctf-2024-pwnypass-2", "rmx-realist-bigger-applications", "xla-ctf-2024-quickstyle", "hkr-the-levels-not-named-here", "xdownunderctf-2025-sodium", "xdicectf-2025-dicepass", "xsekaictf-2023-leakless-note", "xgoogle-ctf-2023-vegsoda", "xsekaictf-2024-ndwpp"]
+extra = ["xgoogle-ctf-2021-filestore", "rmx-app-script-28-tasks", "adv-flaws-cloud", "px-what-the-shell", "xb01lers-ctf-2024-ghost-note", "ee-touchy-owl", "xcsaw-quals-2023-smug-dino", "rz-web-6-points-and-up", "xla-ctf-2024-quickstyle", "hkr-the-levels-not-named-here", "xdicectf-2025-dicepass", "xgoogle-ctf-2023-vegsoda"]
+first = ["ps-web-cache-deception"]

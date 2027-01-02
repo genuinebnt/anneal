@@ -1,0 +1,64 @@
+name = "Game hacker"
+goal = "Change a game from outside and inside, then learn how anti-cheats watch for it."
+fit = "Everything runs offline or on your own server. It starts with the game hacking track, in that track's own order."
+
+[[stages]]
+title = "1. Find a value and the structure around it"
+text = "Book 1, lessons 1 to 8: Cheat Engine, pointers, pointer scans, ReClass."
+lessons = ["memory"]
+items = ["g-ce", "t-hex", "g-assault", "roster", "zoo", "g-mono"]
+
+[[stages]]
+title = "2. Windows programs and the calls they make"
+text = "Book 1, lessons 9 to 20: C++, strings, module bases, multi-level pointers, external and internal programs."
+lessons = ["formats", "apis"]
+items = ["t-pe", "g-apis", "g-viewer", "calling", "g-guest"]
+
+[[stages]]
+title = "3. Reverse the game itself"
+text = "Book 2: registers, the stack, calling conventions, IDA, C++ classes and RTTI."
+lessons = ["classes"]
+items = ["t-x64dbg", "t-ida", "t-ghidra", "rm-cpp", "serial7", "vault", "il2cpp", "rm-godot1"]
+
+[[stages]]
+title = "4. Crypto and network traffic"
+text = "Games protect saves, strings, assets and packets with ciphers, and often get them wrong."
+lessons = ["ciphers"]
+items = ["ch-xor", "g-ptr", "constants", "unitysave", "k-stream", "k-rsa", "n-wireshark", "n-proto", "g-packet", "g-pwn3", "lo-pwn-adventure-3-pirate-s-treasure-keygen-series", "xsekaictf-2025-sekaibank-signature"]
+
+[[stages]]
+title = "5. Protections"
+text = "The anti-debug half of book 4. The same tricks appear in crackmes, malware and anti-cheats."
+lessons = ["protections", "machines"]
+items = ["rm-ptrace", "onion", "mbcrackme1", "threeboxes", "tinycpu", "binaryshield", "m-anti", "g-aimbot"]
+
+[[stages]]
+title = "6. The kernel"
+text = "The kernel half of book 4. Everything here runs in a virtual machine."
+lessons = ["kernel"]
+items = ["t-windbg", "ring0", "rkbook", "hideseek", "g-obcb", "m-kernel"]
+
+[[stages]]
+title = "7. Anti-cheat research"
+text = "You change sides: what can a watcher see, what does it miss, and what does it cost players?"
+lessons = ["anticheat"]
+items = ["gm-sc-kernel", "g-referee", "g-uac", "g-howkernel", "g-acsource", "g-club", "gm-runescape", "g-bots", "gm-bedaisy", "g-watch", "g-compare", "g-note"]
+
+[[stages]]
+title = "More practice: memory and engines"
+text = "The same work on more games, once the track&#x27;s own stages are done."
+main = ["game-memory", "game-code", "game-engine"]
+lighter = ["structs"]
+lessons = ["languages"]
+items = ["ll-thm-thegame", "xdicectf-2024-dicedicegoose", "godot0", "fl-wednesday", "xcsaw-quals-2023-impossibrawler", "cano-ch1", "reb-reverse-engineering-2001-and-later", "rkr-direct3d-fps-140", "lo-pwn-adventure-3-until-the-cows-come-home-cow-king", "xdownunderctf-2025-godot", "lo-pwn-adventure-3-egg-hunter", "pma-20-c-analysis", "xdicectf-2024-dicequest", "cano-ch6", "xla-ctf-2024-flag-finder", "ll-htb-gamepwn", "htb-gamepwn", "cano-ch5", "ll-godot", "xgoogle-ctf-2024-h8-teaser", "fl-aardvark", "cano-ch7"]
+extra = ["pma-20-c-analysis", "cano-ch6", "xla-ctf-2024-flag-finder", "ll-htb-gamepwn", "cano-ch7"]
+first = ["lo-pwn-adventure-3-until-the-cows-come-home-cow-king"]
+
+[[stages]]
+title = "More practice: protocols, consoles and anti-cheat"
+text = "Packets, old machines, and the watcher&#x27;s side."
+main = ["game-net", "ac-think", "anticheat"]
+lighter = ["net-read", "odd-arch", "game-retro", "kern-base"]
+lessons = ["protocols"]
+items = ["xdownunderctf-2024-babys-first-forensics", "newor", "xuiuctf-2023-corny-kernel", "xsekaictf-2023-azusawas-gacha-world", "fl-snake", "xgoogle-ctf-2017-johnny-boy", "nt-nmap-first-scan", "adv-lkt-kernel-modules", "gameboy", "pico-riscy", "xgoogle-ctf-2019-finals-sc", "lo-pwn-adventure-3-fire-and-ice", "xgoogle-ctf-2024-arcade", "lo-pwn-adventure-3-overachiever", "xgoogle-ctf-2025-cgb"]
+extra = ["xgoogle-ctf-2017-johnny-boy", "nt-nmap-first-scan", "adv-lkt-kernel-modules", "pico-riscy", "lo-pwn-adventure-3-overachiever", "xgoogle-ctf-2025-cgb"]

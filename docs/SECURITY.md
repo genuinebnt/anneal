@@ -14,7 +14,8 @@ Design: [the approved mockup](https://claude.ai/artifact/Q2aQB2vgjUVaRLiJPUHqrQ)
 | `/security` | The map: a hex dump where each byte is a challenge. First digit topic, second digit difficulty. Solved bytes light up |
 | `/security/path` | The eight levels, each a walk with the topics taking turns and then what else belongs to the level; the readiness checks between them, what to skip if you already know it |
 | `/security/skills`, `/skills/:id` | Every challenge by what it trains: topic, skill, exercises from the easiest up, with what to read and learn first |
-| `/security/tracks`, `/tracks/:id` | Tracks (with stages from `routes/`), libraries, contests |
+| `/security/tracks`, `/tracks/:id` | The tracks by job, then the tracks by subject (with stages from `routes/`), libraries, contests |
+| `/security/roles/:id` | One track by job: what it is made of, its stages, each challenge as core, extra or needed first. `?show=core` leaves the extras out |
 | `/security/challenges` | Search and filters. All of it lives in the address |
 | `/security/c/:id` | One challenge: tasks, links, hint, papers, write-ups (shut until asked for or solved), its skill, related challenges, notes, next and previous along the list you came from |
 | `/security/lessons`, `/lessons/:id` | The lessons |
@@ -28,7 +29,7 @@ Loaded and checked by `crates/content/src/security.rs`; `anneal validate` report
 
 | File | Written by |
 | --- | --- |
-| `index.toml` (topics, order of groups and skills), `groups/`, `skills/`, `lessons/`, `routes/`, `snippets/` | `tools/security/import.py` from the guide's `site_data.json`. Don't edit by hand, the next import writes over it |
+| `index.toml` (topics, order of groups, skills and roles), `groups/`, `skills/`, `lessons/`, `routes/`, `roles/`, `snippets/` | `tools/security/import.py` from the guide's `site_data.json`. Don't edit by hand, the next import writes over it |
 | `path.toml` | By hand: readiness checks, what to skip, which tracks open |
 | `bench/compiled.json`, `bench/compilers.toml` | Recorded GCC, Clang and decompiler output; the compilers that can run live |
 | `challenges/<step id>/`, `files/<step id>/` | Our own challenges, built in `security-challenges/`. Not loaded yet |
@@ -53,6 +54,10 @@ How a challenge is placed:
   the level's walk, which borrows steps from any group; the level's own steps follow it. On the map a borrowed step stands on the path,
   and is left out of its track's or library's row.
 - Skills may be renamed, split or moved by the guide, so nothing is ever saved against a skill id.
+- A track by job (`roles/`, "Malware analyst") holds step ids only, in stages. The same step can count in one, be an `extra` in another and
+  be missing from a third; progress is saved by step, so solving it ticks it in all of them. It names the original, never a repeat.
+  What a track counts (its bar, its mix by topic, "Next") leaves the extras out. The guide builds them from `src/roles.txt`, a list of
+  stages with skills and weights; nothing is saved against a role's id.
 - `tags` and `writeups` give the answer away: the app shows them only when asked or once the step is solved.
 - What the guide hides (surveys, files of other tasks, plain articles) is left out. It may come back later under its old id.
   A group that holds nothing else is left out too, and a text that points at a hidden article links straight to the article.
@@ -147,7 +152,7 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 
 - `crates/api/tests/security.rs` (progress, backup, compile), `crates/content` (content rules), `web/src/security.test.ts` (search, model).
 - `web/e2e/security.spec.ts`: every page, the benches, failed loads.
-- `web/e2e/security-shots.spec.ts`: screenshots of fourteen views, dark and light on a desktop and dark on a phone. The guide, clock
+- `web/e2e/security-shots.spec.ts`: screenshots of fifteen views, dark and light on a desktop and dark on a phone. The guide, clock
   and fonts are fixed (`e2e/fixtures/security.json`, `e2e/fixtures/fonts`), so new challenges don't change them. After a wanted design
   change, update them and look at each one before you commit:
 

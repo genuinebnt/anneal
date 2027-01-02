@@ -121,7 +121,7 @@ export const MapName = () => (
 const ABOUT = {
     "The path": "Eight levels drawn the way a disassembler draws a program. Most hard jumps have a check before them: pass it and go on, or go back to the steps to redo.",
     Skills: "Every challenge again, sorted by what it trains. Each skill starts easy, climbs, and says what to learn before it.",
-    Tracks: "One subject at a time, beside the path. Dip in when you want a change, or follow one to the end.",
+    Tracks: "Pick the job you want to be good at. All tracks share the same challenges, each with its own mix, and one you solve is ticked in every track that holds it.",
     Lessons: "The ideas behind the challenges, explained here. Lectures and books are extra depth, and you never need them to go on.",
 };
 export const Intro = ({ title }: { title: keyof typeof ABOUT }) => (
@@ -141,7 +141,7 @@ const stages = (n: number) => some(2, () => <div className="hx-stage"><div><Sk h
 const GHOSTS = {
     path: <div className="hx-two"><div className="hx-flow">{some(6, () => <div className="hx-pn hx-gc"><Sk h={34} w="28px" /><div><Sk h={18} w="34%" /><Sk h={13} w="86%" top={14} /><Sk h={13} w="52%" top={8} /></div></div>)}</div><div className="hx-rail"><div>{some(7, () => <Sk h={14} top={16} />)}</div></div></div>,
     skills: <>{chips}<div style={{ marginTop: 112 }}>{stages(6)}</div></>,
-    tracks: <div className="hx-trk">{some(6, () => <div className="hx-pn hx-gt"><Sk h={20} w="36%" /><Sk h={13} w="88%" top={16} /><Sk h={13} w="64%" top={8} /><Sk h={54} top={20} /><Sk h={8} top={24} /></div>)}</div>,
+    tracks: <div className="hx-trk hx-rt-grid">{some(6, () => <div className="hx-pn hx-gt"><Sk h={20} w="36%" /><Sk h={13} w="88%" top={16} /><Sk h={13} w="64%" top={8} /><Sk h={54} top={20} /><Sk h={8} top={24} /></div>)}</div>,
     list: <><div className="hx-find"><div className="hx-sk" style={{ flex: 1, height: 46 }} /></div><div className="hx-fp">{some(5, () => <Sk h={46} w="150px" top={22} />)}</div>{chips}<div style={{ marginTop: 40 }}>{some(9, row)}</div></>,
     lessons: <div style={{ marginTop: 110 }}>{stages(5)}</div>,
 };
@@ -185,8 +185,9 @@ export const PriorityTag = ({ p }: { p: SecPriority }) => <span className={`hx-p
 /** A challenge in a list. `where` also says what it belongs to; `text` replaces the sentence under the title, and an empty one drops it.
  *  `marks`: the words of a search, which are marked, and when the row does not show one, what has it is said.
  *  `note`: your own note is shown although nothing in it was searched for.
+ *  `tag` stands instead of its priority, `place` instead of what it belongs to.
  *  `hit`: a jump landed here, so it stands out for a moment. `bare`: every row here runs on the same system, which is said once above. */
-export function StepRow({ m, s, where, text, marks, hit, bare = false, note = false, onTick }: { m: Model; s: Step; where?: boolean; text?: string; marks?: readonly RegExp[]; hit?: boolean; bare?: boolean; note?: boolean; onTick?: () => void }) {
+export function StepRow({ m, s, where, text, marks, hit, bare = false, note = false, tag, place, onTick }: { m: Model; s: Step; where?: boolean; text?: string; marks?: readonly RegExp[]; hit?: boolean; bare?: boolean; note?: boolean; tag?: { cls: string; text: string }; place?: string; onTick?: () => void }) {
     const solved = m.solved.has(s.id);
     const notes = [...(s.own ? [solved ? "Stand-in done" : "Stand-in for now"] : []), ...notesOf(m, s)];
     // a rough step only says its skill, unless the search was answered by its own sentence
@@ -208,9 +209,9 @@ export function StepRow({ m, s, where, text, marks, hit, bare = false, note = fa
                 {line && <span className="hx-nl"><b>Your note:</b> <Marked text={line} by={marks} /></span>}
             </StepLink>
             <div className="hx-tags">
-                {where && <span className="tw">{home(s)}</span>}
+                {(where || place !== undefined) && <span className="tw">{place ?? home(s)}</span>}
                 {!bare && <span className="tp">{platformOf(s)}</span>}
-                <PriorityTag p={s.priority} />
+                {tag ? <span className={`hx-pr ${tag.cls}`}>{tag.text}</span> : <PriorityTag p={s.priority} />}
             </div>
         </li>
     );

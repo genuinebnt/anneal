@@ -1,0 +1,46 @@
+name = "CTF all-rounder"
+goal = "Be useful on any board: a little of everything, and the odd categories nobody else takes."
+fit = "The best track when you want variety. Each subject stays short."
+
+[[stages]]
+title = "1. Warm-ups in every category"
+text = "One easy win of each kind."
+main = ["misc-start"]
+lighter = ["cr-classic", "misc-stego", "misc-osint", "misc-forensics", "web-base", "tool-shell", "tool-script", "asm-read", "formats", "cm-compare"]
+lessons = ["method", "ciphers", "hidden-data", "investigation", "carving"]
+items = ["xcsaw-quals-2023-r-u-alive", "ch-xor", "xgoogle-ctf-2018-beginners-floppy", "xla-ctf-2023-cats", "xutctf-2024-wizardry", "pc-talking-web-36-challenges", "otw-levels-0-to-6", "xcsaw-quals-2024-zipzipzip", "pc-nibbling-on-numbers", "t-hex", "rm-elf0", "xcsaw-quals-2023-my-first-pwnie", "pc-pwntools-tutorials-12-challenges", "pfo-look", "xcsaw-quals-2023-1black0white", "xdownunderctf-2024-sounds-nice", "xdicectf-2025-bcu-binding", "xgoogle-ctf-2018-beginners-security-by-obscurity", "otw-levels-7-to-12", "t-pe", "rm-pe0", "xdownunderctf-2024-intercepted-transmissions", "xdownunderctf-2025-dtmf", "k-start", "xb01lers-ctf-2024-basketball-scholar", "t-python", "xla-ctf-2026-endians", "pc-intro-to-forensics-17-challenges", "xla-ctf-2026-cat-bomb", "w-setup", "t-r2", "t-script", "reb-code-patterns", "pals-set-1-basics", "for-bulk", "adv-hackaday-ghidra", "xla-ctf-2024-closed", "xdownunderctf-2025-hungry-hungry-caterpillar", "flare1", "xsekaictf-2023-qr-god", "xgoogle-ctf-2023-papapapa", "pfo-repair", "orce-idapython", "xla-ctf-2025-mikumikubeam"]
+extra = ["xgoogle-ctf-2018-beginners-floppy", "xutctf-2024-wizardry", "xcsaw-quals-2024-zipzipzip", "xcsaw-quals-2023-1black0white", "xdownunderctf-2024-sounds-nice", "otw-levels-7-to-12", "t-pe", "rm-pe0", "xdownunderctf-2025-dtmf", "xla-ctf-2026-endians", "reb-code-patterns", "for-bulk", "xla-ctf-2024-closed", "xdownunderctf-2025-hungry-hungry-caterpillar", "xsekaictf-2023-qr-god", "orce-idapython"]
+first = ["w-setup", "t-r2"]
+
+[[stages]]
+title = "2. The five main categories"
+text = "Web, crypto, pwn, reversing and forensics, one step further."
+lighter = ["web-sql", "web-xss", "cr-rsa", "cr-random", "pwn-stack", "cm-transform", "lang-python", "net-read", "misc-program"]
+lessons = ["bugs", "defences"]
+items = ["ps-cross-site-scripting-apprentice", "xla-ctf-2026-smol-cat", "xcsaw-quals-2023-puffin", "xcsaw-quals-2023-whataxor", "xdownunderctf-2024-babys-first-forensics", "k-stream", "fl-project-chimera", "xsekaictf-2025-i-dream-of-genni", "xgoogle-ctf-2023-symatrix", "xla-ctf-2026-grammar", "phx012", "w-client", "xutctf-2024-pes128", "n-wireshark", "ps-sql-injection", "chk-modular-arithmetic", "k-rsa", "chk-weak-primes-part-1", "rmx-pyc-bytecode", "xgoogle-ctf-2022-mixed", "xcsaw-quals-2023-lottery", "xcsaw-quals-2023-cookie-injection", "xdicectf-2024-rps-casino", "phx345", "chk-bad-public-exponents", "fl-the-eleventh-task", "xgoogle-ctf-2023-npc", "xgoogle-ctf-2018-perfect-secrecy", "xsekaictf-2025-discrepancy", "xdicectf-2025-r2uwu2s-resort", "xdef-con-quals-2024-hikarrro"]
+extra = ["xla-ctf-2026-smol-cat", "xcsaw-quals-2023-puffin", "xsekaictf-2025-i-dream-of-genni", "xgoogle-ctf-2023-symatrix", "w-client", "xutctf-2024-pes128", "n-wireshark", "xcsaw-quals-2023-lottery", "xcsaw-quals-2023-cookie-injection", "xdicectf-2024-rps-casino", "xgoogle-ctf-2018-perfect-secrecy", "xsekaictf-2025-discrepancy", "xdicectf-2025-r2uwu2s-resort"]
+first = ["chk-modular-arithmetic", "rmx-pyc-bytecode"]
+
+[[stages]]
+title = "3. The odd categories"
+text = "Jails, strange languages, blockchains, AI, hardware and games."
+lighter = ["misc-pyjail", "misc-jail", "lang-weird", "lang-js", "misc-ai", "misc-odd", "hardware", "cm-puzzle", "structs", "game-memory", "game-engine", "lang-gpu"]
+lessons = ["client"]
+items = ["xuiuctf-2022-safepy", "fl-credchecker", "fl-frog", "rm-cpp", "xla-ctf-2023-caterpillar", "xcsaw-quals-2024-diving-into-null", "xla-ctf-2026-the-fish", "xcsaw-quals-2023-linear-aggressor", "xb01lers-ctf-2024-texnically", "xla-ctf-2024-mixed-signals", "g-ce", "g-mono", "xla-ctf-2025-farquaad", "xuiuctf-2023-vimjail1-5", "xgoogle-ctf-2019-beginners-emoji", "xdownunderctf-2024-jmp-flag", "xdownunderctf-2025-vimfu", "g-assault", "xcsaw-quals-2023-impossibrawler", "xgoogle-ctf-2017-moon", "ps-web-llm-attacks", "xgoogle-ctf-2022-rewinden", "xgoogle-ctf-2022-treebox", "xb01lers-ctf-2024-wabash", "xdicectf-2024-zshfuck", "xgoogle-ctf-2021-cpp", "w-js", "xuiuctf-2025-ai-clippy", "xcrackmes-one-ctf-2026-wallpaper", "xgoogle-ctf-2018-feel-it", "reb-reverse-engineering-2001-and-later", "xgoogle-ctf-2024-onlyecho", "xdicectf-2022-flagle", "xdicectf-2024-what-a-jpeg-is", "xb01lers-ctf-2025-pipe-dream", "xgoogle-ctf-2017-finals-corewars", "xutctf-2024-accelerated-hell", "xdicectf-2023-prison-reform", "xb01lers-ctf-2025-runes", "xdicectf-2026-interpreter-required", "xgoogle-ctf-2019-finals-stuffed-finals", "xla-ctf-2023-pycjail", "xb01lers-ctf-2025-emacs-jail", "xuiuctf-2025-emacsjail", "xgoogle-ctf-2018-beginners-js-safe-1", "xgoogle-ctf-2018-js-safe-2", "xgoogle-ctf-2022-ml-steal", "xdownunderctf-2024-dungeon", "xla-ctf-2023-pbr", "t-solve", "xgoogle-ctf-2022-eldar"]
+extra = ["fl-frog", "xla-ctf-2023-caterpillar", "xuiuctf-2023-vimjail1-5", "xgoogle-ctf-2019-beginners-emoji", "xdownunderctf-2025-vimfu", "g-assault", "xcsaw-quals-2023-impossibrawler", "xgoogle-ctf-2022-rewinden", "xgoogle-ctf-2021-cpp", "xuiuctf-2025-ai-clippy", "xgoogle-ctf-2018-feel-it", "reb-reverse-engineering-2001-and-later", "xgoogle-ctf-2024-onlyecho", "xdicectf-2022-flagle", "xdicectf-2024-what-a-jpeg-is", "xb01lers-ctf-2025-pipe-dream", "xgoogle-ctf-2017-finals-corewars", "xdicectf-2023-prison-reform", "xla-ctf-2023-pbr"]
+first = ["xuiuctf-2022-safepy", "xb01lers-ctf-2024-wabash", "xb01lers-ctf-2025-runes", "xb01lers-ctf-2025-emacs-jail", "xgoogle-ctf-2018-beginners-js-safe-1", "t-solve"]
+
+[[stages]]
+title = "4. Points that count"
+text = "Harder tasks in every main category."
+lighter = ["web-access", "web-rce", "cr-hash", "web-token", "cr-block", "cr-maths", "cr-dlog", "cr-sign", "pwn-index", "pwn-rop", "pwn-fmt", "tool-solve", "cm-equations", "vm-simple"]
+items = ["ps-access-control", "ps-os-command-injection", "k-hash", "xla-ctf-2023-chinese-lazy-theorem-2", "k-sign", "xla-ctf-2026-tic-tac-no", "lo-def-con-ctf-qualifier-dc27-speedrun-001", "phxfmt", "xla-ctf-2023-universal", "xdicectf-2021-babymix", "xuiuctf-2023-vmwhere1", "fl-aray", "xgoogle-ctf-2020-beginner", "xcsaw-quals-2023-philanthropy", "w-auth", "k-aes", "k-dh", "ps-server-side-template-injection", "chk-collisions", "ps-jwt", "k-modes", "chk-modular-maths", "chk-man-in-the-middle", "xuiuctf-2024-snore-signatures", "xcsaw-quals-2023-double-zer0-dilemma", "ropemp", "lo-protostar-format2", "adv-angr-ctf", "pc-reverse-engineering-36-challenges", "xuiuctf-2024-summarize", "xdicectf-2022-taxes"]
+extra = ["lo-def-con-ctf-qualifier-dc27-speedrun-001", "fl-aray", "xcsaw-quals-2023-philanthropy", "k-aes", "ps-server-side-template-injection", "chk-collisions", "ps-jwt", "chk-modular-maths", "chk-man-in-the-middle", "xuiuctf-2024-snore-signatures", "xcsaw-quals-2023-double-zer0-dilemma", "lo-protostar-format2", "adv-angr-ctf", "pc-reverse-engineering-36-challenges", "xdicectf-2022-taxes"]
+
+[[stages]]
+title = "5. Finals"
+text = "Long tasks that mix categories."
+lighter = ["misc-quantum", "misc-chain", "web-chain", "cr-lattice", "pwn-heap", "cm-crypto", "cm-staged", "cm-boss", "pwn-boss"]
+items = ["xla-ctf-2024-remis-world", "lo-protostar-heap0", "xb01lers-ctf-2024-burgercoin", "pg-heap-first-steps", "xdicectf-2023-quantum-super-qomputer", "ps-cross-site-scripting-practitioner", "ps-essential-skills", "chk-lattice-starter", "xcrackmes-one-ctf-2026-cryptpad", "xdicectf-2025-ono", "pc-integrated-security-13-challenges", "htb-quantum", "xsekaictf-2025-sekai-meme-launcher", "xuiuctf-2023-crack-the-safe", "xla-ctf-2026-the-clock", "xuiuctf-2024-naptime", "xsekaictf-2024-x64-extension", "fl-mypassion", "fl-2016-challenges-1-to-5", "fl-2016-challenges-6-to-10", "xutctf-2024-mergers", "ps-prototype-pollution", "xdicectf-2021-build-a-panel", "xcrackmes-one-ctf-2026-moment", "xuiuctf-2023-schrodingers-cat", "xla-ctf-2024-zerocoin", "xdicectf-2021-quantum-1", "xdicectf-2021-quantum-2", "xla-ctf-2025-tokens-please", "xgoogle-ctf-2020-littlethings", "fl-reloaderd", "xgoogle-ctf-2018-finals-drm", "xdownunderctf-2025-sodium", "xsekaictf-2025-alchemy-master", "w-server", "w-server2", "ps-insecure-deserialization", "xsekaictf-2024-ndwpp", "rkr-easy-keygen-100", "rm-elfx64kg", "xgoogle-ctf-2023-oldschool", "xsekaictf-2024-sekai-licensing"]
+extra = ["xb01lers-ctf-2024-burgercoin", "pg-heap-first-steps", "htb-quantum", "xuiuctf-2024-naptime", "xsekaictf-2024-x64-extension", "fl-mypassion", "xcrackmes-one-ctf-2026-moment", "xuiuctf-2023-schrodingers-cat", "xla-ctf-2025-tokens-please", "xgoogle-ctf-2020-littlethings", "xdownunderctf-2025-sodium", "xsekaictf-2025-alchemy-master"]
+first = ["ps-cross-site-scripting-practitioner", "xuiuctf-2023-crack-the-safe", "fl-2016-challenges-1-to-5", "xutctf-2024-mergers", "ps-prototype-pollution", "xdicectf-2021-quantum-1", "fl-reloaderd", "w-server", "w-server2", "ps-insecure-deserialization", "rkr-easy-keygen-100", "rm-elfx64kg", "xgoogle-ctf-2023-oldschool"]

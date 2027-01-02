@@ -20,7 +20,7 @@ test("every page opens, fits a phone and a desktop, and logs no error", async ({
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     for (const width of [390, 820, 1440]) {
         await page.setViewportSize({ width, height: 900 });
-        for (const at of ["", "/path", "/skills", "/skills/vm-simple", "/skills/set-site", "/tracks", "/tracks/games", "/tracks/lib-rop", "/challenges", "/lessons", "/lessons/keygen", "/lessons/asm", "/c/t-hex", "/c/hello"]) {
+        for (const at of ["", "/path", "/skills", "/skills/vm-simple", "/skills/set-site", "/tracks", "/tracks/games", "/tracks/lib-rop", "/roles/malware", "/roles/crypto?show=core", "/challenges", "/lessons", "/lessons/keygen", "/lessons/asm", "/c/t-hex", "/c/hello"]) {
             await page.goto(`/security${at}`);
             await expect(page.locator("main.hx h1")).toBeVisible();
             await noSideways(page);
@@ -870,7 +870,9 @@ test("a challenge has the same priority and notes wherever it is listed", async 
 
 test("a press on a track's bytes opens the track", async ({ page }) => {
     await page.goto("/security/tracks");
-    const b = (await page.locator(".hx-tk .by").first().boundingBox())!;
+    const bytes = page.locator(".hx-tk .by").first();
+    await bytes.scrollIntoViewIfNeeded();
+    const b = (await bytes.boundingBox())!;
     await page.mouse.click(b.x + 12, b.y + 12);
     await expect(page).toHaveURL(/\/security\/tracks\/./);
 });
@@ -1186,6 +1188,74 @@ test("a stage of a track has its address", async ({ page }) => {
     await expect.poll(() => page.locator("#stage-3").evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBeLessThan(200);
     await page.goto("/security/tracks/games?stage=99");
     await expect(page.locator("#stage-0")).toBeVisible();
+});
+
+test("a challenge solved in one track is ticked in every track that holds it, and in no other", async ({ page }) => {
+    await clear(page, "t-gdb");
+    const g = guideOf(await guide(page));
+    const has = g.inRoles.get("t-gdb")!;
+    const not = g.roles.find((r) => !has.includes(r))!;
+    expect(has.length).toBeGreaterThan(1);
+    const counts = async () => Number(/^\d+/.exec(await page.locator(".hx-way .hx-tkf").innerText())![0]);
+    await page.goto(`/security/roles/${not.id}`);
+    const other = await counts();
+    await page.goto(`/security/roles/${has[0]!.id}`);
+    await page.getByRole("button", { name: `Solved: ${g.step.get("t-gdb")!.title}`, exact: true }).click();
+    await expect(page.locator(".k-tt")).toContainText(`Ticked in ${has.length} tracks`);
+    for (const r of has.slice(1)) {
+        await page.goto(`/security/roles/${r.id}`);
+        await expect(page.locator('[data-row="t-gdb"] .hx-ck')).toHaveAttribute("aria-pressed", "true");
+    }
+    await page.goto(`/security/roles/${not.id}`);
+    expect(await counts()).toBe(other);
+    await page.goto("/security/c/t-gdb");
+    await expect(page.locator(".hx-rt-in li")).toHaveCount(has.length);
+    await page.locator(".hx-rt-in a").last().click();
+    await expect(page).toHaveURL(new RegExp(`/security/roles/${has.at(-1)!.id}$`));
+    await expect(page.locator('[data-row="t-gdb"]')).toBeInViewport();
+    await clear(page, "t-gdb");
+});
+
+test("the tracks by job lean on different topics, and a card says what its track says", async ({ page }) => {
+    const g = guideOf(await guide(page));
+    expect(new Set(g.roles.map((r) => r.mix.slice(0, 2).map(([t]) => t).join())).size).toBeGreaterThan(g.roles.length / 2);
+    // the same challenge counts in one track and is an extra in another
+    expect([...g.inRoles].some(([id, l]) => l.some((r) => r.mark.get(id) === "core") && l.some((r) => r.mark.get(id) === "extra"))).toBe(true);
+    await page.goto("/security/tracks");
+    const card = page.locator(".hx-rt-grid .hx-tk").nth(2);
+    const count = await card.locator(".hx-tkf span").last().innerText();
+    await card.getByRole("heading").getByRole("link").click();
+    await expect(page.locator(".hx-way .hx-tkf")).toHaveText(`${count} solved`);
+});
+
+test("the extras of a track can be left out, which its address keeps with the stage", async ({ page }) => {
+    const r = guideOf(await guide(page)).roles.find((x) => x.id === "malware")!;
+    await page.goto("/security/roles/malware");
+    await expect(page.locator("[data-row]")).toHaveCount(r.steps.length);
+    await page.locator(".hx-js button").nth(2).click();
+    await page.getByRole("button", { name: "Core only" }).click();
+    await expect(page).toHaveURL(/stage=3/);
+    await expect(page).toHaveURL(/show=core/);
+    await expect(page.locator("[data-row]")).toHaveCount(r.core.length);
+    await page.reload();
+    await expect(page.locator("[data-row]")).toHaveCount(r.core.length);
+    // a link to an extra brings the extras back
+    const extra = r.steps.find((s) => r.mark.get(s.id) === "extra")!;
+    await page.goto(`/security/roles/malware?show=core&step=${extra.id}`);
+    await expect(page.locator(`[data-row="${extra.id}"]`)).toBeInViewport();
+});
+
+test("a challenge opened from a track by job names what counts next there, and leads back", async ({ page }) => {
+    const r = guideOf(await guide(page)).roles.find((x) => x.id === "malware")!;
+    await page.goto("/security/roles/malware");
+    await page.locator("[data-row] a").first().click();
+    await expect(page.getByRole("heading", { name: `Next in ${r.name}` })).toBeVisible();
+    await page.locator(".hx-rt-nxt a").click();
+    await expect(page.getByRole("link", { name: `Back to ${r.name}` })).toBeVisible();
+    await page.getByRole("link", { name: `Back to ${r.name}` }).click();
+    await expect(page).toHaveURL(/\/security\/roles\/malware/);
+    await page.goto("/security/roles/nothing");
+    await expect(page.getByRole("heading", { name: "There is no track called nothing" })).toBeVisible();
 });
 
 test("the lines are matched from the keyboard with one button", async ({ page }) => {
@@ -2070,7 +2140,7 @@ test("a server's error is not blamed on the connection, and the page keeps its t
     await expect(page.getByText("keeps trying")).toHaveCount(0);
     await page.unroute("**/api/security");
     await page.getByRole("button", { name: "Try again" }).click();
-    await expect(page.locator(".hx-trk")).toBeVisible();
+    await expect(page.locator(".hx-trk").first()).toBeVisible();
 });
 
 test("an unknown address in the section stays in the section", async ({ page }) => {

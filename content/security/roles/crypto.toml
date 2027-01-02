@@ -1,0 +1,56 @@
+name = "Cryptographer"
+goal = "Break ciphers that were built or used wrongly, and say exactly why they broke."
+fit = "For people who like the maths. Runs beside Christof Paar's lectures."
+
+[[stages]]
+title = "1. First breaks"
+text = "Encodings, XOR, number theory and generators that are not random."
+main = ["cr-classic", "cr-maths", "cr-random"]
+lighter = ["tool-script"]
+lessons = ["ciphers"]
+items = ["xcsaw-quals-2024-zipzipzip", "ch-xor", "pc-pwntools-tutorials-12-challenges", "chk-modular-arithmetic", "k-stream", "k-start", "xuiuctf-2023-at-home", "xuiuctf-2023-three-time", "xla-ctf-2026-endians", "xuiuctf-2024-without-a-trace", "xb01lers-ctf-2024-resurrection4", "xuiuctf-2024-marked", "xcsaw-quals-2023-circles", "xgoogle-ctf-2023-lcg", "t-python", "pals-set-1-basics", "xla-ctf-2023-chinese-lazy-theorem-2", "t-r2", "t-script", "xla-ctf-2023-hill-easy", "xla-ctf-2025-bigram-times", "xla-ctf-2024-valentines-day", "adv-hackaday-ghidra", "xdownunderctf-2025-hungry-hungry-caterpillar", "xdicectf-2024-rps-casino", "xgoogle-ctf-2019-doomed", "chk-modular-maths", "pg-streams-hashes-and-guessable-numbers", "xdownunderctf-2024-v-for-vieta", "xdownunderctf-2024-three-line-crypto", "xuiuctf-2025-the-shortest-crypto-chal", "orce-idapython", "chk-random-number-generators", "xla-ctf-2025-whats-my-number", "xgoogle-ctf-2024-x86perm", "xb01lers-ctf-2025-leetprime", "xdicectf-2022-correlated"]
+extra = ["xcsaw-quals-2024-zipzipzip", "xuiuctf-2024-without-a-trace", "xb01lers-ctf-2024-resurrection4", "xuiuctf-2024-marked", "xcsaw-quals-2023-circles", "xgoogle-ctf-2023-lcg", "xla-ctf-2024-valentines-day", "xdownunderctf-2025-hungry-hungry-caterpillar", "pg-streams-hashes-and-guessable-numbers", "orce-idapython", "xgoogle-ctf-2024-x86perm", "xb01lers-ctf-2025-leetprime", "xdicectf-2022-correlated"]
+first = ["t-r2", "xdownunderctf-2024-v-for-vieta"]
+
+[[stages]]
+title = "2. The everyday ciphers"
+text = "Block ciphers, hashes and RSA, and the mistakes people make with them."
+main = ["cr-block", "cr-hash", "cr-rsa"]
+items = ["chk-rsa-starter", "xla-ctf-2026-smol-cat", "k-hash", "xuiuctf-2024-slot-machine", "rmx-cryptanalysis-password-hashes", "chk-how-aes-works", "k-aes", "k-modes", "k-rsa", "xla-ctf-2025-extremely-convenient-breaker", "chk-weak-primes-part-1", "xdownunderctf-2025-ecb-a-tron-9000", "chk-birthdays", "chk-collisions", "xcsaw-quals-2024-trapdoor", "pc-cryptography-35-challenges", "pals-set-2-block-crypto", "pals-set-4-stream-crypto-and-randomness", "xdownunderctf-2024-sunzi-perfect-math-class", "xdownunderctf-2024-decrypt-then-eval", "xgoogle-ctf-2017-selfhash", "xla-ctf-2025-big-e", "chk-bad-public-exponents", "rmx-cryptanalysis-aes-modes", "xgoogle-ctf-2018-perfect-secrecy", "chk-length-extension", "xla-ctf-2026-ttyspin", "xcsaw-quals-2024-cbc", "chk-padding-attacks", "lo-34c3-ctf-software-update", "xgoogle-ctf-2022-cycling", "pg-block-ciphers-streams-and-sums-harder", "xgoogle-ctf-2020-sharky", "pg-rsa-harder"]
+extra = ["rmx-cryptanalysis-password-hashes", "xdownunderctf-2025-ecb-a-tron-9000", "xcsaw-quals-2024-trapdoor", "pc-cryptography-35-challenges", "xdownunderctf-2024-sunzi-perfect-math-class", "xgoogle-ctf-2017-selfhash", "rmx-cryptanalysis-aes-modes", "xgoogle-ctf-2018-perfect-secrecy", "lo-34c3-ctf-software-update", "pg-block-ciphers-streams-and-sums-harder", "xgoogle-ctf-2020-sharky", "pg-rsa-harder"]
+first = ["chk-rsa-starter", "chk-how-aes-works", "chk-birthdays", "xcsaw-quals-2024-cbc"]
+
+[[stages]]
+title = "3. Discrete logs and curves"
+text = "Key exchange, signatures and secret sharing."
+main = ["cr-dlog", "cr-ecc", "cr-sign", "cr-share"]
+items = ["chk-diffie-hellman-starter", "xuiuctf-2023-group-project", "xutctf-2024-simple-signature", "xb01lers-ctf-2025-asss", "gf-timisoara-ctf-2018-sss-part-1", "xuiuctf-2023-group-projection", "k-sign", "xb01lers-ctf-2024-shamir-for-dummies", "xsekaictf-2025-ssss", "k-dh", "k-ecc", "chk-curves-starter", "xuiuctf-2024-snore-signatures", "xdicectf-2024-yaonet", "xuiuctf-2023-morphing", "xgoogle-ctf-2021-tonality", "chk-man-in-the-middle", "xdicectf-2024-winter", "xla-ctf-2026-spreading-secrets", "xuiuctf-2025-flag-checker", "xgoogle-ctf-2017-finals-ed25519finalchallenge", "xuiuctf-2022-wringing-rings", "xuiuctf-2023-crack-the-safe", "xb01lers-ctf-2025-provisioned-secret-sharing", "xla-ctf-2026-the-clock", "xhitcon-ctf-2023-share", "xuiuctf-2024-groups", "xhitcon-ctf-2024-no-exit-room", "pals-set-5-diffie-hellman-and-friends", "chk-bad-curve-choices-part-1", "xgoogle-ctf-2021-tiramisu", "chk-edwards-curves-and-side-channels", "chk-curve-signatures", "htb-curves-and-discrete-logs", "pals-set-6-rsa-and-dsa", "xhitcon-ctf-2023-echo", "xdownunderctf-2025-certvalidated", "chk-elgamal-secret-sharing-and-passwords", "chk-bad-curve-choices-part-2", "w3c-crypto-23-and-up"]
+extra = ["xb01lers-ctf-2025-asss", "gf-timisoara-ctf-2018-sss-part-1", "xuiuctf-2023-group-projection", "xuiuctf-2023-morphing", "xgoogle-ctf-2021-tonality", "xdicectf-2024-winter", "xla-ctf-2026-the-clock", "xhitcon-ctf-2023-share", "chk-edwards-curves-and-side-channels", "xhitcon-ctf-2023-echo", "xdownunderctf-2025-certvalidated", "chk-elgamal-secret-sharing-and-passwords", "chk-bad-curve-choices-part-2"]
+first = ["chk-diffie-hellman-starter", "k-dh", "k-ecc", "pals-set-5-diffie-hellman-and-friends"]
+
+[[stages]]
+title = "4. Attacks with more machinery"
+text = "Lattices, cryptanalysis and protocols."
+main = ["cr-lattice", "cr-blockhard", "cr-proto"]
+lighter = ["net-read", "net-crypt"]
+lessons = ["protocols"]
+items = ["xdownunderctf-2024-babys-first-forensics", "xcsaw-quals-2024-diffusion-pop-quiz", "xdicectf-2023-provably-secure", "n-wireshark", "chk-tls-step-by-step", "chk-key-files-and-certificates", "chk-lattice-starter", "xuiuctf-2024-naptime", "lo-rhme2-piece-of-scake", "xla-ctf-2026-six-seven-again", "xdicectf-2023-provably-secure-2", "n-tls", "chk-learning-with-errors-part-1", "xgoogle-ctf-2025-filtermaze", "xla-ctf-2025-crypto-civilization", "xcsaw-quals-2024-covert", "xgoogle-ctf-2022-electric-mayhem-cls", "xdicectf-2026-carry-the-flame", "chk-lattice-attacks", "xgoogle-ctf-2025-underhanded", "xdownunderctf-2025-good-game-spawn-point", "xgoogle-ctf-2017-ff", "kr-deadpool", "xdownunderctf-2024-super-party-computation", "xgoogle-ctf-2021-h1", "rz-crypto-5-points-and-up", "xdicectf-2023-insecure-shell", "xla-ctf-2024-any-percent-ssg", "xgoogle-ctf-2023-mytls", "chk-linear-cryptanalysis", "xsekaictf-2023-randsubware", "chk-attacking-a-cloud-store", "xhitcon-ctf-2024-eclcg", "xgoogle-ctf-2024-idea", "xsekaictf-2025-law-and-order", "xsekaictf-2024-zerodaycrypto", "rmx-cryptanalysis-inside-the-cipher", "xdownunderctf-2025-good-game-well-played"]
+extra = ["lo-rhme2-piece-of-scake", "xla-ctf-2026-six-seven-again", "xdicectf-2023-provably-secure-2", "xcsaw-quals-2024-covert", "xdicectf-2026-carry-the-flame", "xgoogle-ctf-2017-ff", "kr-deadpool", "rz-crypto-5-points-and-up", "xgoogle-ctf-2023-mytls", "chk-attacking-a-cloud-store", "xhitcon-ctf-2024-eclcg", "xsekaictf-2024-zerodaycrypto", "rmx-cryptanalysis-inside-the-cipher", "xdownunderctf-2025-good-game-well-played"]
+first = ["n-wireshark", "chk-learning-with-errors-part-1"]
+
+[[stages]]
+title = "5. Crypto inside programs"
+text = "Find the cipher in the code before you break it."
+main = ["cm-crypto"]
+lighter = ["asm-read", "cm-compare", "cm-transform"]
+items = ["pc-nibbling-on-numbers", "rm-elf0", "xcsaw-quals-2023-whataxor", "rm-pe0", "xdownunderctf-2025-rocky", "reb-code-patterns", "xutctf-2024-pes128", "xcrackmes-one-ctf-2026-cryptpad", "pma-13-data-encoding", "xsekaictf-2024-x64-extension", "xsekaictf-2025-sekai-craft", "pmat-challenge-2-sikomode", "fl-2016-challenges-1-to-5", "orce-winldra", "xdownunderctf-2024-adorable-encrypted-animal", "pico-rolling"]
+extra = ["rm-pe0", "reb-code-patterns", "xutctf-2024-pes128", "pma-13-data-encoding", "pmat-challenge-2-sikomode", "orce-winldra", "pico-rolling"]
+
+[[stages]]
+title = "6. The modern end"
+text = "Zero knowledge, computing on hidden data, and post-quantum schemes."
+main = ["cr-zk", "cr-mpc", "cr-modern"]
+lighter = ["misc-program", "misc-quantum", "misc-chain"]
+items = ["xdicectf-2025-vorpal-sword", "xla-ctf-2026-grammar", "xla-ctf-2024-remis-world", "xsekaictf-2023-cryptography-1", "xsekaictf-2024-hayabusa", "xdicectf-2023-quantum-super-qomputer", "xdicectf-2026-plane-or-exchange", "xdicectf-2025-winxy-pistol", "xla-ctf-2026-sisyphus", "xdicectf-2024-inversion", "xdicectf-2022-learning-without-errors", "xgoogle-ctf-2023-npc", "htb-quantum", "xsekaictf-2025-sekai-meme-launcher", "xgoogle-ctf-2024-blinders", "chk-sigma-protocols", "xb01lers-ctf-2024-schnore", "xdicectf-2025-satisfied", "chk-isogeny-starter", "xb01lers-ctf-2025-cver1", "chk-learning-with-errors-part-2", "xdownunderctf-2024-kyber-decryption-oracle", "xla-ctf-2024-prove-it", "xgoogle-ctf-2017-rubik", "xhitcon-ctf-2025-pedantic", "xdicectf-2025-fairy-ring", "xgoogle-ctf-2024-ilovecrackmes", "xgoogle-ctf-2022-maybe-someday", "xdicectf-2021-garbled", "xhitcon-ctf-2024-zkpof", "chk-road-to-sidh", "chk-proof-challenges", "chk-road-to-csidh", "xgoogle-ctf-2024-zkpok", "xgoogle-ctf-2024-mceliece", "xla-ctf-2025-p-vs-np", "xdownunderctf-2024-aes"]
+extra = ["xdicectf-2025-winxy-pistol", "xdicectf-2022-learning-without-errors", "xgoogle-ctf-2023-npc", "htb-quantum", "xsekaictf-2025-sekai-meme-launcher", "xla-ctf-2024-prove-it", "xgoogle-ctf-2017-rubik", "xdicectf-2021-garbled", "xhitcon-ctf-2024-zkpof", "chk-proof-challenges", "chk-road-to-csidh", "xla-ctf-2025-p-vs-np", "xdownunderctf-2024-aes"]
+first = ["chk-isogeny-starter", "chk-learning-with-errors-part-2", "xgoogle-ctf-2024-ilovecrackmes"]

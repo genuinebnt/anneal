@@ -1135,9 +1135,12 @@ export interface SecSkill { id: string; name: string; kind: "main" | "side" | "l
 export interface SecLessonRow { id: string; title: string; summary: string; topic: string; minutes: number; next: string[]; /** The HTML of its headings. */ parts: string[] }
 export interface SecLesson extends Omit<SecLessonRow, "minutes" | "parts"> { html: string }
 export interface SecRoute { title: string; summary: string; note: string | null; stages: { title: string; text: string; items: string[]; links: [string, string][] }[] }
+/** A track by job: its own mix of the same steps. Of a stage's `items`, `extra` are more of the same and don't count; `first` are there
+ *  because a later one needs them. `main` and `lighter` are skills. */
+export interface SecRole { id: string; name: string; goal: string; fit: string; stages: { title: string; text: string; main: string[]; lighter: string[]; lessons: string[]; items: string[]; extra: string[]; first: string[] }[] }
 export interface SecCheck { before: number; name: string; test: string; redo: string; back: string; steps: string[] }
 export interface SecOverview {
-    topics: string[]; groups: SecGroup[]; skills: SecSkill[]; lessons: SecLessonRow[]; routes: Record<string, SecRoute>;
+    topics: string[]; groups: SecGroup[]; skills: SecSkill[]; lessons: SecLessonRow[]; routes: Record<string, SecRoute>; roles: SecRole[];
     path: { checks: SecCheck[]; levels: { number: number; skip: string; opens: string[] }[] };
     progress: { solved: Record<string, string>; /** Your own notes, by step. */ notes: Record<string, string>; read: string[]; passed: number[] };
 }

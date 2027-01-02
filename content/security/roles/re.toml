@@ -1,0 +1,62 @@
+name = "Reverse engineer"
+goal = "Open any compiled program without its source and say what it does."
+fit = "The widest reversing track: crackmes, keygens, many languages, and the protections you meet most."
+
+[[stages]]
+title = "1. Read the machine"
+text = "Assembly, file formats and your two main tools, used on small checks."
+main = ["asm-read", "tool-decomp"]
+lighter = ["tool-debug", "formats", "tool-shell", "cm-compare"]
+lessons = ["asm", "x86-32", "method", "formats"]
+items = ["pc-your-first-program", "crackme101", "t-gdb", "t-hex", "otw-levels-0-to-6", "rm-elf0", "pc-computer-memory", "pc-the-stack", "t-lldb", "lo-cscg-2020-intro-rev-rev1", "t-pe", "pc-nibbling-on-numbers", "xutctf-2024-beginner", "t-x64dbg", "rm-pe0", "pc-endian-escapades", "otw-levels-7-to-12", "t-ghidra", "t-ida", "t-r2", "fl-unholydragon", "reb-code-patterns", "pico-dyn", "fl-pixelpoker", "pico-asm", "xdownunderctf-2025-skippy", "rpi-lab-1-reverse-engineering", "pma-5-ida-pro", "reb-java-and-net-finding-important-things-and-os-specifics", "ida-ch6", "ida-ch14", "bomblab", "ghid-ch9", "pma-6-recognizing-c-code-constructs", "xhitcon-ctf-2024-flag-reader", "ida-ch8"]
+extra = ["pc-computer-memory", "pc-the-stack", "lo-cscg-2020-intro-rev-rev1", "pc-endian-escapades", "otw-levels-7-to-12", "fl-unholydragon", "pico-dyn", "xdownunderctf-2025-skippy", "rpi-lab-1-reverse-engineering", "reb-java-and-net-finding-important-things-and-os-specifics", "ida-ch14", "pma-6-recognizing-c-code-constructs", "xhitcon-ctf-2024-flag-reader", "ida-ch8"]
+first = ["t-r2"]
+
+[[stages]]
+title = "2. Crackmes and keygens"
+text = "You stop following the code and start rebuilding it."
+main = ["cm-transform", "cm-keygen", "structs"]
+lighter = ["tool-script", "cm-puzzle", "cr-classic"]
+lessons = ["keygen", "memory", "classes"]
+items = ["xcsaw-quals-2023-whataxor", "rkr-easy-keygen-100", "rm-cpp", "xcsaw-quals-2024-zipzipzip", "fl-frog", "ch-xor", "xla-ctf-2025-patricks-paraflag", "pc-pwntools-tutorials-12-challenges", "xla-ctf-2023-finals-simulator", "nox0", "xluma", "legacyy", "xdownunderctf-2024-jmp-flag", "xutctf-2024-pes128", "t4u-hekliet-1", "t-python", "fl-darn-mice", "t-script", "k-start", "adv-hackaday-ghidra", "reb-reverse-engineering-2001-and-later", "pma-20-c-analysis", "rm-elfx64kg", "xcrackmes-one-ctf-2026-wallpaper", "xcrackmes-one-ctf-2026-flrscrnsvr", "pico-kg", "orce-msvc", "xuiuctf-2024-pwnymaps", "xb01lers-ctf-2025-pipe-dream", "rmx-hackerman", "ucf-reversing-75-to-100-points", "orce-idapython", "pg-reversing-medium-2024-to-2026", "xcrackmes-one-ctf-2026-connected", "xgoogle-ctf-2023-oldschool", "chk-modular-arithmetic", "chk-rsa-starter", "lo-pwn-adventure-3-pirate-s-treasure-keygen-series", "xdownunderctf-2024-dungeon", "xdicectf-2024-pain-plus-plus", "rm-elfkg2"]
+extra = ["xcsaw-quals-2024-zipzipzip", "fl-frog", "xla-ctf-2023-finals-simulator", "t4u-hekliet-1", "fl-darn-mice", "k-start", "xb01lers-ctf-2025-pipe-dream", "rmx-hackerman", "ucf-reversing-75-to-100-points", "orce-idapython", "rm-elfkg2"]
+first = ["nox0", "rm-elfx64kg", "chk-modular-arithmetic", "chk-rsa-starter"]
+
+[[stages]]
+title = "3. Other compilers, other processors"
+text = "The same program looks different in Go, in Rust, on ARM and with the optimiser on."
+main = ["opt-read"]
+lighter = ["arm-read", "lang-dotnet", "lang-go", "lang-rust", "lang-jvm", "lang-python", "lang-js", "lang-swift", "lang-vb"]
+lessons = ["languages"]
+items = ["pc-control-flow", "pwnarm", "rmx-pe-dotnet-0-protection", "fl-checksum", "fl-minesweeper-championship-registration", "fl-credchecker", "xdownunderctf-2024-rusty-vault", "fl-project-chimera", "cm-swift", "rkr-music-player-150", "dotnet1", "xcsaw-quals-2024-magic-tricks", "kr-leg-5", "xdownunderctf-2024-sssshhhh", "xdownunderctf-2025-swiftpasswordmanager-clickme", "reb-fundamentals-and-slightly-more-advanced-examples", "xuiuctf-2023-fastcalc", "rustyrev", "xuiuctf-2022-revop", "rkr-csharp-160", "xdicectf-2023-macroscopic", "pico-armsm", "gf-challenges-re-optimised", "pico-droids", "xgoogle-ctf-2022-mixed", "w-js", "xdef-con-quals-2023-kkkkklik", "pico-gogo", "gf-challenges-re-arm64", "pmat-analysing-go-malware", "fl-fullspeed", "fl-amongrust", "xsekaictf-2023-sahuang-flag-checker", "xgoogle-ctf-2020-dotnet", "xgoogle-ctf-2024-rustyschool", "xgoogle-ctf-2024-notobfuscated"]
+extra = ["rmx-pe-dotnet-0-protection", "cm-swift", "kr-leg-5", "xdownunderctf-2024-sssshhhh", "xuiuctf-2022-revop", "xdicectf-2023-macroscopic", "pico-droids", "xgoogle-ctf-2022-mixed", "w-js", "xdef-con-quals-2023-kkkkklik", "pico-gogo", "gf-challenges-re-arm64", "fl-amongrust", "xgoogle-ctf-2020-dotnet"]
+first = ["pc-control-flow"]
+
+[[stages]]
+title = "4. Programs that resist"
+text = "Debugger checks, packers, code that rewrites itself, and small virtual machines."
+main = ["vm-simple"]
+lighter = ["antidebug", "pack-id", "unpack", "self-modify", "tool-trace"]
+lessons = ["protections", "unpacking", "apis", "machines"]
+items = ["rm-ptrace", "t-frida", "upx", "rkr-easy-unpack-100", "xuiuctf-2023-vmwhere1", "xb01lers-ctf-2025-what", "g-apis", "pk-picoctf-unpackme", "xdicectf-2025-dicetok", "reb-lessons-18-and-19", "fl-4k-demo", "rmx-elf-x86-no-software-breakpoints", "rkr-replace-150", "pc-reverse-engineering-36-challenges", "t4u-obsidium-169", "xgoogle-ctf-2017-counting", "pmat-binary-patching-and-anti-analysis", "mbcrackme1", "xb01lers-ctf-2024-mixtape", "pk-packing-box", "xgoogle-ctf-2025-multiarch-1", "pico-bi3", "t4u-clumsyvm", "xb01lers-ctf-2025-labyrinth", "reb-lessons-20-to-23", "pma-18-packers-and-unpacking", "pk-kiteshield", "xcrackmes-one-ctf-2026-fatmike", "seh", "fl-leet-editr", "xuiuctf-2023-vmwhere2", "binaryshield", "apt-ch8", "xla-ctf-2024-rbp", "xgoogle-ctf-2023-totallynotbruteforce", "xhitcon-ctf-2023-lessequalmore", "fl-catbert-ransomware", "rpi-project-3-unpacking-and-automation", "xdicectf-2026-another-onion", "pk-write-a-net-unpacker"]
+extra = ["pk-picoctf-unpackme", "xdicectf-2025-dicetok", "fl-4k-demo", "rmx-elf-x86-no-software-breakpoints", "rkr-replace-150", "t4u-obsidium-169", "xgoogle-ctf-2017-counting", "xb01lers-ctf-2024-mixtape", "t4u-clumsyvm", "apt-ch8", "xla-ctf-2024-rbp", "xgoogle-ctf-2023-totallynotbruteforce", "fl-catbert-ransomware", "xdicectf-2026-another-onion"]
+first = ["pmat-binary-patching-and-anti-analysis", "reb-lessons-20-to-23", "seh", "xuiuctf-2023-vmwhere2"]
+
+[[stages]]
+title = "5. Let the machine do the work"
+text = "Solvers, logic circuits and the ciphers hidden inside programs."
+main = ["tool-solve", "cm-equations"]
+lighter = ["cm-circuit", "cr-block", "cm-crypto", "obfuscation"]
+lessons = ["solvers", "ciphers"]
+items = ["t-solve", "xdicectf-2021-babymix", "xdownunderctf-2025-rocky", "xla-ctf-2023-universal", "fl-aray", "xgoogle-ctf-2020-beginner", "lo-pwn-adventure-3-blocky-s-revenge", "chk-how-aes-works", "k-aes", "xgoogle-ctf-2023-zermatt", "crackmeapp", "xla-ctf-2026-the-three-sat-problem", "xcrackmes-one-ctf-2026-cryptpad", "df-how2rev-obfuscation-course", "rmx-elf-x64-crackme-automating", "xuiuctf-2024-summarize", "adv-angr-ctf", "xsekaictf-2024-x64-extension", "adv-angr-examples", "xuiuctf-2025-weirdcaml", "k-modes", "xsekaictf-2025-sekai-craft", "xdicectf-2022-cable-management", "xcsaw-quals-2024-obfuscation", "fl-magic", "xgoogle-ctf-2023-flangton", "reee", "xdicectf-2022-taxes", "fl-ntfsm", "t4u-polynomial", "rmx-pe-x86-autope", "xgoogle-ctf-2024-ieee", "xdownunderctf-2024-adorable-encrypted-animal", "adv-triton-mba", "fl-flare-authenticator", "lo-nintendo-nintendo-hireme"]
+extra = ["xdownunderctf-2025-rocky", "lo-pwn-adventure-3-blocky-s-revenge", "adv-angr-examples", "xgoogle-ctf-2023-flangton", "reee", "xdicectf-2022-taxes", "fl-ntfsm", "t4u-polynomial", "xdownunderctf-2024-adorable-encrypted-animal", "adv-triton-mba", "fl-flare-authenticator"]
+first = ["chk-how-aes-works", "k-aes", "rmx-elf-x64-crackme-automating"]
+
+[[stages]]
+title = "6. Large and strange targets"
+text = "Long staged programs, patches, unknown formats and processors you have never seen."
+main = ["diffing", "cm-staged", "cm-boss"]
+lighter = ["format-odd", "odd-arch", "lang-other", "lang-weird"]
+items = ["newor", "gf-radare2-advent-2024-day-15", "pc-reverse-engineering-39-challenges", "rkr-autohotkey1-130", "xla-ctf-2026-the-fish", "fl-pretty-devilish-file", "xgoogle-ctf-2019-beginners-emoji", "xdicectf-2025-ono", "fl-mypassion", "xdef-con-quals-2024-libprce3", "xdownunderctf-2025-bilingual", "pico-riscy", "fl-codeit", "xdicectf-2023-pike", "gf-how2rev-diffing", "xgoogle-ctf-2021-hexagon", "xuiuctf-2023-geoguesser", "reb-tools-case-studies-and-proprietary-file-formats", "xuiuctf-2025-blazing-fast", "xsekaictf-2025-gondola", "xdownunderctf-2025-swiftpasswordmanager-loadme", "fl-2016-challenges-1-to-5", "fl-2016-challenges-6-to-10", "xcrackmes-one-ctf-2026-moment", "fl-2026-the-other-six-we-can-name", "xcrackmes-one-ctf-2026-matryoshka-v2", "fl-flaresays", "xdef-con-quals-2023-perria", "ml-mb2", "adv-reproduce-cve", "xdef-con-quals-2024-nloads", "orce-ms06001", "mbcrackme3", "ghid-ch23", "xdicectf-2021-guess-the-vuln", "xgoogle-ctf-2023-auxin", "xsekaictf-2023-conquest-of-camelot", "ghh-ch18", "xuiuctf-2025-elf-capsule", "fl-reloaderd", "xgoogle-ctf-2018-finals-drm", "xsekaictf-2025-alchemy-master", "fl-2017-challenges-7-to-12", "xsekaictf-2024-sekai-licensing", "capstone"]
+extra = ["fl-pretty-devilish-file", "xgoogle-ctf-2019-beginners-emoji", "xdownunderctf-2025-bilingual", "fl-codeit", "xuiuctf-2025-blazing-fast", "xsekaictf-2025-gondola", "xdownunderctf-2025-swiftpasswordmanager-loadme", "fl-2026-the-other-six-we-can-name", "fl-flaresays", "xdef-con-quals-2023-perria", "orce-ms06001", "xdicectf-2021-guess-the-vuln", "xgoogle-ctf-2023-auxin", "ghh-ch18", "fl-2017-challenges-7-to-12"]
+first = ["fl-2016-challenges-1-to-5", "ml-mb2", "fl-reloaderd"]
