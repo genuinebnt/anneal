@@ -9,6 +9,7 @@ import { Rich, Txt } from "../../security/html";
 import { Chevron, Right, TickMark } from "../../security/icons";
 import { done, levelOf, levels, listed, mastered, nextUp, tone, type Group, type Model } from "../../security/model";
 import { calm } from "../../security/morph";
+import { keep, kept as reloaded } from "../../security/reload";
 import { TrailContext } from "../../security/trail";
 import { useSpy } from "./shared";
 
@@ -34,12 +35,14 @@ function Flow({ m }: { m: Model }) {
     const current = next && levelOf(m, next);
     const { history } = useRouter();
     /** This entry of the history was landed on before, and the page is still as it was left: Back must not move it. */
+    kept ??= reloaded<string[]>("levels") ? new Set(reloaded<string[]>("levels")) : null;
     const back = useRef(!!kept && !!(history.location.state as Landed).landed);
     const [open, setOpen] = useState(() => (asked && !back.current ? new Set([`L${asked}`]) : (kept ?? new Set(current ? [current.id] : []))));
     /** What a jump landed on: a level, and the steps in it to redo. */
     const [hit, setHit] = useState<{ level: number; rows: string[] } | null>(null);
     const flow = useRef<HTMLDivElement>(null);
     kept = open;
+    useEffect(() => { keep("levels", [...open]); }, [open]);
 
     // the address names the level opened last, so a reload or a copied address opens it again
     const named = useRef(back.current ? asked : undefined);
@@ -111,15 +114,6 @@ function Flow({ m }: { m: Model }) {
                             </StepLink>}
                         </section>
                         <section>
-                            <h2>Your balance of topics</h2>
-                            <p>Solved on the path, by topic. A short bar is a good place to switch to.</p>
-                            <ul className="hx-bal">
-                                {topics.map((t) => (
-                                    <li key={t.i}><span>{t.name}</span><Bar value={done(m, t.steps)} of={t.steps.length} color={`var(--tp${t.i})`} /><b>{done(m, t.steps)}/{t.steps.length}</b></li>
-                                ))}
-                            </ul>
-                        </section>
-                        <section>
                             <h2>Jump to a level</h2>
                             <div className="hx-jmp">
                                 {all.map((g, i) => {
@@ -132,6 +126,15 @@ function Flow({ m }: { m: Model }) {
                                 })}
                             </div>
                             {current && <p className="hx-jk"><i />Your next challenge is in level {current.number}</p>}
+                        </section>
+                        <section>
+                            <h2>Your balance of topics</h2>
+                            <p>Solved on the path, by topic. A short bar is a good place to switch to.</p>
+                            <ul className="hx-bal">
+                                {topics.map((t) => (
+                                    <li key={t.i}><span>{t.name}</span><Bar value={done(m, t.steps)} of={t.steps.length} color={`var(--tp${t.i})`} /><b>{done(m, t.steps)}/{t.steps.length}</b></li>
+                                ))}
+                            </ul>
                         </section>
                     </aside>
                 </div>

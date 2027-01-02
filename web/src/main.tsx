@@ -338,6 +338,10 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/security/tracks/$id",
+    validateSearch: (search: Record<string, unknown>): { stage?: number } => {
+      const stage = Number(search.stage);
+      return stage >= 1 && Number.isInteger(stage) ? { stage } : {};
+    },
     component: function SecurityTrackRoute() {
       const { id } = useParams({ strict: false }) as { id: string };
       return <SecurityTrack key={id} id={id} />;

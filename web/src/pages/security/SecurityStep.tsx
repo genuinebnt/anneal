@@ -284,6 +284,8 @@ function Notes({ id, saved }: { id: string; saved: string }) {
         loose.current = !keepDraft(id, t, last.current);
         if (t === last.current) dropDraft(id, t);
     };
+    // the save sent as the page closed may have arrived with nobody left to hear it: the copy kept here would bring old text back later
+    useEffect(() => { dropDraft(id, saved); }, [id, saved]);
     // the note changed on another device: shown here, unless something is being written; then the save puts the two together
     useEffect(() => {
         if (saved === last.current || now.current !== last.current) return;

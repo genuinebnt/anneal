@@ -267,6 +267,17 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         set({ cleared: { ...s.cleared, [s.program]: code } });
         replace(original);
     };
+    /** The coloured code and the field over it are one wide sheet, so neither can slide from the other; the box around them follows the caret. */
+    const caret = () => {
+        const e = text.current!;
+        const sheet = e.parentElement!;
+        const box = sheet.parentElement!;
+        const until = e.value.slice(0, e.selectionDirection === "backward" ? e.selectionStart : e.selectionEnd);
+        const column = until.length - until.lastIndexOf("\n") - 1;
+        const x = column ? spot(sheet.querySelector("pre")!, until.length - 1).right - sheet.getBoundingClientRect().left : 0;
+        if (x < box.scrollLeft + 20) box.scrollLeft = Math.max(0, x - 40);
+        else if (x > box.scrollLeft + box.clientWidth - 14) box.scrollLeft = x - box.clientWidth + 40;
+    };
     const gone = s.mine ? undefined : s.cleared[s.program];
     const bring = gone !== undefined && <button type="button" className="hx-lk" id="cb" onClick={() => (unpin(), replace(gone), text.current || editButton.current?.focus({ preventScroll: true }))}>Bring back your version</button>;
     const startEdit = () => {
@@ -295,7 +306,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     };
     const bench = useRef<HTMLDivElement>(null);
     const beside = useBeside(bench, edit ? original : code);
-    /** On a phone the answer comes below the fold: it is brought between the header and the dock. */
+    /** What the compiler answered can come below the fold: it is brought between the header and the dock. */
     const come = () => {
         const said = bench.current?.querySelector<HTMLElement>(".csay:is([role=status],:has([role=alert]))");
         const e = said ?? bench.current?.querySelector<HTMLElement>(".hx-cd");
@@ -303,7 +314,10 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         const [top, low] = sight();
         const r = e.getBoundingClientRect();
         // a complaint stays with the code above it, a listing starts the screen
-        scrollPage(said ? Math.min(Math.max(0, r.bottom - low + 20), r.top - top - 12) : r.top - top);
+        if (said || phone) return void scrollPage(said ? Math.min(Math.max(0, r.bottom - low + 20), r.top - top - 12) : r.top - top);
+        // on a wide page only as far as the first instructions
+        const out = [...bench.current!.querySelectorAll<HTMLElement>(".cout")].find((x) => x.offsetParent)?.getBoundingClientRect();
+        if (out) scrollPage(Math.max(0, Math.min(out.top + Math.min(out.height, 220) - low, r.top - top)));
     };
     // the lists have read it by now: children come before their parent
     useEffect(() => {
@@ -314,7 +328,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         if (pressed.current === null || busy) return;
         const at = pressed.current;
         pressed.current = null;
-        if (at < 0 && phone) come();
+        if (at < 0) come();
         // a button that has just been switched off can still hold the focus for a moment
         const held = document.activeElement;
         if (held && held !== document.body && !held.matches(":disabled")) return;
@@ -341,8 +355,8 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         const at = plain.slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0) + Math.min(column - 1, plain[line - 1]?.length ?? 0);
         e.focus({ preventScroll: true });
         e.setSelectionRange(at, at);
-        const row = e.closest(".ced")!.querySelector<HTMLElement>(`[data-n="${line}"]`);
-        row?.scrollIntoView({ block: "nearest" });
+        caret();
+        e.closest(".ced")!.querySelector(`[data-n="${line}"]`)?.scrollIntoView({ block: "nearest" });
     } : undefined;
 
     /** The code this bench was made for. */
@@ -407,14 +421,14 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                 <>
                                     <div className="ced">
                                         <pre className="cgt" aria-hidden="true">{plain.map((_, i) => <span key={i} data-n={i + 1} className={wrong.has(i + 1) ? "bad" : undefined}>{i + 1}{"\n"}</span>)}</pre>
-                                        <div>
+                                        <div><div>
                                             <pre aria-hidden="true" dangerouslySetInnerHTML={{ __html: `${source.join("\n")}\n` }} />
-                                            <textarea ref={text} value={code} wrap="off" spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" aria-label="C source, your version" onChange={(e) => write(e.target.value)} onKeyDown={(e) => {
+                                            <textarea ref={text} value={code} wrap="off" spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" aria-label="C source, your version" onChange={(e) => write(e.target.value)} onSelect={caret} onKeyDown={(e) => {
                                                 if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey)) return;
                                                 e.preventDefault();
-                                                if (data.live) compile();
+                                                if (data.live) compile(-1);
                                             }} />
-                                        </div>
+                                        </div></div>
                                     </div>
                                     {s.mine ? <button type="button" className="hx-lk" id="cr" onClick={clear}>Start over from the original</button> : bring}
                                 </>
@@ -590,6 +604,21 @@ function Answer({ line, builds, lists, aligned, hue }: { line: number; builds: r
 
 const reason = (e: Error | null) => (e instanceof ApiError ? e.message : "Compiler Explorer could not be reached. Try again in a moment.");
 
+/** Where a letter of a text stands in the window. */
+function spot(of: HTMLElement, at: number): DOMRect {
+    const walk = document.createTreeWalker(of, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let n = walk.nextNode() as Text | null; n; n = walk.nextNode() as Text | null) {
+        if (at < n.length) {
+            range.setStart(n, at);
+            range.setEnd(n, at + 1);
+            break;
+        }
+        at -= n.length;
+    }
+    return range.getBoundingClientRect();
+}
+
 /** Where a compiler says the trouble is: `<source>:3:7` from GCC and Clang, `<source>(3)` or `(3,7)` from Microsoft's. */
 const PLACE = /<source>(?::(\d+)(?::(\d+))?|\((\d+)(?:,(\d+))?\))/g;
 type GoTo = (line: number, column: number) => void;
@@ -668,6 +697,15 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, end,
     const there = lists.flatMap((l, i) => (l ? [{ l, i }] : []));
     let head: ReactNode = null;
     let more: ReactNode = null;
+    /** What to press next. One button whatever it says, so the keyboard stays on it from line to line. */
+    let press: [string, () => void] | null = null;
+    const foot = useRef<HTMLParagraphElement>(null);
+    const pressed = useRef(false);
+    useEffect(() => {
+        // after the last line it is gone, and what comes next takes the keyboard
+        if (pressed.current && document.activeElement === document.body) foot.current?.querySelector<HTMLElement>("button,a")?.focus({ preventScroll: true });
+        pressed.current = false;
+    });
     const seen = lines.filter((l) => s.seen.includes(l));
     const given = seen.filter((l) => s.shown.includes(l)).length;
     /** How the matching went so far; empty before the first line. */
@@ -682,7 +720,7 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, end,
                 <strong>Line {pin}</strong> <code>{code[pin - 1]!.trim()}</code> {answer ? "Press another." : "Press an instruction it became."}
             </>
         );
-        more = <button type="button" className="hx-lk" onClick={onShow}>Show this line</button>;
+        press = ["Show this line", onShow];
     } else if (pin) {
         const n = there.map(({ l }) => became(l, pin));
         const gone = n.indexOf(0);
@@ -692,7 +730,8 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, end,
             head = <>{right && <strong className="yes">Right. </strong>}<strong>Line {pin}.</strong> {counts((l) => became(l, pin), there.filter(({ i }) => s.views[i] === "asm"))}</>;
             if (gone >= 0) more = `No instruction carries this line's number ${say(p, there[gone]!.i)}. The compiler merged it into other lines or dropped it.`;
         }
-        if (s.covered) more = <>{more}{more && " "}{left ? <button type="button" className="hx-lk" onClick={() => onNext(left)}>Next line</button> : <>{score} {end} <button type="button" className="hx-lk" onClick={onAgain}>Match them again</button></>}</>;
+        if (s.covered) more = <>{more}{more && " "}{!left && <>{score} {end} <button type="button" className="hx-lk" onClick={onAgain}>Match them again</button></>}</>;
+        if (s.covered && left) press = ["Next line", () => onNext(left)];
     } else if (s.covered) {
         head = answer === "first" ? "Choose a line of C first, then press an instruction it became." : score || `${lines.length === 1 ? "One line" : `${lines.length} lines`} became instructions. Choose one, then press an instruction it became.`;
         if (!left && score) more = <>{end} <button type="button" className="hx-lk" onClick={onAgain}>Match them again</button></>;
@@ -710,7 +749,7 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, end,
     return (
         <>
             <p role="status">{head}</p>
-            {(more || s.back) && <p>{s.back && <>Switched to <b>{r.prog[s.program]!.t}</b>, because <code>{s.back}</code> has no array to protect. </>}{more}</p>}
+            {(more || press || s.back) && <p ref={foot}>{s.back && <>Switched to <b>{r.prog[s.program]!.t}</b>, because <code>{s.back}</code> has no array to protect. </>}{more}{more && press && " "}{press && <button type="button" className="hx-lk" onClick={() => ((pressed.current = true), press![1]())}>{press[0]}</button>}</p>}
         </>
     );
 }

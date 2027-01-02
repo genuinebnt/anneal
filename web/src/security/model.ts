@@ -349,7 +349,7 @@ export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes
     const text = simple(q);
     const level = Number(/^level ([1-8])$/.exec(text)?.[1]);
     if (level) return { text, asks: [(s) => (s.level === level ? 0 : has(s.hay[0], text) ? 1 : null)], codes: [], marks: [], level };
-    if (/^[0-9a-f]$/.test(text) && parseInt(text, 16) < g.topics.length) return { text, asks: [(s) => (s.topic === parseInt(text, 16) ? 0 : null)], codes: [text], marks: [] };
+    if (/^(0x)?[0-9a-f]$/.test(text) && parseInt(text, 16) < g.topics.length) return { text, asks: [(s) => (s.topic === parseInt(text, 16) ? 0 : null)], codes: [text.at(-1)!], marks: [] };
     const asks: Ask[] = [];
     const codes = new Set<string>();
     const marks: RegExp[] = [];
@@ -361,13 +361,14 @@ export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes
         rest = rest.replace(m[0], " ");
     }
     for (const w of rest.split(" ").filter(Boolean)) {
-        const byte = /^[0-9a-f][1-5]$/.test(w) && g.steps.some((s) => byteOf(s) === w);
-        if (byte) codes.add(w);
+        const code = w.replace(/^0x/, "");
+        const byte = /^[0-9a-f][1-5]$/.test(code) && g.steps.some((s) => byteOf(s) === code);
+        if (byte) codes.add(code);
         // `rsa` inside `universal` is not meant, unless there is nothing else
         const inside = w.length > 3 || (w.length > 1 && !g.steps.some((s) => inText(s, w) !== null));
         marks.push(marking(w, inside));
         asks.push((s) => {
-            if (byte && byteOf(s) === w) return 0;
+            if (byte && byteOf(s) === code) return 0;
             const long = SHORT[w] ? s.hay.findIndex((h) => h.includes(SHORT[w]!)) : -1;
             const r = Math.min(inText(s, w, inside) ?? 9, long < 0 ? 9 : long + 1, DIFFICULTY_WORD[w] === s.difficulty ? 2 : 9);
             return r === 9 && inText(s, w, inside) === null ? null : r;

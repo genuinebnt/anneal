@@ -8,6 +8,7 @@ import { useSecurity } from "../../security/data";
 import { Chevron, Small } from "../../security/icons";
 import { useNarrow } from "../../security/narrow";
 import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, instead, meant, readFilters, readSearch, tone, within, type Filters, type From, type Model } from "../../security/model";
+import { keep as note, kept } from "../../security/reload";
 import { TrailContext, useFollow } from "../../security/trail";
 import { Topics } from "./shared";
 
@@ -37,7 +38,8 @@ function List({ m }: { m: Model }) {
     /** Rows just ticked stay put until the filters change. */
     const [keep, setKeep] = useState<ReadonlySet<string>>(new Set());
     const here = address(f);
-    const [n, setN] = useState(() => shown.get(here) ?? PAGE);
+    const [n, setN] = useState(() => shown.get(here) ?? kept<number>("rows") ?? PAGE);
+    useEffect(() => { note("rows", n); }, [n]);
 
     const set = (change: Partial<Filters>) => {
         const next = Object.fromEntries(Object.entries({ ...f, ...change }).filter(([, v]) => v !== undefined && v !== ""));
@@ -155,10 +157,10 @@ function List({ m }: { m: Model }) {
                         <ol className="hx-steps">{found.slice(0, n).map((s) => <StepRow key={s.id} m={m} s={s} where marks={search.marks} onTick={() => f.state && setKeep(new Set([...keep, s.id]))} />)}</ol>
                     ) : (
                         <div className="hx-empty">
-                            <p>{on.length > (f.q?.trim() ? 1 : 0) ? without.length ? "Nothing matches all of that." : "Nothing matches all of that, or all but one of it. Clear some filters, or search for something wider." : others?.words.length ? "No challenge has all of those words." : "No challenge has those words. Try fewer, or a tool, a topic or a site."}</p>
+                            {!guess && <p>{on.length > (f.q?.trim() ? 1 : 0) ? without.length ? "Nothing matches all of that." : "Nothing matches all of that, or all but one of it. Clear some filters, or search for something wider." : others?.words.length ? "No challenge has all of those words." : "No challenge has those words. Try fewer, or a tool, a topic or a site."}</p>}
                             {without.length > 0 && <div className="hx-row">{without.map((w) => <button key={w.name} type="button" className="hx-btn hx-quiet" onClick={() => drop(w.change)}><span>Without {w.name}<small>{count(w.n)}<span className="vh"> challenge{w.n === 1 ? "" : "s"}</span></small></span></button>)}</div>}
                             {!!others?.words.length && <div className="hx-row">{others.words.map(([w, n]) => <button key={w} type="button" className="hx-btn hx-quiet" onClick={() => (setText(w), set({ q: w }), box.current?.focus({ preventScroll: true }))}><span>Only “{w}”<small>{count(n)}<span className="vh"> challenge{n === 1 ? "" : "s"}</span></small></span></button>)}</div>}
-                            {guess && <p>Did you mean <button type="button" className="hx-lk" onClick={() => (setText(guess), set({ q: guess }))}>{guess}</button>? {count(find(m, { ...f, q: guess }).length)} challenges.</p>}
+                            {guess && <p>Nothing has “{f.q}”. Did you mean <button type="button" className="hx-lk" onClick={() => (setText(guess), set({ q: guess }))}>{guess}</button>? {count(find(m, { ...f, q: guess }).length)} challenges.</p>}
                             {!!others && others.skills.length + others.lessons.length > 0 && (
                                 <ul className="hx-read">
                                     {others.skills.map((k) => <li key={k.id}><Link className="hx-x" to="/security/skills/$id" params={{ id: k.id }}>{k.name}</Link> <small>a skill, {k.once.length} challenges</small></li>)}

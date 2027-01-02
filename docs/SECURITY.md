@@ -113,6 +113,11 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
   buttons stick above the dock, and everything from the name to the sentence fits over them.
 - When no build compiles, the compiler's message stands once, under the code, and its places lead into the editor.
 - The ring of a link that stretches over a card is drawn around the card.
+- A reload keeps the place (`reload.ts`): the router's own way back runs before the challenges are there. What the address does not say
+  (open levels, rows shown) is kept with it. The stage of a track is in its address, as the level is on the path.
+- In the code editor the coloured code and the field over it are one sheet, and only the box around them scrolls.
+- What a button turned into keeps the keyboard: one button that changes its words, or the focus is handed on.
+- Every list says what to open next (`.hx-way`), chosen as its card on the tracks page or the map chooses it.
 
 ## Tests
 

@@ -186,8 +186,11 @@ test("a failed load says so on every page, and Try again recovers", async ({ pag
 
 test("a note that could not be saved survives a reload, and is saved once the server is back", async ({ page }) => {
     await clear(page, "t-gdb");
-    let down = true;
-    await page.route("**/api/security/steps/t-gdb", (r) => (down && r.request().method() === "PUT" ? r.abort() : r.fallback()));
+    // refused inside the page: a save sent as the page closes gets past a route
+    await page.addInitScript(() => {
+        const real = window.fetch;
+        window.fetch = (at, o) => (o?.method === "PUT" && !sessionStorage.getItem("up") ? Promise.reject(new TypeError("down")) : real(at, o));
+    });
     await page.goto("/security/c/t-gdb");
     const note = page.getByPlaceholder(/What the check does/);
     await note.fill("break at 0x1139");
@@ -195,7 +198,7 @@ test("a note that could not be saved survives a reload, and is saved once the se
     await page.reload();
     await expect(note).toHaveValue("break at 0x1139");
     await expect(page.getByText("Kept on this device only.")).toBeVisible();
-    down = false;
+    await page.evaluate(() => sessionStorage.setItem("up", "1"));
     await page.locator(".hx-note").getByRole("button", { name: "Try again" }).click();
     await expect(page.getByText("Saved", { exact: true })).toBeVisible();
     expect((await (await page.request.get("/api/security/steps/t-gdb")).json()).state.note).toBe("break at 0x1139");
@@ -989,7 +992,9 @@ test("a search that finds nothing offers its words, put right, and the skills na
 
 test("a byte in the search bar has the colour of its topic", async ({ page }) => {
     await page.goto("/security");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.keyboard.press("ControlOrMeta+k");
+    await expect(page.locator(".pk-in input")).toBeFocused();
     await page.keyboard.type("virtual machine");
     const colour = (glyph: string) => page.locator(".pk-opt", { has: page.locator(".pk-ico", { hasText: new RegExp(`^${glyph}$`) }) }).first().locator(".pk-ico").evaluate((e) => getComputedStyle(e).color);
     await expect(page.locator(".pk-ico", { hasText: /^81$/ }).first()).toBeVisible();
@@ -1094,4 +1099,126 @@ test("the ring of a track's link is around its card", async ({ page }) => {
     await page.keyboard.press("Tab");
     await link.focus();
     expect(await link.evaluate((e) => [getComputedStyle(e).outlineStyle, getComputedStyle(e, "::after").outlineStyle])).toEqual(["none", "solid"]);
+});
+
+test("code that is wider than the editor is seen while it is typed", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/c/hello");
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    const code = page.getByLabel("C source, your version").or(page.getByRole("textbox", { name: /^C source/ })).first();
+    const at = () => code.evaluate((e) => ({ field: e.scrollLeft, box: e.parentElement!.parentElement!.scrollLeft }));
+    await code.press("ControlOrMeta+End");
+    await page.keyboard.type(`// ${"x".repeat(120)} THE END`);
+    await expect.poll(async () => (await at()).box).toBeGreaterThan(300);
+    expect((await at()).field).toBe(0);
+    await page.keyboard.press("Home");
+    await expect.poll(async () => (await at()).box).toBe(0);
+});
+
+test("on a wide page what the compiler answered comes into sight, and the keyboard stays in the code", async ({ page }) => {
+    await page.route("**/api/security/compile", (r) => {
+        const bad = (r.request().postDataJSON() as { source: string }).source.includes("oops");
+        return r.fulfill({ json: { ok: !bad, lines: bad ? [] : ["f:", ...Array<string>(20).fill("        ret")], from: bad ? [] : [0, ...Array<number>(20).fill(1)], messages: bad ? "<source>:1:1: error: unknown type name 'oops'" : "" } });
+    });
+    await page.goto("/security/c/threechips");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    const code = bench.getByLabel("C source, your version").or(bench.getByRole("textbox", { name: /^C source/ })).first();
+    await code.fill("int a;");
+    await bench.getByRole("button", { name: "Compile all three" }).click();
+    await expect(bench.locator("#p0 .cl").nth(4)).toBeInViewport();
+    await expect(code).toBeFocused();
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await code.fill("oops a;");
+    await code.press("ControlOrMeta+Enter");
+    await expect(bench.getByText("unknown type name 'oops'")).toBeInViewport();
+    await expect(code).toBeFocused();
+});
+
+test("on a short window the levels to jump to are in sight on the path", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 740 });
+    await page.goto("/security/path");
+    await expect(page.locator(".hx-blk").first()).toBeVisible();
+    await page.evaluate(() => scrollTo({ top: 900, behavior: "instant" }));
+    await expect(page.getByRole("button", { name: /^Level 8,/ }).last()).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText(/^Your next challenge is in level/)).toBeInViewport({ ratio: 1 });
+});
+
+test("a reload keeps the place on the page, with what was open", async ({ page }) => {
+    await page.goto("/security/path");
+    await page.locator("#level-4").getByRole("button").first().click();
+    await expect(page.locator("#level-4 .hx-st").first()).toBeVisible();
+    for (const path of ["", "/security/tracks/games", "/security/lessons/asm"]) {
+        if (path) await page.goto(path);
+        await expect(page.locator("h1").first()).toBeVisible();
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(3200);
+        await page.waitForTimeout(700); // the jump to the level ends first
+        await page.evaluate(() => scrollTo({ top: 2100, behavior: "instant" }));
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(2100);
+        if (!path) await expect(page.locator("#level-4 .hx-st").first()).toBeVisible();
+    }
+    // opened anew, the same address starts at its top
+    await page.goto("/security/lessons/keygen");
+    await expect(page.locator(".hx-bench.cpu")).toBeVisible();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("a stage of a track has its address", async ({ page }) => {
+    await page.goto("/security/tracks/games");
+    await page.locator(".hx-js button").nth(3).click();
+    await expect(page).toHaveURL(/\?stage=4$/);
+    await page.goto("/security/tracks");
+    await page.goto("/security/tracks/games?stage=4");
+    await expect.poll(() => page.locator("#stage-3").evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBeLessThan(200);
+    await page.goto("/security/tracks/games?stage=99");
+    await expect(page.locator("#stage-0")).toBeVisible();
+});
+
+test("the lines are matched from the keyboard with one button", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    await page.locator(".csrc .cl.u").first().click();
+    await page.getByRole("button", { name: "Show this line" }).focus();
+    for (const name of ["Next line", "Show this line", "Next line", "Show this line"]) {
+        await page.keyboard.press("Enter");
+        await expect(page.getByRole("button", { name })).toBeFocused();
+    }
+});
+
+test("a library, a contest and the lessons say what to open next", async ({ page }) => {
+    await page.goto("/security/tracks/x-csaw-quals-2023");
+    const card = page.locator(".hx-way .hx-pick");
+    await expect(card).toContainText("Start with");
+    const title = await card.locator("strong").innerText();
+    await card.click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await page.goto("/security/lessons");
+    await expect(card).toContainText(/^Read (next|first)/);
+});
+
+test("a byte is found with 0x before it, and a misspelt word is put right", async ({ page }) => {
+    await page.goto("/security/challenges?q=0x41");
+    await expect(page.locator(".hx-code1")).toHaveText("41means Protections, very easy");
+    await page.goto("/security/challenges?q=keygn");
+    await expect(page.locator(".hx-empty p")).toHaveCount(1);
+    await expect(page.locator(".hx-empty")).toContainText("Nothing has “keygn”. Did you mean keygen?");
+});
+
+test("a note the server already has leaves no copy on the device", async ({ page }) => {
+    await clear(page, "t-gdb");
+    await page.request.put("/api/security/steps/t-gdb", { data: { note: "break at 0x1139", note_from: "" } });
+    await page.addInitScript(() => {
+        if (sessionStorage.getItem("seen")) return;
+        sessionStorage.setItem("seen", "1");
+        localStorage.setItem("anneal.security.note.t-gdb", JSON.stringify({ text: "break at 0x1139", from: "" }));
+    });
+    const note = page.getByPlaceholder(/What the check does/);
+    await page.goto("/security/c/t-gdb");
+    await expect(note).toHaveValue("break at 0x1139");
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("anneal.security.note.t-gdb"))).toBeNull();
+    // changed on another device later: only the new text is shown
+    await page.request.put("/api/security/steps/t-gdb", { data: { note: "break at main", note_from: "break at 0x1139" } });
+    await page.reload();
+    await expect(note).toHaveValue("break at main");
+    await clear(page, "t-gdb");
 });

@@ -1,13 +1,13 @@
 // The map: every challenge is one byte. The path and the tracks are bytes to walk through; the libraries and contests, over a thousand
 // of them, are packed squares, one strip for each topic.
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { getPref, setPref } from "../../prefs";
-import { Actions, MapName, Page, StepLink, Waiting, byteClass } from "../../security/bits";
+import { Actions, MapName, Page, PickLesson, PickStep, StepLink, Waiting, byteClass } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Digits } from "../../security/digits";
 import { Txt } from "../../security/html";
-import { Book, Close, Left, Right, TickMark } from "../../security/icons";
+import { Close, Left, Right, TickMark } from "../../security/icons";
 import { DIFFICULTY, PRIORITY, byteOf, capital, count, done, facts, label, levelOf, listed, nextAbout, nextUp, notesOf, ofKind, tone, tonight, type Group, type Model, type Step } from "../../security/model";
 import { calm } from "../../security/morph";
 import { TrailContext } from "../../security/trail";
@@ -410,20 +410,11 @@ function ByteTip({ m, tip }: { m: Model; tip: Tip | null }) {
 /** Three ways to start tonight. */
 function Tonight({ m }: { m: Model }) {
     const { next, change, lesson, due, other } = tonight(m);
-    const pick = (s: Step, why: string, cls = "") => (
-        <StepLink id={s.id} within=".hx-pick" className={`hx-pn hx-pick${cls}`} style={tone(s.topic)}>
-            <i className="hx-b" style={tone(s.topic)}>{byteOf(s)}</i><span><small>{why}</small><strong>{s.title}</strong></span><Right />
-        </StepLink>
-    );
     return (
         <nav className="hx-picks" aria-label="Tonight">
-            {next && pick(next, "Next on the path", " nx1")}
-            {change && pick(change, "A change of topic")}
-            {lesson ? (
-                <Link to="/security/lessons/$id" params={{ id: lesson.id }} className="hx-pn hx-pick" style={{ "--t": "var(--sc)" } as CSSProperties}>
-                    <i className="hx-b" style={{ "--t": "var(--sc)" } as CSSProperties}><Book /></i><span><small>{due ? "Read first" : "Read next"}</small><strong>{lesson.title}</strong></span><Right />
-                </Link>
-            ) : other && pick(other, "Something else")}
+            {next && <PickStep s={next} why="Next on the path" cls=" nx1" />}
+            {change && <PickStep s={change} why="A change of topic" />}
+            {lesson ? <PickLesson l={lesson} why={due ? "Read first" : "Read next"} /> : other && <PickStep s={other} why="Something else" />}
         </nav>
     );
 }

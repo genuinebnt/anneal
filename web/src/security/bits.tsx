@@ -7,14 +7,16 @@ import { useArrival } from "./arrive";
 import { useFreshMarks, useProgress } from "./data";
 import { Digits } from "./digits";
 import { Marked, Txt } from "./html";
-import { Left, Right, TickMark } from "./icons";
+import { Book, Left, Right, TickMark } from "./icons";
 import { DIFFICULTY, PRIORITY, after, because, byteOf, done, home, mastered, notesOf, platformOf, tone, type Group, type Model, type Skill, type Step } from "./model";
 import { canMorph, morph } from "./morph";
+import { useReload } from "./reload";
 import { useFollow } from "./trail";
 
 /** The frame of every page of the section. */
 export function Page({ children, title }: { children: ReactNode; title?: string }) {
     useFreshMarks();
+    useReload();
     const main = useRef<HTMLElement>(null);
     const follow = useArrival(main);
     useEffect(() => {
@@ -171,6 +173,18 @@ export function StepRow({ m, s, where, text, marks, hit, bare = false, onTick }:
         </li>
     );
 }
+
+/** A card that says what to open next, and why. */
+export const PickStep = ({ s, why, cls = "" }: { s: Step; why: string; cls?: string }) => (
+    <StepLink id={s.id} within=".hx-pick" className={`hx-pn hx-pick${cls}`} style={tone(s.topic)}>
+        <i className="hx-b" style={tone(s.topic)}>{byteOf(s)}</i><span><small>{why}</small><strong>{s.title}</strong></span><Right />
+    </StepLink>
+);
+export const PickLesson = ({ l, why }: { l: SecLessonRow; why: string }) => (
+    <Link to="/security/lessons/$id" params={{ id: l.id }} className="hx-pn hx-pick" style={{ "--t": "var(--sc)" } as CSSProperties}>
+        <i className="hx-b" style={{ "--t": "var(--sc)" } as CSSProperties}><Book /></i><span><small>{why}</small><strong>{l.title}</strong></span><Right />
+    </Link>
+);
 
 /** A challenge beside something else: its byte and its name. */
 export const MiniRow = ({ m, s }: { m: Model; s: Step }) => (

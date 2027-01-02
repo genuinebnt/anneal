@@ -1,13 +1,13 @@
 // One track, library or contest. A track with a route is walked in stages, which borrow steps from the path and from other tracks;
 // the rest are lists, split by kind when they are long.
-import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import type { SecRoute } from "../../api";
-import { Back, Page, Progress, ReadTick, StepRow, Waiting } from "../../security/bits";
+import { Back, Page, PickStep, Progress, ReadTick, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Rich, Txt } from "../../security/html";
 import { Book, TickMark } from "../../security/icons";
-import { capital, done, listed, platformOf, type Group, type Model, type Step } from "../../security/model";
+import { capital, done, listed, nextIn, platformOf, type Group, type Model, type Step } from "../../security/model";
 import { calm } from "../../security/morph";
 import { TrailContext } from "../../security/trail";
 import { useSpy } from "./shared";
@@ -27,6 +27,7 @@ const stepsOf = (m: Model, items: string[]) => items.flatMap((i) => m.step.get(i
 function Track({ m, g }: { m: Model; g: Group }) {
     const route = m.routes[g.id];
     const all = listed(m, g);
+    const next = nextIn(m, g);
     const inRoute = new Set(route?.stages.flatMap((s) => s.items));
     const rest = g.steps.filter((s) => !inRoute.has(s.id));
     // a sentence most of its steps share is said once, above them
@@ -41,9 +42,12 @@ function Track({ m, g }: { m: Model; g: Group }) {
                 <Back to="/security/tracks">All tracks</Back>
                 <h1 className="hx-h1 sm">{capital(g.name)}</h1>
                 <p className="hx-sub">{route?.summary ? <Rich html={route.summary} /> : g.summary}{common && <> <Txt>{common}</Txt></>}{folder && ` ${folder}`}{system && (system === "Any system" ? " They run on any system." : ` All of them: ${system}.`)}</p>
-                <div style={{ maxWidth: 420, marginTop: 18 }}><Progress m={m} steps={all} more=" solved" /></div>
+                <div className="hx-way">
+                    <Progress m={m} steps={all} more=" solved" />
+                    {next && <PickStep s={next} why={done(m, all) ? "Carry on with" : "Start with"} />}
+                </div>
                 {all.length > g.steps.length && <p className="hx-n2">{g.steps.length} belong to this track. The other {all.length - g.steps.length} are borrowed from the path and other tracks, and count in both places.</p>}
-                {route ? <Route m={m} route={route} rest={rest} /> : <List m={m} g={g} steps={rest} common={common} bare={!!system} />}
+                {route ? <Route m={m} id={g.id} route={route} rest={rest} /> : <List m={m} g={g} steps={rest} common={common} bare={!!system} />}
             </div>
         </TrailContext>
     );
@@ -71,14 +75,25 @@ function List({ m, g, steps, common, bare }: { m: Model; g: Group; steps: Step[]
     );
 }
 
-function Route({ m, route, rest }: { m: Model; route: SecRoute; rest: Step[] }) {
+function Route({ m, id, route, rest }: { m: Model; id: string; route: SecRoute; rest: Step[] }) {
     const left = (items: string[]) => stepsOf(m, items).some((s) => !m.solved.has(s.id));
     const now = Math.max(0, route.stages.findIndex((s) => left(s.items)));
     // on a phone one stage is open at a time
-    const [open, setOpen] = useState(now);
+    const { stage } = useSearch({ strict: false }) as { stage?: number };
+    const asked = stage && stage <= route.stages.length + Number(rest.length > 0) ? stage - 1 : undefined;
+    const [open, setOpen] = useState(asked ?? now);
+    // the address names the stage that was chosen, so a reload or a copied address opens it again
+    const navigate = useNavigate();
+    const { history } = useRouter();
+    const name = (i: number | undefined) => void navigate({ to: "/security/tracks/$id", params: { id }, search: i === undefined ? {} : { stage: i + 1 }, replace: true, resetScroll: false, state: (s) => ({ ...s, landed: true }) });
+    useEffect(() => {
+        if (asked !== undefined && !(history.location.state as { landed?: boolean }).landed) go(asked);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     const [at, hold] = useSpy(() => [...document.querySelectorAll<HTMLElement>(".hx-stage")], 120, [route]);
     const go = (i: number) => {
         setOpen(i);
+        name(i);
         hold(i);
         requestAnimationFrame(() => {
             const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
@@ -86,7 +101,7 @@ function Route({ m, route, rest }: { m: Model; route: SecRoute; rest: Step[] }) 
             if (top !== undefined) scrollTo({ top: top + scrollY - hdr - 6, behavior: calm() ? "instant" : "smooth" });
         });
     };
-    const fold = (i: number) => <button type="button" className="hx-lk hx-fo" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>{open === i ? "Hide the steps" : "Show the steps"}</button>;
+    const fold = (i: number) => <button type="button" className="hx-lk hx-fo" aria-expanded={open === i} onClick={() => (setOpen(open === i ? -1 : i), name(open === i ? undefined : i))}>{open === i ? "Hide the steps" : "Show the steps"}</button>;
     return (
         <>
             {route.stages.length > 3 && (
