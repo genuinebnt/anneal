@@ -2065,3 +2065,120 @@ test("an unknown address in the section stays in the section", async ({ page }) 
     await page.getByRole("link", { name: "Open the Security map" }).click();
     await expect(page).toHaveURL(/\/security$/);
 });
+
+test("what solves a challenge for you waits with the write-ups", async ({ page }) => {
+    const links = page.locator(".hx-links");
+    const box = page.locator(".hx-wri");
+    // the official solutions stood beside the download
+    await page.goto("/security/c/fl-2016-challenges-1-to-5");
+    await expect(links.getByRole("link")).toHaveCount(1);
+    await expect(links).not.toContainText(/solution/i);
+    await box.locator("summary").click();
+    await expect(box.getByRole("link")).toHaveCount(1);
+    // only a walkthrough is known
+    await page.goto("/security/c/lo-pwn-adventure-3-pirate-s-treasure-keygen-series");
+    await expect(page.getByText("The only source we know is a walkthrough")).toBeVisible();
+    await expect(links).toHaveCount(0);
+    await expect(box.getByRole("link").first()).toBeHidden();
+    await box.locator("summary").click();
+    await expect(box.getByRole("link")).toHaveText([/part 1/, /part 2/, /part 3/, /part 4/, /part 5/]);
+    // the page with the file has its solution too, and the challenge's own folder is no write-up
+    await page.goto("/security/c/mbcrackme1");
+    await expect(page.getByText("That page shows the solution too.")).toBeVisible();
+    await page.goto("/security/c/xb01lers-ctf-2024-ghost-note");
+    await expect(links.getByRole("link", { name: "Open the challenge folder" })).toBeVisible();
+});
+
+test("ticking the first exercise of a skill moves no row", async ({ page }) => {
+    const rows = page.locator(".hx-exh ~ .hx-steps > li");
+    await page.goto("/security/skills/vm-simple");
+    const id = (await rows.first().locator("a").first().getAttribute("href"))!.split("/").pop()!;
+    await clear(page, id);
+    await page.reload();
+    const y = (await rows.nth(1).boundingBox())!.y;
+    await rows.first().getByRole("button", { name: /solved|done/i }).first().click();
+    await expect(page.locator(".k-tt")).toBeVisible();
+    expect((await rows.nth(1).boundingBox())!.y).toBe(y);
+    // on the next visit the card says where to go on
+    await page.reload();
+    await expect(page.locator(".hx-pick")).toContainText("Carry on with");
+    await clear(page, id);
+});
+
+test("learning a skill is said, with what it opens", async ({ page }) => {
+    const o = await guide(page);
+    const k = o.skills.find((x) => x.id === "pwn-fmt")!;
+    const musts = (id: string) => o.skills.find((x) => x.id === id)!.steps.filter((s) => o.groups.some((g) => g.steps.some((x) => x.id === s && x.priority === "must")));
+    // all that the stack skill leads to, but for its last must-learn
+    const last = musts("pwn-stack").at(-1)!;
+    // and one thing more on its level, which would be the bigger news
+    const level = o.groups.find((g) => g.kind === "level" && (g.path.includes(last) || g.steps.some((s) => s.id === last)))!;
+    const needed = new Set([...k.needs, "pwn-stack"].flatMap(musts));
+    const other = o.skills.flatMap((x) => musts(x.id)).find((s) => !needed.has(s) && (level.path.includes(s) || level.steps.some((x) => x.id === s)))!;
+    const solved = Object.fromEntries(o.skills.flatMap((x) => (x.id === "pwn-fmt" || x.id === "pwn-rop" ? [] : musts(x.id))).filter((s) => s !== last && s !== other).map((s) => [s, "2027-01-01T00:00:00Z"]));
+    await clear(page, last);
+    await page.route("**/api/security", (r) => r.fulfill({ json: { ...o, progress: { ...o.progress, solved } } }));
+    await page.route("**/api/security/progress", (r) => r.fulfill({ json: { ...o.progress, solved } }));
+    await page.goto(`/security/c/${last}`);
+    await expect(page.locator(".hx-sks1")).not.toContainText("Learned");
+    await page.getByRole("button", { name: "Mark solved" }).click();
+    const said = page.locator(".k-tt");
+    await expect(said.locator("b")).toHaveText(/learned$/);
+    await expect(said).toContainText("Opens the way to");
+    await expect(page.locator(".hx-sks1")).toContainText("Learned");
+    await said.getByRole("link", { name: k.name }).click();
+    await expect(page).toHaveURL(/\/skills\/pwn-fmt$/);
+    await expect(said).toHaveCount(0);
+    await clear(page, last);
+});
+
+test("what was matched belongs to its code, and is there again on coming back to it", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    const source = bench.locator(".csrc");
+    const got = source.locator(".cl.got");
+    const code = bench.locator(".hx-cmpt select");
+    for (const line of [8, 9]) {
+        await source.locator(`[data-c="${line}"]`).first().click();
+        await bench.locator(`#p0 .cl[data-c="${line}"]`).first().click();
+    }
+    await expect(got).toHaveCount(2);
+    const now = await code.inputValue();
+    await code.selectOption({ index: 3 });
+    await expect(got).toHaveCount(0);
+    await code.selectOption(now);
+    await expect(got).toHaveCount(2);
+    // another version has its own, and the covers come back where they were
+    await source.getByRole("button", { name: "Edit" }).click();
+    await source.locator("textarea").press("Control+Home");
+    await page.keyboard.type("// mine\n");
+    await source.getByRole("button", { name: "Done" }).click();
+    await expect(got).toHaveCount(0);
+    await source.getByRole("button", { name: "See the original" }).click();
+    await expect(got).toHaveCount(2);
+    await source.getByRole("button", { name: "Show all" }).click();
+    await source.getByRole("button", { name: "Cover again" }).click();
+    await expect(got).toHaveCount(2);
+    await page.reload();
+    await expect(got).toHaveCount(2);
+    // the way it was kept before
+    await page.evaluate(() => {
+        const key = Object.keys(localStorage).find((k) => k.startsWith("anneal.security.bench.") && localStorage[k].includes('"matches":{"'))!;
+        const { matches: _, ...old } = JSON.parse(localStorage[key]);
+        localStorage[key] = JSON.stringify({ ...old, seen: [8], shown: [] });
+    });
+    await page.reload();
+    await expect(got).toHaveCount(1);
+});
+
+test("a track's name is said once, and a missing page is titled as one", async ({ page }) => {
+    await page.goto("/security/path?level=2");
+    await expect(page.getByText("see the crypto track)")).toBeVisible();
+    await page.goto("/security/lessons/ciphers");
+    await expect(page.locator("main.hx")).toContainText("The crypto track pairs");
+    await expect(page.locator("main.hx")).not.toContainText(/track track|the the/i);
+    for (const [at, name] of [["c", "challenge"], ["skills", "skill"], ["tracks", "track"], ["lessons", "lesson"]]) {
+        await page.goto(`/security/${at}/nope`);
+        await expect(page).toHaveTitle(`No such ${name} · anneal`);
+    }
+});

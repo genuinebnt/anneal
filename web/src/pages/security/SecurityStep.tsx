@@ -9,7 +9,7 @@ import { dropDraft, keepDraft, noteOf, withDraft } from "../../security/drafts";
 import { Digits } from "../../security/digits";
 import { Rich, Txt } from "../../security/html";
 import { Chevron, Left, Out, TickMark } from "../../security/icons";
-import { DIFFICULTY, PRIORITY, RELEVANCE, after, alike, byteOf, capital, facts, host, levelOf, done, notesOf, platformOf, tone, type Group, type Model, type Step } from "../../security/model";
+import { DIFFICULTY, PRIORITY, RELEVANCE, after, alike, byteOf, capital, done, facts, host, learned, levelOf, notesOf, platformOf, sources, tone, type Group, type Model, type Step } from "../../security/model";
 import { useNarrow } from "../../security/narrow";
 import { others, pick } from "../../security/pick";
 import { TrailContext, trailTo, useFollow, type Trail } from "../../security/trail";
@@ -21,7 +21,7 @@ export function SecurityStep({ id }: { id: string }) {
     const q = useStep(id);
     const s = m?.step.get(id);
     return (
-        <Page title={s?.title}>
+        <Page title={m && !s ? "No such challenge" : s?.title}>
             {m && !s ? (
                 <div className="hx-empty"><h1>There is no challenge called {id}</h1><Link className="hx-btn" to="/security/challenges">See all challenges</Link></div>
             ) : m && s ? <Challenge key={id} m={m} s={s} v={q.data} wait={<Waiting failed={q.error} retry={() => restart(qc, stepQuery(id).queryKey)} what="The rest of this challenge" shape="body" />} /> : <Waiting failed={failed} retry={retry} what="The challenge" shape="step" />}
@@ -56,6 +56,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
     );
     if (!v) return <TrailContext value={null}><div className="hx-pg one" style={tone(s.topic)}><article className="hx-tx">{head}{wait}</article></div></TrailContext>;
     const full = v.step;
+    const { open, solutions, both } = sources(full);
     const tasks = full.tasks.map((_, i) => v.state.tasks[i] ?? (solved && !s.own));
     const ticked = tasks.filter(Boolean).length;
     const lessons = full.lessons.flatMap((l) => m.lesson.get(l) ?? []);
@@ -65,7 +66,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
     const same = s.repeats ? m.step.get(s.repeats) : undefined;
     const within = trail ? trail.within : level ? ` in level ${level.number}` : "";
     // a page with somewhere to go first keeps one filled button: marking waits for the tasks, or the bench
-    const quiet = !proved && full.links.length > 0 && (full.tasks.length === 0 || ticked < full.tasks.length);
+    const quiet = !proved && open.length > 0 && (full.tasks.length === 0 || ticked < full.tasks.length);
     const ids = trail && trail.to !== "/security" ? trail.ids : undefined;
     const bench = stepBench(s.id, <Onward m={m} s={s} ids={ids} />, () => setProved(true));
     const task = (i: number) => p.task(s.id, i, tasks.map((t, j) => (i === j ? !t : t)));
@@ -88,12 +89,14 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                             <small>{bench ? "The full version isn't built yet." : "Our own version isn't built yet."} Its plan is further down.</small>
                         </section>
                     )}
-                    {(full.links.length > 0 || full.password) && (
+                    {(open.length > 0 || full.password) && (
                         <div className="hx-links">
-                            {full.links.map(([label, url], i) => <a key={url} className={`hx-btn two${i ? " hx-quiet" : ""}`} href={url} target="_blank" rel="noopener"><span>{label}<small>{host(url)}</small></span><Out /></a>)}
+                            {open.map(([label, url], i) => <a key={url} className={`hx-btn two${i ? " hx-quiet" : ""}`} href={url} target="_blank" rel="noopener"><span>{label}<small>{host(url)}</small></span><Out /></a>)}
                             {full.password && <span>Zip password: <code>{full.password}</code></span>}
                         </div>
                     )}
+                    {both && <p className="hx-gp">That page shows the solution too. Take the file from it, and read no further until you are done.</p>}
+                    {!open.length && solutions.length > 0 && !s.own && <p className="hx-gp">The only source we know is a walkthrough, and it gives the answer away. It is under <b>Show write-ups</b>, further down.</p>}
                     {lessons.length > 0 && (
                         <p className="hx-rf"><strong>Read first</strong>{lessons.map((l) => <Link key={l.id} to="/security/lessons/$id" params={{ id: l.id }} className={m.read.has(l.id) ? "ok" : undefined}>{m.read.has(l.id) && <TickMark />}{l.title}</Link>)}</p>
                     )}
@@ -123,12 +126,12 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                         </section>
                     )}
                     {full.reads.length > 0 && <section><h2 className="hx-h2">Papers and articles</h2><Links links={full.reads} /></section>}
-                    {(full.writeups.length > 0 || full.tags.length > 0) && (
+                    {(solutions.length > 0 || full.tags.length > 0) && (
                         <details className="hx-hint hx-wri" open={was}>
-                            <summary><span>{full.writeups.length ? "Show write-ups" : "Show the technique"}<small>{solved ? `compare ${full.writeups.length ? "them" : "it"} with your way` : "gives the answer away"}</small></span><Chevron /></summary>
+                            <summary><span>{solutions.length ? "Show write-ups" : "Show the technique"}<small>{solved ? `compare ${solutions.length ? "them" : "it"} with your way` : "gives the answer away"}</small></span><Chevron /></summary>
                             <div>
                                 {full.tags.length > 0 && <p><b>Techniques:</b> {full.tags.join(", ")}</p>}
-                                {full.writeups.length > 0 && <Links links={full.writeups} />}
+                                {solutions.length > 0 && <Links links={solutions} />}
                             </div>
                         </details>
                     )}
@@ -166,7 +169,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                     {s.skill && (
                         <section className="hx-sks1">
                             <h2>{s.skill.kind === "list" ? "In the collection" : "The skill it trains"}</h2>
-                            <p><SkillLink m={m} id={s.skill.id} /></p>
+                            <p className="nm"><SkillLink m={m} id={s.skill.id} />{s.skill.kind !== "list" && learned(m, s.skill) && <em><TickMark />Learned</em>}</p>
                             <div className="hx-tkf"><Bar value={done(m, s.skill.once)} of={s.skill.once.length} /><span>{done(m, s.skill.once)} of {s.skill.once.length}</span></div>
                             {full.also.length > 0 && <p className="al">Also uses <SkillLinks m={m} ids={full.also} /></p>}
                         </section>

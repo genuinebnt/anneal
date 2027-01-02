@@ -11,8 +11,8 @@ export function SecuritySkill({ id }: { id: string }) {
     const { model: m, failed, retry } = useSecurity();
     const k = m?.skill.get(id);
     return (
-        <Page title={k?.name}>
-            {!m ? <Waiting failed={failed} retry={retry} /> : k ? <One m={m} k={k} /> : <div className="hx-empty"><h1>There is no skill called {id}</h1><Link className="hx-btn" to="/security/skills">See all skills</Link></div>}
+        <Page title={m && !k ? "No such skill" : k?.name}>
+            {!m ? <Waiting failed={failed} retry={retry} /> : k ? <One key={id} m={m} k={k} /> : <div className="hx-empty"><h1>There is no skill called {id}</h1><Link className="hx-btn" to="/security/skills">See all skills</Link></div>}
         </Page>
     );
 }
@@ -48,6 +48,8 @@ function One({ m, k }: { m: Model; k: Skill }) {
     const at = near.indexOf(k);
     const turn = (x: Skill | undefined) => x && { title: x.name, link: (c: React.ReactNode, cls?: string) => <Link className={cls} to="/security/skills/$id" params={{ id: x.id }}>{c}</Link> };
     const [more, setMore] = useState(false);
+    // the card is there from the start of a visit or not at all: a row that is ticked stays under the finger
+    const [card] = useState(next !== undefined && next !== rows[0]);
     return (
         <TrailContext value={{ to: `/security/skills/${k.id}${asked ? `?show=${asked}` : ""}`, label: k.name, within: " in this skill", ids: [...rows, ...(more ? again : [])].map((s) => s.id) }}>
             <div className="hx-top" style={tone(k.topic)}>
@@ -76,7 +78,7 @@ function One({ m, k }: { m: Model; k: Skill }) {
                             )}
                         </div>
                         {/* the first row says it by itself */}
-                        {next && next !== rows[0] && <PickStep s={next} why={why} />}
+                        {next && card && <PickStep s={next} why={why} />}
                         <ol className="hx-steps">{rows.map((s) => <StepRow key={s.id} m={m} s={s} where={!s.own} bare />)}</ol>
                         {again.length > 0 && (
                             <details className="hx-hint" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>

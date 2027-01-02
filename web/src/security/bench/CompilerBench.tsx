@@ -27,6 +27,15 @@ export interface Setup {
     covered?: boolean;
 }
 
+/** The lines whose instructions are open, and those of them that were shown rather than matched. They count for the code they were matched
+ *  in, `of`: another text has other lines under the same numbers. */
+interface Matches {
+    seen: number[];
+    shown: number[];
+    of: string;
+}
+const NONE: Matches = { seen: [], shown: [], of: "" };
+
 interface State {
     program: string;
     /** Two, or three. */
@@ -38,9 +47,8 @@ interface State {
     tab: number;
     open: boolean;
     covered: boolean;
-    /** The lines whose instructions are open, and those of them that were shown rather than matched. */
-    seen: number[];
-    shown: number[];
+    /** What was matched, for each program and each version of it: `swap`, `swap.own`. */
+    matches: Record<string, Matches>;
     /** Versions that were cleared, kept until the next edit. */
     cleared: Record<string, string>;
     /** The program to go back to after the canary pair, which needs one with an array. */
@@ -50,12 +58,17 @@ interface State {
 const lead = (n: number) => `The same C through ${n > 2 ? "three" : "two"} builds. Choose a line to see what it became in each.`;
 const MATCH = "Pick a line of C, then press an instruction it became.";
 const KEY = "anneal.security.bench.";
+const textOf = (s: State, r: Recorded) => (s.mine ? s.own[s.program] : undefined) ?? r.prog[s.program]!.c;
+const version = (s: State) => `${s.program}${s.mine ? ".own" : ""}`;
 
 function load(s: Setup, r: Recorded): State {
-    const first: State = { program: s.program, builds: PAIRS[s.pair].of.map((x) => ({ ...x })), views: ["asm", "asm", "asm"], own: {}, cleared: {}, mine: false, tab: 0, open: false, covered: !!s.covered, seen: [], shown: [], back: "" };
+    const first: State = { program: s.program, builds: PAIRS[s.pair].of.map((x) => ({ ...x })), views: ["asm", "asm", "asm"], own: {}, cleared: {}, mine: false, tab: 0, open: false, covered: !!s.covered, matches: {}, back: "" };
     try {
-        const kept = { ...first, ...(JSON.parse(localStorage.getItem(KEY + s.id) ?? "{}") as Partial<State>) };
-        return kept.program in r.prog ? kept : first;
+        // before, one list was kept, for the code on the page
+        const { seen, shown, ...stored } = JSON.parse(localStorage.getItem(KEY + s.id) ?? "{}") as Partial<State & Matches>;
+        const kept = { ...first, ...stored };
+        if (!(kept.program in r.prog)) return first;
+        return seen?.length && !stored.matches ? { ...kept, matches: { [version(kept)]: { seen, shown: shown ?? [], of: textOf(kept, r) } } } : kept;
     } catch {
         return first;
     }
@@ -210,7 +223,11 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
 
     const p = s.builds;
     const original = r.prog[s.program]!.c;
-    const code = s.mine ? (s.own[s.program] ?? original) : original;
+    const code = textOf(s, r);
+    const matches = s.matches[version(s)];
+    const { seen, shown } = matches?.of === code ? matches : NONE;
+    const match = (now: Omit<Matches, "of">) => setS((o) => ({ ...o, matches: { ...o.matches, [version(o)]: { ...now, of: textOf(o, r) } } }));
+    const again = () => (unpin(), match(NONE));
     const sides = p.map((_, i) => i);
     // hooks are never called a varying number of times: with two builds the third asks for the second again
     const live = [useLive(code, p[0]!, data), useLive(code, p[1]!, data), useLive(code, p[2] ?? p[1]!, data)] as const;
@@ -232,7 +249,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     const used = useMemo(() => [...new Set([left, right, third].flatMap((l) => (l ? l[1] : [])))].filter(Boolean).sort((a, b) => a - b), [left, right, third]);
     const aligned = useMemo(() => (p.length === 2 && left && right && p[0]!.a === p[1]!.a && !same(p[0]!, p[1]!) ? align(left[0], right[0]) : null), [left, right, p]);
     const hue = (line: number): CSSProperties | undefined => (colours.has(line) ? ({ "--c": `oklch(var(--tpl) var(--tpc) ${colours.get(line)})` } as CSSProperties) : undefined);
-    const open = (line: number) => !s.covered || s.seen.includes(line);
+    const open = (line: number) => !s.covered || seen.includes(line);
     const follow: Follow = { lit: pin.line || (open(hover.line) ? hover.line : 0), pinned: pin.line, from: pin.line ? pin.from : hover.from, shift };
 
     /** In the editor no line can be chosen, so the matching waits. */
@@ -248,7 +265,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         // what to do next stands below the code, over the builds
         if (phone && line) requestAnimationFrame(come);
     };
-    const reveal = (line: number, shown: boolean) => set({ seen: [...s.seen, line], shown: shown ? [...s.shown, line] : s.shown.filter((l) => l !== line) });
+    const reveal = (line: number, given: boolean) => match({ seen: [...seen, line], shown: given ? [...shown, line] : shown.filter((l) => l !== line) });
     /** Gives the line away. Its instructions can be anywhere in a long list, which on a phone scrolls with the page. */
     const show = () => {
         setAnswer("shown");
@@ -302,8 +319,8 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
 
     const pair = (k: Pair) => {
         const next: Partial<State> = { builds: PAIRS[k].of.map((x) => ({ ...x })), tab: Math.min(s.tab, PAIRS[k].of.length - 1) };
-        if (k === "can" && !s.mine && s.program !== "greet") Object.assign(next, { back: s.program, program: "greet", seen: [], shown: [] });
-        else if (k !== "can" && s.back) Object.assign(next, { back: "", ...(s.program === "greet" && !s.mine ? { program: s.back, seen: [], shown: [] } : {}) });
+        if (k === "can" && !s.mine && s.program !== "greet") Object.assign(next, { back: s.program, program: "greet" });
+        else if (k !== "can" && s.back) Object.assign(next, { back: "", ...(s.program === "greet" && !s.mine ? { program: s.back } : {}) });
         // the chosen line stays as long as the code does: what it becomes in the next builds is the question
         if (next.program) (setEdit(false), unpin());
         else if (pin.line) setPin({ line: pin.line, from: "source" });
@@ -362,9 +379,9 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     const source = useMemo(() => codeLines(code), [code]);
     const plain = code.split("\n");
     const sourceRows = useMemo(
-        (): Row[] => source.map((html, i) => ({ id: `cs${i + 1}`, line: i + 1, mark: i + 1, html: html || " ", live: !!plain[i]!.trim(), tinted: used.includes(i + 1), extra: s.covered && s.seen.includes(i + 1) ? s.shown.includes(i + 1) ? " given" : " got" : "" })),
+        (): Row[] => source.map((html, i) => ({ id: `cs${i + 1}`, line: i + 1, mark: i + 1, html: html || " ", live: !!plain[i]!.trim(), tinted: used.includes(i + 1), extra: s.covered && seen.includes(i + 1) ? shown.includes(i + 1) ? " given" : " got" : "" })),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [source, used, s.covered, s.seen, s.shown],
+        [source, used, s.covered, seen, shown],
     );
     const waiting = sides.filter((i) => !lists[i] && !live[i]!.data);
     const busy = waiting.some((i) => live[i]!.isFetching);
@@ -471,7 +488,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                     const [program, own] = e.target.value.split(".");
                                     unpin();
                                     setEdit(false);
-                                    set({ program: program!, mine: !!own, back: "", seen: [], shown: [] });
+                                    set({ program: program!, mine: !!own, back: "" });
                                 }}
                             >
                                 {Object.entries(r.prog).flatMap(([k, v]) => [
@@ -493,7 +510,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                             <span>
                                 {send && <button type="button" className="hx-btn ccp" disabled={busy} onClick={() => compile(-1)}>{send}</button>}
                                 {went !== null && <span className={`cwt${went ? " ok" : ""}`}>{went ? <TickMark /> : <Small />}{outcome}</span>}
-                                {setup.covered && !edit && lists.some(Boolean) && <button type="button" className="hx-copy" onClick={() => (unpin(), set({ covered: !s.covered, seen: [], shown: [] }))}>{s.covered ? "Show all" : "Cover again"}</button>}
+                                {setup.covered && !edit && lists.some(Boolean) && <button type="button" className="hx-copy" onClick={() => (unpin(), set({ covered: !s.covered }), !s.covered && used.every((l) => seen.includes(l)) && match(NONE))}>{s.covered ? "Show all" : "Cover again"}</button>}
                                 <Copy text={code} />
                                 <button type="button" className="hx-copy" ref={editButton} onClick={startEdit}>{edit ? "Done" : "Edit"}</button>
                             </span>
@@ -528,7 +545,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                     {/* while lines are matched, what to find and how the last guess went stay in sight over the instructions */}
                     {/* and where one build is shown at a time, the switch between them always */}
                     <div className="hx-cdw" ref={strip}>
-                        <div className={`hx-cd${s.covered && (pin.line || answer) ? " on" : ""}`}><div><Tell s={s} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} code={plain} answer={answer} asks={asks(pin.line)} paused={paused} left={next(pin.line)} end={end} onNext={seek} onShow={show} onAgain={() => (unpin(), set({ seen: [], shown: [] }))} /></div></div>
+                        <div className={`hx-cd${s.covered && (pin.line || answer) ? " on" : ""}`}><div><Tell s={s} seen={seen} shown={shown} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} code={plain} answer={answer} asks={asks(pin.line)} paused={paused} left={next(pin.line)} end={end} onNext={seek} onShow={show} onAgain={again} /></div></div>
                         <div className="hx-segm ctab" role="group" aria-label="Build to show">
                             {sides.map((i) => <button key={i} type="button" aria-pressed={s.tab === i} onClick={() => turn(i)}>{short(p, i)}</button>)}
                         </div>
@@ -573,7 +590,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                             </div>
                                         )
                                     ) : list ? (
-                                        <Assembly name={`r${i}`} label={`Assembly, ${where}. Up and down follow the instructions.${s.covered && !paused ? " Enter matches one with the chosen line." : ""}`} list={list} marks={aligned?.near ? aligned.marks[i as 0 | 1] : undefined} open={open} covered={s.covered} paused={paused} seen={s.seen} wrong={answer && typeof answer === "object" && asks(answer.from) ? answer.id : undefined} hue={hue} follow={follow} onPin={choose(`r${i}`)} onHover={point(`r${i}`)} />
+                                        <Assembly name={`r${i}`} label={`Assembly, ${where}. Up and down follow the instructions.${s.covered && !paused ? " Enter matches one with the chosen line." : ""}`} list={list} marks={aligned?.near ? aligned.marks[i as 0 | 1] : undefined} open={open} covered={s.covered} paused={paused} seen={seen} wrong={answer && typeof answer === "object" && asks(answer.from) ? answer.id : undefined} hue={hue} follow={follow} onPin={choose(`r${i}`)} onHover={point(`r${i}`)} />
                                     ) : (
                                         <Ask q={live[i]!} x={x} data={data} code={code} central={central ? name : undefined} said={!!complaint} last={old(i)} goTo={goTo} compile={() => compile(i)} mine={s.mine} />
                                     )}
@@ -782,8 +799,11 @@ const capital = (t: string) => t && t[0]!.toUpperCase() + t.slice(1);
 const count = (n: number) => `instruction${n === 1 ? "" : "s"}`;
 
 /** What the sides say about the chosen line, or about the whole function. */
-function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, paused, left, end, onNext, onShow, onAgain }: {
+function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answer, asks, paused, left, end, onNext, onShow, onAgain }: {
     s: State;
+    /** What was matched in this code, and what of it was shown. */
+    seen: number[];
+    shown: number[];
     r: Recorded;
     pin: number;
     lists: readonly (Listing | undefined)[];
@@ -814,8 +834,8 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, paused, le
         if (pressed.current && document.activeElement === document.body) foot.current?.querySelector<HTMLElement>("button,a")?.focus({ preventScroll: true });
         pressed.current = false;
     });
-    const seen = lines.filter((l) => s.seen.includes(l));
-    const given = seen.filter((l) => s.shown.includes(l)).length;
+    const seen = lines.filter((l) => found.includes(l));
+    const given = seen.filter((l) => shown.includes(l)).length;
     /** How the matching went so far; empty before the first line. */
     const score = seen.length ? `You matched ${seen.length - given} of ${lines.length} line${lines.length === 1 ? "" : "s"}.${given ? ` ${given} ${given === 1 ? "was" : "were"} shown.` : ""}` : "";
     /** `At -O0: 12 instructions. At -O2: 3.` */

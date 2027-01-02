@@ -5,6 +5,7 @@ import { align, buildCommand, change, differs, flagsOf, hues, instructions, reco
 import { hex, serial, trace } from "./security/bench/cpu.ts";
 import { BYTES, TARGET, runLock } from "./security/bench/hexdata.ts";
 import { withDraft } from "./security/drafts.ts";
+import { sources } from "./security/model.ts";
 import { codeLines, highlight, langOf } from "./security/code.ts";
 
 const r = JSON.parse(readFileSync(new URL("../../content/security/bench/compiled.json", import.meta.url), "utf8")) as Recorded;
@@ -88,4 +89,21 @@ test("a note that was not saved comes back, and never hides what the server has"
     assert.equal(withDraft("from the phone", { text: "typed here", from: "old" }), "from the phone\n\ntyped here");
     assert.equal(withDraft("", { text: "typed here", from: "old" }), "typed here");
     assert.equal(withDraft("old", { text: "", from: "old" }), "", "clearing a note is a change too");
+});
+
+test("walkthroughs are told from the challenge itself", () => {
+    const s = (links: [string, string][], writeups: [string, string][] = [], done_when: string | null = null) => sources({ links, writeups, done_when });
+    const get: [string, string] = ["Get the crackme", "https://a.org/c"];
+    const after: [string, string] = ["Official solutions, for afterwards", "https://a.org/s"];
+    const alone = "Solved without a writeup, and you can say what it taught you.";
+    assert.deepEqual(s([get, after]), { open: [get], solutions: [after], both: false });
+    // the write-up's own name is the better one, and a slash at the end makes no other page
+    assert.deepEqual(s([get, after], [["How it was solved", "https://a.org/s/"]]).solutions, [["How it was solved", "https://a.org/s/"]]);
+    assert.equal(s([get], [["Solution", get[1]]]).both, true);
+    assert.deepEqual(s([["Open the challenges", "https://a.org/r"]], [["Repository", "https://a.org/r"]]).open.length, 1);
+    // the only material there is stays, unless the challenge asks to be solved without it
+    const video: [string, string] = ["Part 1", "https://rosetta.to/u/x"];
+    assert.equal(s([["Open the walkthrough", "https://a.org/w"]]).open.length, 1);
+    assert.deepEqual(s([video]).open, [video]);
+    assert.deepEqual(s([video], [], alone), { open: [], solutions: [video], both: false });
 });

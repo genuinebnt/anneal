@@ -1,10 +1,11 @@
 // The Security section's data and everything that changes it. A change shows at once and is saved behind it, one save at a time for
 // each thing, in the order made; a save that fails puts the page back to what the server has and says so.
-import { useEffect, useMemo } from "react";
+import { Fragment, useEffect, useMemo } from "react";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { ApiError, api, type SecOverview, type SecStepView } from "../api";
 import { dismissToast, toast } from "../components/toasts";
-import { byteOf, guideOf, levelOf, mastered, tone, type Guide, type Model, type Step } from "./model";
+import { byteOf, guideOf, learned, levelOf, mastered, tone, type Guide, type Model, type Step } from "./model";
 import { dropDraft, withDraft } from "./drafts";
 import { Digits } from "./digits";
 
@@ -171,6 +172,11 @@ export function useProgress() {
                 const m = o && modelOf(o);
                 const at = m && levelOf(m, m.step.get(s.id)!);
                 const level = on && s.priority === "must" && at && mastered(m, at) && at.number;
+                // the last must-learn of a skill, and the skills that were waiting for it
+                const skill = on && s.priority === "must" ? m?.step.get(s.id)?.skill : undefined;
+                const done = m && skill && skill.kind !== "list" && skill.once.some((x) => x.id === s.id) && learned(m, skill) ? skill : undefined;
+                const ready = done ? done.opens.flatMap((k) => m!.skill.get(k) ?? []).filter((k) => !learned(m!, k) && k.needs.every((n) => mastered(m!, m!.skill.get(n)!))) : [];
+                const opens = ready.length > 0 && <span className="hx-opn">Opens the way to {ready.slice(0, 2).map((k, i) => <Fragment key={k.id}>{i > 0 && (ready.length > 2 ? ", " : " and ")}<Link to="/security/skills/$id" params={{ id: k.id }} onClick={() => dismissToast(id)}>{k.name}</Link></Fragment>)}{ready.length > 2 && ` and ${ready.length - 2} more`}</span>;
                 const what = s.own ? (on ? "stand-in done" : "marked not done") : on ? "solved" : "marked unsolved";
                 // the byte lights up in the message too, because on a long page the one that changed may be out of sight
                 const byte = on ? <i className="hx-b hx-lit" style={tone(s.topic)} aria-hidden="true"><Digits code={byteOf(s)} lit from={false} /></i> : undefined;
@@ -179,7 +185,7 @@ export function useProgress() {
                 const steps = new Set(showing?.steps);
                 if (on) steps.add(s.id);
                 else steps.delete(s.id);
-                const id = toast(on ? "ok" : "in", level ? `Level ${level} must-learns done` : `${s.title} ${what}`, on && steps.size > 1 ? `${steps.size} solved just now` : undefined, { label: "Undo", run: () => void mark(s.id, !on) }, undefined, byte);
+                const id = toast(on ? "ok" : "in", level ? `Level ${level} must-learns done` : done ? `${done.name} learned` : `${s.title} ${what}`, done ? (level ? `${done.name} learned` : `${s.title} ${what}`) : on && steps.size > 1 ? `${steps.size} solved just now` : undefined, { label: "Undo", run: () => void mark(s.id, !on) }, opens || undefined, byte);
                 said = { id, until: Date.now() + 9000, steps };
             },
             read(id: string, on: boolean) {

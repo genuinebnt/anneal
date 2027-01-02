@@ -1,6 +1,6 @@
 // The Security section in memory (docs/SECURITY.md): the guide as the API sends it, indexed, with what is solved, and the few rules the
 // pages share. A step is a byte: its first hex digit is the topic, its second the difficulty.
-import type { SecGroup, SecLessonRow, SecOverview, SecPriority, SecRoute, SecSkill, SecStep } from "../api";
+import type { SecGroup, SecLessonRow, SecOverview, SecPriority, SecRoute, SecSkill, SecStep, SecStepFull } from "../api";
 
 export interface Step extends SecStep {
     /** Where it comes from: a level, a track, a library or a contest. */
@@ -130,6 +130,9 @@ export const notesOf = (g: Guide, s: Step): string[] => {
 export const done = (m: Model, l: readonly { id: string }[]) => l.reduce((n, s) => n + (m.solved.has(s.id) ? 1 : 0), 0);
 /** Every must-learn of a level or a skill is solved. */
 export const mastered = (m: Model, g: { steps: Step[]; once?: Step[] }) => (g.once ?? g.steps).every((s) => s.priority !== "must" || m.solved.has(s.id));
+
+/** Whether a skill has must-learns and all of them are solved. */
+export const learned = (m: Model, k: Skill) => k.once.some((s) => s.priority === "must") && mastered(m, k);
 
 /** The next thing on the path: its first must-learn that is not solved, then whatever else is left. Nothing once it is all done. */
 export function nextUp(m: Model): Step | undefined {
@@ -264,6 +267,27 @@ export interface Filters {
     from?: From;
     state?: "todo" | "done" | "note";
     sort?: "easy" | "hard";
+}
+
+type Link = [label: string, url: string];
+/** A challenge's links, apart: where to get it, and what solves it for you. The guide lists some walkthroughs among the first. When nothing
+ *  else is known and the challenge doesn't ask to be solved without them, they stay where they were.
+ *  `both`: the page that has the challenge also has its solution. */
+export function sources(s: Pick<SecStepFull, "links" | "writeups" | "done_when">): { open: Link[]; solutions: Link[]; both: boolean } {
+    const at = (u: string) => u.replace(/\/$/, "");
+    const named = new Map(s.writeups.map((w) => [at(w[1]), w]));
+    const alone = /without a write-?up/i.test(s.done_when ?? "");
+    const has = ([label]: Link) => /^(open the challenge|get the )/i.test(label);
+    const solves = (l: Link) => !has(l) && (named.has(at(l[1])) || /\b(write-?ups?|solutions?|walkthrough)\b/i.test(l[0]) || (alone && /(^|\.)(rosetta\.to|youtube\.com|youtu\.be)$/.test(host(l[1]))));
+    const moved = s.links.filter(solves);
+    if (moved.length === s.links.length && !s.writeups.length && !alone) return { open: s.links, solutions: [], both: false };
+    const taken = new Set(moved.map((l) => at(l[1])));
+    return {
+        open: s.links.filter((l) => !solves(l)),
+        // in the order of the links, which has the parts of a series in turn, under the names the write-ups have
+        solutions: [...moved.map((l) => named.get(at(l[1])) ?? l), ...s.writeups.filter((w) => !taken.has(at(w[1])))],
+        both: s.links.some((l) => /^get the /i.test(l[0]) && named.has(at(l[1]))),
+    };
 }
 
 /** The filters as the address holds them: a number stands there as it is, where the router would write `"3"` as `%223%22`. */
