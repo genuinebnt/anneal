@@ -1447,8 +1447,12 @@ test("a level joins other words, and solved and unsolved can be typed", async ({
     await page.goto("/security/challenges?q=level 3 crackme");
     await expect(page.locator("#res .hx-st").first()).toBeVisible();
     await expect(page.locator("#res .hx-st").first()).toContainText("Level 3");
-    await page.goto("/security/challenges?q=level 3 xor");
-    await expect(page.getByText("Level 3 has no challenge with “xor”.")).toBeVisible();
+    // a word that other challenges have and none of level 3, whatever was added to the guide
+    const o = await guide(page);
+    const model = { ...guideOf(o), solved: new Set<string>(), read: new Set<string>(), notes: new Map<string, string>(), passed: new Set<number>() };
+    const word = model.steps.flatMap((s) => s.title.toLowerCase().match(/\b[a-z]{6,}\b/g) ?? []).find((w) => !find(model, { q: `level 3 ${w}` }).length)!;
+    await page.goto(`/security/challenges?q=level 3 ${word}`);
+    await expect(page.getByText(`Level 3 has no challenge with “${word}”.`)).toBeVisible();
     await page.getByRole("button", { name: /^Only “level 3”/ }).click();
     await expect(page.getByText("Level 3 is Shapes in memory. Its challenges come first.")).toBeVisible();
     const box = page.getByRole("searchbox", { name: "Search challenges" });

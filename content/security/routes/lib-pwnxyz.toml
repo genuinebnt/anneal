@@ -1,0 +1,7 @@
+title = "In order"
+note = "All 51 names come from the site's own list on 2027-01-02. Sorted by name and the site's one-line hints, so an order inside a step is a guess."
+
+[[stages]]
+title = "By idea"
+text = "Download the program, solve it on your machine, then run it against the server."
+items = ["pxy-the-first-eight-50-points", "pxy-logic-and-arithmetic", "pxy-shellcode", "pxy-the-heap", "pxy-virtual-machines"]

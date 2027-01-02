@@ -1,0 +1,27 @@
+title = "In order"
+note = "Names come from the site's own list on 2027-01-02. Inside a step the most solved come first. Each is a PDF, often with files, and the site links a discussion for each. Topics were sorted by name."
+
+[[stages]]
+title = "1. Start here"
+text = "Level 1: pen, paper or CrypTool is enough."
+items = ["mtw-number-sequences", "mtw-old-ciphers-first-ones", "mtw-substitution-level-1", "mtw-hidden-messages", "mtw-hand-ciphers-level-1"]
+
+[[stages]]
+title = "2. Cipher machines"
+text = "Enigma, Sturgeon, Lorenz SZ42, SIGABA and their relatives. Few other sites have these."
+items = ["mtw-machines-level-1", "mtw-machines-level-2", "mtw-machines-level-3"]
+
+[[stages]]
+title = "3. Modern ciphers"
+text = "The same ideas as CryptoHack, in longer puzzles."
+items = ["mtw-rsa", "mtw-rsa-numbers-others-have-factored", "mtw-stream-ciphers-pads-and-hashes", "mtw-block-ciphers", "mtw-curves-signatures-and-sharing", "mtw-lattices-knapsacks-and-post-quantum"]
+
+[[stages]]
+title = "4. Harder pen-and-paper ciphers"
+text = "Long series by the same authors. Pick one and follow it."
+items = ["mtw-old-ciphers-levels-2-and-3", "mtw-substitution-levels-2-and-3", "mtw-hand-ciphers-level-2", "mtw-hand-ciphers-level-3"]
+
+[[stages]]
+title = "5. Open problems"
+text = "Nobody may ever have solved some of these. Read them, do not plan on them."
+items = ["mtw-mysteries-from-history", "mtw-rsa-numbers-nobody-has-solved-here"]
