@@ -135,8 +135,10 @@ function useLive(source: string, x: Build, data: SecBench) {
     });
 }
 
-/** How wide the C is beside its two builds, when its longest line fits there and leaves each of them enough; 0 when it goes above them. */
-function useBeside(bench: RefObject<HTMLElement | null>, code: string, covered: boolean): number {
+/** How wide the C is beside its two builds, when its longest line fits there and leaves each of them enough; 0 when it goes above them.
+ *  While it is being edited the column keeps its width, and the C goes above for good once a line outgrows it. */
+function useBeside(bench: RefObject<HTMLElement | null>, code: string, covered: boolean, edit: boolean): number {
+    const held = useRef<number | null>(null);
     const [width, setWidth] = useState(0);
     const [letter, setLetter] = useState(7.8);
     useLayoutEffect(() => {
@@ -161,7 +163,14 @@ function useBeside(bench: RefObject<HTMLElement | null>, code: string, covered: 
     }, [bench]);
     // the line numbers and the space around them take 64, and 10 more with room for the marks of what was matched
     const need = Math.ceil(Math.max(...code.split("\n").map((l) => l.length)) * letter) + (covered ? 74 : 64);
-    return width - need >= 640 ? Math.max(need, Math.round(width / 3)) : 0;
+    const fits = (w: number) => (width - w >= 640 ? w : 0);
+    const own = fits(Math.max(need, Math.round(width / 3)));
+    useLayoutEffect(() => {
+        if (!edit) held.current = null;
+        else if (width && (held.current === null || need > held.current)) held.current = held.current === null ? own : 0;
+    });
+    if (!edit || held.current === null) return own;
+    return need > held.current ? 0 : fits(held.current);
 }
 
 /** An instruction with the operands that differ underlined, and the letter a byte is compared with beside it. */
@@ -362,6 +371,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     /** Where Compile was pressed: a side, or -1 for the button over the code. */
     const pressed = useRef<number | null>(null);
     const compile = (at: number | null = null) => {
+        if (!waiting.length) return;
         pressed.current = at;
         if (!busy) waiting.forEach((i) => void live[i]!.refetch());
     };
@@ -374,7 +384,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         ro.observe(e.firstElementChild!);
         return () => ro.disconnect();
     }, []);
-    const beside = useBeside(bench, edit ? original : code, s.covered);
+    const beside = useBeside(bench, code, s.covered, edit);
     /** What the compiler answered can come below the fold: it is brought between the header and the dock. */
     const come = () => {
         const said = bench.current?.querySelector<HTMLElement>(".csay:is([role=status],:has([role=alert]))");
@@ -538,7 +548,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                     <Choice name={`Processor, ${where}`} value={x.a} of={archs(all, x).map((a) => [a, ARCH[a]])} onChange={(a) => build(i, { a: a as Arch })} />
                                     <Choice name={`System, ${where}`} value={x.o} of={systems(all, x).map((o) => [o, OS[o]])} onChange={(o) => build(i, { o: o as Os })} />
                                     <Choice name={`Optimisation, ${where}`} value={x.l} of={Object.entries(OPT).map(([l, t]) => [l, t.replace(/^\S+(?=,)/, optFlag({ ...x, l: l as Opt }))])} onChange={(l) => build(i, { l: l as Opt })} />
-                                    <Flags name={`More flags, ${where}`} value={x.x} onChange={(f) => build(i, { x: f })} />
+                                    <Flags name={`More flags, ${where}`} value={x.x} onChange={(f) => build(i, { x: f })} onSend={() => data.live && compile(central ? -1 : i)} />
                                     <button type="button" className="hx-tp" aria-pressed={x.g} onClick={() => build(i, { g: !x.g })}>Stack canary<span className="vh">, {where}</span></button>
                                 </div>
                                 <div className="bar">
@@ -594,9 +604,17 @@ function Choice({ name, value, of, onChange }: { name: string; value: string; of
     );
 }
 
-/** Typed flags take effect a moment after the last key, so half a flag is never a build. */
-function Flags({ name, value, onChange }: { name: string; value: string; onChange: (v: string) => void }) {
+/** Typed flags take effect a moment after the last key, so half a flag is never a build. Enter takes them at once and compiles. */
+function Flags({ name, value, onChange, onSend }: { name: string; value: string; onChange: (v: string) => void; onSend: () => void }) {
     const [text, setText] = useState(value);
+    const [send, setSend] = useState(false);
+    useEffect(() => {
+        if (!send || text !== value) return;
+        setSend(false);
+        // after the effects of the page around it: until then the query still has the flags of before
+        queueMicrotask(onSend);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [send, text, value]);
     useEffect(() => {
         setText(value);
     }, [value]);
@@ -606,7 +624,12 @@ function Flags({ name, value, onChange }: { name: string; value: string; onChang
         return () => clearTimeout(t);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [text, value]);
-    return <label className="cfl"><span className="vh">{name}</span><input value={text} maxLength={200} placeholder="More flags" autoCapitalize="off" autoComplete="off" spellCheck={false} onChange={(e) => setText(e.target.value)} /></label>;
+    return <label className="cfl"><span className="vh">{name}</span><input value={text} maxLength={200} placeholder="More flags" autoCapitalize="off" autoComplete="off" spellCheck={false} enterKeyHint="go" onChange={(e) => (setSend(false), setText(e.target.value))} onKeyDown={(e) => {
+        if (e.key !== "Enter" || e.repeat) return;
+        e.preventDefault();
+        if (text !== value) onChange(text);
+        setSend(true);
+    }} /></label>;
 }
 
 function Copy({ text, label }: { text: string; label?: string }) {

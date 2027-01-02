@@ -1758,3 +1758,78 @@ test("the map has no holes while what is solved lights up", async ({ page }) => 
     for (const frames of log) expect(frames).not.toContain("opacity");
     await clear(page, "t-hex");
 });
+
+test("your own long code keeps the two builds under it, and a line that outgrows its column sends them there", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/lessons/defences");
+    const bench = page.locator(".hx-bench.cmp");
+    const code = bench.locator("textarea");
+    await expect(bench).toHaveAttribute("data-beside", "");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    await expect(bench).toHaveAttribute("data-beside", "");
+    await code.press("ControlOrMeta+End");
+    await page.keyboard.type(`// ${"long ".repeat(30)}`);
+    await expect(bench).not.toHaveAttribute("data-beside", "");
+    await expect(code).toBeFocused();
+    expect(await code.evaluate((e: HTMLTextAreaElement) => e.selectionStart === e.value.length)).toBe(true);
+    // it does not jump back and forth while typing goes on
+    for (let i = 0; i < 150; i++) await page.keyboard.press("Backspace");
+    await expect(bench).not.toHaveAttribute("data-beside", "");
+    await page.keyboard.type("long ".repeat(30));
+    await bench.getByRole("button", { name: "Done", exact: true }).click();
+    await expect(bench).not.toHaveAttribute("data-beside", "");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    await expect(code).toBeFocused();
+    await expect(bench).not.toHaveAttribute("data-beside", "");
+});
+
+test("a jump to a part of the page takes the keyboard along", async ({ page }) => {
+    await page.goto("/security/lessons/defences");
+    const second = page.locator(".hx-info .hx-toc button").nth(1);
+    await second.press("Enter");
+    await expect(page.locator("h2:focus")).toHaveText((await second.textContent())!);
+    await page.goto("/security/tracks/games");
+    await page.getByRole("navigation", { name: "Jump to a stage" }).getByRole("button").nth(2).press("Enter");
+    await expect(page.locator("#stage-2 h2, h2#stage-2")).toBeFocused();
+    await expect(page.locator("h2:focus")).toBeInViewport();
+});
+
+test("Enter in the flags compiles with them at once", async ({ page }) => {
+    const sent: string[] = [];
+    await page.route("**/api/security/compile", (r) => {
+        sent.push(JSON.stringify(r.request().postDataJSON()));
+        return r.fulfill({ json: { ok: true, lines: ["fine:", "        ret"], from: [0, 1], messages: "" } });
+    });
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    const flags = bench.locator("#p0").getByLabel(/^More flags/);
+    if (!(await flags.isVisible())) await bench.locator("#p0 [aria-controls=cf0]").click();
+    await flags.fill("-fno-inline");
+    await flags.press("Enter");
+    await expect(bench.locator("#p0")).toContainText("fine:");
+    expect(sent.filter((s) => s.includes("-fno-inline"))).toHaveLength(1);
+    await flags.press("Enter");
+    await page.waitForTimeout(300);
+    expect(sent.filter((s) => s.includes("-fno-inline"))).toHaveLength(1);
+});
+
+test("what is not a byte stays out of the hex editor, and it says why", async ({ page }) => {
+    await page.goto("/security/c/t-hex");
+    await page.locator('[data-h="46"]').click();
+    const letter = page.locator(".hx-dec").getByLabel("Letter");
+    const before = await letter.inputValue();
+    const tall = () => page.locator(".hx-dec").evaluate((e) => (e as HTMLElement).offsetHeight);
+    const height = await tall();
+    await letter.fill("é");
+    await expect(page.locator("#hxbad")).toContainText("é is more than one byte.");
+    await expect(letter).toHaveValue(before);
+    await expect(letter).toHaveAttribute("aria-invalid", "true");
+    expect(await tall()).toBe(height);
+    await letter.fill("A");
+    await expect(page.locator("#hxbad")).toBeEmpty();
+    await expect(page.locator('[data-h="46"]')).toHaveText("41");
+    const byte = page.locator(".hx-dec").getByLabel("Hex");
+    await byte.fill("zz");
+    await expect(page.locator("#hxbad")).toContainText("0 to 9 and a to f");
+    await expect(byte).not.toHaveValue(/z/);
+});

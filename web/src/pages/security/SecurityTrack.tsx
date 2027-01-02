@@ -8,9 +8,8 @@ import { useSecurity } from "../../security/data";
 import { Rich, Txt } from "../../security/html";
 import { Book, TickMark } from "../../security/icons";
 import { capital, done, listed, nextIn, platformOf, shelves, type Group, type Model, type Step } from "../../security/model";
-import { calm } from "../../security/morph";
 import { TrailContext } from "../../security/trail";
-import { landOn, useSpy } from "./shared";
+import { jumpTo, landOn, useSpy } from "./shared";
 
 export function SecurityTrack({ id }: { id: string }) {
     const { model: m, failed, retry } = useSecurity();
@@ -102,11 +101,7 @@ function Route({ m, id, route, rest, step }: { m: Model; id: string; route: SecR
         setOpen(i);
         name(i);
         hold(i);
-        requestAnimationFrame(() => {
-            const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
-            const top = document.getElementById(`stage-${i}`)?.getBoundingClientRect().top;
-            if (top !== undefined) scrollTo({ top: top + scrollY - hdr - 6, behavior: calm() ? "instant" : "smooth" });
-        });
+        requestAnimationFrame(() => jumpTo(`stage-${i}`, 6));
     };
     const fold = (i: number) => <button type="button" className="hx-lk hx-fo" aria-expanded={open === i} onClick={() => (setOpen(open === i ? -1 : i), name(open === i ? undefined : i))}>{open === i ? "Hide the steps" : "Show the steps"}</button>;
     return (

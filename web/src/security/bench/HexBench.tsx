@@ -40,6 +40,8 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
     /** The first digit of a byte that is half typed. */
     const [half, setHalf] = useState("");
     const [past, setPast] = useState(keptPast);
+    /** Why what was typed into Hex or Letter is not a byte. */
+    const [bad, setBad] = useState("");
     const [password, setPassword] = useState("");
     const [run, setRun] = useState<{ password: string; prints: string; why: [string, number, string]; ok: boolean; of: readonly number[] } | null>(null);
     const [wide, setWide] = useState(true);
@@ -75,9 +77,12 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
         }
     };
     const select = (i: number) => {
-        focus.current = true;
+        const to = Math.max(0, Math.min(bytes.length - 1, i));
+        // the byte that is chosen already draws nothing new, so the focus can't wait for a drawing
+        if (to === cur) box.current?.querySelector<HTMLElement>(`[data-h="${to}"]`)?.focus({ preventScroll: true });
+        else focus.current = true;
         setHalf("");
-        setCur(Math.max(0, Math.min(bytes.length - 1, i)));
+        setCur(to);
     };
     /** Puts a byte at the cursor and moves on. */
     const put = (v: number) => {
@@ -98,7 +103,7 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
         if (move) select(cur + move);
         else if ((e.key === "Backspace" || e.key === "Escape") && half) setHalf("");
         else if (e.key.toLowerCase() === "z" && command && !e.shiftKey) {
-            focus.current = true;
+            focus.current = past.length > 0;
             undo();
         } else if (/^[0-9a-f]$/i.test(e.key) && !command && !e.altKey) {
             if (half) {
@@ -135,10 +140,12 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
                 <div>Address<b>{hex(BASE + cur, 4)}</b></div>
                 <div>Decimal<b>{bytes[cur]}</b></div>
                 <div className="bn">Binary<b>{bytes[cur]!.toString(2).padStart(8, "0")}</b></div>
-                <Cell at={cur} name="Hex" value={hex(bytes[cur]!, 2)} length={2} only={/[^0-9a-f]/gi} read={(t) => (/^[0-9a-f]{2}$/i.test(t) ? parseInt(t, 16) : null)} put={put} />
-                <Cell at={cur} name="Letter" value={printable(bytes[cur]!) ? String.fromCharCode(bytes[cur]!) : ""} length={1} read={(t) => (t.charCodeAt(0) > 31 && t.charCodeAt(0) < 127 ? t.charCodeAt(0) : null)} put={put} />
+                <Cell at={cur} name="Hex" value={hex(bytes[cur]!, 2)} length={2} only={/[^0-9a-f]/gi} no={() => "Hex digits are 0 to 9 and a to f."} say={setBad} read={(t) => (/^[0-9a-f]{2}$/i.test(t) ? parseInt(t, 16) : null)} put={put} />
+                <Cell at={cur} name="Letter" value={printable(bytes[cur]!) ? String.fromCharCode(bytes[cur]!) : ""} length={1} no={(t) => (t.charCodeAt(0) > 126 ? `${t} is more than one byte. Use a plain letter.` : "That is not a letter.")} say={setBad} read={(t) => (t.charCodeAt(0) > 31 && t.charCodeAt(0) < 127 ? t.charCodeAt(0) : null)} put={put} />
                 <div className="ed">
-                    <span id="hn">{changed} changed</span>
+                    {/* in the same place, so nothing below moves */}
+                    <span id="hn" hidden={!!bad}>{changed} changed</span>
+                    <span role="status" id="hxbad">{bad}</span>
                     <button type="button" className="hx-btn hx-quiet" aria-disabled={!past.length} onClick={undo}>Undo</button>
                     <button type="button" className="hx-btn hx-quiet" aria-disabled={!changed} onClick={() => changed && (setHalf(""), write(BYTES, []))}>Reset</button>
                 </div>
@@ -176,8 +183,10 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
 }
 
 /** One byte as text. A whole value is taken at once and the cursor moves on; anything else waits. */
-function Cell({ name, at, value, length, only, read, put }: { name: string; at: number; value: string; length: number; only?: RegExp; read: (t: string) => number | null; put: (v: number) => void }) {
+function Cell({ name, at, value, length, only, no, say, read, put }: { name: string; at: number; value: string; length: number; only?: RegExp; no: (t: string) => string; say: (why: string) => void; read: (t: string) => number | null; put: (v: number) => void }) {
     const [text, setText] = useState(value);
+    const [wrong, setWrong] = useState(false);
+    const tell = (why: string) => (setWrong(!!why), say(why));
     const box = useRef<HTMLInputElement>(null);
     useEffect(() => {
         setText(value);
@@ -192,14 +201,21 @@ function Cell({ name, at, value, length, only, read, put }: { name: string; at: 
                 ref={box}
                 value={text}
                 maxLength={length}
-                onBlur={() => setText(value)}
+                aria-invalid={wrong || undefined}
+                aria-describedby={wrong ? "hxbad" : undefined}
+                onBlur={() => (setText(value), wrong && tell(""))}
                 autoCapitalize="off"
                 autoComplete="off"
                 spellCheck={false}
                 onChange={(e) => {
-                    const t = only ? e.target.value.replace(only, "") : e.target.value;
-                    setText(t);
+                    const typed = e.target.value;
+                    const t = only ? typed.replace(only, "") : typed;
                     const v = read(t);
+                    // what can't be a byte is not put in the box: the byte it shows stays the one that is there
+                    const off = t !== typed || (t.length === length && v === null);
+                    tell(off ? no(typed) : "");
+                    if (off && (!only || !t)) return box.current?.select();
+                    setText(t);
                     if (v !== null) put(v);
                 }}
             />

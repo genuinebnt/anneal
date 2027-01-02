@@ -7,10 +7,9 @@ import { useLesson, useProgress, useSecurity } from "../../security/data";
 import { Rich, Txt } from "../../security/html";
 import { Chevron } from "../../security/icons";
 import type { Model } from "../../security/model";
-import { calm } from "../../security/morph";
 import { TrailContext } from "../../security/trail";
 import { lessonBench } from "./benches";
-import { useSpy } from "./shared";
+import { jumpTo, useSpy } from "./shared";
 
 export function SecurityLesson({ id }: { id: string }) {
     const { model: m, failed, retry } = useSecurity();
@@ -46,11 +45,7 @@ function Lesson({ m, l }: { m: Model; l: SecLesson }) {
     const go = (i: number) => {
         setMenu(false);
         hold(i);
-        const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
-        requestAnimationFrame(() => {
-            const top = document.getElementById(toc[i]!.id)?.getBoundingClientRect().top;
-            if (top !== undefined) scrollTo({ top: top + scrollY - hdr - 20, behavior: calm() ? "instant" : "smooth" });
-        });
+        requestAnimationFrame(() => jumpTo(toc[i]!.id, 20));
     };
     const contents = (
         <ol className="hx-toc">{toc.map((t, i) => <li key={t.id}><button type="button" className={spot === i ? "on" : undefined} aria-current={spot === i ? "true" : undefined} onClick={() => go(i)}>{t.title}</button></li>)}</ol>

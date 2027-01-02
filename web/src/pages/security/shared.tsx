@@ -1,6 +1,7 @@
 // What several Security pages use beside the small parts in security/bits.tsx.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { tone, type Model } from "../../security/model";
+import { calm } from "../../security/morph";
 
 /** Long topic names drop their second half where the row is tight. */
 const split = (name: string): [string, string] => (name.length > 14 && name.includes(" and ") ? [name.slice(0, name.indexOf(" and ")), name.slice(name.indexOf(" and "))] : [name, ""]);
@@ -54,6 +55,17 @@ export function landOn(id: string): (() => void) | undefined {
         row.classList.remove("hit");
         kinds.forEach((k) => removeEventListener(k, free));
     };
+}
+
+/** Goes to a part of the page from a list of them, `room` under the header, and takes the keyboard along: the next Tab goes on from there. */
+export function jumpTo(id: string, room: number) {
+    const e = document.getElementById(id);
+    if (!e) return;
+    const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
+    scrollTo({ top: e.getBoundingClientRect().top + scrollY - hdr - room, behavior: calm() ? "instant" : "smooth" });
+    const title = e.matches("h2") ? e : e.querySelector<HTMLElement>("h2");
+    title?.setAttribute("tabindex", "-1");
+    title?.focus({ preventScroll: true });
 }
 
 /** The index of the last of `elements()` that has scrolled past the top, following the scroll. `hold(i)` keeps one marked that was
