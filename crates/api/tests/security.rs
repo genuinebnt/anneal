@@ -65,6 +65,7 @@ async fn the_overview_lists_everything_and_hides_nothing_it_should_not(db: PgPoo
     assert_eq!(groups.iter().filter(|g| g["kind"] == "level").count(), 8);
     assert!(groups.iter().map(|g| g["steps"].as_array().unwrap().len()).sum::<usize>() > 1_000);
     assert!(groups[0]["steps"][0].get("hint").is_none(), "hints and tasks come with the step's own page");
+    assert!(o["roles"].as_array().unwrap().iter().all(|r| !r["stages"][0]["items"].as_array().unwrap().is_empty()));
     assert_eq!(o["progress"], json!({ "solved": {}, "notes": {}, "read": [], "passed": [] }));
 
     let s = get(&app, "/api/security/steps/hello").await;

@@ -1,8 +1,7 @@
 // One track, library or contest. A track with a route is walked in stages, which borrow steps from the path and from other tracks;
 // the rest are lists, split by kind when they are long.
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
-import type { SecRoute } from "../../api";
 import { Back, Page, PickStep, Progress, ReadTick, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Rich, Txt } from "../../security/html";
@@ -58,7 +57,7 @@ function Track({ m, g }: { m: Model; g: Group }) {
                     {next && <PickStep s={next} why={done(m, all) ? "Carry on with" : "Start with"} />}
                 </div>
                 {all.length > g.steps.length && <p className="hx-n2">{g.steps.length} belong to this track. The other {all.length - g.steps.length} are borrowed from the path and other tracks, and count in both places.</p>}
-                {route ? <Route m={m} id={g.id} route={route} rest={rest} step={step} /> : <List m={m} parts={parts} common={common} bare={!!system} />}
+                {route ? <Stages m={m} id={g.id} stages={route.stages.map((s) => ({ ...s, steps: stepsOf(m, s.items), beside: s.links.length > 0 && <ul className="hx-read">{s.links.map(([label, url]) => <li key={url}><a className="hx-x" href={url} target="_blank" rel="noopener">{label}</a></li>)}</ul>, rows: s.items.map((item) => <Item key={item} m={m} item={item} />) }))} rest={rest} step={step} /> : <List m={m} parts={parts} common={common} bare={!!system} />}
             </div>
         </TrailContext>
     );
@@ -78,25 +77,39 @@ function List({ m, parts, common, bare }: { m: Model; parts: [string, Step[]][];
     );
 }
 
-function Route({ m, id, route, rest, step }: { m: Model; id: string; route: SecRoute; rest: Step[]; step: string | undefined }) {
-    const left = (items: string[]) => stepsOf(m, items).some((s) => !m.solved.has(s.id));
-    const now = Math.max(0, route.stages.findIndex((s) => left(s.items)));
+export interface StageView {
+    title: string;
+    /** HTML. */
+    text: string;
+    /** Everything in it, as the address of a row may name it. */
+    items: string[];
+    /** What it counts. */
+    steps: Step[];
+    /** What stands under the count, beside the rows. */
+    beside: ReactNode;
+    rows: ReactNode;
+}
+
+/** A track walked in stages, with a way to jump to each. `role`: it is a track by job, which has its own address; `bar` stands above the stages. */
+export function Stages({ m, id, role = false, stages, rest = [], step, bar }: { m: Model; id: string; role?: boolean; stages: StageView[]; rest?: Step[]; step: string | undefined; bar?: ReactNode }) {
+    const left = (s: StageView) => s.steps.some((x) => !m.solved.has(x.id));
+    const now = Math.max(0, stages.findIndex(left));
     // on a phone one stage is open at a time
-    const { stage } = useSearch({ strict: false }) as { stage?: number };
-    const asked = stage && stage <= route.stages.length + Number(rest.length > 0) ? stage - 1 : undefined;
+    const { stage, show } = useSearch({ strict: false }) as { stage?: number; show?: "core" };
+    const asked = stage && stage <= stages.length + Number(rest.length > 0) ? stage - 1 : undefined;
     const [open, setOpen] = useState(() => {
-        const has = step ? route.stages.findIndex((s) => s.items.includes(step)) : -1;
-        return asked ?? (has >= 0 ? has : step && rest.some((s) => s.id === step) ? route.stages.length : now);
+        const has = step ? stages.findIndex((s) => s.items.includes(step)) : -1;
+        return asked ?? (has >= 0 ? has : step && rest.some((s) => s.id === step) ? stages.length : now);
     });
     // the address names the stage that was chosen, so a reload or a copied address opens it again
     const navigate = useNavigate();
     const { history } = useRouter();
-    const name = (i: number | undefined) => void navigate({ to: "/security/tracks/$id", params: { id }, search: i === undefined ? {} : { stage: i + 1 }, replace: true, resetScroll: false, state: (s) => ({ ...s, landed: true }) });
+    const name = (i: number | undefined) => void navigate({ to: role ? "/security/roles/$id" : "/security/tracks/$id", params: { id }, search: { ...(show ? { show } : {}), ...(i === undefined ? {} : { stage: i + 1 }) }, replace: true, resetScroll: false, state: (s) => ({ ...s, landed: true }) });
     useEffect(() => {
         if (asked !== undefined && !(history.location.state as { landed?: boolean }).landed) go(asked);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-    const [at, hold] = useSpy(() => [...document.querySelectorAll<HTMLElement>(".hx-stage")], 120, [route]);
+    const [at, hold] = useSpy(() => [...document.querySelectorAll<HTMLElement>(".hx-stage")], 120, [id]);
     const go = (i: number) => {
         setOpen(i);
         name(i);
@@ -106,14 +119,14 @@ function Route({ m, id, route, rest, step }: { m: Model; id: string; route: SecR
     const fold = (i: number) => <button type="button" className="hx-lk hx-fo" aria-expanded={open === i} onClick={() => (setOpen(open === i ? -1 : i), name(open === i ? undefined : i))}>{open === i ? "Hide the steps" : "Show the steps"}</button>;
     return (
         <>
-            {route.stages.length > 3 && (
+            {stages.length > 3 && (
                 <nav className="hx-js" aria-label="Jump to a stage">
-                    {route.stages.map((s, i) => {
-                        const steps = stepsOf(m, s.items);
+                    {stages.map((s, i) => {
+                        const { steps } = s;
                         const n = done(m, steps);
                         // a title that brings its own number keeps that one
                         const own = s.title.match(/^(\d+(?:\.\d+)+|\d+(?=\.))\.? /);
-                        const here = i === now && left(s.items);
+                        const here = i === now && left(s);
                         return (
                             <button key={s.title} type="button" className={`${at === i ? "on" : ""}${here ? " now" : ""}`} aria-current={at === i ? "true" : undefined} onClick={() => go(i)}>
                                 <b>{own?.[1] ?? i + 1}{here && <em>you are here</em>}</b>
@@ -125,22 +138,23 @@ function Route({ m, id, route, rest, step }: { m: Model; id: string; route: SecR
                     })}
                 </nav>
             )}
-            <div style={{ marginTop: 30 }}>
-                {route.stages.map((s, i) => (
+            {bar}
+            <div style={{ marginTop: bar ? 20 : 30 }}>
+                {stages.map((s, i) => (
                     <section key={s.title} id={`stage-${i}`} className={`hx-stage fold${open === i ? " open" : ""}`}>
                         <div>
                             <h2>{s.title}</h2>
                             <p><Rich html={s.text} /></p>
-                            <Solved m={m} steps={stepsOf(m, s.items)} />
-                            {s.links.length > 0 && <ul className="hx-read">{s.links.map(([label, url]) => <li key={url}><a className="hx-x" href={url} target="_blank" rel="noopener">{label}</a></li>)}</ul>}
+                            <Solved m={m} steps={s.steps} />
+                            {s.beside}
                             {fold(i)}
                         </div>
-                        <ol className="hx-steps">{s.items.map((item) => <Item key={item} m={m} item={item} />)}</ol>
+                        <ol className="hx-steps">{s.rows}</ol>
                     </section>
                 ))}
                 {rest.length > 0 && (
-                    <section id={`stage-${route.stages.length}`} className={`hx-stage fold${open === route.stages.length ? " open" : ""}`}>
-                        <div><h2>Also in this track</h2>{fold(route.stages.length)}</div>
+                    <section id={`stage-${stages.length}`} className={`hx-stage fold${open === stages.length ? " open" : ""}`}>
+                        <div><h2>Also in this track</h2>{fold(stages.length)}</div>
                         <ol className="hx-steps">{rest.map((s) => <StepRow key={s.id} m={m} s={s} />)}</ol>
                     </section>
                 )}

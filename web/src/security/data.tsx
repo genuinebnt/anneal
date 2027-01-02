@@ -5,7 +5,7 @@ import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-quer
 import { Link } from "@tanstack/react-router";
 import { ApiError, api, type SecOverview, type SecStepView } from "../api";
 import { dismissToast, toast } from "../components/toasts";
-import { byteOf, guideOf, learned, levelOf, mastered, tone, type Guide, type Model, type Step } from "./model";
+import { byteOf, guideOf, learned, levelOf, mastered, named, tone, type Guide, type Model, type Step } from "./model";
 import { dropDraft, withDraft } from "./drafts";
 import { Digits } from "./digits";
 import { uncover } from "./sight";
@@ -186,7 +186,10 @@ export function useProgress() {
                 const steps = new Set(showing?.steps);
                 if (on) steps.add(s.id);
                 else steps.delete(s.id);
-                const id = toast(on ? "ok" : "in", level ? `Level ${level} must-learns done` : done ? `${done.name} learned` : `${s.title} ${what}`, done ? (level ? `${done.name} learned` : `${s.title} ${what}`) : on && steps.size > 1 ? `${steps.size} solved just now` : undefined, { label: "Undo", run: () => void mark(s.id, !on) }, opens || undefined, byte);
+                // where else it is ticked now
+                const roles = on ? (m?.inRoles.get(s.id) ?? []) : [];
+                const shared = roles.length > 1 ? `Ticked in ${roles.length} tracks: ${named(roles)}` : undefined;
+                const id = toast(on ? "ok" : "in", level ? `Level ${level} must-learns done` : done ? `${done.name} learned` : `${s.title} ${what}`, done ? (level ? `${done.name} learned` : `${s.title} ${what}`) : on && steps.size > 1 ? `${steps.size} solved just now` : shared, { label: "Undo", run: () => void mark(s.id, !on) }, opens || undefined, byte);
                 said = { id, until: Date.now() + 9000, steps };
                 requestAnimationFrame(() => uncover(id));
             },

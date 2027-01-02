@@ -3,8 +3,8 @@
 
     python3 tools/security/import.py <site_data.json>
 
-Writes `index.toml` (topics, groups and skills in order), `groups/<id>.toml` (a group and its steps), `skills/<id>.toml`,
-`lessons/<id>.toml`, `routes/<id>.toml` and `snippets/<id>.toml`, then runs `anneal validate`. Running it again with the same guide
+Writes `index.toml` (topics, groups, skills and roles in order), `groups/<id>.toml` (a group and its steps), `skills/<id>.toml`,
+`lessons/<id>.toml`, `routes/<id>.toml`, `roles/<id>.toml` and `snippets/<id>.toml`, then runs `anneal validate`. Running it again with the same guide
 changes nothing. `path.toml`, `challenges/`, `files/` and `bench/` are written by hand and never touched here.
 
 Progress is saved by step and lesson id, so an id that disappears stops the import: list it in `content/security/retired.txt`
@@ -166,7 +166,8 @@ def main():
     inside = {k["id"]: [s["id"] for s in sorted((s for s in every if s["id"] in shown and s["skill"] == k["id"]), key=lambda s: s["order"])] for k in skills}
     skills = sorted((k for k in skills if inside[k["id"]]), key=lambda k: (areas.index(k["area"]), k["order"]))
     mix = {m["level"]: [i for i in m["steps"] if i in shown] for m in d["mix"]}
-    write(ROOT / "index.toml", "# Written by tools/security/import.py.\n" + table({"topics": areas, "groups": [g["id"] for g in groups], "skills": [k["id"] for k in skills]}))
+    roles = d.get("roles") or []
+    write(ROOT / "index.toml", "# Written by tools/security/import.py.\n" + table({"topics": areas, "groups": [g["id"] for g in groups], "skills": [k["id"] for k in skills], "roles": [r["id"] for r in roles]}))
     for g in groups:
         number = int(g["num"]) if g["type"] == "level" else None
         head = {"id": g["id"], "kind": kind(g), "number": number, "name": g["name"].removeprefix("Library: "), "summary": clean(g["desc"]), "read": clean(g["read"]), "extra": clean(g["extra"]), "path": mix.get(number)}
@@ -181,9 +182,19 @@ def main():
         keep = [(s, [i.replace("#lesson-", "#") for i in s["items"] if i not in hidden]) for s in r["stages"]]
         stages = "".join("\n[[stages]]\n" + table({"title": s["title"], "text": clean(s["text"]), "items": items, "links": s.get("links")}) for s, items in keep if items or s.get("links"))
         write(ROOT / f"routes/{k}.toml", table({"title": r["title"], "summary": clean(r["desc"]), "note": clean(r.get("note"))}) + stages)
+    for r in roles:
+        stages = ""
+        for s in r["stages"]:
+            items = [(i, mark) for i, mark in s["items"] if i in shown]
+            kinds = [(k, weight) for k, weight in s["skills"] if inside.get(k)]
+            stages += "\n[[stages]]\n" + table({
+                "title": s["title"], "text": s["text"], "main": [k for k, w in kinds if w == 3], "lighter": [k for k, w in kinds if w < 3],
+                "lessons": [l.removeprefix("lesson-") for l in s["lessons"]], "items": [i for i, _ in items],
+                "extra": [i for i, mark in items if mark == "extra"], "first": [i for i, mark in items if mark == "first"]})
+        write(ROOT / f"roles/{r['id']}.toml", table({"name": r["name"], "goal": r["goal"], "fit": r["fit"]}) + stages)
     for k, body in d["sessions"].items():
         write(ROOT / f"snippets/{k}.toml", table({"html": clean(body) + "\n"}))
-    for folder, used in {"groups": {g["id"] for g in groups}, "skills": {k["id"] for k in skills}, "routes": set(routes)}.items():
+    for folder, used in {"groups": {g["id"] for g in groups}, "skills": {k["id"] for k in skills}, "routes": set(routes), "roles": {r["id"] for r in roles}}.items():
         for f in sorted((ROOT / folder).glob("*.toml")):
             if f.stem not in used:
                 print("no longer in the guide, and not shown:", f.relative_to(ROOT))

@@ -1,6 +1,6 @@
 // The Security section in memory (docs/SECURITY.md): the guide as the API sends it, indexed, with what is solved, and the few rules the
 // pages share. A step is a byte: its first hex digit is the topic, its second the difficulty.
-import type { SecGroup, SecLessonRow, SecOverview, SecPriority, SecRoute, SecSkill, SecStep, SecStepFull } from "../api";
+import type { SecGroup, SecLessonRow, SecOverview, SecPriority, SecRole, SecRoute, SecSkill, SecStep, SecStepFull } from "../api";
 
 export interface Step extends SecStep {
     /** Where it comes from: a level, a track, a library or a contest. */
@@ -26,6 +26,19 @@ export interface Skill extends Omit<SecSkill, "steps"> {
     /** The skills that need this one. */
     opens: string[];
 }
+/** Why a step is in a track by job: it counts, it is more of the same, or a later one needs it. */
+export type Mark = "core" | "extra" | "first";
+export const MARK: Record<Mark, string> = { core: "Core", extra: "Extra", first: "Needed first" };
+/** A track by job. The steps are the guide's own, so one that is solved is solved in every track that holds it. */
+export interface Role extends SecRole {
+    /** In the order of its page. */
+    steps: Step[];
+    /** Without the extras: what the track counts. */
+    core: Step[];
+    mark: Map<string, Mark>;
+    /** What it is made of: its counted steps by topic, the largest part first. */
+    mix: [topic: number, steps: Step[]][];
+}
 /** What never changes while the page is open. */
 export interface Guide {
     topics: string[];
@@ -40,6 +53,9 @@ export interface Guide {
     lessons: SecLessonRow[];
     lesson: Map<string, SecLessonRow>;
     routes: Record<string, SecRoute>;
+    roles: Role[];
+    /** The tracks by job a step is in. */
+    inRoles: Map<string, Role[]>;
     path: SecOverview["path"];
 }
 export interface Model extends Guide {
@@ -112,9 +128,18 @@ export function guideOf(o: SecOverview): Guide {
     }
     const place = (l: SecLessonRow) => (SUBJECTS.indexOf(subjectOf(l)) + SUBJECTS.length + 1) % (SUBJECTS.length + 1);
     const lessons = [...o.lessons].sort((a, b) => place(a) - place(b));
+    const roles = o.roles.map((r): Role => {
+        const mark = new Map(r.stages.flatMap((s) => s.items.map((i) => [i, s.extra.includes(i) ? "extra" : s.first.includes(i) ? "first" : "core"] as const)));
+        const all = [...mark.keys()].flatMap((i) => step.get(i) ?? []);
+        const core = all.filter((s) => mark.get(s.id) !== "extra");
+        const mix = topics.map((_, t): Role["mix"][number] => [t, core.filter((s) => s.topic === t)]).filter(([, l]) => l.length);
+        return { ...r, steps: all, core, mark, mix: mix.sort((a, b) => b[1].length - a[1].length) };
+    });
+    const inRoles = new Map<string, Role[]>();
+    for (const r of roles) for (const s of r.steps) inRoles.set(s.id, [...(inRoles.get(s.id) ?? []), r]);
     // the path first, as it is walked, and then the rest as the guide has it
     const steps = [...new Set([...[...group.values()].filter((g) => g.kind === "level").flatMap((g) => g.steps), ...step.values()])];
-    return { topics, groups: [...group.values()], steps, step, group, skills: [...skill.values()], skill, lessons, lesson: new Map(lessons.map((l) => [l.id, l])), routes: o.routes, path: o.path };
+    return { topics, groups: [...group.values()], steps, step, group, skills: [...skill.values()], skill, lessons, lesson: new Map(lessons.map((l) => [l.id, l])), routes: o.routes, roles, inRoles, path: o.path };
 }
 
 export const levels = (g: Guide) => g.groups.filter((x) => x.kind === "level");
@@ -186,6 +211,15 @@ export function listed(g: Guide, group: Group): Step[] {
     group.steps.forEach((s) => all.add(s));
     return [...all];
 }
+
+/** What comes next in a track by job: the first step that counts and is not solved, leaving out `but`. */
+export const nextInRole = (m: Model, r: Role, but?: Step): Step | undefined => r.core.find((s) => s !== but && !m.solved.has(s.id));
+/** `Web tester, Cryptographer and 2 more` */
+export const named = (roles: readonly Role[], most = 3) => {
+    const names = roles.map((r) => r.name);
+    const rest = names.length > most + 1 ? names.splice(most).length : 0;
+    return rest ? `${names.join(", ")} and ${rest} more` : names.join(", ").replace(/, ([^,]*)$/, " and $1");
+};
 
 /** The parts a library or a contest is shown in, each from the easiest up: a contest by topic as they are numbered, a library by skill as
  *  they are learned. One part without a name when it is short. */

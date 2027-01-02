@@ -61,6 +61,7 @@ pub async fn overview(State(s): State<AppState>) -> ApiResult<Json<Value>> {
         "skills": cat.skills,
         "lessons": lessons,
         "routes": cat.routes,
+        "roles": cat.roles,
         "path": cat.path,
         "progress": marks(&s).await?,
     })))

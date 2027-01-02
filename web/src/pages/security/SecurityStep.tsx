@@ -11,6 +11,7 @@ import { Rich, Txt } from "../../security/html";
 import { Chevron, Left, Out, TickMark } from "../../security/icons";
 import { DIFFICULTY, PRIORITY, RELEVANCE, after, alike, byteOf, capital, done, facts, host, learned, levelOf, notesOf, platformOf, sources, tone, type Group, type Model, type Step } from "../../security/model";
 import { useNarrow } from "../../security/narrow";
+import { InRoles, NextInRole } from "../../security/roles";
 import { others, pick } from "../../security/pick";
 import { TrailContext, trailTo, useFollow, type Trail } from "../../security/trail";
 import { stepBench } from "./benches";
@@ -150,6 +151,8 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                             </div>
                         </details>
                     )}
+                    <InRoles m={m} s={s} />
+                    <NextInRole m={m} s={s} trail={trail} />
                     {like.length > 0 && <section className="hx-rel"><h2 className="hx-h2">{near.length ? "Related" : "More like this"}</h2><ol className="hx-steps">{like.map((x) => <MiniRow key={x.id} m={m} s={x} />)}</ol></section>}
                 </article>
                 <aside className="hx-info">
