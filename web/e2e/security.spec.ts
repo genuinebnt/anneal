@@ -937,3 +937,61 @@ test("filters that match nothing offer the one to drop", async ({ page }) => {
     await way.click();
     await expect(page.locator("#res .hx-st").first()).toBeVisible();
 });
+
+test("the last matched line leads to marking the challenge, and that to the next one", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    await page.locator('.csrc .cl[data-c="8"]').click();
+    const said = page.locator(".hx-cd");
+    for (let i = 0; i < 6; i++) {
+        await said.getByRole("button", { name: "Show this line" }).click();
+        if (i < 5) await said.getByRole("button", { name: "Next line" }).click();
+    }
+    await said.getByRole("button", { name: "Mark done" }).click();
+    await expect(said.getByRole("link", { name: /^Next/ })).toBeFocused();
+    await page.locator(".k-tact").last().click();
+    await expect(said.getByRole("button", { name: "Mark done" })).toBeVisible();
+});
+
+test("a decompiled side says that it does not follow a line, and leads back to the assembly", async ({ page }) => {
+    await page.goto("/security/lessons/asm");
+    await page.locator("#p0").getByRole("button", { name: /^Decompiled/ }).click();
+    await page.locator('.csrc .cl[data-c="4"]').click();
+    await expect(page.locator(".hx-cd")).not.toContainText("-O0");
+    await page.locator("#p0").getByRole("button", { name: "Open the assembly" }).click();
+    await expect(page.locator("#p0 .cl.hot").first()).toBeVisible();
+    await expect(page.locator(".hx-cd")).toContainText("-O0");
+});
+
+test("a long note is shown whole", async ({ page }) => {
+    await page.goto("/security/c/bandit");
+    const note = page.locator("#note");
+    await note.fill(Array.from({ length: 14 }, (_, i) => `line ${i}`).join("\n"));
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(note).toHaveValue(/line 13/);
+    expect(await note.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThan(2);
+    await note.fill("");
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+});
+
+test("a search that finds nothing offers its words, put right, and the skills named after them", async ({ page }) => {
+    await page.goto("/security/challenges?q=heap+wirehsark");
+    const empty = page.locator(".hx-empty");
+    await expect(empty.getByRole("button", { name: /^Only “wireshark”/ })).toBeVisible();
+    await expect(empty.getByRole("link", { name: "Heap basics" })).toBeVisible();
+    await empty.getByRole("button", { name: /^Only “heap”/ }).click();
+    await expect(page.getByLabel("Search challenges")).toHaveValue("heap");
+    await expect(page.locator("#res .hx-st").first()).toBeVisible();
+    // short for use after free
+    await page.goto("/security/challenges?q=uaf");
+    await expect(page.locator("#res .hx-st").first()).toBeVisible();
+});
+
+test("a byte in the search bar has the colour of its topic", async ({ page }) => {
+    await page.goto("/security");
+    await page.keyboard.press("ControlOrMeta+k");
+    await page.keyboard.type("virtual machine");
+    const colour = (glyph: string) => page.locator(".pk-opt", { has: page.locator(".pk-ico", { hasText: new RegExp(`^${glyph}$`) }) }).first().locator(".pk-ico").evaluate((e) => getComputedStyle(e).color);
+    await expect(page.locator(".pk-ico", { hasText: /^81$/ }).first()).toBeVisible();
+    expect(await colour("81")).not.toBe(await colour("23"));
+});

@@ -1,7 +1,7 @@
 // One challenge: where to get it, what to do, how to know you are done, a hint, and your own notes.
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { SecStepView } from "../../api";
 import { Actions, Back, Bar, MiniRow, Page, Pager, SkillLink, SkillLinks, StepLink, Waiting, groupLink, stepTurn } from "../../security/bits";
 import { restart, stepQuery, useProgress, useSecurity, useStep } from "../../security/data";
@@ -9,7 +9,7 @@ import { dropDraft, keepDraft, noteOf, withDraft } from "../../security/drafts";
 import { Digits } from "../../security/digits";
 import { Rich, Txt } from "../../security/html";
 import { Chevron, Left, Out, TickMark } from "../../security/icons";
-import { DIFFICULTY, PRIORITY, RELEVANCE, alike, byteOf, capital, facts, host, levelOf, done, notesOf, platformOf, tone, type Group, type Model, type Step } from "../../security/model";
+import { DIFFICULTY, PRIORITY, RELEVANCE, after, alike, byteOf, capital, facts, host, levelOf, done, notesOf, platformOf, tone, type Group, type Model, type Step } from "../../security/model";
 import { useNarrow } from "../../security/narrow";
 import { TrailContext, trailTo, type Trail } from "../../security/trail";
 import { stepBench } from "./benches";
@@ -63,6 +63,8 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
     const within = trail ? trail.within : level ? ` in level ${level.number}` : "";
     // a page with somewhere to go first keeps one filled button: marking waits for the tasks
     const quiet = full.links.length > 0 && (full.tasks.length === 0 || ticked < full.tasks.length);
+    const ids = trail && trail.to !== "/security" ? trail.ids : undefined;
+    const bench = stepBench(s.id, <Onward m={m} s={s} ids={ids} />);
     const task = (i: number) => p.task(s.id, i, tasks.map((t, j) => (i === j ? !t : t)));
     return (
         <TrailContext value={null}>
@@ -75,11 +77,12 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                     {same && <p className="hx-gp">This repeats <StepLink id={same.id} within=".hx-gp" className="hx-x">{same.title}</StepLink>. Do that one. This entry stays because its own list has it too.</p>}
                     {full.server && <p className="hx-gp">It needs the contest's server, which may be gone. If it is, work from the files and check yourself with a write-up.</p>}
                     {full.local && <p className="hx-gp">It is a service, and you don't need the contest's server for it: the challenge folder has what it takes to start one on your own machine.</p>}
+                    {s.own && bench}
                     {s.own && (
                         <section className="hx-alt">
-                            <h2>Do this stand-in for now</h2>
+                            <h2>{bench ? "For more, do this stand-in" : "Do this stand-in for now"}</h2>
                             <p>{full.alternative ? <Rich html={full.alternative} /> : "Pick any challenge of the same topic and difficulty."}</p>
-                            <small>Our own version isn't built yet. Its plan is further down.</small>
+                            <small>{bench ? "The full version isn't built yet." : "Our own version isn't built yet."} Its plan is further down.</small>
                         </section>
                     )}
                     {(full.links.length > 0 || full.password) && (
@@ -109,7 +112,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                         </>
                     )}
                     {full.hint && !s.own && <details className="hx-hint"><summary>Show a hint<Chevron /></summary><p><Rich html={full.hint} /></p></details>}
-                    {stepBench(s.id)}
+                    {!s.own && bench}
                     {full.lectures.length > 0 && (
                         <section>
                             <h2 className="hx-h2">Lectures that go with it</h2>
@@ -128,7 +131,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                     )}
                     {narrow && <Notes id={s.id} saved={v.state.note} />}
                     <div className="hx-row hx-act" style={{ marginTop: 28 }}>
-                        <Actions m={m} s={s} ids={trail && trail.to !== "/security" ? trail.ids : undefined} quiet={quiet} />
+                        <Actions m={m} s={s} ids={ids} quiet={quiet} />
                         {!solved && ticked > 0 && <span className="hx-dim" style={{ fontSize: 14 }} role="status">{ticked === full.tasks.length ? "Every task is ticked. Check the line above, then mark it." : `${ticked} of ${full.tasks.length} tasks ticked`}</span>}
                     </div>
                     {s.own && (full.tasks.length > 0 || full.done_when) && (
@@ -170,6 +173,25 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                 <Pager prev={stepTurn(list[at - 1])} next={stepTurn(list[at + 1])} within={within} />
             </div>
         </TrailContext>
+    );
+}
+
+/** What to press when the page's own exercise is done: mark the challenge, then open the next one. */
+function Onward({ m, s, ids }: { m: Model; s: Step; ids: readonly string[] | undefined }) {
+    const p = useProgress();
+    const box = useRef<HTMLSpanElement>(null);
+    const on = m.solved.has(s.id);
+    const next = on ? after(m, s, ids) : null;
+    // the button turns into the link, which takes the focus over
+    const pressed = useRef(false);
+    useEffect(() => {
+        if (on && pressed.current) box.current?.querySelector("a")?.focus({ preventScroll: true });
+        pressed.current = false;
+    }, [on]);
+    return (
+        <span ref={box} className="hx-onw">
+            {!on ? <button type="button" className="hx-btn" onClick={() => ((pressed.current = true), void p.solve(s, true))}>{s.own ? "Mark done" : "Mark solved"}</button> : next && next.step !== s && <StepLink id={next.step.id} className="hx-btn"><span>{next.label}</span></StepLink>}
+        </span>
     );
 }
 
@@ -224,6 +246,14 @@ function Notes({ id, saved }: { id: string; saved: string }) {
     const busy = useRef(false);
     /** Set while this browser refuses to keep the text. */
     const loose = useRef(false);
+    const box = useRef<HTMLTextAreaElement>(null);
+    // as tall as what is in it, in a browser that can't do that by itself
+    useLayoutEffect(() => {
+        const e = box.current!;
+        if (CSS.supports("field-sizing", "content")) return;
+        e.style.height = "auto";
+        e.style.height = `${e.scrollHeight + 2}px`;
+    }, [text]);
     const show = (t: string) => {
         now.current = t;
         setText(t);
@@ -293,7 +323,7 @@ function Notes({ id, saved }: { id: string; saved: string }) {
     return (
         <section className="hx-note">
             <label htmlFor="note">Your notes</label>
-            <textarea id="note" value={text} maxLength={20_000} placeholder="What the check does, offsets, names you gave things" onChange={(e) => type(e.target.value)} onBlur={save} />
+            <textarea ref={box} id="note" value={text} maxLength={20_000} placeholder="What the check does, offsets, names you gave things" onChange={(e) => type(e.target.value)} onBlur={save} />
             <small role="status">{state === "saved" && "Saved"}{state === "both" && "Also changed on another device. Both texts are here."}{state === "failed" && <>{loose.current ? "Not saved." : "Kept on this device only."} <button type="button" className="hx-lk" onClick={save}>Try again</button></>}</small>
         </section>
     );

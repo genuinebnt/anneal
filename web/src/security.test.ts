@@ -53,6 +53,12 @@ test("the sentence about a pair comes from its listings", () => {
     assert.match(of(PAIRS.opt, "make"), /^At -O0, \d+ instructions touch memory/);
     assert.match(of(PAIRS.arm, "check"), /look for `ldr/);
     assert.match(of(PAIRS.mac, "make"), /underscore/);
+    // with more than one thing changed no side is named after one of them, least of all after one they share
+    for (const program of Object.keys(r.prog)) {
+        const both = [PAIRS.opt.of[0], { ...PAIRS.opt.of[1], g: true }];
+        const text = why(both, both.map((b) => recorded(r, program, b)), null);
+        assert.ok(text && !/Linux|GCC|x64/.test(text), `${program}: ${text}`);
+    }
     assert.equal(say(PAIRS.arm.of, 1), "for ARM64");
     assert.deepEqual(differs(PAIRS.ms.of), ["c", "o"]);
 });

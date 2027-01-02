@@ -366,11 +366,10 @@ function Inspector({ m, s, why, then, thenIs, onMove }: { m: Model; s: Step; why
                                 <div><dt>{s.topic.toString(16).toUpperCase()}</dt><dd>{m.topics[s.topic]}</dd></div>
                                 <div><dt>{s.difficulty}</dt><dd>{DIFFICULTY[s.difficulty]}</dd></div>
                             </dl>
-                            {m.solved.has(s.id) && <span className="hx-sv"><TickMark />Solved</span>}
                         </div>
                         <h3><StepLink id={s.id} within=".hx-insp">{s.title}</StepLink></h3>
                         <p><Txt>{s.new}</Txt></p>
-                        <ul className="hx-facts"><li><b>{PRIORITY[s.priority]}</b></li>{[...notesOf(m, s), ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
+                        <ul className="hx-facts">{m.solved.has(s.id) && <li className="hx-sv"><TickMark />Solved</li>}<li><b>{PRIORITY[s.priority]}</b></li>{[...notesOf(m, s), ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
                     </div>
                 </div>
                 <div className="hx-row hx-act"><Actions m={m} s={s} open />{then && then !== s && !m.solved.has(s.id) && <StepLink id={then.id} within=".hx-insp" className="hx-lk hx-nxl">{thenIs}: {then.title}</StepLink>}</div>

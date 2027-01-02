@@ -24,6 +24,8 @@ type Hit = {
     /** The tile's glyph and colour. */
     glyph: string;
     color: string;
+    /** More classes for the tile's row: where the colour comes from, and whether the tile is filled. */
+    cls?: string;
     go: () => void;
     sub?: string;
     rows?: [string, string][];
@@ -367,7 +369,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
             const go = close(() => nav({ to: "/cookbook/p/$id", params: { id: p.id } }), `cb-${p.id}`);
             hits.push({ key: `cb-${p.id}`, label: plain(p.title), kind: "Cookbook", glyph: "≡", color: "var(--mac)", sub: `cookbook · ${p.module} · ${p.chapter}`, rows: [["Chapter", p.chapter]], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/cookbook/p/${p.id}`, "_blank", "noopener") }] });
         }
-        for (const k of security?.skills ?? []) hits.push({ key: `seck-${k.id}`, label: k.name, kind: "Skill", glyph: k.topic.toString(16).toUpperCase(), color: "var(--lt)", sub: `security · ${security!.topics[k.topic]} · ${k.steps.length} challenges`, go: close(() => nav({ to: "/security/skills/$id", params: { id: k.id } }), `seck-${k.id}`) });
+        for (const k of security?.skills ?? []) hits.push({ key: `seck-${k.id}`, label: k.name, kind: "Skill", glyph: k.topic.toString(16).toUpperCase(), color: `var(--tp${k.topic})`, cls: " hx-ink", sub: `security · ${security!.topics[k.topic]} · ${k.once.length} challenges`, go: close(() => nav({ to: "/security/skills/$id", params: { id: k.id } }), `seck-${k.id}`) });
         for (const l of security?.lessons ?? []) hits.push({ key: `secl-${l.id}`, label: l.title, kind: "Lesson", glyph: "◆", color: "var(--lt)", sub: "security · lesson", go: close(() => nav({ to: "/security/lessons/$id", params: { id: l.id } }), `secl-${l.id}`) });
         for (const s of security?.steps ?? []) {
             const go = close(() => {
@@ -375,7 +377,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                 void nav({ to: "/security/c/$id", params: { id: s.id } });
             }, `sec-${s.id}`);
             const topic = security!.topics[s.topic]!;
-            hits.push({ key: `sec-${s.id}`, label: s.title, kind: "Security", glyph: byteOf(s).toUpperCase(), color: "var(--lt)", sub: `security · ${topic} · ${home(s)}`, rows: [["Topic", topic], ["Difficulty", DIFFICULTY[s.difficulty]!], ["Solved", security!.solved.has(s.id) ? "yes" : "not yet"]], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/c/${s.id}`, "_blank", "noopener") }] });
+            hits.push({ key: `sec-${s.id}`, label: s.title, kind: "Security", glyph: byteOf(s).toUpperCase(), color: `var(--tp${s.topic})`, cls: ` hx-ink${security!.solved.has(s.id) ? " pk-on" : ""}`, sub: `security · ${topic} · ${home(s)}`, rows: [["Topic", topic], ["Difficulty", DIFFICULTY[s.difficulty]!], ["Solved", security!.solved.has(s.id) ? "yes" : "not yet"]], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/c/${s.id}`, "_blank", "noopener") }] });
         }
         for (const t of tracks.data ?? []) hits.push({ key: `t-${t.slug}`, label: `${t.code} · ${t.name}`, kind: "Track", glyph: "R", color: "var(--vio)", go: close(() => nav({ to: "/t/$track", params: { track: t.slug } }), `t-${t.slug}`) });
         for (const p of course.data?.projects ?? [])
@@ -619,7 +621,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                                 {(i === 0 || shown[i - 1]!.kind !== h.kind) && h.kind !== "About" && (
                                     <span className="hd-grp">{HEADINGS[h.kind] ?? h.kind.toUpperCase()}<em>{counts.get(h.kind)}</em></span>
                                 )}
-                                <div role="option" aria-selected={i === sel} className={`hd-opt pk-opt${i === sel ? " hd-sel" : ""}`} style={{ "--c": h.color } as CSSProperties} onMouseEnter={() => setSel(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => run(h)}>
+                                <div role="option" aria-selected={i === sel} className={`hd-opt pk-opt${i === sel ? " hd-sel" : ""}${h.cls ?? ""}`} style={{ "--c": h.color } as CSSProperties} onMouseEnter={() => setSel(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => run(h)}>
                                     <span className="pk-ico" aria-hidden="true">{h.glyph}</span>
                                     <span className="pk-txt">
                                         <span className="hd-lab">{marked(h.label, words)}</span>
@@ -637,7 +639,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                         )}
                     </ul>
                     {cur && (
-                        <aside className="hd-prev pk-prev" aria-label="Preview" style={{ "--c": cur.color } as CSSProperties}>
+                        <aside className={`hd-prev pk-prev${cur.cls ?? ""}`} aria-label="Preview" style={{ "--c": cur.color } as CSSProperties}>
                             <span className="pk-pk">{KIND_WORD[cur.kind] || cur.kind.toLowerCase()}</span>
                             <b className="t">{cur.label}</b>
                             {cur.sub && <p className="pk-sub">{cur.sub}</p>}

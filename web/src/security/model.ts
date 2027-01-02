@@ -285,6 +285,12 @@ const PHRASES: [RegExp, (m: RegExpMatchArray) => Ask][] = [
     [/ very (easy|hard) /, (m) => either((s) => s.difficulty === (m[1] === "easy" ? 1 : 5), m[0].trim())],
     [/ must learn /, (m) => either((s) => s.priority === "must", m[0].trim())],
 ];
+/** What people write for short, and the words the challenges use. */
+const SHORT: Record<string, string> = {
+    uaf: "use after free", bof: "buffer overflow", oob: "out of bounds", fmt: "format string", fsb: "format string", rop: "return oriented",
+    sqli: "sql injection", xss: "cross site", csrf: "cross site request", lpe: "privilege escalation", privesc: "privilege escalation",
+    vm: "virtual machine", deobf: "deobfuscation", antidebug: "anti debug", sbox: "s box",
+};
 const DIFFICULTY_WORD: Record<string, number> = { easy: 2, medium: 3, hard: 4 };
 
 /** Reads a search. `codes` are its words that mean a topic (`6`, on its own) or a byte of the map (`63`); `level` is set when a level
@@ -306,7 +312,7 @@ export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes
     for (const w of rest.split(" ").filter(Boolean)) {
         const byte = /^[0-9a-f][1-5]$/.test(w) && g.steps.some((s) => byteOf(s) === w);
         if (byte) codes.add(w);
-        asks.push((s) => (byte && byteOf(s) === w ? 0 : (inText(s, w) ?? (DIFFICULTY_WORD[w] === s.difficulty ? 2 : null))));
+        asks.push((s) => (byte && byteOf(s) === w ? 0 : (inText(s, w) ?? (DIFFICULTY_WORD[w] === s.difficulty || (SHORT[w] && s.hay.some((h) => h.includes(SHORT[w]!))) ? 2 : null))));
     }
     return { text, asks, codes: [...codes] };
 }
@@ -374,6 +380,14 @@ export function meant(m: Model, q: string): string | undefined {
         return near.sort((a, b) => a.d - b.d || b.n - a.n)[0]?.x ?? w;
     }).join(" ");
     return fixed !== simple(q) && find(m, { q: fixed }).length ? fixed : undefined;
+}
+
+/** For a search that finds nothing: its words that do find something, put right where they are misspelt, the rarest first, and the skills and lessons named after one of them. */
+export function instead(m: Model, f: Filters): { words: [string, number][]; skills: Skill[]; lessons: SecLessonRow[] } {
+    const all = [...new Set(simple(f.q ?? "").split(" "))].filter((w) => w.length > 1);
+    const words = all.length < 2 ? [] : all.map((w) => meant(m, w) ?? w).map((w): [string, number] => [w, find(m, { ...f, q: w }).length]).filter(([, n]) => n).sort((a, b) => a[1] - b[1]).slice(0, 4);
+    const named = (t: string) => all.some((w) => w.length > 2 && (has(simple(t), w) || (SHORT[w] && simple(t).includes(SHORT[w]!))));
+    return { words, skills: m.skills.filter((k) => k.kind !== "list" && named(k.name)).slice(0, 3), lessons: m.lessons.filter((l) => named(l.title)).slice(0, 2) };
 }
 
 /** Unsolved steps of the same skill, close in difficulty and from somewhere else. */

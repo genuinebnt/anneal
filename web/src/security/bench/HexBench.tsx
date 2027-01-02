@@ -110,7 +110,7 @@ export function HexBench() {
         <div className="hx-bench" role="group" aria-label="Hex editor" ref={box}>
             <header>
                 <h2>The program's read-only data</h2>
-                <p>These are the real bytes of <code>lock</code>, built with GCC. Change some, then run the program and see what it prints.</p>
+                <p><Txt>These are the real bytes of `lock`, built with GCC. Change some, then run the program and see what it prints.</Txt></p>
             </header>
             <div className="hx-key">{REGIONS.map(([a, , c, name]) => <button key={a} type="button" style={{ "--t": `var(--${c})` } as CSSProperties} onClick={() => select(a)}><i />{name}</button>)}</div>
             <div className="hx-hex" role="group" aria-label="Bytes of the program" onKeyDown={keys}>

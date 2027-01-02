@@ -217,14 +217,15 @@ export function why(p: readonly Build[], lists: readonly (Listing | undefined)[]
         return `${capital(say(p, 1 - less))}, ${hi === 1 ? "one instruction touches" : `${hi} instructions touch`} memory. ${capital(say(p, less))}, ${lo || "none"} do${lo === 1 ? "es" : ""}.${lo * 2 <= hi ? " The values moved into registers." : ""}`;
     }
     const out: string[] = [];
-    /** What a side is called in a sentence: by the first thing it does not share. */
-    const name = (i: number) => (f.includes("a") ? ARCH[p[i]!.a] : f.includes("c") ? CC[p[i]!.c] : OS[p[i]!.o]);
+    /** What a side is called in a sentence: by the processor, compiler or system that sets it apart. Once the optimisation or the canary
+     *  differs too, none of them is the reason by itself, so it is called by where it stands. */
+    const name = (i: number) => (f.includes("l") || f.includes("g") ? `the ${side(i, p.length)} build` : f.includes("a") ? ARCH[p[i]!.a] : f.includes("c") ? CC[p[i]!.c] : OS[p[i]!.o]);
     const two = p.length === 2;
 
     // a loop over letters that was written out, with the letters in the code
     const letters = all.map((l) => l.filter((t) => letterOf(t)).length);
     const rolled = letters.findIndex((n) => n > 3);
-    if (two && rolled >= 0 && letters[1 - rolled]! < 2) out.push(`${name(rolled)} unrolled the loop: ${NUMBERS[letters[rolled]!] ?? letters[rolled]} comparisons, one for each letter. Read the letters beside the numbers.`);
+    if (two && rolled >= 0 && letters[1 - rolled]! < 2) out.push(`${capital(name(rolled))} unrolled the loop: ${NUMBERS[letters[rolled]!] ?? letters[rolled]} comparisons, one for each letter. Read the letters beside the numbers.`);
 
     // branches on one side, a choice without a jump on the other
     const branches = all.map((l) => l.map(opOf).filter(isBranch).length);
@@ -232,7 +233,7 @@ export function why(p: readonly Build[], lists: readonly (Listing | undefined)[]
     if (few >= 0) {
         const choice = [...new Set(all[few]!.map(opOf).filter(isChoice))].slice(0, 2);
         const n = branches[few]!;
-        out.push(`${name(1 - few)} uses ${branches[1 - few]} branches, ${name(few)} ${NUMBERS[n] ?? n}${choice.length ? `: it picks a value with ${codes(choice).join(" and ")} instead of jumping` : ""}.`);
+        out.push(`${capital(name(1 - few))} uses ${branches[1 - few]} branches, ${name(few)} ${NUMBERS[n] ?? n}${choice.length ? `: it picks a value with ${codes(choice).join(" and ")} instead of jumping` : ""}.`);
     }
 
     if (f.includes("a")) {

@@ -25,14 +25,19 @@ const SHORT = 24;
 const soft = (t: string): ReactNode =>
     t.split(/(?<=\s)/).map((word, k) => (word.length < SHORT ? <span key={k} className="nb">{word}</span> : word.split(/(?<=[/._:](?![/._:]))/).map((part, i) => <Fragment key={`${k}.${i}`}>{i > 0 && <wbr />}{part}</Fragment>)));
 
-const Code = ({ text }: { text: string }) => (text.length < SHORT ? <code className="hx-ic nb">{text}</code> : <code className="hx-ic">{soft(text)}</code>);
+/** The punctuation a text starts with, which stays with the code before it, and the rest. */
+const tail = (t: string) => /^[.,;:!?)\]]+/.exec(t)?.[0] ?? "";
+const loose = (t: string) => t.slice(tail(t).length);
+
+const Code = ({ text, after = "" }: { text: string; after?: string }) => (after ? <span className={text.length < SHORT ? "nb" : undefined}><Code text={text} />{after}</span> : text.length < SHORT ? <code className="hx-ic nb">{text}</code> : <code className="hx-ic">{soft(text)}</code>);
 
 function toReact(nodes: NodeListOf<ChildNode> | ChildNode[], m: Model | undefined, heading: () => string): ReactNode[] {
-    return [...nodes].map((n, i) => {
-        if (n.nodeType === Node.TEXT_NODE) return n.textContent;
+    const list = [...nodes];
+    return list.map((n, i) => {
+        if (n.nodeType === Node.TEXT_NODE) return list[i - 1]?.nodeName === "CODE" ? loose(n.textContent ?? "") : n.textContent;
         if (!(n instanceof Element)) return null;
         const inner = () => toReact(n.childNodes, m, heading);
-        if (n.tagName === "CODE") return <Code key={i} text={n.textContent ?? ""} />;
+        if (n.tagName === "CODE") return <Code key={i} text={n.textContent ?? ""} after={tail(n.nextSibling?.nodeType === Node.TEXT_NODE ? (n.nextSibling.textContent ?? "") : "")} />;
         if (KEEP.has(n.tagName)) return createElement(n.tagName.toLowerCase(), { key: i }, ...inner());
         switch (n.tagName) {
             case "H2":
@@ -68,7 +73,7 @@ export function Rich({ html, from = 0 }: { html: string; from?: number }) {
 
 /** Plain text with `code` marks. */
 export function Txt({ children }: { children: string }) {
-    return <>{Children.toArray(children.split(/`([^`]+)`/g).map((t, i) => (i % 2 ? <Code text={t} /> : t)))}</>;
+    return <>{Children.toArray(children.split(/`([^`]+)`/g).map((t, i, all) => (i % 2 ? <Code text={t} after={tail(all[i + 1]!)} /> : i ? loose(t) : t)))}</>;
 }
 
 /** Code with its language's colours, line numbers where they help, Copy, and a way to build it when it is a whole function. */

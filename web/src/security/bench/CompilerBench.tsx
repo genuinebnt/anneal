@@ -59,11 +59,12 @@ function load(s: Setup, r: Recorded): State {
     }
 }
 
-export function CompilerBench({ setup }: { setup: Setup }) {
+/** `end`: what to do once every line is matched, beside doing it again. */
+export function CompilerBench({ setup, end }: { setup: Setup; end?: ReactNode }) {
     const q = useQuery({ queryKey: ["security-bench"], queryFn: api.securityBench, staleTime: Infinity });
     return (
         <div id="cmp">
-            {q.data ? <Compare key={setup.id} setup={setup} data={q.data} /> : (
+            {q.data ? <Compare key={setup.id} setup={setup} data={q.data} end={end} /> : (
                 <div className="hx-bench cmp" role="group" aria-label={setup.title}>
                     <header><h2>{setup.title}</h2><p className="cld"><Txt>{setup.lead}</Txt></p></header>
                     {q.isError ? (
@@ -134,7 +135,7 @@ function instruction(t: string, d: "only" | boolean[] | undefined, open: boolean
  *  chosen line was shown without a guess. */
 type Guess = { from: number; id: string } | "first" | "shown" | null;
 
-function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
+function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: ReactNode }) {
     const r = data.recorded;
     const all = data.compilers;
     const [s, setS] = useState(() => load(setup, r));
@@ -416,7 +417,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                         {complaint && <div className="csay" role="status"><b>It does not compile</b><pre className="cer" tabIndex={0}>{complaint}</pre></div>}
                     </section>
                     {/* while lines are matched, what to find and how the last guess went stay in sight over the instructions */}
-                    <div className={`hx-cd${s.covered && (pin.line || answer) ? " on" : ""}`}><div><Tell s={s} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} code={plain} answer={answer} asks={asks(pin.line)} left={next(pin.line)} onNext={seek} onShow={show} onAgain={() => (unpin(), set({ seen: [], shown: [] }))} /></div></div>
+                    <div className={`hx-cd${s.covered && (pin.line || answer) ? " on" : ""}`}><div><Tell s={s} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} code={plain} answer={answer} asks={asks(pin.line)} left={next(pin.line)} end={end} onNext={seek} onShow={show} onAgain={() => (unpin(), set({ seen: [], shown: [] }))} /></div></div>
                     <div className="hx-segm ctab" role="group" aria-label="Build to show">
                         {sides.map((i) => <button key={i} type="button" aria-pressed={s.tab === i} onClick={() => set({ tab: i })}>{short(p, i)}</button>)}
                     </div>
@@ -465,6 +466,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                                     )}
                                 </div>
                                 <p className="cft">
+                                    {s.views[i] === "dec" && dec && pin.line > 0 && <span className="cfd">Decompiled code isn't tied to lines. <button type="button" className="hx-lk" onClick={(e) => (view(i, "asm"), e.currentTarget.closest(".cpane")?.querySelector<HTMLElement>(".cvw button")?.focus({ preventScroll: true }))}>Open the assembly</button> to follow line {pin.line}.</span>}
                                     {s.views[i] === "dec" ? dec && `Decompiled by ${r.dec.by}. ` : list && `${instructions(list)} ${count(instructions(list))}. `}
                                     {(s.views[i] === "dec" ? dec : kept[i]) && `Recorded with ${CC[x.c]} ${r.ver[x.c]}${x.o === "macos" ? ", using Clang's macOS target" : ""}.`}
                                     {s.views[i] === "asm" && !kept[i] && list && `Compiled live with ${compilerOf(all, x)?.name}.`}
@@ -612,7 +614,7 @@ const capital = (t: string) => t && t[0]!.toUpperCase() + t.slice(1);
 const count = (n: number) => `instruction${n === 1 ? "" : "s"}`;
 
 /** What the sides say about the chosen line, or about the whole function. */
-function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, onNext, onShow, onAgain }: {
+function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, end, onNext, onShow, onAgain }: {
     s: State;
     r: Recorded;
     pin: number;
@@ -625,6 +627,7 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, onNe
     asks: boolean;
     /** The line to match after this one. */
     left: number | undefined;
+    end: ReactNode;
     onNext: (line: number) => void;
     onShow: () => void;
     onAgain: () => void;
@@ -638,7 +641,7 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, onNe
     /** How the matching went so far; empty before the first line. */
     const score = seen.length ? `You matched ${seen.length - given} of ${lines.length} line${lines.length === 1 ? "" : "s"}.${given ? ` ${given} ${given === 1 ? "was" : "were"} shown.` : ""}` : "";
     /** `At -O0: 12 instructions. At -O2: 3.` */
-    const counts = (of: (l: Listing) => number) => there.map(({ l, i }, k) => <span key={i}>{whole(capital(say(p, i)))}: <b>{of(l)}</b>{k === 0 && ` ${count(of(l))}`}. </span>);
+    const counts = (of: (l: Listing) => number, of2 = there) => of2.map(({ l, i }, k) => <span key={i}>{whole(capital(say(p, i)))}: <b>{of(l)}</b>{k === 0 && ` ${count(of(l))}`}. </span>);
     if (!there.length) head = s.mine ? "This is your version. It is kept on this device." : null;
     else if (pin && asks) {
         head = (
@@ -654,13 +657,13 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, onNe
         if (n.every((x) => !x)) head = `Line ${pin} has no instructions of its own in ${there.length > 1 ? "any of these builds" : "this build"}.`;
         else {
             const right = s.covered && answer && typeof answer === "object" && answer.from === pin;
-            head = <>{right && <strong className="yes">Right. </strong>}<strong>Line {pin}.</strong> {counts((l) => became(l, pin))}</>;
+            head = <>{right && <strong className="yes">Right. </strong>}<strong>Line {pin}.</strong> {counts((l) => became(l, pin), there.filter(({ i }) => s.views[i] === "asm"))}</>;
             if (gone >= 0) more = `No instruction carries this line's number ${say(p, there[gone]!.i)}. The compiler merged it into other lines or dropped it.`;
         }
-        if (s.covered) more = <>{more}{more && " "}{left ? <button type="button" className="hx-lk" onClick={() => onNext(left)}>Next line</button> : <>{score} <button type="button" className="hx-lk" onClick={onAgain}>Match them again</button></>}</>;
+        if (s.covered) more = <>{more}{more && " "}{left ? <button type="button" className="hx-lk" onClick={() => onNext(left)}>Next line</button> : <>{score} {end} <button type="button" className="hx-lk" onClick={onAgain}>Match them again</button></>}</>;
     } else if (s.covered) {
         head = answer === "first" ? "Choose a line of C first, then press an instruction it became." : score || `${lines.length === 1 ? "One line" : `${lines.length} lines`} became instructions. Choose one, then press an instruction it became.`;
-        if (!left && score) more = <button type="button" className="hx-lk" onClick={onAgain}>Match them again</button>;
+        if (!left && score) more = <>{end} <button type="button" className="hx-lk" onClick={onAgain}>Match them again</button></>;
     } else if (p.length === 2 && same(p[0]!, p[1]!)) head = "Both sides are the same build. Change one of them.";
     else {
         const marked = aligned?.near && (aligned.changed > 0 || aligned.only[0] > 0 || aligned.only[1] > 0);

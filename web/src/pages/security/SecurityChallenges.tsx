@@ -1,5 +1,5 @@
 // Every challenge in one list, with a search and filters. They live in the address, so a reload, Back and a bookmark bring the same list.
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import type { SecPriority } from "../../api";
 import { toast } from "../../components/toasts";
@@ -7,7 +7,7 @@ import { Page, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Chevron, Small } from "../../security/icons";
 import { useNarrow } from "../../security/narrow";
-import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, meant, readSearch, tone, within, type Filters, type From, type Model } from "../../security/model";
+import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, instead, meant, readSearch, tone, within, type Filters, type From, type Model } from "../../security/model";
 import { TrailContext, useFollow } from "../../security/trail";
 import { Topics } from "./shared";
 
@@ -58,6 +58,8 @@ function List({ m }: { m: Model }) {
 
     const close = found.length || !live.q ? undefined : meant(m, live.q);
     const guess = close && find(m, { ...f, q: close }).length ? close : undefined;
+
+    const others = found.length || !f.q?.trim() ? undefined : instead(m, f);
 
     const more = () => {
         shown.set(here, n + PAGE);
@@ -152,9 +154,16 @@ function List({ m }: { m: Model }) {
                         <ol className="hx-steps">{found.slice(0, n).map((s) => <StepRow key={s.id} m={m} s={s} where onTick={() => f.state && setKeep(new Set([...keep, s.id]))} />)}</ol>
                     ) : (
                         <div className="hx-empty">
-                            <p>{on.length > (f.q?.trim() ? 1 : 0) ? without.length ? "Nothing matches all of that." : "Nothing matches all of that, or all but one of it. Clear some filters, or search for something wider." : "No challenge has those words. Try fewer, or a tool, a topic or a site."}</p>
+                            <p>{on.length > (f.q?.trim() ? 1 : 0) ? without.length ? "Nothing matches all of that." : "Nothing matches all of that, or all but one of it. Clear some filters, or search for something wider." : others?.words.length ? "No challenge has all of those words." : "No challenge has those words. Try fewer, or a tool, a topic or a site."}</p>
                             {without.length > 0 && <div className="hx-row">{without.map((w) => <button key={w.name} type="button" className="hx-btn hx-quiet" onClick={() => drop(w.change)}><span>Without {w.name}<small>{count(w.n)}<span className="vh"> challenge{w.n === 1 ? "" : "s"}</span></small></span></button>)}</div>}
+                            {!!others?.words.length && <div className="hx-row">{others.words.map(([w, n]) => <button key={w} type="button" className="hx-btn hx-quiet" onClick={() => (setText(w), set({ q: w }), box.current?.focus({ preventScroll: true }))}><span>Only “{w}”<small>{count(n)}<span className="vh"> challenge{n === 1 ? "" : "s"}</span></small></span></button>)}</div>}
                             {guess && <p>Did you mean <button type="button" className="hx-lk" onClick={() => (setText(guess), set({ q: guess }))}>{guess}</button>? {count(find(m, { ...f, q: guess }).length)} challenges.</p>}
+                            {!!others && others.skills.length + others.lessons.length > 0 && (
+                                <ul className="hx-read">
+                                    {others.skills.map((k) => <li key={k.id}><Link className="hx-x" to="/security/skills/$id" params={{ id: k.id }}>{k.name}</Link> <small>a skill, {k.once.length} challenges</small></li>)}
+                                    {others.lessons.map((l) => <li key={l.id}><Link className="hx-x" to="/security/lessons/$id" params={{ id: l.id }}>{l.title}</Link> <small>a lesson</small></li>)}
+                                </ul>
+                            )}
                         </div>
                     )}
                     {found.length > n && (
