@@ -43,7 +43,7 @@ function Lesson({ m, l }: { m: Model; l: SecLesson }) {
         const rest = parts[1] === undefined ? [] : headings(parts[1]).map((title, i) => ({ title, id: `h-${first.length + i}` }));
         return { parts, bench: cut > 0 ? b : null, toc: cut > 0 && b ? [...first, { title: b.title, id: "bench" }, ...rest] : first };
     }, [l]);
-    const [spot, hold] = useSpy(() => toc.flatMap((t) => document.getElementById(t.id) ?? []), 90, [toc]);
+    const [spot, hold] = useSpy(() => toc.flatMap((t) => document.getElementById(t.id) ?? []), 0.4, [toc]);
     const go = (i: number) => {
         setMenu(false);
         hold(i);

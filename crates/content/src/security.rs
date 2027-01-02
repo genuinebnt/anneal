@@ -18,6 +18,8 @@ use crate::catalog::Issue;
 const TAGS: &[&str] = &["code", "strong", "em", "sup", "p", "h2", "ul", "ol", "li", "pre", "table", "thead", "tbody", "tr", "th", "td", "details", "summary", "a"];
 /// One hex digit names a topic.
 const MAX_TOPICS: usize = 16;
+/// The platforms the app has a name and a filter for (`PLATFORM` in `web/src/security/model.ts`).
+const PLATFORMS: &[&str] = &["lin64", "lin32", "linux", "win", "winold", "winlin", "winkern", "kern", "macho", "arm32", "arm64", "multi", "web", "py", "fw", "mal", "any", "read"];
 
 #[derive(Debug, Clone, Default)]
 pub struct SecurityCatalog {
@@ -565,6 +567,9 @@ fn check(cat: &SecurityCatalog, dir: &Path, issues: &mut Vec<Issue>) {
             if s.topic >= cat.topics.len() {
                 say(file(), format!("{}: there is no topic {}", s.id, s.topic));
             }
+            if !PLATFORMS.contains(&s.platform.as_str()) {
+                say(file(), format!("{}: the app has no name for the platform {:?}", s.id, s.platform));
+            }
             if !(1..=5).contains(&s.difficulty) {
                 say(file(), format!("{}: difficulty is 1 to 5", s.id));
             }
@@ -727,11 +732,11 @@ mod tests {
         std::fs::write(sec.join("index.toml"), "topics = [\"A\"]\ngroups = [\"L1\", \"gone\"]\nroles = [\"r\"]\n").unwrap();
         let stage = "[[stages]]\ntitle = \"One\"\ntext = \"x\"\nmain = [\"no-skill\"]\nitems = [\"a\", \"a\", \"b\"]\nextra = [\"a\", \"b\", \"c\"]\n";
         std::fs::write(sec.join("roles/r.toml"), format!("name = \"R\"\ngoal = \"g\"\nfit = \"f\"\n{stage}")).unwrap();
-        let step = "[[steps]]\nid = \"a\"\ntitle = \"A\"\nnew = \"x\"\ntopic = 3\nsubtopic = \"s\"\ndifficulty = 9\npriority = \"must\"\nplatform = \"any\"\nkind = \"Lab\"\nlessons = [\"nope\"]\n";
+        let step = "[[steps]]\nid = \"a\"\ntitle = \"A\"\nnew = \"x\"\ntopic = 3\nsubtopic = \"s\"\ndifficulty = 9\npriority = \"must\"\nplatform = \"win64\"\nkind = \"Lab\"\nlessons = [\"nope\"]\n";
         std::fs::write(sec.join("groups/L1.toml"), format!("id = \"L1\"\nkind = \"level\"\nnumber = 1\nname = \"One\"\n{step}{step}")).unwrap();
         load(dir.path(), &mut issues);
         let all = issues.iter().map(|i| i.message.clone()).collect::<Vec<_>>().join("\n");
-        for want in ["used twice", "no topic 3", "1 to 5", "no lesson nope", "No such file", "a is in it twice", "no step b", "marks c", "nothing that counts", "no skill no-skill"] {
+        for want in ["used twice", "no topic 3", "1 to 5", "platform \"win64\"", "no lesson nope", "No such file", "a is in it twice", "no step b", "marks c", "nothing that counts", "no skill no-skill"] {
             assert!(all.contains(want), "{want:?} missing from:\n{all}");
         }
     }

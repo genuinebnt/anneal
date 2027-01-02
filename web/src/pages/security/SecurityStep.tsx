@@ -165,7 +165,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                             {s.language && <div><dt>Language</dt><dd>{s.language}</dd></div>}
                             {s.format && s.format !== "Any" && <div><dt>Format</dt><dd>{s.format}</dd></div>}
                             <div><dt>Kind</dt><dd>{s.kind}</dd></div>
-                            {s.relevance && <div><dt>For reversing</dt><dd>{RELEVANCE[s.relevance]}</dd></div>}
+                            {s.relevance && <div><dt>Use in reversing</dt><dd>{RELEVANCE[s.relevance]}</dd></div>}
                             {level && level !== s.group && s.group.kind !== "level" && <div><dt>From</dt><dd><Link className="hx-x" {...groupLink(s.group)}>{capital(s.group.name)}</Link></dd></div>}
                         </dl>
                     </section>

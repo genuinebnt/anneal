@@ -14,7 +14,7 @@ Design: [the approved mockup](https://claude.ai/artifact/Q2aQB2vgjUVaRLiJPUHqrQ)
 | `/security` | The map: a hex dump where each byte is a challenge. First digit topic, second digit difficulty. Solved bytes light up |
 | `/security/path` | The eight levels, each a walk with the topics taking turns and then what else belongs to the level; the readiness checks between them, what to skip if you already know it |
 | `/security/skills`, `/skills/:id` | Every challenge by what it trains: topic, skill, exercises from the easiest up, with what to read and learn first |
-| `/security/tracks`, `/tracks/:id` | The tracks by job, then the tracks by subject (with stages from `routes/`), libraries, contests |
+| `/security/tracks`, `/tracks/:id` | The tracks by job, then the tracks by subject (with stages from `routes/`), libraries by kind (`SHELVES` in `model.ts`; a new one goes under By topic until it is listed there), contests |
 | `/security/roles/:id` | One track by job: what it is made of, its stages, each challenge as core, extra or needed first. `?show=core` leaves the extras out |
 | `/security/challenges` | Search and filters. All of it lives in the address |
 | `/security/c/:id` | One challenge: tasks, links, hint, papers, write-ups (shut until asked for or solved), its skill, related challenges, notes, next and previous along the list you came from |

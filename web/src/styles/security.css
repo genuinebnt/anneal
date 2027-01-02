@@ -179,8 +179,9 @@
     .hx-fo{display:none}.hx-fo,.hx-rh>.hx-lk{margin-left:-2px}.hx-stage{scroll-margin-top:0px}
 
     /* ---- challenges ---- */
-    @media (min-width:1181px){.hx-st:not(.mn) .hx-tags{display:grid;grid-template-columns:128px 92px;justify-content:start;justify-items:start;gap:0 14px}.hx-st .hx-tags:has(.tw){grid-template-columns:132px 128px 92px}.hx-st .hx-tags .hx-pr{grid-column:-2}.hx-tags>*{grid-row:1;max-width:100%;overflow:hidden;text-overflow:ellipsis}.hx-tags .hx-pr.practice,.hx-tags .hx-pr.optional,.hx-tags .hx-pr:not(.must){padding-left:9px}
-      #res .hx-st{grid-template-columns:26px 36px minmax(0,1fr) 506px}#res .hx-st .hx-tags{grid-template-columns:240px 126px 92px}}
+    @media (min-width:1181px){.hx-st:not(.mn) .hx-tags{display:grid;grid-template-columns:128px 98px;justify-content:start;justify-items:start;gap:0 14px}.hx-st .hx-tags:has(.tw){grid-template-columns:132px 128px 98px}.hx-st .hx-tags .hx-pr{grid-column:-2}.hx-tags>*{grid-row:1;max-width:100%;overflow:hidden;text-overflow:ellipsis}.hx-tags .hx-pr.practice,.hx-tags .hx-pr.optional,.hx-tags .hx-pr:not(.must){padding-left:9px}
+      #res .hx-st{grid-template-columns:26px 36px minmax(0,1fr) 512px}#res .hx-st .hx-tags{grid-template-columns:240px 126px 98px}}
+    @media (min-width:1360px){#res .hx-st{grid-template-columns:26px 36px minmax(0,1fr) 576px}#res .hx-st .hx-tags{grid-template-columns:304px 126px 98px}}
     .hx-code1{margin:0 0 8px;font-size:15px;color:var(--mut)}.hx-code1 b{display:inline-grid;place-items:center;width:34px;height:28px;margin-right:9px;border:1px solid var(--t);border-radius:5px;font:600 14px var(--mono);text-transform:uppercase;color:var(--t)}
     .hx-find{display:flex;gap:10px;margin-top:22px;position:sticky;top:var(--hdr-h);z-index:5;margin-inline:calc(var(--gutter)*-1);padding:10px var(--gutter);background:var(--bg)}
     .hx-find input,.hx-sel select,.hx-in2{height:46px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);font:500 16px var(--sans);outline-offset:0}
@@ -444,7 +445,14 @@
     .hx-one{margin-top:28px}.hx-exh+.hx-pick{max-width:420px;margin-bottom:14px}
     /* round 20: what a row says ends well before where it is from; the square under the pointer */
     @media (min-width:721px){.hx-st:not(.mn) .hx-tags{padding-left:20px}}@media (min-width:721px) and (max-width:1000px){.hx-stage .hx-st:not(.mn) .hx-tags{padding-left:0}}
-    @media (min-width:1181px){.hx-st:not(.mn) .hx-tags:has(.tw):not(:has(.tp)){grid-template-columns:120px 106px 92px}}
+    @media (min-width:1181px){.hx-st:not(.mn) .hx-tags:has(.tw):not(:has(.tp)){grid-template-columns:120px 106px 98px}}
+    .hx-body td b.th{display:none}.hx-body td:last-child{min-width:13ch}.hx-body .stk :is(table,tbody,tr,td){display:block}.hx-body .stk thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.hx-body .stk tr{padding:12px 0;border-bottom:1px solid var(--line2)}.hx-body .stk tr:first-child{border-top:1px solid var(--line2)}.hx-body .stk td{padding:0;border:0;min-width:0;overflow-wrap:anywhere}.hx-body .stk td:first-child{font-weight:600;color:var(--fg)}.hx-body .stk td:not(:first-child){display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;margin-top:6px}.hx-body .stk td:nth-child(2):last-child{display:block}.hx-body .stk td:nth-child(2):last-child b.th{display:none}.hx-body .stk td b.th{display:block;color:var(--dim);font-weight:500;font-size:13px;line-height:1.75}.hx-body .stk .nb{white-space:normal}
+    .hx-onto small{font:inherit}@media (max-width:720px){.hx-act .hx-onto{width:100%;min-height:56px;padding-block:8px;justify-content:flex-start;text-align:left}.hx-act .hx-onto span{white-space:normal;line-height:1.35}.hx-onto small{display:block;font:500 12.5px/1.5 var(--sans);opacity:.85}}
+    .hx-empty .hx-row+.hx-row{margin-top:10px}
+    .hx-parts{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}.hx-parts small{font:500 13px var(--mono);color:var(--dim)}@media (max-width:720px){.hx-parts{display:grid;grid-template-columns:1fr 1fr}.hx-parts .hx-btn{justify-content:space-between;padding-inline:14px}}
+    @media (min-width:721px) and (max-width:1000px){.hx-lib{gap:0 28px}.hx-lib a{grid-template-columns:minmax(0,1fr) 64px 44px;gap:10px}}
+    .hx-shf h3{margin:0;padding:22px 0 8px;font-size:15px;color:var(--mut)}.hx-shf:first-of-type h3{padding-top:0}
+    .hx-skn{display:grid;gap:18px}.hx-skn .hx-pick{align-self:start;min-height:82px;margin-top:4px}@media (min-width:981px){.hx-skn{grid-template-columns:minmax(0,1fr) 420px;gap:40px}.hx-skn .hx-pick{margin-top:6px}}
     .hx-tipb{position:fixed;left:0;top:0;z-index:49;box-sizing:border-box;border:2px solid var(--fg);pointer-events:none}
     .hx-dec input,.cfl input{outline-offset:-1px!important}.hx-dec label,.hx-dec>div:not(.ed){gap:6px}#hxbad{flex:1;margin-right:6px;color:var(--bad);font-size:14px;line-height:1.35}#hxbad:empty{display:none}#hn[hidden]{display:none}.hx-dec input[aria-invalid]{border-color:var(--bad)}
     /* round 21: the buttons of the stepper stay over the dock only where that leaves room for the program */

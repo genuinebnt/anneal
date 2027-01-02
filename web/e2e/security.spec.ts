@@ -2562,3 +2562,117 @@ test("the column beside the path is whole at 900 and fades where it goes on", as
     await expect.poll(() => rail.evaluate((e) => (e.scrollTop = e.scrollHeight, e.scrollTop))).toBeGreaterThan(100);
     await expect.poll(() => rail.evaluate((e) => getComputedStyle(e).maskImage)).toMatch(/^linear-gradient\((rgba\(0, 0, 0, 0\)|transparent)/);
 });
+
+test("a table too wide for a phone stands row by row, with every column named", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const lesson of ["windows-traces", "formats", "pcap-forensics", "ciphers"]) {
+        await page.goto(`/security/lessons/${lesson}`);
+        await expect(page.locator(".hx-body .tw.stk").first()).toBeVisible();
+        const over = await page.locator(".hx-body .tw").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+        expect(over, lesson).toBe(0);
+    }
+    await page.goto("/security/lessons/windows-traces");
+    const row = page.locator(".hx-body .tw.stk").first().locator("tbody tr").first();
+    for (const name of ["Where", "It tells you", "Careful"]) await expect(row.locator("b.th", { hasText: name })).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "Careful" }).first()).toBeAttached();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.locator(".hx-body .tw.stk")).toHaveCount(0);
+});
+
+test("the filter for a platform finds every challenge that runs on it", async ({ page }) => {
+    await page.goto("/security/challenges?q=crackmy.app%3A+two+first+passwords");
+    await page.getByLabel("Platform").selectOption("win");
+    await expect(page.locator("#res .hx-st").first()).toContainText("crackmy.app: two first passwords");
+    await expect(page.locator("#res .hx-st").first().locator(".tp")).toHaveText("Windows");
+    // no code is left without a name
+    const o = await guide(page);
+    const known = await page.getByLabel("Platform").locator("option").evaluateAll((l) => l.map((e) => (e as HTMLOptionElement).value));
+    expect([...new Set(o.groups.flatMap((g) => g.steps.map((s) => s.platform)))].filter((p) => !known.includes(p))).toEqual([]);
+});
+
+test("the tags of a track are whole", async ({ page }) => {
+    for (const width of [1440, 1200]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/security/roles/malware");
+        await expect(page.locator(".hx-steps .hx-rt-first").first()).toBeAttached();
+        expect(await page.locator(".hx-steps .hx-pr").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth).length)).toBe(0);
+    }
+});
+
+test("a solved challenge names the next one in full on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const o = await guide(page);
+    const steps = o.groups.find((g) => g.id === "lib-pwncollege")!.steps;
+    const at = steps.findIndex((s, i) => i > 0 && s.title.length > 34);
+    const id = steps[at - 1]!.id;
+    await page.request.put(`/api/security/steps/${id}`, { data: { solved: true } });
+    await page.goto("/security/tracks/lib-pwncollege");
+    await page.goto(`/security/c/${id}`);
+    const next = page.locator(".hx-act .hx-onto");
+    await expect(next).toHaveText(/^Next[^:]*: .+/);
+    expect(await next.locator("span").evaluate((e) => e.scrollWidth <= e.clientWidth && getComputedStyle(e).whiteSpace !== "nowrap")).toBe(true);
+    await clear(page, id);
+});
+
+test("the contents of a lesson mark the part that fills the window", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/lessons/asm");
+    const bench = page.locator("#bench");
+    await bench.waitFor();
+    await page.evaluate(() => scrollTo({ top: document.getElementById("bench")!.getBoundingClientRect().top + scrollY - 300, behavior: "instant" }));
+    const title = await bench.locator("h2").first().innerText();
+    await expect(page.getByRole("navigation", { name: "On this page" }).locator("[aria-current]")).toHaveText(title);
+});
+
+test("the tracks page jumps to its parts, and its libraries stand by kind, those you began first", async ({ page }) => {
+    await page.goto("/security/tracks");
+    await page.getByRole("navigation", { name: "On this page" }).getByRole("button", { name: /^Libraries/ }).click();
+    await expect(page.getByRole("heading", { name: /^Libraries/ })).toBeInViewport();
+    const books = page.locator(".hx-shf").filter({ has: page.getByRole("heading", { name: "Books", exact: true }) }).getByRole("link");
+    const names = await books.locator("span:first-child").allInnerTexts();
+    expect(names.length).toBeGreaterThan(10);
+    const plain = names.map((n) => n.replace(/^The /, ""));
+    expect(plain).toEqual([...plain].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })));
+    const o = await guide(page);
+    expect(await page.locator(".hx-shf a").count()).toBe(o.groups.filter((g) => g.kind === "library").length);
+    // one that was begun goes to the front of its shelf
+    const id = o.groups.find((g) => g.id === "lib-wkp")!.steps[0]!.id;
+    await page.request.put(`/api/security/steps/${id}`, { data: { solved: true } });
+    await page.reload();
+    await expect(books.first()).toContainText("Windows Kernel Programming");
+    await clear(page, id);
+});
+
+test("a skill says at its head what to open next", async ({ page }) => {
+    const o = await guide(page);
+    const k = o.skills.find((x) => x.id === "pwn-heap")!;
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/skills/pwn-heap");
+    const card = page.locator(".hx-skn .hx-pick");
+    await expect(card).toBeInViewport();
+    await expect(card).toContainText("Start with");
+    await card.click();
+    await expect(page).toHaveURL(new RegExp(`/security/c/(${k.steps.join("|")})$`));
+});
+
+test("buttons for no result keep their distance", async ({ page }) => {
+    await page.goto("/security/challenges?platform=win&q=crackmy.app%3A+two+first+passwordz");
+    const rows = page.locator(".hx-empty .hx-row");
+    await expect(rows).toHaveCount(2);
+    const [a, b] = [(await rows.first().boundingBox())!, (await rows.last().boundingBox())!];
+    expect(Math.round(b.y - a.y - a.height)).toBe(10);
+    await expect(page.locator(".hx-empty")).toContainText("? 1 challenge.");
+});
+
+test("on a phone the message about a solved challenge stays small", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const o = await guide(page);
+    const holds = (id: string) => o.roles.filter((r) => r.stages.some((s) => s.items.includes(id))).length;
+    const id = o.groups.flatMap((g) => g.steps).find((s) => holds(s.id) > 5)!.id;
+    await clear(page, id);
+    await page.goto(`/security/c/${id}`);
+    await page.locator(".hx-act").getByRole("button", { name: "Mark solved" }).click();
+    await expect(page.locator(".k-tt")).toContainText(/Ticked in \d+ tracks/);
+    await expect(page.locator(".k-tt")).not.toContainText(/tracks:/);
+    await clear(page, id);
+});

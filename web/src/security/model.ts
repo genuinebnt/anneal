@@ -69,10 +69,25 @@ export interface Model extends Guide {
 export const DIFFICULTY = ["", "Very easy", "Easy", "Medium", "Hard", "Very hard"];
 export const PRIORITY: Record<SecPriority, string> = { must: "Must learn", practice: "Practice", optional: "Optional" };
 export const PLATFORM: Record<string, string> = {
-    lin64: "Linux x64", lin32: "Linux x86", win: "Windows", winold: "Windows XP to 11", winlin: "Windows and Linux", winkern: "Windows kernel", kern: "Linux kernel", macho: "macOS",
+    lin64: "Linux x64", lin32: "Linux x86", linux: "Linux", win: "Windows", winold: "Windows XP to 11", winlin: "Windows and Linux", winkern: "Windows kernel", kern: "Linux kernel", macho: "macOS",
     arm32: "ARM32", arm64: "ARM64", multi: "Several processors", web: "Browser", py: "Python", fw: "Firmware", mal: "Malware lab", any: "Any system", read: "Reading",
 };
-export const RELEVANCE = { core: "Core", support: "Supporting", separate: "Separate skill" };
+/** What a challenge gives to reversing; "Core" is what a track by job calls a step that counts. */
+export const RELEVANCE = { core: "Direct", support: "Helpful", separate: "A separate skill" };
+/** The libraries by what they are, in the order of the tracks page. One that is in no list is a book when it goes chapter by chapter, and else a topic. */
+const SHELVES: [name: string, ids: string][] = [
+    ["Practice sites and contests", "247ctf cm codeengn college cryptohack cryptopals ctflearn expedu flareon hacker101 hackucf htb kdojo linked microcorruption mtwister otw pico picoctf picofor pro pwn pwnkr pwntw pwnxyz reversingkr ringzer0 rootme rop tuts4you w3challs web webhackingkr wechall"],
+    ["Courses", "lo pmat portswigger pwncollege rpisec z2a"],
+    ["Cases to investigate", "cyberdef dfircases hackropole pcaps sherlocks"],
+    ["Books", "amf apt avhh cano evasive ghidra grayhat idabook lma pba pma rebooks rkarsenal rkb rksubvert taomm wininternals wkp wsi"],
+    ["By topic", ""],
+];
+export function libraries(m: Model): [name: string, groups: Group[]][] {
+    const on = (g: Group) => SHELVES.find(([, ids]) => ids.split(" ").includes(g.id.replace("lib-", "")))?.[0] ?? (g.name.includes("chapter by chapter") ? "Books" : "By topic");
+    const begun = (g: Group) => Number(listed(m, g).some((s) => m.solved.has(s.id)));
+    const all = ofKind(m, "library").sort((a, b) => begun(b) - begun(a) || a.name.replace(/^The /, "").localeCompare(b.name.replace(/^The /, ""), "en", { sensitivity: "base" }));
+    return SHELVES.map(([name]): [string, Group[]] => [name, all.filter((g) => on(g) === name)]).filter(([, l]) => l.length);
+}
 /** The lessons page's subjects, in order; one that is not here comes last. */
 const SUBJECTS = ["Setup", "Reading code", "Crackmes and keygens", "Tools", "Languages", "Protections", "Crypto", "Exploitation", "Kernel", "Malware", "Forensics", "Games and anti-cheat", "Networks", "Web", "Lectures"];
 

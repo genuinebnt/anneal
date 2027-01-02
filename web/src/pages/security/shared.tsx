@@ -69,7 +69,8 @@ export function jumpTo(id: string, room: number) {
     title?.focus({ preventScroll: true });
 }
 
-/** The index of the last of `elements()` that has scrolled past the top, following the scroll. `hold(i)` keeps one marked that was
+/** The index of the last of `elements()` that has scrolled past the top, following the scroll. `room`: how far under the header that is,
+ *  or below 1 the part of the window. `hold(i)` keeps one marked that was
  *  chosen by hand, until the reader scrolls themselves. */
 export function useSpy(elements: () => HTMLElement[], room: number, deps: unknown[]): [number, (i: number) => void] {
     const [at, setAt] = useState(0);
@@ -79,7 +80,7 @@ export function useSpy(elements: () => HTMLElement[], room: number, deps: unknow
         const look = () => {
             frame = 0;
             if (held.current !== null) return setAt(held.current);
-            const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0) + room;
+            const top = room < 1 ? innerHeight * room : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0) + room;
             // over the last screenful the line that counts as read goes down to the bottom, so the last parts get their turn too
             const all = document.documentElement.scrollHeight - innerHeight;
             const near = Math.min(innerHeight, all);

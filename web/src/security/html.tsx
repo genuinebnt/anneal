@@ -7,7 +7,7 @@ import { LANG_NAME, explorerLink, highlight, isCpp, isFunction, langOf } from ".
 import { useSecurity } from "./data";
 import type { Model } from "./model";
 
-const KEEP = new Set(["STRONG", "EM", "SUP", "P", "UL", "OL", "LI", "THEAD", "TBODY", "TR", "TH", "TD"]);
+const KEEP = new Set(["STRONG", "EM", "SUP", "P", "UL", "OL", "LI"]);
 
 /** A link to a step (`id`), a lesson (`#id`) or a track (`#id` of a group), named after it. `before` and `after`: the text around it, which
  *  can have a track's "the" and "track" already. */
@@ -24,7 +24,7 @@ function Ref({ to, m, before, after }: { to: string; m: Model | undefined; befor
 const SHORT = 24;
 /** Longer code may break at a space and after the signs that join its parts, never inside a word or after a hyphen. */
 const soft = (t: string): ReactNode =>
-    t.split(/(?<=\s)/).map((word, k) => (word.length < SHORT ? <span key={k} className="nb">{word}</span> : word.split(/(?<=[/._:](?![/._:]))/).map((part, i) => <Fragment key={`${k}.${i}`}>{i > 0 && <wbr />}{part}</Fragment>)));
+    t.split(/(?<=\s)/).map((word, k) => (word.length < SHORT ? <span key={k} className="nb">{word}</span> : word.split(/(?<=[/\\._:](?![/\\._:]))/).map((part, i) => <Fragment key={`${k}.${i}`}>{i > 0 && <wbr />}{part}</Fragment>)));
 
 /** The punctuation a text starts with, which stays with the code before it, and the rest. */
 const tail = (t: string) => /^[.,;:!?)\]]+/.exec(t)?.[0] ?? "";
@@ -46,7 +46,7 @@ function toReact(nodes: NodeListOf<ChildNode> | ChildNode[], m: Model | undefine
             case "PRE":
                 return <CodeBox key={i} text={n.textContent ?? ""} />;
             case "TABLE":
-                return <div key={i} className="tw" tabIndex={0}><table>{inner()}</table></div>;
+                return <Grid key={i} heads={[...n.querySelectorAll("th")].map((h) => h.textContent ?? "")} rows={[...n.querySelectorAll("tbody tr")].map((r) => [...r.children].map((c) => toReact(c.childNodes, m, heading)))} />;
             case "DETAILS":
                 return <details key={i} className="hx-hint">{toReact([...n.childNodes].filter((c) => c.nodeName === "SUMMARY"), m, heading)}<div className="hx-hb">{toReact([...n.childNodes].filter((c) => c.nodeName !== "SUMMARY"), m, heading)}</div></details>;
             case "SUMMARY":
@@ -61,6 +61,37 @@ function toReact(nodes: NodeListOf<ChildNode> | ChildNode[], m: Model | undefine
                 return <Fragment key={i}>{inner()}</Fragment>;
         }
     });
+}
+
+/** A table. Where its columns don't fit side by side every row stands by itself: its first cell, and the others under it with their
+ *  column's name. The roles keep it a table for a screen reader either way. */
+function Grid({ heads, rows }: { heads: string[]; rows: ReactNode[][] }) {
+    const box = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        const e = box.current!;
+        let width = 0;
+        const look = () => {
+            if (e.clientWidth === width) return;
+            width = e.clientWidth;
+            e.classList.remove("stk");
+            e.classList.toggle("stk", e.scrollWidth > e.clientWidth + 1);
+        };
+        look();
+        const ro = new ResizeObserver(look);
+        ro.observe(e);
+        // letters that arrive later are wider or narrower
+        let mine = true;
+        void document.fonts.ready.then(() => mine && ((width = 0), look()));
+        return () => ((mine = false), ro.disconnect());
+    }, [rows]);
+    return (
+        <div ref={box} className="tw">
+            <table role="table">
+                <thead role="rowgroup"><tr role="row">{heads.map((h, i) => <th key={i} role="columnheader">{h}</th>)}</tr></thead>
+                <tbody role="rowgroup">{rows.map((r, i) => <tr key={i} role="row">{r.map((c, j) => <td key={j} role="cell">{j > 0 && heads[j] && <b className="th" aria-hidden="true">{heads[j]}</b>}<span>{c}</span></td>)}</tr>)}</tbody>
+            </table>
+        </div>
+    );
 }
 
 /** `from`: the number of the first heading, when a page is drawn in two pieces. Headings get the ids `h-0`, `h-1`, and so on. */

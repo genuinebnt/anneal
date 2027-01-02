@@ -21,6 +21,7 @@
     .hx-rt-sk b{color:var(--mut);font-weight:600}
     .hx-rt-core{padding:3px 9px;border-radius:6px;background:color-mix(in oklab,var(--sc) 14%,transparent);color:var(--sc);font-weight:600}
     .hx-rt-extra{padding-left:9px}
+    @media (max-width:720px){.hx-tags .hx-rt-extra{padding-left:0}}
     .hx-rt-first{padding:2px 8px;border:1px solid color-mix(in oklab,var(--sc) 40%,transparent);border-radius:6px;color:var(--sc)}
     .hx-rt-in{margin:0;padding:0;list-style:none}
     .hx-rt-in a{display:grid;grid-template-columns:minmax(0,1fr) 104px 120px 62px;gap:14px;align-items:center;min-height:52px;border-bottom:1px solid var(--line2);font-size:15px;color:var(--fg)}

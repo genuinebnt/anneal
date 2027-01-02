@@ -188,7 +188,7 @@ export function useProgress() {
                 else steps.delete(s.id);
                 // where else it is ticked now
                 const roles = on ? (m?.inRoles.get(s.id) ?? []) : [];
-                const shared = roles.length > 1 ? `Ticked in ${roles.length} tracks: ${named(roles)}` : undefined;
+                const shared = roles.length > 1 ? `Ticked in ${roles.length} tracks${matchMedia("(max-width:720px)").matches ? "" : `: ${named(roles)}`}` : undefined;
                 const id = toast(on ? "ok" : "in", level ? `Level ${level} must-learns done` : done ? `${done.name} learned` : `${s.title} ${what}`, done ? (level ? `${done.name} learned` : `${s.title} ${what}`) : on && steps.size > 1 ? `${steps.size} solved just now` : shared, { label: "Undo", run: () => void mark(s.id, !on) }, opens || undefined, byte);
                 said = { id, until: Date.now() + 9000, steps };
                 requestAnimationFrame(() => uncover(id));
