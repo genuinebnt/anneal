@@ -1,0 +1,9 @@
+name = "Phones and other devices"
+kind = "main"
+topic = 13
+level = 5
+goal = "read the databases and clocks of a phone, a Mac or a smart home"
+intro = "Starts with two small graded labs, then phones whose use is fully documented, then contests with several linked phones, and ends with smart homes and game consoles."
+needs = ["for-disk"]
+learn = [["Phones are databases", "#phones"], ["ALEAPP for Android", "https://github.com/abrignoni/ALEAPP"], ["iLEAPP for iOS", "https://github.com/abrignoni/iLEAPP"], ["Mobile Verification Toolkit", "https://docs.mvt.re/en/latest/"], ["Guidelines on mobile device forensics (NIST, free)", "https://csrc.nist.gov/pubs/sp/800/101/r1/final"]]
+steps = ["cdl-the-crime", "shl-thm-mobile", "rmx-forensics-phones", "cdl-lgdroid", "cdl-jailbroken", "cdl-eli", "cdl-spotlight", "pho-hickman", "pho-weekly", "pho-magnet-old", "pho-sysdiagnose", "pho-mvt", "hkr-iforensics", "hkr-android", "dfc-hn9", "pho-magnet-new", "pho-cellebrite", "pho-msab", "dfc-dfrws-phones", "dfc-dfrws-iot"]

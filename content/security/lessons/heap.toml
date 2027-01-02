@@ -1,0 +1,48 @@
+title = "The heap and its bugs"
+summary = "How malloc lays out memory, and how use-after-free, double-free and overflows turn that layout into control."
+topic = "Exploitation / Heap"
+next = ["phxheap", "xdef-con-quals-2023-open-house", "dynalloc", "pc-program-security-39-challenges"]
+html = '''
+<p>The stack is tidy and predictable, which is why the first exploitation you learn happens there. The <strong>heap</strong> is where a program puts memory it asks for by hand, with <code>malloc</code>, and gives back with <code>free</code>. It is managed by the C library, not the compiler, and its bugs come from getting the hand-offs wrong: using memory after freeing it, freeing it twice, or writing past the end of a block. This page shows what the allocator actually does, with real values from glibc 2.39, and then how each classic bug becomes a foothold.</p>
+<h2>What malloc hands you, and what sits around it</h2>
+<p>When you ask for 24 bytes, you get a pointer to 24 usable bytes, but the allocator reserves a little more. Just before your pointer is an 8-byte <strong>size field</strong>: the size of the whole chunk, including the header, rounded up. Here is the real measurement:</p>
+<pre>request 24   -&gt; chunk size field = 0x20  (32 bytes)
+request 1000 -&gt; chunk size field = 0x3f0 (1008 bytes)</pre>
+<p>So a 24-byte request becomes a 32-byte chunk: 8 for the size, 24 for you, rounded to a 16-byte boundary. Two small chunks allocated in a row sit 32 bytes apart, back to back. That adjacency is the first thing to hold onto: <strong>if you can write past the end of one chunk, the next thing you touch is the header of the chunk after it.</strong></p>
+<p>The low three bits of the size field are flags, not size, which is why exploits mask them off with <code>&amp; ~7</code>. The lowest, <code>PREV_INUSE</code>, says whether the chunk before this one is in use.</p>
+<h2>Freed chunks are not empty: the tcache</h2>
+<p>Freeing a chunk does not return it to the operating system. The allocator keeps it on a <strong>free list</strong> so the next request of the same size can reuse it fast. For small sizes, glibc uses a per-size list called the <strong>tcache</strong>, and it is last-in-first-out. You can watch it:</p>
+<pre>char *a = malloc(24);
+free(a);
+char *c = malloc(24);   // same size
+// c == a  is true: you got the very chunk you just freed</pre>
+<p>The just-freed chunk comes straight back. That single fact is behind most heap exploitation: the allocator trusts the contents of freed chunks, and a freed chunk is still sitting in your address space with your old data in it.</p>
+<p>When a chunk is on the tcache, the allocator stores the link to the next free chunk <strong>inside the freed chunk's own data area</strong>, where your bytes used to be. So if you can write into a chunk after freeing it, you can change that link, and the allocator will later hand you a chunk wherever you pointed. Modern glibc obfuscates the stored pointer (a defence called safe-linking), but the idea stands.</p>
+<h2>The three bugs</h2>
+<p><strong>Use after free.</strong> You <code>free</code> a chunk but keep using the pointer. The memory may already have been handed to another part of the program, so you are now reading or writing someone else's object through your stale pointer. If the program frees an object that held a function pointer, then you allocate something you control into the same chunk, the next call through that pointer runs your value. Recognising it in code: a pointer used after a <code>free</code>, with no <code>= NULL</code> in between.</p>
+<p><strong>Double free.</strong> You <code>free</code> the same chunk twice. Now it is on the free list twice, so two future allocations return the same address, and the program believes it holds two separate objects at one place. Writing through one corrupts the other, including the free-list link, which leads back to the hand-you-a-chunk-anywhere trick above. glibc's tcache checks for the simplest double free, so challenges make you dodge that check, but the class of bug is the same.</p>
+<p><strong>Heap overflow.</strong> You write past the end of a chunk into the next chunk's header. Because chunks are adjacent, a few bytes too many change the next chunk's size field, and a larger overflow reaches its data or its free-list link. An attacker who controls a size field can make the allocator believe a chunk is bigger or smaller than it is, and the overlap that follows is the lever.</p>
+<h2>How a bug becomes control</h2>
+<p>The path is almost always the same. Get the allocator to return a chunk that overlaps something important, or to return an address you chose. Then use that to overwrite a target: a function pointer the program will call, a saved return address, or an entry in the table of library functions. On modern glibc, where the old "overwrite a magic variable" tricks are patched, the common target is a function pointer inside a structure the program uses, such as a file stream's virtual table. The groundwork is the same heap understanding either way: sizes, adjacency, and what lives in a freed chunk.</p>
+<h2>Looking at the heap while you work</h2>
+<p>In GDB with the <code>pwndbg</code> or <code>gef</code> extension, the command <code>heap</code> prints every chunk with its size and state, and <code>bins</code> shows the free lists including the tcache. That view turns this lesson's abstractions into a picture you can read: you see your overflow change a neighbour's size, or your double-freed chunk appear twice in a bin. Get in the habit of running <code>heap</code> before and after every <code>malloc</code> and <code>free</code> in a challenge.</p>
+<h2>Practice</h2>
+<p><a ref="phxheap">phxheap</a> is the gentle start: a use-after-free and a simple overflow with the defences turned down. <a ref="dynalloc">dynalloc</a> in this guide covers allocation from the reading side. pwn.college's <a ref="pc-program-security-39-challenges">pc-program-security-39-challenges</a> has a heap track, and <a ref="xdef-con-quals-2023-open-house">xdef-con-quals-2023-open-house</a> is a full modern heap challenge once the basics are solid. Build the small programs above and watch <code>c == a</code> come out true before you touch a challenge.</p>
+<h2>Check yourself</h2>
+<ol><li>You request 40 bytes with <code>malloc</code>. Why is the chunk bigger than 40, and roughly how big?</li></ol>
+<details><summary>Show the answer</summary>
+<p>The chunk includes an 8-byte size header and is rounded up to a 16-byte boundary. 40 usable bytes plus 8 is 48, which is already a multiple of 16, so the chunk is 48 bytes (size field <code>0x30</code>). A 41-byte request would round up to 64.</p>
+</details>
+<ol><li>After <code>free(p)</code>, the code calls <code>process(p)</code> again. The program has not crashed. Why is this still dangerous?</li></ol>
+<details><summary>Show the answer</summary>
+<p>It is a use-after-free. The chunk may already have been handed to another allocation, so <code>process</code> now reads or writes a different object through the stale pointer. If an attacker can get their own data allocated into that chunk in between, they control what <code>process</code> sees, including any pointer it later calls.</p>
+</details>
+<ol><li>Why does the allocator store free-list links inside the freed chunk's data area, and how does that help an attacker?</li></ol>
+<details><summary>Show the answer</summary>
+<p>The freed chunk's user data is unused, so it is free space for bookkeeping, which avoids a separate table. But if the attacker can still write into the freed chunk (via a use-after-free or overflow), they can change that link, and the allocator will later return a chunk at the address they wrote.</p>
+</details>
+<ol><li>A heap overflow lets you write 8 bytes past the end of your chunk. What is the immediate target, and why does it matter?</li></ol>
+<details><summary>Show the answer</summary>
+<p>The size field of the next chunk, which sits immediately after yours. Corrupting it makes the allocator mis-judge that chunk's size, which can create overlapping chunks and, from there, a controlled write. Even without reaching data, the header is the first thing in range.</p>
+</details>
+'''

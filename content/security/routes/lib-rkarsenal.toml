@@ -1,0 +1,12 @@
+title = "In order"
+note = "Run every technique on your own benign test driver in an isolated VM, and pair it with the detection in The Art of Memory Forensics. Chapters 7-9 and 14 are reading only (anti-forensics against a responder / covert channels); they are not reproduced here."
+
+[[stages]]
+title = "Background"
+text = "The ground the techniques stand on."
+items = ["rka-ch5"]
+
+[[stages]]
+title = "Techniques"
+text = "Reproduced on your own test driver, then detected."
+items = ["rka-ch10", "rka-ch11", "rka-ch12", "rka-ch13"]

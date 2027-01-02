@@ -1,0 +1,9 @@
+name = "Shells and payloads"
+kind = "main"
+topic = 10
+level = 2
+goal = "catch a shell on a machine you are allowed to test, make it usable, and know how each payload reaches you"
+intro = "Starts by building a listener and catching a reverse shell on your own VM, then stabilising it into a real terminal, then web shells and msfvenom payloads. For authorised and lab targets only."
+needs = ["tool-shell"]
+learn = [["Shells and payloads", "#shells"], ["Reverse Shell Cheat Sheet (PayloadsAllTheThings)", "https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Methodology%20and%20Resources/Reverse%20Shell%20Cheatsheet.md"], ["revshells.com, a reverse shell generator", "https://www.revshells.com/"], ["Writing shellcode", "#shellcode"]]
+steps = ["px-first-reverse-shell", "px-what-the-shell", "px-web-shells", "px-msfvenom-payloads"]

@@ -1,0 +1,7 @@
+title = "In order"
+note = "Points in brackets, where a player's notes gave them. The site shows its map only after you log in, so the names come from players' write-ups and from NCC Group's <a href=\"https://www.nccgroup.com/research/check-out-our-new-microcorruption-challenges/\">announcement of the newer locks</a>."
+
+[[stages]]
+title = "In order"
+text = "The first lock is on the main path, and so is the last stretch."
+items = ["newor", "mcc-first-overflows", "mcc-locks-that-check-your-input", "mcc-locks-with-real-defences", "hollywood", "mcc-the-newer-locks"]

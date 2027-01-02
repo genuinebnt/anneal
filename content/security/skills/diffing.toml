@@ -6,4 +6,4 @@ goal = "find what a fix changed"
 intro = "You read a hostile patch in source form, compare a changed server with its clean version, and then find a bug from two builds alone."
 needs = ["tool-decomp"]
 learn = [["Function Diffing, with two practice files (How2Rev)", "https://how2rev.github.io/pages/C05/diffing.html"], ["Ghidra Patch Diffing with Version Tracking (CVE North Stars)", "https://cve-north-stars.github.io/docs/Ghidra-Patch-Diffing"], ["ghidriff, a Ghidra binary diffing engine (clearbluejar)", "https://clearbluejar.github.io/posts/ghidriff-ghidra-binary-diffing-engine"], ["Patch Tuesday Diffing: CVE-2024-20696 (clearbluejar, research post)", "https://medium.com/@clearbluejar/patch-tuesday-diffing-cve-2024-20696-windows-libarchive-rce-8788407cbe7d"]]
-steps = ["xdef-con-quals-2024-libprce3", "xdicectf-2023-pike", "patchtue", "xdef-con-quals-2023-perria"]
+steps = ["gf-radare2-advent-2024-day-15", "xdef-con-quals-2024-libprce3", "xdicectf-2023-pike", "gf-how2rev-diffing", "patchtue", "xdef-con-quals-2023-perria", "gf-quarkslab-firmware-diffing", "adv-reproduce-cve", "orce-ms06001", "ghid-ch23", "ghh-ch18"]

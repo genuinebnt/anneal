@@ -1,0 +1,22 @@
+title = "In order"
+note = "Every exercise uses IDA on a binary you own or a provided sample. The SDK, loader and processor-module chapters are optional depth."
+
+[[stages]]
+title = "Part II. Basic IDA usage"
+text = "Load, navigate, annotate."
+items = ["ida-ch4", "ida-ch6", "ida-ch7", "ida-ch8", "ida-ch9"]
+
+[[stages]]
+title = "Part III. Advanced IDA usage"
+text = "FLIRT, patching, extension."
+items = ["ida-ch12", "ida-ch14"]
+
+[[stages]]
+title = "Part IV. Extending IDA's capabilities"
+text = "Scripting and the SDK."
+items = ["ida-ch15", "ida-ch18"]
+
+[[stages]]
+title = "Part V. Real-world applications"
+text = "Obfuscation, vulns, the debugger."
+items = ["ida-ch21", "ida-ch22", "ida-ch24"]

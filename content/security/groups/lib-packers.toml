@@ -18,7 +18,6 @@ format = "ELF"
 kind = "Lab"
 links = [["Open", "https://play.picoctf.org/practice"]]
 done_when = "Solved without a writeup, and you can say what it taught you."
-hint = "Try it first. Write-up: https://printn.github.io/posts/unpackme-picoctf"
 
 [[steps]]
 id = "pk-detect-it-easy-die"
@@ -52,23 +51,6 @@ kind = "Lab"
 links = [["Open", "https://github.com/dhondta/docker-packing-box"]]
 done_when = "Solved without a writeup, and you can say what it taught you."
 hint = "Docs: https://docker-packing-box.readthedocs.io/en/latest/index.html"
-
-[[steps]]
-id = "pk-cyberdefenders-unpackme"
-title = "CyberDefenders \"UnPackMe\""
-new = "A blue-team lab: identify a packed sample and unpack it."
-topic = 4
-subtopic = "Unpacking"
-difficulty = 3
-priority = "practice"
-relevance = "core"
-feel = "Steady"
-platform = "any"
-format = "PE, ELF"
-kind = "Lab"
-links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/unpackme/"]]
-done_when = "Solved without a writeup, and you can say what it taught you."
-hint = "Try it first. Write-up: https://chickenloner.github.io/Write_It_UP/CyberDefenders/CyberDefenders%20-%20CyberRange/%5BCyberDefenders%20Write-up%5D%20UnPackMe.html"
 
 [[steps]]
 id = "pk-anti-upx"
@@ -166,6 +148,7 @@ feel = "Steady"
 platform = "any"
 format = "PE, ELF"
 kind = "Lab"
+lessons = ["unpacking"]
 links = [["Open", "https://classcentral.com/course/youtube-02-performing-basic-triage-analysis-and-unpacking-with-x64dbg-323550"]]
 done_when = "Solved without a writeup, and you can say what it taught you."
 
@@ -186,26 +169,44 @@ links = [["Open", "https://github.com/hasherezade/pe-sieve"]]
 done_when = "You have dumped an implant from memory and identified it."
 
 [[steps]]
+id = "pk-cyberdefenders-unpackme"
+title = "CyberDefenders \"UnPackMe\""
+new = "A blue-team lab on real ShadowSteal malware: unpack it and recover its RC4 key."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "mal"
+format = "PE, ELF"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/unpackme/"]]
+tasks = ["Real malware: open it only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off.", "The site rates it insane, so come back to it after the rest of this stage."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
 id = "pk-flare-on-9-2022-confuserex-challenge"
-title = "Flare-On 9 (2022) ConfuserEx challenge"
-new = "A ConfuserEx-protected .NET binary from Flare-On 9; unpack it to readable IL."
+title = "Flare-On 3 (2016), challenge 9: GUI"
+new = "A ConfuserEx-protected .NET program from Flare-On 3; unpack it to readable IL."
 topic = 3
 subtopic = ".NET"
 difficulty = 4
-priority = "practice"
+priority = "must"
 relevance = "core"
 feel = "Stretch"
 platform = "any"
 format = "PE"
 kind = "Lab"
-links = [["Open", "https://flare-on.com"]]
+links = [["Open", "https://flare-on.com/files/Flare-On3_Challenges.zip"]]
 done_when = "Solved without a writeup, and you can say what it taught you."
 hint = "Try first. Official solution: https://services.google.com/fh/files/misc/challenge9-solution.pdf"
+repeats = "fl-2016-challenges-6-to-10"
 
 [[steps]]
 id = "pk-metactf-karsten"
 title = "MetaCTF \"Karsten\""
-new = "An obfuscated .NET challenge."
+new = "Carve a protected .NET program out of a memory dump, then use it to read a network capture."
 topic = 4
 subtopic = "Unpacking"
 difficulty = 3
@@ -222,19 +223,19 @@ hint = "Write-up (try first): https://metactf.com/blog/flash-ctf-karsten/"
 [[steps]]
 id = "pk-dothell-revenge"
 title = "Dothell Revenge"
-new = "A protected .NET crackme; find it on crackmes.one."
+new = "A protected .NET crackme from ESAIP CTF 2023, with no public download yet."
 topic = 4
 subtopic = "Unpacking"
 difficulty = 4
-priority = "practice"
+priority = "optional"
 relevance = "core"
 feel = "Stretch"
 platform = "any"
 format = "PE"
 kind = "Lab"
-links = [["Open", "https://crackmes.one"]]
 done_when = "Solved without a writeup, and you can say what it taught you."
 hint = "Write-up (try first): https://ret2school.github.io/post/dothell_revenge"
+gap = "No public download of the file was found; keep it for when one turns up."
 
 [[steps]]
 id = "pk-de4dot-and-forks"
@@ -260,7 +261,7 @@ new = "An open-source ELF packer with layered encryption and anti-debug, now abu
 topic = 4
 subtopic = "Unpacking"
 difficulty = 4
-priority = "practice"
+priority = "must"
 relevance = "core"
 feel = "Stretch"
 platform = "any"
@@ -312,10 +313,11 @@ difficulty = 5
 priority = "optional"
 relevance = "core"
 feel = "Stretch"
-platform = "any"
+platform = "mal"
 format = "PE, ELF"
 kind = "Lab"
 links = [["Open", "https://muhammadh772.github.io/unpacking/Vmprotect"]]
+tasks = ["Real malware: open it only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off.", "The page has you download a real packed sample by its hash."]
 done_when = "Solved without a writeup, and you can say what it taught you."
 hint = "Try first; that page is the walk-through."
 
@@ -358,7 +360,7 @@ new = "Do dr4k0nia's method as an exercise on a ConfuserEx sample you packed you
 topic = 4
 subtopic = "Unpacking"
 difficulty = 5
-priority = "practice"
+priority = "must"
 relevance = "core"
 feel = "Stretch"
 platform = "any"

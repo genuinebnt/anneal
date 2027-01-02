@@ -1,0 +1,84 @@
+id = "lib-openrce"
+kind = "library"
+name = "OpenRCE, the article archive"
+summary = "OpenRCE is a frozen, read-only archive (posting closed since 2005) of serious reverse-engineering articles. Each step turns one article into something you do on a binary you own. Each is also sorted under its skill on the Skills map."
+
+[[steps]]
+id = "orce-idapython"
+title = "Introduction to IDAPython"
+new = "Script IDA to list a small binary's functions and rename one."
+topic = 1
+subtopic = "Scripting"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.openrce.org/articles/full_view/11"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "orce-windbg"
+title = "Windows debugging internals"
+new = "Write a tiny debuggee, attach WinDbg and trace its debug events."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.openrce.org/articles/full_view/24"], ["Native debugging internals", "https://www.openrce.org/articles/full_view/25"], ["Kernel debugging internals", "https://www.openrce.org/articles/full_view/26"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "orce-msvc"
+title = "Reversing MSVC, exceptions then classes"
+new = "Compile a C++ class hierarchy and find the vtable and RTTI in IDA."
+topic = 0
+subtopic = "Structures and classes"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.openrce.org/articles/full_view/21"], ["Part II, classes, methods and RTTI", "https://www.openrce.org/articles/full_view/23"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "orce-ms06001"
+title = "Technical analysis of MS06-001"
+new = "Diff a patched against an unpatched build of a library you own and locate the change."
+topic = 4
+subtopic = "Patches and diffing"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.openrce.org/articles/full_view/20"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "orce-winldra"
+title = "WINLDRA.EXE, a basic encryption algorithm"
+new = "Reimplement the cipher from the article in a binary you compile."
+topic = 2
+subtopic = "Crypto inside programs"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.openrce.org/articles/full_view/15"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

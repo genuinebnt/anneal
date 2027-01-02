@@ -1,0 +1,164 @@
+id = "lib-pba"
+kind = "library"
+name = "Practical Binary Analysis, chapter by chapter"
+summary = "Dennis Andriesse's Practical Binary Analysis (No Starch, 2018, paid). Build-your-own-tools on your own Linux binaries: parsers, a loader, disassembly scripts, instrumentation, taint and symbolic execution. Chapter 5 and the VM are free at practicalbinaryanalysis.com."
+
+[[steps]]
+id = "pba-ch2"
+title = "2. The ELF format"
+new = "Parse an ELF you compiled, field by field."
+topic = 0
+subtopic = "Files and formats"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/binaryanalysis"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pba-ch3"
+title = "3. The PE format"
+new = "Parse a PE and compare it to ELF."
+topic = 0
+subtopic = "Files and formats"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/binaryanalysis"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pba-ch4"
+title = "4. Building a binary loader with libbfd"
+new = "Build the loader the rest of the book uses."
+topic = 1
+subtopic = "Scripting"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/binaryanalysis"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pba-ch5"
+title = "5. Basic binary analysis on Linux (free)"
+new = "Run the standard Linux tool workflow on a mystery binary."
+topic = 1
+subtopic = "The Linux command line"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/binaryanalysis"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pba-ch6"
+title = "6. Disassembly fundamentals"
+new = "Linear versus recursive disassembly on your own binary."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/binaryanalysis"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pba-ch7"
+title = "7. Simple code injection for ELF"
+new = "PT_NOTE injection into your own ELF."
+topic = 4
+subtopic = "Self-modifying code"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/binaryanalysis"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pba-ch8"
+title = "8. Customizing disassembly with Capstone"
+new = "A Capstone script over your binary."
+topic = 1
+subtopic = "Scripting"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/binaryanalysis"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pba-ch9"
+title = "9. Binary instrumentation with Pin and DynamoRIO"
+new = "Instrument your binary and count something."
+topic = 1
+subtopic = "Tracing and instrumentation"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/binaryanalysis"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pba-ch11"
+title = "11. Dynamic taint analysis with libdft"
+new = "Taint-track a value through your binary."
+topic = 1
+subtopic = "Tracing and instrumentation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/binaryanalysis"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pba-ch13"
+title = "13. Symbolic execution with Triton"
+new = "Symbolically execute a crackme to reach its success path."
+topic = 1
+subtopic = "Solvers and symbolic execution"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/binaryanalysis"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

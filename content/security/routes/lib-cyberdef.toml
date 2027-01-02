@@ -1,0 +1,47 @@
+title = "In order"
+note = "Needs a free account. The files are large, so download the next lab while you work on this one. Labs marked as holding real malware are for an isolated lab only, built in <a ref=\"m-lab\">m-lab</a>."
+
+[[stages]]
+title = "Network captures"
+text = "Free labs. Each gives you a capture and a list of graded questions. Read <a ref=\"#pcap-forensics\">#lesson-pcap-forensics</a> first."
+items = ["cdl-web-investigation", "cdl-tomcat-takeover", "cdl-psexec-hunt", "cdl-danabot", "cdl-xlmrat", "cdl-packetmaze", "cdl-wiredive", "cdl-acoustic", "cdl-hawkeye", "cdl-honeybot", "cdl-openwire", "cdl-bluesky-ransomware", "cdl-lockdown", "cdl-escaperoom"]
+
+[[stages]]
+title = "Disks and Windows traces"
+text = "Free labs on disk images. Read <a ref=\"#disk-images\">#lesson-disk-images</a> and <a ref=\"#windows-traces\">#lesson-windows-traces</a> first."
+items = ["cdl-insider", "cdl-africanfalls", "cdl-hunter", "cdl-hireme", "cdl-krakenkeylogger", "cdl-phishy", "cdl-silent-breach", "cdl-sysinternals", "cdl-mrgamer", "cdl-corporatesecrets"]
+
+[[stages]]
+title = "Linux hosts and logs"
+text = "Free labs. Read <a ref=\"#log-forensics\">#lesson-log-forensics</a> first."
+items = ["cdl-hammered", "cdl-hacked", "cdl-ulysses", "cdl-azurepot"]
+
+[[stages]]
+title = "Memory images"
+text = "Free labs. The theory is in <a ref=\"#volatility\">#lesson-volatility</a> and the Art of Memory Forensics chapters."
+items = ["cdl-ramnit", "cdl-redline", "cdl-reveal", "cdl-brave", "cdl-dumpme", "cdl-blackenergy", "cdl-l337-s4uc3", "cdl-mrrobot", "cdl-seized"]
+
+[[stages]]
+title = "Phones, Macs and a Chromebook"
+text = "Free labs. Read <a ref=\"#phones\">#lesson-phones</a> first."
+items = ["cdl-the-crime", "cdl-lgdroid", "cdl-jailbroken", "cdl-eli", "cdl-spotlight"]
+
+[[stages]]
+title = "Whole cases"
+text = "Several kinds of evidence at once."
+items = ["cdl-injector", "cdl-szechuan-sauce"]
+
+[[stages]]
+title = "Documents and programs that attack"
+text = "Real malware samples. Open them only in an isolated lab."
+items = ["gf-cyberdefenders-maldoc101", "gf-cyberdefenders-obfuscated", "cdl-xlm-macros", "cdl-emprisa-maldoc", "cdl-getpdf", "cdl-fakegpt", "cdl-re101", "cdl-xworm"]
+
+[[stages]]
+title = "Threat intelligence"
+text = "Look up what others already know about a sample, and check it."
+items = ["cdl-oski", "cdl-yellow-rat", "cdl-icedid", "cdl-red-stealer", "cdl-tusk-infostealer", "cdl-3cx-supply-chain", "cdl-grabthephisher", "cdl-phishstrike", "cdl-brabbit", "cdl-lespion", "cdl-intel101"]
+
+[[stages]]
+title = "Paid labs"
+text = "These need a CyberDefenders PRO subscription, so nothing else in the guide depends on them. Listed easiest first."
+items = ["cdl-pro-network-captures", "cdl-pro-endpoints", "cdl-pro-threat-hunting", "cdl-pro-cloud", "cdl-pro-detection-rules", "cdl-pro-malware-analysis", "cdl-pro-threat-intelligence", "cdl-pro-mixed-evidence"]

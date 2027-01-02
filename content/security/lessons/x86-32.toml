@@ -1,0 +1,104 @@
+title = "32-bit code and calling conventions"
+summary = "How a function gets its arguments and who tidies up afterwards, in 32-bit x86, 64-bit Linux and 64-bit Windows, from real compiler output."
+topic = "Reading code / Calling conventions"
+next = ["pma-4-a-crash-course-in-x86-disassembly", "kr-bof-5", "kr-collision-3", "reb-lessons-1-to-6"]
+html = '''
+<p>Most of the older material you will meet is 32-bit: Lena's lessons, Practical Malware Analysis, pwnable.kr, Protostar and a great deal of real malware. The instructions look almost the same as x64, but arguments travel differently, and that difference is what you need to read a call, and later to exploit one. A <strong>calling convention</strong> is the agreement between the caller and the function: where the arguments go, where the answer comes back, which registers the function may wreck, and who removes the arguments afterwards.</p>
+<p>Every listing on this page is real output from GCC or Clang for the small C functions below, in Intel syntax, with assembler notes removed and <code>...</code> where lines are left out. The comments are mine.</p>
+<pre>int add3(int a, int b, int c) { return a + b * c; }
+int caller(void) { return add3(1, 2, 3); }</pre>
+<h2>32-bit: arguments on the stack</h2>
+<p>Here is the 32-bit Linux build, with no optimisation (<code>gcc -m32 -O0</code>), which is close to what Lena and most old crackmes show:</p>
+<pre>caller:
+    push  ebp
+    mov   ebp, esp
+    push  ebx                          ; saved for later use
+    push  3
+    push  2
+    push  1
+    call  add3
+    add   esp, 12
+    ...
+add3:
+    push  ebp
+    mov   ebp, esp
+    mov   eax, DWORD PTR [ebp+12]      ; b
+    imul  eax, DWORD PTR [ebp+16]      ; b * c
+    mov   edx, eax
+    mov   eax, DWORD PTR [ebp+8]       ; a
+    add   eax, edx                     ; a + b * c
+    pop   ebp
+    ret</pre>
+<p>The caller pushes the arguments <strong>right to left</strong>, so <code>1</code>, the first argument, is pushed last and ends up nearest the top of the stack. <code>call</code> then pushes the return address. Inside <code>add3</code>, <code>push ebp</code> saves the caller's frame pointer and <code>mov ebp, esp</code> makes a fixed point to count from. Draw the stack at that moment, with addresses growing downwards:</p>
+<table><thead><tr><th>Address</th><th>Holds</th></tr></thead><tbody><tr><td><code>ebp+16</code></td><td><code>c</code> = 3</td></tr><tr><td><code>ebp+12</code></td><td><code>b</code> = 2</td></tr><tr><td><code>ebp+8</code></td><td><code>a</code> = 1</td></tr><tr><td><code>ebp+4</code></td><td>return address into <code>caller</code></td></tr><tr><td><code>ebp</code></td><td>the caller's saved <code>ebp</code></td></tr><tr><td><code>ebp-4</code> and below</td><td>this function's local variables</td></tr></tbody></table>
+<p>That table is worth learning by heart. <strong>Arguments are at <code>ebp+8</code> and up, locals are below <code>ebp</code>.</strong> When a 32-bit decompiler shows <code>arg_0</code> or <code>param_1</code>, it means <code>[ebp+8]</code>. The answer comes back in <code>eax</code>. After <code>ret</code>, the caller runs <code>add esp, 12</code> to throw away the three 4-byte arguments. This is <strong>cdecl</strong>, the default for C on 32-bit Linux and Windows.</p>
+<p>Notice the order on the stack, too: a local buffer sits below the saved <code>ebp</code>, the return address and the arguments. Write past the end of the buffer and you overwrite them, in that order. <a ref="kr-bof-5">kr-bof-5</a> is exactly that, and the table above tells you how far you have to write.</p>
+<h2>stdcall and fastcall: the same work, different rules</h2>
+<p>32-bit Windows uses more than one convention, and the Windows API itself uses <strong>stdcall</strong>. Here are all three in one optimised build (<code>gcc -m32 -O1</code>), with the functions marked <code>stdcall</code> and <code>fastcall</code>:</p>
+<pre>add3:                                  ; cdecl
+    mov   eax, DWORD PTR [esp+12]
+    imul  eax, DWORD PTR [esp+8]
+    add   eax, DWORD PTR [esp+4]
+    ret
+add3_std:                              ; stdcall
+    mov   eax, DWORD PTR [esp+12]
+    imul  eax, DWORD PTR [esp+8]
+    add   eax, DWORD PTR [esp+4]
+    ret   12
+add3_fast:                             ; fastcall
+    imul  edx, DWORD PTR [esp+4]
+    lea   eax, [edx+ecx]
+    ret   4</pre>
+<p>Two things changed. With optimisation on, there is no <code>push ebp</code>, so the arguments are counted from <code>esp</code> instead: <code>[esp+4]</code> is the first, because <code>[esp]</code> is the return address. And the endings differ:</p>
+<ul><li><strong>cdecl</strong> ends in a plain <code>ret</code>, and the caller removes the arguments.</li><li><strong>stdcall</strong> ends in <code>ret 12</code>: the function removes its own 12 bytes of arguments as it returns. So <code>ret 12</code> tells you the function takes three 4-byte arguments, before you have read a line of it.</li><li><strong>fastcall</strong> passes the first two arguments in <code>ecx</code> and <code>edx</code> and only the third on the stack, so it ends in <code>ret 4</code>.</li></ul>
+<p>On Windows the names give the convention away, too. Built for 32-bit Windows with Clang, the symbols are <code>_add3</code> for cdecl, <code>_add3_std@12</code> for stdcall and <code>@add3_fast@12</code> for fastcall: the number is the bytes of arguments. You will see <code>@12</code>-style names in import tables and in older PDB symbols. 32-bit C++ methods built by Microsoft's compiler use a fourth convention, <strong>thiscall</strong>, which passes the object pointer in <code>ecx</code>. <a ref="#classes">#lesson-classes</a> follows that pointer.</p>
+<p>An optimising compiler can also save up the cleanup. In the <code>-O1</code> build, <code>caller</code> makes all three calls before it adjusts <code>esp</code> for the cdecl call's arguments, folded into one <code>add esp</code> near the end. If the <code>add esp</code> after a call seems to be missing, look further down.</p>
+<h2>64-bit: arguments in registers</h2>
+<p>64-bit code has more registers, so both systems pass the first arguments in them. They don't use the same ones. Here is a five-argument function on each, from <code>clang -O1</code>:</p>
+<pre>int sum5(int a, int b, int c, int d, int e) { return a + b + c + d + e * 2; }
+int caller5(int x) { return sum5(x, 2, 3, 4, 5) + 1; }</pre>
+<pre>; Linux, macOS and other Unix (System V)   ; Windows x64
+caller5:                                   caller5:
+    push  rax                                  sub   rsp, 40
+    mov   esi, 2                               mov   dword ptr [rsp+32], 5
+    mov   edx, 3                               mov   edx, 2
+    mov   ecx, 4                               mov   r8d, 3
+    mov   r8d, 5                               mov   r9d, 4
+    call  sum5                                 call  sum5
+    inc   eax                                  inc   eax
+    pop   rcx                                  add   rsp, 40
+    ret                                        ret
+sum5:                                      sum5:
+    add   edi, esi                             mov   eax, dword ptr [rsp+40]
+    add   edx, ecx                             add   ecx, edx
+    add   edx, edi                             add   r8d, r9d
+    lea   eax, [rdx+2*r8]                      add   r8d, ecx
+    ret                                        lea   eax, [r8+2*rax]
+                                               ret</pre>
+<p>On <strong>Linux and macOS</strong> the first six integer or pointer arguments go in <code>rdi</code>, <code>rsi</code>, <code>rdx</code>, <code>rcx</code>, <code>r8</code>, <code>r9</code>, and the rest on the stack. The first argument <code>x</code> was already in <code>edi</code> when <code>caller5</code> started, so the compiler didn't move it. The <code>push rax</code> and <code>pop rcx</code> are not about <code>rax</code> at all: they move <code>rsp</code> by 8 to keep the stack aligned to 16 bytes at the call, which the convention requires.</p>
+<p>On <strong>Windows</strong> only four go in registers, <code>rcx</code>, <code>rdx</code>, <code>r8</code>, <code>r9</code>, and the fifth goes on the stack. The caller must also reserve 32 bytes of <strong>shadow space</strong> above the return address, which the function may use to save those four registers. That is why <code>caller5</code> subtracts 40 (32 of shadow space plus 8 to keep the alignment) and stores the fifth argument at <code>[rsp+32]</code>, just past the shadow space. Inside <code>sum5</code>, one return address later, the same slot is <code>[rsp+40]</code>.</p>
+<p>In both systems the answer comes back in <code>rax</code> (<code>eax</code> for an <code>int</code>), and the caller tidies the stack. The name-decorated <code>@12</code> style and <code>ret 12</code> disappear in 64-bit code: there is one convention per system, and that is all.</p>
+<h2>The same idea in a system call</h2>
+<p>A system call is a call into the kernel, and it has its own convention. On 32-bit Linux, the call number goes in <code>eax</code>, the arguments in <code>ebx</code>, <code>ecx</code>, <code>edx</code>, <code>esi</code>, <code>edi</code>, and <code>int 0x80</code> makes the call. On 64-bit Linux the number goes in <code>rax</code>, the arguments in <code>rdi</code>, <code>rsi</code>, <code>rdx</code>, <code>r10</code>, <code>r8</code>, <code>r9</code>, and the instruction is <code>syscall</code>. The numbers differ too: <code>write</code> is 4 on 32-bit and 1 on 64-bit. Shellcode is built on exactly this, and most shellcode bugs are one of these details wrong.</p>
+<h2>Reading a call quickly</h2>
+<p>When you land on an unknown call, run through four questions. How many arguments does it take (pushes before it, <code>ret N</code> inside it, or registers set just before it)? Which is the first (the last push in 32-bit, <code>rdi</code> or <code>rcx</code> in 64-bit)? What comes back (<code>eax</code> or <code>rax</code>, read right after the call)? Who cleans up (an <code>add esp</code> after it, or a <code>ret N</code> inside it)? Four answers and you can rename the function's parameters, which makes everything below it easier to read.</p>
+<h2>Practice</h2>
+<p>Read <a ref="pma-4-a-crash-course-in-x86-disassembly">pma-4-a-crash-course-in-x86-disassembly</a> if 32-bit code still feels new. Then solve <a ref="kr-collision-3">kr-collision-3</a>, where the trick is what a 32-bit <code>int</code> pointer does to a string, and <a ref="kr-bof-5">kr-bof-5</a>, where the stack table above is the whole answer. Lena's first lessons, <a ref="reb-lessons-1-to-6">reb-lessons-1-to-6</a>, are 32-bit Windows programs full of stdcall API calls to practise the four questions on.</p>
+<h2>Check yourself</h2>
+<ol><li>A 32-bit Windows function ends with <code>ret 8</code>. What do you know about it?</li></ol>
+<details><summary>Show the answer</summary>
+<p>It removes 8 bytes of arguments itself, so it is stdcall (or fastcall) and takes two 4-byte arguments on the stack. If it is fastcall, two more arguments came in <code>ecx</code> and <code>edx</code>.</p>
+</details>
+<ol><li>In a 32-bit function with a normal frame, where is its second argument, and where is its first local variable?</li></ol>
+<details><summary>Show the answer</summary>
+<p>The second argument is at <code>[ebp+12]</code>: the first is at <code>[ebp+8]</code>, with the return address at <code>[ebp+4]</code> and the saved <code>ebp</code> at <code>[ebp]</code>. The first local is below <code>ebp</code>, at <code>[ebp-4]</code> or lower, depending on its size and on what else the function saved.</p>
+</details>
+<ol><li>On 64-bit Windows a function reads <code>[rsp+48]</code> before it has pushed anything or moved <code>rsp</code>. Which argument is it?</li></ol>
+<details><summary>Show the answer</summary>
+<p>The sixth. <code>[rsp]</code> is the return address, <code>[rsp+8]</code> to <code>[rsp+32]</code> is the 32 bytes of shadow space for the first four, <code>[rsp+40]</code> is the fifth and <code>[rsp+48]</code> the sixth.</p>
+</details>
+<ol><li>The same C source is built for 64-bit Linux and 64-bit Windows. In the Linux build the first argument arrives in <code>edi</code>. Where is it on Windows, and why does that matter when you move a breakpoint script from one to the other?</li></ol>
+<details><summary>Show the answer</summary>
+<p>In <code>ecx</code>. A script that reads <code>rdi</code> to log the first argument will print garbage on Windows: change the register list along with the platform.</p>
+</details>
+'''

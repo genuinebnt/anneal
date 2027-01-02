@@ -1,7 +1,7 @@
 id = "lib-htb"
 kind = "library"
 name = "Hack The Box challenges"
-summary = "Named challenges by category. Active ones are free. Retired ones need a subscription."
+summary = "More than 440 named challenges by category. Active ones are free. Retired ones need a subscription."
 
 [[steps]]
 id = "htb-reversing-sixteen-tasks"
@@ -15,7 +15,7 @@ relevance = "separate"
 feel = "Easy"
 platform = "multi"
 kind = "CTF"
-links = [["Open", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
+links = [["Open", "https://app.hackthebox.com/challenges"]]
 tasks = ["Do all 16, in this order: Find The Easy Pass, Baby RE, Impossible Password, Bypass, Behind the Scenes, You Cant C Me, WIDE, Hunting License, Shattered Tablet, Baby Crypt, Ouija, Anti Flag, Tear Or Dear, Rebuilding, Teleport, Ransom."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 gap = "Only 16 tasks are named, and the site adds more every week."
@@ -36,7 +36,7 @@ feel = "Easy"
 platform = "lin64"
 format = "ELF"
 kind = "CTF"
-links = [["Open", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
+links = [["Open", "https://app.hackthebox.com/challenges"]]
 tasks = ["Do all 20, in this order: Jeeves, You know 0xDiablos, racecar, Reg, Bat Computer, Space pirate: Entrypoint, Space pirate: Going Deeper, Blacksmith, Shooting star, HTB Console, Optimistic, Restaurant, Entity, Getting Started, Questionnaire, Regularity, Execute, Writing on the Wall, Leet Test, Space."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 tags = ["overflow", "format string", "rop"]
@@ -56,7 +56,7 @@ feel = "Stretch"
 platform = "lin64"
 format = "ELF"
 kind = "CTF"
-links = [["Open", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
+links = [["Open", "https://app.hackthebox.com/challenges"]]
 tasks = ["Do all 23, in this order: Vault-breaker, Fleet Management, Space pirate: Retribution, Spooky Time, Void, Nightmare, Trick or Deal, PwnShop, Finale, Hellhound, Sacred Scrolls: Revenge, Sick ROP, What does the f say?, Bon-nie-appetit, Great Old Talisman, Spellbook, Oxidized ROP, Rocket Blaster XXX, Sound of Silence, r0bob1rd, Assemblers Avenge, No Gadgets, Kernel Adventures: Part 1."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 tags = ["canary", "heap", "srop"]
@@ -64,8 +64,84 @@ also = ["pwn-rop", "kern-linux"]
 related = ["otw-narnia-10-levels", "htb-pwn-first-half"]
 
 [[steps]]
+id = "htb-reversing-easy-to-medium"
+title = "HTB: Reversing, easy to medium"
+new = "Read license checks, odd languages and a program made for golf."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 20, in this order: SpookyPass, Simple Encryptor, Rauth, Exatlon, Partial Encryption, Arms Race, Cyberpsychosis, Spooky License, Golfer - Part 1, FlagCasino, Encryption Bot, SpellBrewery, Up a Stream, RiseFromTheDead, IRCware, Eat the Cake!, The Vault, Hissss, Snakecode, Graverobber."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["htb-reversing-sixteen-tasks"]
+
+[[steps]]
+id = "htb-reversing-medium-to-hard"
+title = "HTB: Reversing, medium to hard"
+new = "Reverse virtual machines, a browser extension, a kernel module and encrypted stages."
+topic = 2
+subtopic = "Crypto inside programs"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 20, in this order: DebugMe, FFModule, SEPC, Maze, Virtually Mad, Wayback, Regas Town, VVM, Hexecution, Hubbub, BinCrypt Breaker, ReRop, CryptOfTheUndead, Headache, Alien Saboteaur, ChromeMiner, Sekure Decrypt, Curse Breaker, Potion Master, Secured Transfer."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["vm-simple"]
+
+[[steps]]
+id = "htb-pwn-without-the-heap"
+title = "HTB: Pwn, without the heap"
+new = "Use format strings, borrowed code and tiny payloads, one of them on ARM."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 14, in this order: Lesson, Format, Hunting, Pixel Audio, Ancient Interface, Maze of Mist, Nowhere to go, Antidote, Echoland, Robot Factory, Old Bridge, No Return, Control Room, Fake Snake."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-fmt"]
+related = ["htb-pwn-first-half"]
+
+[[steps]]
+id = "htb-pwn-heap-and-kernel"
+title = "HTB: Pwn, heap and kernel"
+new = "Shape the heap of several library versions, then exploit a driver."
+topic = 6
+subtopic = "Modern heap and file structs"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 11, in this order: Auth-or-out, Dragon Army, Dead or Alive, Picture Magic, Zombienator, Zombiedote, Math Door, Dream Diary: Chapter 3, CRSid, FileStorage, Knote."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["kern-linux"]
+related = ["htb-pwn-second-half"]
+
+[[steps]]
 id = "htb-mobile-seven-tasks"
-title = "HTB: Mobile, seven tasks"
+title = "HTB: Mobile, eleven tasks"
 new = "Open Android apps, from a backup file to pinned certificates."
 topic = 3
 subtopic = "Android and Java apps"
@@ -76,8 +152,8 @@ feel = "Easy"
 platform = "any"
 format = "APK"
 kind = "CTF"
-links = [["Open", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
-tasks = ["Do all 7, in this order: Cat, Don't Overreact, APKey, APKrypt, Manager, Pinned, Anchored."]
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 11, in this order: Cat, Don't Overreact, APKey, APKrypt, Manager, Pinned, Anchored, Cryptohorrific, SeeTheSharpFlag, Jigsaw, Arno."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 tags = ["android", "apk", "ssl pinning"]
 related = ["pico-droids"]
@@ -95,7 +171,7 @@ feel = "Easy"
 platform = "fw"
 format = "Firmware"
 kind = "CTF"
-links = [["Open", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
+links = [["Open", "https://app.hackthebox.com/challenges"]]
 tasks = ["Do all 3, in this order: Debugging Interface, Photon Lockdown, Gawk."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 tags = ["uart", "printer", "router firmware"]
@@ -104,7 +180,7 @@ related = ["pc-linux-firmware-rehosting-13-challenges"]
 
 [[steps]]
 id = "htb-gamepwn"
-title = "HTB: GamePwn"
+title = "HTB: GamePwn, three tasks"
 new = "Change a small Unity game's memory."
 topic = 9
 subtopic = "Game engines"
@@ -115,13 +191,50 @@ feel = "Easy"
 platform = "win"
 format = "PE"
 kind = "CTF"
-links = [["Open", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
-tasks = ["Do this one: CubeMadness1."]
-done_when = "Solved without a writeup, and you can say what it taught you."
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 3, in this order: CubeMadness1, CubeMadness2, HackyBird."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 tags = ["unity", "memory editing"]
 also = ["game-memory"]
 needs = ["g-ce"]
 related = ["g-mono", "il2cpp", "gm-ctfgames"]
+
+[[steps]]
+id = "htb-hardware-signals-and-boards"
+title = "HTB: Hardware, signals and boards"
+new = "Decode radio signals, read a memory card and a chip design, and talk to a car."
+topic = 7
+subtopic = "Captures, buses and radio"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "fw"
+format = "Firmware"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 13, in this order: The Needle, Low Logic, RFlag, Wander, Mission Pinpossible, Line, Signals, VHDLock, Mini Line, Secure Digital, Walkie Hackie, Unique, HM74."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["firmware", "hw-logic"]
+
+[[steps]]
+id = "htb-industrial-control"
+title = "HTB: Industrial control"
+new = "Read a factory protocol and speak it back."
+topic = 10
+subtopic = "Clients and unknown protocols"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 3, in this order: Factory, Ether Tag, Watch Tower."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["hardware"]
 
 [[steps]]
 id = "htb-crypto-nine-tasks"
@@ -135,9 +248,523 @@ relevance = "support"
 feel = "Easy"
 platform = "any"
 kind = "CTF"
-links = [["Open", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
+links = [["Open", "https://app.hackthebox.com/challenges"]]
 tasks = ["Do all 9, in this order: BabyEncryption, xorxorxor, Ancient Encodings, Android in the Middle, Weak RSA, Classic yet complicated!, Brainy's Cipher, Gonna-Lift-Em-All, Nuclear Sale."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 tags = ["beginner crypto", "weak keys"]
 also = ["cr-rsa"]
 related = ["rz-crypto-1-to-4-points"]
+
+[[steps]]
+id = "htb-old-ciphers-and-encodings"
+title = "HTB: Old ciphers and encodings"
+new = "Undo shifts, substitutions and home-made scrambles."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 5, in this order: Sekur Julius, Ebola Virus, How The Columns Have Turned, BFD56, LunaCrypt."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-block"]
+
+[[steps]]
+id = "htb-rsa"
+title = "HTB: RSA"
+new = "Factor, guess or reuse your way to a private key."
+topic = 5
+subtopic = "RSA"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 21, in this order: RSAisEasy, Baby Time Capsule, Embryonic Plant, Lost Modulus, Lost Modulus Again, TwoForOne, Optimus Prime, Spooky RSA, RsaCtfTool, Binary Basis, Brevi Moduli, Infinite Descent, quick maffs, baby quick maffs, One Step Closer, Partial Tenacity, Rookie Mistake, Interception, Mayday Mayday, Bank-er-smith, Down the Rabinhole."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-lattice"]
+
+[[steps]]
+id = "htb-rsa-with-a-helpful-server"
+title = "HTB: RSA with a helpful server"
+new = "Get a little information from each answer until nothing is left to hide."
+topic = 5
+subtopic = "RSA"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 6, in this order: Twin Oracles, Verilicious, Oracle Leaks, Signing Factory, BBGun06, Zombie Rolled."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-sign"]
+
+[[steps]]
+id = "htb-block-ciphers-and-modes"
+title = "HTB: Block ciphers and modes"
+new = "Use repeated blocks, flipped bits and talkative padding."
+topic = 5
+subtopic = "Block ciphers and modes"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 16, in this order: Initialization, Traces, Flippin Bank, I know Mag1k, Fibopadcci, The Three-Eyed Oracle, Perfect Synchronization, CryptoConundrum, Multipage Recyclings, AESWCM, Whole Lotta Candy, Iced Tea, Tsayaki, Jenny From The Block, Hash the Filesystem, Bloom Bloom."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-share"]
+
+[[steps]]
+id = "htb-random-numbers-and-streams"
+title = "HTB: Random numbers and streams"
+new = "Rebuild the state of a generator from what it gave away."
+topic = 5
+subtopic = "Randomness and stream ciphers"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 9, in this order: The Last Dance, RLotto, Roulette, Copperbox, AbraCryptabra, TurboCipher, Find Marher's Secret, Space Pirates, MSS."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-share", "cr-lattice"]
+
+[[steps]]
+id = "htb-hashes"
+title = "HTB: Hashes"
+new = "Extend, collide or invert a hash somebody built."
+topic = 5
+subtopic = "Hashes and MACs"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 6, in this order: Protein Cookies 2, AHS512, alphascii clashing, I'm gRoot, Not that random, Secure Signing."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "htb-curves-and-discrete-logs"
+title = "HTB: Curves and discrete logs"
+new = "Recover missing curve parameters, then use a weak curve."
+topic = 5
+subtopic = "Elliptic curves"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 8, in this order: 400curves, Arranged, Composition, Converging Visions, Elliptic Labyrinth, Quadratic Points, ElElGamal, Hybrid Unifier."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-dlog"]
+
+[[steps]]
+id = "htb-signatures-and-lattices"
+title = "HTB: Signatures and lattices"
+new = "Forge signatures from nonces that repeat, leak or are never checked."
+topic = 5
+subtopic = "Signatures"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 10, in this order: Digital Safety Annex, signup, Read Before You Sign, Secure Source, Colliding Heritage, Biased Heritage, Waiting List, Mind In The Clouds, Vitrium Stash, Blessed."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-lattice"]
+
+[[steps]]
+id = "htb-numbers-matrices-and-knapsacks"
+title = "HTB: Numbers, matrices and knapsacks"
+new = "Turn a strange scheme into equations you can solve."
+topic = 5
+subtopic = "Number theory"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 12, in this order: Quantum-Safe, Symbols, Inside The Matrix, Sugar Free Candies, Fast Carmichael, Homomurphy's Law, SPG, Living with Elegance, Infinite Knapsack, Remeeting the Wheel, Always Has Been, RHome."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-lattice", "cr-dlog"]
+
+[[steps]]
+id = "htb-quantum"
+title = "HTB: Quantum"
+new = "Use a few qubits, then attack a quantum key exchange."
+topic = 11
+subtopic = "Quantum circuits"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 3, in this order: Flagportation, Global Hyperlink Zone, Clutch."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "htb-web-first-steps"
+title = "HTB: Web, first steps"
+new = "Read the page, a cookie or a folder listing."
+topic = 12
+subtopic = "How sites work"
+difficulty = 1
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 7, in this order: Trapped Source, Flag Command, baby auth, baby nginxatsu, baby todo or not todo, Insomnia, Juggling facts."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-access"]
+
+[[steps]]
+id = "htb-databases"
+title = "HTB: Databases"
+new = "Inject into SQL, MongoDB, CouchDB and XPath."
+topic = 12
+subtopic = "Database injection"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 13, in this order: sanitize, KORP Terminal, Orbital, Horror Feeds, emoji voting, wafwaf, 0xBOverchunked, Intergalactic Post, CandyVault, Wild Goose Hunt, Lazy Ballot, NeoVault, E.Tree."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "htb-templates-commands-and-code"
+title = "HTB: Templates, commands and code"
+new = "Get a server to run what you typed."
+topic = 12
+subtopic = "Injection into code and templates"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 16, in this order: Templated, Spookifier, baby ninja jinja, Neonify, GhostlyTemplates, TimeKORP, looking glass, LoveTok, jscalc, baby interdimensional internet, Amidst Us, BlinkerFluids, baby BoneChewerCon, Userland City, Letter Dispair, PumpkinSpice."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "htb-files-xml-and-server-side-requests"
+title = "HTB: Files, XML and server-side requests"
+new = "Read files, and send requests from inside the server."
+topic = 12
+subtopic = "Server-side requests"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 12, in this order: Toxic, CurlAsAService, baby WAFfles order, baby CachedView, PDFy, ProxyAsAService, HauntMart, Saturn, Slippy, Testimonial, Mutation Lab, Red Island."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-path"]
+
+[[steps]]
+id = "htb-objects-and-prototypes"
+title = "HTB: Objects and prototypes"
+new = "Abuse pickle, YAML and JavaScript prototypes."
+topic = 12
+subtopic = "Deserialisation and library gadgets"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 7, in this order: baby website rick, Spellbound Servants, Watersnake, TrapTrack, baby breaking grad, Gunship, Magical Palindrome."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-proto"]
+
+[[steps]]
+id = "htb-the-browser-as-a-target"
+title = "HTB: The browser as a target"
+new = "Run script in another person's page, and get it past a policy."
+topic = 12
+subtopic = "Cross-site scripting"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 7, in this order: Full Stack Conf, SpookTastic, OnlyHacks, Kryptos Support, Cursed Secret Party, AbuseHumanDB, Dark Runes."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-csp", "web-leak"]
+
+[[steps]]
+id = "htb-tokens-graphql-caches-and-long-chains"
+title = "HTB: Tokens, GraphQL, caches and long chains"
+new = "Combine three or four flaws into one way in."
+topic = 12
+subtopic = "Chained web bugs"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 12, in this order: Passman, HTBank, CDNio, Breaking Bank, Desires, Didactic Octo Paddles, The Magic Informer, BatchCraft Potions, Spiky Tamagotchi, Spybug, ExpressionalRebel, Percetron."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-token", "web-http"]
+
+[[steps]]
+id = "htb-secure-coding"
+title = "HTB: Secure coding"
+new = "Fix the hole instead of using it, then prove the fix."
+topic = 12
+subtopic = "Logins and access control"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 5, in this order: Commnet, Agriweb, Resourcehub Core, Powergrid, Hydroadmin."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "htb-logs-and-disks"
+title = "HTB: Logs and disks"
+new = "Follow an attacker through event logs, git and a disk image."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 11, in this order: An unusual sighting, Illumination, Insider, No Place To Hide, Event Horizon, Downgrade, Packet Cyclone, Valhalloween, Artifact Of Dangerous Sighting, Peel Back The Layers, Windows Infinity Edge."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["for-win", "for-disk"]
+related = ["rmx-forensics-28-tasks", "shl-logs"]
+
+[[steps]]
+id = "htb-scripts-and-documents"
+title = "HTB: Scripts and documents"
+new = "Unwrap macros, shell scripts and PowerShell until the real command shows."
+topic = 8
+subtopic = "Script malware"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "mal"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 15, in this order: Urgent, Lure, Free Services, Halloween Invitation, Emo, Diagnostic, Red Miners, Alien Cradle, Extraterrestrial Persistence, Fake News, Scripts and Formulas, Relic Maps, Obscure, Obfsc4t10n, oBfsC4t10n2.", "Treat the files as live malware and open them in your isolated lab."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-forensics"]
+
+[[steps]]
+id = "htb-captures"
+title = "HTB: Captures"
+new = "Rebuild an intrusion from its traffic, key presses included."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 11, in this order: Chase, Wrong Spooky Season, MarketDump, Logger, Deadly Arthropod, Keep Tryin', Automation, Fishy HTTP, POOF, Interstellar C2, RedTrails.", "Treat the files as live malware and open them in your isolated lab."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["mal-c2"]
+
+[[steps]]
+id = "htb-memory-and-rootkits"
+title = "HTB: Memory and rootkits"
+new = "Search a memory image, and find what a server hides from its owner."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "mal"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 5, in this order: Export, Reminiscent, TrueSecrets, Red Failure, Suspicious Threat.", "Treat the files as live malware and open them in your isolated lab."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["mal-root"]
+
+[[steps]]
+id = "htb-coding"
+title = "HTB: Coding"
+new = "Write a short program that answers every case."
+topic = 11
+subtopic = "Programming puzzles"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 18, in this order: Addition, MinMax, Reversal, Oddly Even, Evaluative, Primed for Action, Cred Hunter, PINsmith, Replacement, Triangles, Computational Recruiting, Path of Survival, Branching Tactics, Insane Bolt, A Nightmare On Math Street, Fentastic Moves, Emdee five for life, Deterministic."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "htb-blockchain"
+title = "HTB: Blockchain"
+new = "Break small contracts with one flaw each."
+topic = 11
+subtopic = "Blockchains"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 6, in this order: Survival of the Fittest, Distract and Destroy, Lucky Faucet, Confidentiality, Funds Secured, Chainsmoker."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "htb-ai-and-machine-learning"
+title = "HTB: AI and machine learning"
+new = "Look inside a trained model."
+topic = 11
+subtopic = "AI systems"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 3, in this order: AI SPACE, Spin Glass Brain, Sigma Technology."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "htb-open-source-research"
+title = "HTB: Open-source research"
+new = "Find people, companies and mistakes in public traces."
+topic = 11
+subtopic = "Open-source research"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 11, in this order: Easy Phish, Infiltration, Money Flowz, Missing in Action, Monstrosity, The Suspicious Domain, The Suspicious Reviewer, The Puppet Master, Social Media Investigation Hub, WebVault Time Machine Investigation, Follow the Money."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "htb-jails-and-sandboxes"
+title = "HTB: Jails and sandboxes"
+new = "Leave Python, Bash and an archive tool that should have kept you in."
+topic = 11
+subtopic = "Python jails"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "Script"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 7, in this order: Broken Shell, Bashic Calculator, Compressor, Locked Away, Type Exception, Tree of Danger, Pickle Panic."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-jail"]
+
+[[steps]]
+id = "htb-hidden-data-and-archives"
+title = "HTB: Hidden data and archives"
+new = "Look into pictures, sound and locked archives."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 12, in this order: Milkshake, BitsNBytes, Da Vinci, Hackerman, Pusheen Loves Graphs, Art, M0rsarchive, Eternal Loop, fs0ciety, 0ld is g0ld, misDIRection, The secret of a Queen."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "htb-scripts-captures-and-one-offs"
+title = "HTB: Scripts, captures and one-offs"
+new = "Undo scrambled JavaScript, read Bluetooth key presses and guess a die."
+topic = 11
+subtopic = "One of a kind"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://app.hackthebox.com/challenges"]]
+tasks = ["Do all 9, in this order: Canvas, Query, ExploitedStream, Man In The Middle, Thief, SecretRezipe, Quantum Artifact, Lucky Dice, Micro Storage."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["lang-js"]

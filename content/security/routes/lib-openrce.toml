@@ -1,0 +1,7 @@
+title = "In order"
+note = "The site is read-only; article bodies, downloads and forums were not all read here, so confirm an article still opens before you rely on it. The metamorphism and rootkit papers are concept reading only: do not obtain samples."
+
+[[stages]]
+title = "The articles, each into an exercise"
+text = "Read the article, then do the paired task."
+items = ["orce-idapython", "orce-windbg", "orce-msvc", "orce-ms06001", "orce-winldra"]

@@ -1,0 +1,38 @@
+title = "What Windows remembers"
+summary = "Learn which traces show that a program ran, a file was opened or somebody logged in, and how far to trust each."
+topic = "Forensics / Windows"
+next = ["pfo-events", "dfc-evtx", "shl-bft", "cdl-phishy", "dfc-leakage"]
+html = '''
+<p>Windows writes down a lot so that it can start programs faster, fill menus and fix problems. None of it was made for investigators, so each trace has gaps. Know the question each one answers.</p>
+<h2>Did it run?</h2>
+<table><thead><tr><th>Trace</th><th>Where</th><th>It tells you</th><th>Careful</th></tr></thead><tbody><tr><td>Prefetch</td><td><code>C:\Windows\Prefetch\*.pf</code></td><td>name, run count, up to eight last run times, files it loaded</td><td>usually off on servers</td></tr><tr><td>UserAssist</td><td><code>NTUSER.DAT</code>, under Explorer</td><td>programs one user started from the desktop, with counts</td><td>names are ROT13</td></tr><tr><td>BAM</td><td><code>SYSTEM</code> registry file</td><td>full path and last run time for each user</td><td>old entries are cleaned up after some days</td></tr><tr><td>SRUM</td><td><code>C:\Windows\System32\sru\SRUDB.dat</code></td><td>network bytes per program, for about a month</td><td>written about once an hour</td></tr><tr><td>Amcache</td><td><code>C:\Windows\AppCompat\Programs\Amcache.hve</code></td><td>path and SHA-1</td><td>shows the file was there, not that it ran</td></tr><tr><td>Shimcache</td><td><code>SYSTEM</code> registry file</td><td>path and the file's own date</td><td>the same, and only written at shutdown</td></tr><tr><td>Event 4688</td><td>Security log</td><td>the full command line</td><td>both settings are off by default</td></tr></tbody></table>
+<p>The last column is where reports go wrong. "It's in Amcache, so it ran" is the most common false claim in this field.</p>
+<p>UserAssist names look like nonsense until you shift each letter by 13:</p>
+<pre>$ python3 -c "import codecs; print(codecs.decode(r'P:\Hfref\nqn\Qbjaybnqf\vaibvpr.rkr','rot13'))"
+C:\Users\ada\Downloads\invoice.exe</pre>
+<h2>Did somebody open or bring in a file?</h2>
+<ul><li><strong>Shortcuts</strong> (<code>.lnk</code>) in <code>AppData\Roaming\Microsoft\Windows\Recent</code> hold the target's path, its dates and the serial number of its drive. They survive after the file and the stick are gone.</li><li><strong>Jump lists</strong>, beside them, do the same for each program.</li><li><strong>Shellbags</strong> in <code>UsrClass.dat</code> remember folders that were opened, even on a drive that's no longer there.</li><li><strong>Zone.Identifier</strong>, a hidden stream on downloads, often holds the address the file came from.</li><li><strong>USB history</strong> is in the <code>SYSTEM</code> registry file under <code>Enum\USBSTOR</code>. <code>setupapi.dev.log</code> has the first time a device was plugged in.</li></ul>
+<h2>What happened on the file system?</h2>
+<p><code>$MFT</code> lists every file with two sets of dates. <code>$UsnJrnl</code> lists recent changes: created, renamed, deleted. It can show that <code>invoice.exe</code> became <code>svch0st.exe</code> even if neither exists now. <a ref="#disk-images">#lesson-disk-images</a> covers both sets of dates.</p>
+<h2>Who logged in, and what changed?</h2>
+<p>Event logs are in <code>C:\Windows\System32\winevt\Logs</code>. These numbers cover most cases:</p>
+<table><thead><tr><th>Event</th><th>Log</th><th>Meaning</th></tr></thead><tbody><tr><td>4624, 4625</td><td>Security</td><td>login worked, login failed</td></tr><tr><td>4672</td><td>Security</td><td>login with administrator rights</td></tr><tr><td>4688</td><td>Security</td><td>a program started</td></tr><tr><td>4698</td><td>Security</td><td>a scheduled task was made</td></tr><tr><td>4720</td><td>Security</td><td>an account was made</td></tr><tr><td>4769</td><td>Security</td><td>a Kerberos service ticket was asked for</td></tr><tr><td>1102</td><td>Security</td><td>the log was cleared</td></tr><tr><td>7045</td><td>System</td><td>a service was installed</td></tr><tr><td>4104</td><td>PowerShell/Operational</td><td>the text of a script, after it was unpacked</td></tr><tr><td>1, 3, 11, 13</td><td>Sysmon, if installed</td><td>program, connection, new file, registry change</td></tr></tbody></table>
+<p>In 4624, read the <strong>logon type</strong>: 2 is at the keyboard, 3 is over the network, 10 is Remote Desktop. A type 3 login with an administrator's account, followed by 7045, is what remote-control tools such as PsExec leave behind.</p>
+<h2>Time, again</h2>
+<p>Windows counts in steps of 100 nanoseconds since 1601, in a number called FILETIME. In a hex dump it's eight bytes, lowest first:</p>
+<pre>$ python3 -c "
+import struct, datetime
+raw = bytes.fromhex('8017e10033e8dc01')
+n = struct.unpack('&lt;Q', raw)[0]
+print(n, datetime.datetime(1601,1,1) + datetime.timedelta(microseconds=n//10))"
+134237394670000000 2026-05-20 08:31:07</pre>
+<p>Most dates end in <code>DC 01</code> or <code>DD 01</code> these days. Spot that once and you'll find times in every binary file.</p>
+<h2>Tools</h2>
+<ul><li><a href="https://ericzimmerman.github.io/">Eric Zimmerman's tools</a>, free: <code>PECmd</code> for prefetch, <code>MFTECmd</code> for the file table, <code>Registry Explorer</code>, <code>LECmd</code> for shortcuts, <code>EvtxECmd</code> for logs, and Timeline Explorer to read the results.</li><li><a href="https://github.com/keydet89/RegRipper3.0">RegRipper</a> pulls the usual keys out of a registry file.</li><li><a href="https://github.com/WithSecureLabs/chainsaw">Chainsaw</a> and <a href="https://github.com/Yamato-Security/hayabusa">Hayabusa</a> run detection rules over a folder of event logs. They tell you where to read, and then you read.</li></ul>
+<p>Look at your own PC first. You know what you did yesterday, so you can check what each trace gets right.</p>
+<h2>Practice</h2>
+<ol><li><a ref="pfo-events">pfo-events</a>, then ten files from <a ref="dfc-evtx">dfc-evtx</a>.</li><li><a ref="shl-bft">shl-bft</a>, for the file table on its own.</li><li><a ref="cdl-phishy">cdl-phishy</a>, then <a ref="dfc-leakage">dfc-leakage</a>, where USB, mail, cloud and a CD all leave different marks.</li></ol>
+<h2>Check yourself</h2>
+<details><summary>A program is in Amcache and Shimcache but not in Prefetch. Did it run?</summary>You don't know yet. Both show that the file was present. Look at UserAssist, BAM, SRUM and event 4688, and check whether prefetch is switched on.</details>
+<details><summary>Event 1102 is the first event in the Security log. What does it tell you?</summary>Somebody cleared the log, and the event names the account. Other logs, the file table and forwarded copies may still hold the missing part.</details>
+'''

@@ -1,0 +1,27 @@
+title = "In order"
+note = "Every exercise uses Ghidra on a binary you own or a provided sample. The Eclipse, loader and processor-module chapters are optional depth."
+
+[[stages]]
+title = "Part I. Introduction"
+text = "What Ghidra is."
+items = ["ghid-ch3"]
+
+[[stages]]
+title = "Part II. Basic Ghidra usage"
+text = "Analyse, refine, structure."
+items = ["ghid-ch4", "ghid-ch6", "ghid-ch7", "ghid-ch8", "ghid-ch9"]
+
+[[stages]]
+title = "Part III. Making Ghidra your own"
+text = "Collaboration and scripting."
+items = ["ghid-ch14", "ghid-ch16"]
+
+[[stages]]
+title = "Part IV. Advanced topics"
+text = "Loaders, the decompiler."
+items = ["ghid-ch19"]
+
+[[stages]]
+title = "Part V. Real-world applications"
+text = "Obfuscation, patching, diffing."
+items = ["ghid-ch21", "ghid-ch22", "ghid-ch23"]

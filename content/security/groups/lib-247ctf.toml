@@ -1,0 +1,88 @@
+id = "lib-247ctf"
+kind = "library"
+name = "247CTF, the named challenges"
+summary = "Small tasks in web, crypto, networking, reversing and exploitation, open all year."
+
+[[steps]]
+id = "tfs-web"
+title = "247CTF: Web"
+new = "Forge a session, abuse a loose comparison and read a file through a handle someone left open."
+topic = 12
+subtopic = "Tokens and web crypto"
+difficulty = 2
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://247ctf.com/dashboard"]]
+tasks = ["Do all 4, in this order: Trusted Client, Secured Session, Compare The Pair, Forgotten File Pointer."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-base"]
+
+[[steps]]
+id = "tfs-reversing-and-numbers"
+title = "247CTF: Reversing and numbers"
+new = "Read one byte more than the program prints, and find a number that cannot exist."
+topic = 2
+subtopic = "Direct checks"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://247ctf.com/dashboard"]]
+tasks = ["Do all 4, in this order: The More The Merrier, The Secret Lock, An Impossible Number, The Flag Lottery."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-random"]
+
+[[steps]]
+id = "tfs-exploitation"
+title = "247CTF: Exploitation"
+new = "Jump to a hidden function, then give it the arguments it wants."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://247ctf.com/dashboard"]]
+tasks = ["Do all 3, in this order: Hidden Flag Function, Hidden Flag Function Parameters, Confused Environment Read."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-fmt"]
+
+[[steps]]
+id = "tfs-a-jail-and-a-leaking-server"
+title = "247CTF: A jail and a leaking server"
+new = "Leave a text editor, and read memory a server should have kept."
+topic = 11
+subtopic = "Shell, editor and other jails"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://247ctf.com/dashboard"]]
+tasks = ["Do all 2, in this order: Text Editor Jail, Sensitive Server Memory."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "tfs-the-tasks-not-named-here"
+title = "247CTF: The tasks not named here"
+new = "Work through the rest of each category by points."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://247ctf.com/dashboard"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The site could not be read, so most of its tasks are not named here."

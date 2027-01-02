@@ -58,6 +58,7 @@ feel = "Steady"
 platform = "lin32"
 format = "ELF"
 kind = "Lab"
+lessons = ["shellcode"]
 links = [["Open", "https://github.com/RPISEC/MBE"]]
 tasks = ["Read lecture 5 first."]
 done_when = "Solved without a writeup, and you can say what it taught you."

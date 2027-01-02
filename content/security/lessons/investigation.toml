@@ -1,0 +1,39 @@
+title = "How an investigation works"
+summary = "Protect the evidence, ask a question, build a timeline and write down only what you can show."
+topic = "Forensics / Foundations"
+next = ["shl-thm-start", "pfo-timeline", "dfc-hacking", "cdl-insider"]
+html = '''
+<p>Reverse engineering asks what a program can do. Forensics asks what did happen on this machine, to whom and when. You work from leftovers, and the person you report to may not like the answer, so how you work matters as much as what you find.</p>
+<h2>Start with a question</h2>
+<p>"Look at this laptop" has no end. "Did a file leave this laptop on 20 May, and who sent it?" does. Write the question at the top of your notes. Under it, keep three columns:</p>
+<table><thead><tr><th>What I saw</th><th>Where I saw it</th><th>What it means</th></tr></thead><tbody><tr><td><code>prices.txt</code>, deleted</td><td>entry 581 in the FAT partition</td><td>the file was on this stick</td></tr><tr><td>last written 2026-05-20 09:12:40</td><td>the same entry</td><td>the contents are at least that old</td></tr><tr><td>no trace of a copy</td><td>I looked in mail and browser data only</td><td>not proof that there was none</td></tr></tbody></table>
+<p>The first two columns are facts that somebody else can check. The third is your opinion, and it's the one that can be wrong. Keep them apart.</p>
+<h2>Never work on the original</h2>
+<p>Make a copy of every bit, work on the copy, and prove that the copy hasn't changed. The proof is a hash:</p>
+<pre>$ sha256sum usb.dd
+1497ae1360208a0e98f52e177afac723efaf71bbd100f54cacdbfa72b2caacef  usb.dd</pre>
+<p>Write the hash down before you start and compute it again at the end. If one bit changed, the whole value changes. Most practice cases print the hash on their page, so compare it after every download.</p>
+<ul><li>A <strong>raw image</strong> (<code>.dd</code>, <code>.raw</code>, <code>.001</code>) is the disk's bytes and nothing else.</li><li>An <strong>E01 image</strong> holds the same bytes compressed, with a hash and notes inside.</li><li>An image of a running phone or server is rarely a full copy. Note what was left out.</li></ul>
+<p>With a real disk, use a write blocker, which lets reads through and stops writes. Plugging a disk into your computer can already change dates on it.</p>
+<h2>What disappears first</h2>
+<p>Collect in the order things vanish: memory and network connections first, then the running system's logs, then the disk, then backups. Pulling the plug saves the disk but loses the keys, programs and connections that lived only in memory.</p>
+<h2>One clock</h2>
+<p>Devices store time in different units, in different zones and with different precision. Convert everything to UTC and write "UTC" beside it. The sample stick in the next lessons shows a smaller trap: a photo that was written at 18:02:11 comes back from a FAT drive as 18:02:10, because FAT counts in steps of two seconds.</p>
+<p>A timeline is every event from every source, sorted by that one clock. This one came from the sample stick, made with two commands:</p>
+<pre>$ fls -r -m / -o 2048 usb.dd &gt; body.txt
+$ mactime -b body.txt -d -z UTC
+Thu May 14 2026 18:02:10,3373,m..b,...,582,"/work/_each.jpg (deleted)"
+Wed May 20 2026 09:12:40,31,m..b,...,581,"/work/_rices.txt (deleted)"
+Thu May 21 2026 07:55:02,24,m..b,...,4,"/todo.txt"</pre>
+<p>The letters say which time each line is: <code>m</code> modified, <code>a</code> accessed, <code>c</code> changed, <code>b</code> born. Three lines already tell a story, and you can now ask what else happened on 20 May around 09:12. For many sources at once, <a href="https://plaso.readthedocs.io/en/latest/">Plaso</a> does the same job.</p>
+<h2>One trace is a hint, two are a finding</h2>
+<p>Clocks can be wrong, files can be planted and tools have bugs. Before you write "she ran the program", find a second trace that was made by a different part of the system. Then try to prove yourself wrong: what else could have left the same marks?</p>
+<h2>The report</h2>
+<p>Use one page, in this order: the question, the answer in two sentences, the timeline, the evidence for each line, and what you couldn't tell. "I did not find" is a result. "It did not happen" nearly never is.</p>
+<h2>Practice</h2>
+<ol><li>Do the rooms in <a ref="shl-thm-start">shl-thm-start</a> for the process, then build your first real timeline in <a ref="pfo-timeline">pfo-timeline</a>.</li><li>In <a ref="cdl-insider">cdl-insider</a>, keep the three-column table for every answer.</li><li>Write a one-page report for <a ref="dfc-hacking">dfc-hacking</a> before you look at the published answers.</li></ol>
+<h2>Check yourself</h2>
+<details><summary>You find a program's file on a disk. Did the user run it?</summary>You can't tell from that. The file proves that it was there. Look for a trace that only running leaves behind.</details>
+<details><summary>Your hash at the end differs from the one at the start. What now?</summary>Say so in your notes, get the image again, check its hash and repeat the steps that gave you each finding. Findings from a changed copy don't count until you have repeated them.</details>
+<p>Further reading: NIST's <a href="https://csrc.nist.gov/pubs/sp/800/86/final">guide to forensics in incident response</a>, free.</p>
+'''

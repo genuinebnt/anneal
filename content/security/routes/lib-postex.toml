@@ -1,0 +1,17 @@
+title = "In order"
+note = "Pages checked 2027-01-02: tryhackme.com rooms introtoshells, windowsprivesc20, windowsprivescarena, linuxprivesc (room slugs live; TryHackMe moves individual rooms between free and subscriber over time, so each TryHackMe step names a free fallback); pwn.college/fundamentals/program-misuse/ and the pwn.college dojo list; gtfobins.github.io; lolbas-project.github.io; vulnhub.com entries linsecurity-1,244 and basic-pentesting-1,216; book.hacktricks.xyz linux and windows local-privilege-escalation pages; itm4n.github.io PrintSpoofer post; github.com/swisskyrepo/PayloadsAllTheThings reverse-shell cheatsheet; revshells.com; app.hackthebox.com Starting Point (free tier per hackthebox.com/hacker/pricing)."
+
+[[stages]]
+title = "Catch and keep a shell"
+text = "A shell on the other machine is the usual prize of an exploit; this stage is the plumbing that gets it to your keyboard and makes it usable. Read <a ref=\"#shells\">#lesson-shells</a> first. Writing shellcode by hand is the Shellcode skill; turning a web bug into a shell uses <a ref=\"ps-file-upload\">ps-file-upload</a> and <a ref=\"ps-os-command-injection\">ps-os-command-injection</a> in the Web track."
+items = ["px-first-reverse-shell", "px-what-the-shell", "px-msfvenom-payloads", "px-web-shells"]
+
+[[stages]]
+title = "Linux privilege escalation"
+text = "You have a shell as a low-privileged user; this stage turns it into root by finding what the system trusts wrongly: a SUID binary, a sudo rule, a capability, a cron job or a weak PATH. Read <a ref=\"#linux-privesc\">#lesson-linux-privesc</a> first. Root-Me's own sudo, cron and library-hijack tasks live here too (<a ref=\"rmx-app-script-28-tasks\">rmx-app-script-28-tasks</a>), and whole practice machines are at <a ref=\"rmx-machines-start-here\">rmx-machines-start-here</a> and <a ref=\"rmx-realist-machines-to-root\">rmx-realist-machines-to-root</a>. When the userland is clean the kernel may not be; that hands off to <a ref=\"#kernel-linux\">#lesson-kernel-linux</a> and the Linux kernel exploitation skill."
+items = ["px-pwncollege-program-misuse", "px-thm-linux-privesc", "px-pwncollege-privesc", "px-linsecurity", "px-basic-pentesting"]
+
+[[stages]]
+title = "Windows privilege escalation"
+text = "You have a shell as a normal user or a service account; this stage reaches SYSTEM through careless services, token privileges, registry and UAC settings, and secrets left lying around. Read <a ref=\"#windows-privesc\">#lesson-windows-privesc</a> first. Writing driver and kernel exploits hands off to <a ref=\"#kernel\">#lesson-kernel</a> and the Windows kernel exploitation skill."
+items = ["px-thm-windows-privesc", "px-thm-windows-arena", "px-potato-seimpersonate", "px-htb-starting-point"]

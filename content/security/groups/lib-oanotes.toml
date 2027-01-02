@@ -1,0 +1,22 @@
+id = "lib-oanotes"
+kind = "library"
+name = "OALabs research notes"
+summary = "The OpenAnalysis (OALabs) research notes: short write-ups that rebuild a real malware technique step by step. Read them after the isolated lab is built, and practise on the paired challenge already in this guide, never on the live sample. The individual notes are wired into the skills they match on the Skills map."
+
+[[steps]]
+id = "oan-research-index"
+title = "OALabs research notes, the full index"
+new = "Go through the OALabs note index category by category; for each note, read it, then solve the matching challenge already in this guide."
+topic = 8
+subtopic = "Detection rules"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "read"
+kind = "Lab"
+links = [["Open", "https://research.openanalysis.net/categories/"]]
+tasks = ["Start with the categories this guide already points at (python, crypto, yara, vm, angr), then work outward by year.", "The full list of 137 notes could not be read in one pass (13 from 2021, 43 from 2022, 43 from 2023, 16 from 2024, 22 from 2026); treat this shelf as incomplete and check the index for anything newer."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "full note list could not be read"

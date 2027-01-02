@@ -1,5 +1,5 @@
 title = "In order"
-note = "Read from the site's own category pages on 2027-01-01. Numbers in brackets are the site's points, and a good guide to difficulty."
+note = "Checked name by name against the site's own category pages on 2027-01-02. Nine archive tasks are left out of the lists because they are the same task as another step here: five mirror the zero-knowledge section, and four are in our contest sets. Numbers in brackets are the site's points, and a good guide to difficulty."
 
 [[stages]]
 title = "1. Warm up"
@@ -63,5 +63,5 @@ items = ["chk-one-time-pads-gone-wrong", "chk-random-number-generators", "chk-sh
 
 [[stages]]
 title = "13. The CTF archive"
-text = "76 tasks from real contests, kept running by the site."
+text = "67 tasks from real contests, without nine repeats, kept running by the site."
 items = ["chk-archive-2020", "chk-archive-2021", "chk-archive-2022", "chk-archive-2023", "chk-archive-2024-and-2025"]

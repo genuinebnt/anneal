@@ -1,0 +1,52 @@
+title = "Format string bugs"
+summary = "When your input becomes the format argument, you can read the stack and write anywhere, from one printf."
+topic = "Exploitation / Format strings"
+next = ["phxfmt", "lo-protostar-format0", "rmx-elf-x86-format-string-bug-basic-1", "lo-protostar-format2"]
+html = '''
+<p><code>printf</code> and its relatives take a format string full of <code>%</code> directives, and one argument for each. A <strong>format string bug</strong> is what happens when the format string is something the user controls. It looks harmless, one line shorter than it should be, but it hands an attacker a way to read memory and, with a little more, to write to any address they choose. Every listing here is real output from a program built for this page.</p>
+<h2>The bug in one line</h2>
+<p>These two lines both print what the user typed. Only one is safe.</p>
+<pre>printf("%s", buf);   // safe: buf is data, printed as a string
+printf(buf);         // the bug: buf is used as the format</pre>
+<p>In the second line, if <code>buf</code> contains a <code>%</code> directive, <code>printf</code> obeys it. But there was no argument supplied for it, so <code>printf</code> reads whatever is next in the argument registers and on the stack, and treats those as the arguments you never passed. The directives become a window onto the program's own memory.</p>
+<h2>Reading the stack with %p</h2>
+<p>Here is a small program with the bug, and a secret value nearby:</p>
+<pre>char buf[128];
+long secret = 0xdeadbeef;
+printf("secret is at %p\n", (void*)&amp;secret);
+fgets(buf, sizeof buf, stdin);
+printf(buf);                 // the bug</pre>
+<p>Feed it a row of <code>%p</code>, each of which prints the next pointer-sized argument:</p>
+<pre>secret is at 0x7fff200c7e98
+AAAA %p %p %p %p %p %p %p %p
+AAAA 0x32fe72b1 0xfbad2088 0x7f3e... 0x32fe72cd (nil) 0xc000 0xdeadbeef 0x2070252041414141</pre>
+<p>Read along that line. The early values are registers and leftover stack contents. The seventh <code>%p</code> printed <code>0xdeadbeef</code>, the secret. The eighth printed <code>0x2070252041414141</code>, which is the ASCII of <code>AAAA %p</code> backwards: that is our own input buffer, sitting on the stack. You have just read memory the program never meant to show, with no crash and no overflow.</p>
+<h2>Jumping straight to a value</h2>
+<p>Counting <code>%p</code>s is tedious, so <code>printf</code> lets you pick an argument by number. <code>%7$p</code> means "the seventh argument". Against the same program:</p>
+<pre>%7$p   -&gt;   0xdeadbeef</pre>
+<p>One short input, straight to the secret. And since the eighth argument is your own buffer, <code>%8$s</code> tells <code>printf</code> to treat your input as a pointer and print the string it points at, which lets you read any address you can write into the buffer first. That is how a format string bug leaks a libc address, a stack canary or a flag from memory: find the position of your buffer (here, 8), put the target address there, and use <code>%N$s</code> to dereference it.</p>
+<h2>From reading to writing: %n</h2>
+<p>There is one directive that writes. <code>%n</code> does not print anything; it stores the number of characters printed so far into the address given as its argument. Combined with everything above, that is an <strong>arbitrary write</strong>: put a target address in your buffer, print exactly as many characters as the value you want (padded with a width like <code>%100c</code>), and finish with <code>%N$n</code> to write that count to the address. Writing a full 64-bit value byte by byte, with <code>%hhn</code> for one byte at a time, is the standard technique, and it is usually how a format string bug becomes full control, by overwriting a return address or an entry in the table of library function pointers.</p>
+<p>This is fiddly to do by hand, so for real targets people generate the payload with <code>pwntools</code>' <code>fmtstr_payload</code>, which takes the argument position and a map of address-to-value and returns the exact string. Learn the mechanism by hand once, then let the tool build the long ones.</p>
+<h2>Why it is so dangerous, and the fix</h2>
+<p>One missing <code>"%s"</code> turns a print statement into read-anywhere and write-anywhere. The fix is trivial and absolute: never pass user data as the format. Write <code>printf("%s", buf)</code>, or <code>fputs(buf, stdout)</code>. Compilers will warn about a non-literal format if you turn on <code>-Wformat-security</code>, and that warning is worth treating as an error. When you are reversing rather than fixing, a call to <code>printf</code> (or <code>fprintf</code>, <code>snprintf</code>, <code>syslog</code>, and the like) whose format argument is not a constant string is a bug to circle immediately.</p>
+<h2>Practice</h2>
+<p><a ref="phxfmt">phxfmt</a> and Protostar's <a ref="lo-protostar-format0">lo-protostar-format0</a> start with crashing the program and reading the stack. <a ref="rmx-elf-x86-format-string-bug-basic-1">rmx-elf-x86-format-string-bug-basic-1</a> walks the positional-argument trick. <a ref="lo-protostar-format2">lo-protostar-format2</a> is the first that makes you write with <code>%n</code>. Build the example above with <code>gcc -fno-stack-protector -no-pie -O0</code> and reproduce the <code>%7$p</code> leak yourself before you start.</p>
+<h2>Check yourself</h2>
+<ol><li><code>printf(user)</code> and <code>printf("%s", user)</code> both print the user's text. What can an attacker do with the first that they cannot with the second?</li></ol>
+<details><summary>Show the answer</summary>
+<p>In the first, the user's <code>%</code> directives are obeyed, so they can read the stack with <code>%p</code>/<code>%s</code> and write with <code>%n</code>. In the second, the user's text is only ever a string argument, so <code>%</code> in it is printed literally and nothing is interpreted.</p>
+</details>
+<ol><li>You find your input sits at argument position 8. How do you read the 8-byte value at an address of your choosing?</li></ol>
+<details><summary>Show the answer</summary>
+<p>Put the target address into your buffer at the position the <code>%8$</code> directive reads, then use <code>%8$s</code> to make <code>printf</code> treat that address as a pointer and print the string there (or <code>%8$p</code> to print the pointer value itself). You usually pad so the address lands on an 8-byte boundary.</p>
+</details>
+<ol><li>What does <code>%n</code> do, and why does it turn a leak into full compromise?</li></ol>
+<details><summary>Show the answer</summary>
+<p><code>%n</code> writes the number of characters printed so far to the address given as its argument. Controlling that argument and the printed count gives an arbitrary write, which can overwrite a return address or a GOT entry and redirect execution.</p>
+</details>
+<ol><li>You are reviewing C and see <code>syslog(LOG_INFO, message)</code> where <code>message</code> comes from the network. Is this a problem?</li></ol>
+<details><summary>Show the answer</summary>
+<p>Yes. <code>syslog</code>'s second argument is a format string, so a network-controlled <code>message</code> is a format string bug just like <code>printf(buf)</code>. It should be <code>syslog(LOG_INFO, "%s", message)</code>.</p>
+</details>
+'''

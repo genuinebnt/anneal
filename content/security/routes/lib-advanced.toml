@@ -1,0 +1,46 @@
+title = "In order"
+
+[[stages]]
+title = "Write and load your own kernel module"
+text = "A gap in the kernel track: you read about modules but never build one. Do all of this in a throwaway VM."
+items = ["adv-lkt-kernel-modules", "adv-rwth-first-modules", "adv-kmdf-hello-world"]
+
+[[stages]]
+title = "A macOS kernel challenge"
+text = "The Mac kernel skill is thin, and graded macOS kext challenges are rare. Try it after the XNU work."
+items = ["adv-0ctf-2023-babykitdriver"]
+
+[[stages]]
+title = "More anti-analysis practice"
+text = "Five exercises here already; a couple more, one check at a time."
+items = ["adv-crackmes-toomanychecks", "adv-pafish-harden", "adv-hacktivity-anti-sre", "adv-tryhackme-anti-re"]
+
+[[stages]]
+title = "A graded angr path, and Triton"
+text = "No graded symbolic-execution path yet, and no Triton exercise."
+items = ["adv-angr-ctf", "adv-angr-examples", "adv-triton-mba"]
+
+[[stages]]
+title = "Scripting a disassembler"
+text = "No step yet teaches a disassembler's scripting API."
+items = ["adv-hackaday-ghidra", "adv-idapython"]
+
+[[stages]]
+title = "Vulnerable router firmware"
+text = "No router firmware to emulate and attack yet."
+items = ["adv-dvrf", "adv-iotgoat"]
+
+[[stages]]
+title = "Write a detection rule and have it checked"
+text = "No graded exercise yet where you write a rule and it gets marked."
+items = ["adv-cyberdefenders-sigma-101", "adv-letsdefend-yara", "adv-rules-per-pma", "adv-tryhackme-sigma"]
+
+[[stages]]
+title = "Cloud, from IAM basics up"
+text = "No gentle start and nothing graded from the basics."
+items = ["adv-flaws-cloud", "adv-big-iam-challenge", "adv-cloudgoat"]
+
+[[stages]]
+title = "Reproduce a CVE, and write a full malware report"
+text = "Two capstones. The report one is a gap: no single free sample-plus-report exercise was found, so write the report on a Practical Malware Analysis sample, using the format from the malware-report step."
+items = ["adv-reproduce-cve"]

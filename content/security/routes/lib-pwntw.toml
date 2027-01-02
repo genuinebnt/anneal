@@ -1,5 +1,5 @@
 title = "In order"
-note = "The site's own list can't be read by a program. These 33 names come from players' writeup collections, so look for more on the site."
+note = "All 46 names were checked against the site's own list on 2027-01-02."
 
 [[stages]]
 title = "1. Openers"
@@ -14,4 +14,9 @@ items = ["tw-hacknote", "tw-silver-bullet", "tw-applestore", "tw-re-alloc", "tw-
 [[stages]]
 title = "3. Long ones"
 text = "Plan a weekend for each."
-items = ["tw-babystack", "tw-starbound", "tw-criticalheap", "tw-criticalheap-plus", "tw-unexploitable", "tw-de-aslr", "tw-kidding", "tw-mno2", "tw-breakout", "tw-babyallocator", "tw-ghost-party", "tw-omegago", "tw-digimon", "tw-caov", "tw-cve-2018-1160"]
+items = ["tw-babystack", "tw-starbound", "tw-criticalheap", "tw-criticalheap-plus", "tw-unexploitable", "tw-de-aslr", "tw-kidding", "tw-mno2", "tw-breakout", "tw-babyallocator", "tw-ghost-party", "tw-omegago", "tw-digimon", "tw-caov", "tw-cve-2018-1160", "tw-re-alloc-revenge", "tw-wannaheap-and-food-store", "tw-printable-and-seccomptools", "tw-stupid-robot-and-stupid-boss"]
+
+[[stages]]
+title = "4. Real software and contest finals"
+text = "Programs with published bugs, and three tasks from the HITCON finals of 2019."
+items = ["tw-cve-2018-10387", "tw-bash-and-bash-revenge", "tw-hitcon-ftp", "tw-bounty-program"]

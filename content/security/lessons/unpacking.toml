@@ -1,0 +1,44 @@
+title = "Unpacking by hand"
+summary = "Why a packed program hides from a disassembler, and how to catch it in memory after it unpacks itself."
+topic = "Protections / Unpacking"
+next = ["upx", "onion", "pk-oalabs-triage-and-unpacking-with-x64dbg"]
+html = '''
+<p>Open a packed program in a disassembler and you see almost nothing: a handful of functions, no recognisable strings, a tiny import list, and a block of bytes that looks like noise. Nothing is missing. The real program is there, squeezed or scrambled into that noise, and a small <strong>stub</strong> at the entry point unpacks it into memory and jumps to it when the program runs. Static analysis fails because the code you want does not exist on disk in runnable form yet. The way through is to let the program unpack itself, then take a snapshot of memory at the moment the real code appears. This page shows how to know a program is packed, and how to get its original code back.</p>
+<h2>How to know it is packed</h2>
+<p>You rarely have to guess. A few signals line up.</p>
+<p><strong>Entropy.</strong> Compressed or encrypted data looks random, and randomness has high entropy. Ordinary compiled code is full of repetition, so its entropy is low. Measured on a normal <code>gcc</code> binary here, the bytes carry about <strong>1.5 bits of information per byte</strong>; the same binary compressed reaches <strong>7.8</strong>, and truly random bytes sit at about <strong>8.0</strong>. A tool like Detect It Easy draws this as a graph across the file: a normal program is a low, bumpy line, and a packed one is a flat plateau near 8. That plateau is the packed payload.</p>
+<p><strong>A tiny import table.</strong> A real program imports dozens of library functions by name. A packed one often imports only a few, typically the handful the stub needs to unpack and hand over, such as <code>LoadLibrary</code>, <code>GetProcAddress</code> and <code>VirtualProtect</code> on Windows. The program's real imports are rebuilt at run time, so they are not in the file.</p>
+<p><strong>Odd sections.</strong> Packers leave fingerprints. UPX renames the sections <code>UPX0</code> and <code>UPX1</code>: <code>UPX0</code> has a large virtual size but no data on disk, because it is the empty space the unpacked code will be written into, and <code>UPX1</code> holds the compressed bytes and the stub. Section names that are blank, random, or match a known packer, and an entry point that lands in the last section rather than the first, all say "packed".</p>
+<p><strong>Few strings.</strong> The strings you would expect, messages, URLs, file paths, are gone, because they are inside the compressed blob. They reappear in memory once the program runs.</p>
+<h2>The one easy case: a known packer</h2>
+<p>If the packer is UPX and the file has not been tampered with, you are done in one command:</p>
+<pre>upx -d packed.exe -o unpacked.exe</pre>
+<p><code>upx -d</code> reverses exactly what <code>upx</code> did. Always try it first. But it only works for clean UPX, and attackers know that: they modify the UPX headers just enough that <code>upx -d</code> refuses, while the stub still runs. The moment the easy path fails, you unpack by hand, and the hand method works on any packer, which is why it is the skill worth having.</p>
+<h2>Unpacking by hand: run to the original entry point</h2>
+<p>The plan is simple to state. Let the stub do its job, stop the instant it finishes, and capture the program in its unpacked state. The hard part is each of those steps in order.</p>
+<p><strong>1. Find where the stub hands over.</strong> The stub unpacks the payload, then jumps to the program's real start, the <strong>original entry point</strong> or OEP. That hand-over is usually a single jump that leaves the stub's tight loop for a faraway address in what was the empty section. In UPX's x86 stub the classic shape is a <code>popad</code> (restoring the registers the stub saved) followed shortly by a <code>jmp</code> to the OEP. Set a breakpoint on that jump, or single-step the stub until you reach it, and the address it jumps to is your OEP.</p>
+<p><strong>2. Let it unpack, then stop at the OEP.</strong> Run to the hand-over jump. At that instant the real code, strings and data are all sitting decompressed in memory, and execution is about to enter the genuine program. This is the snapshot moment. A debugger extension such as Scylla (often built into x64dbg) or a tool like <code>pe-sieve</code> can dump the process memory to a new file here.</p>
+<p><strong>3. Rebuild the import table.</strong> The dumped file runs the real code, but its imports are still the stub's few, or broken, because the true imports were resolved in memory and never written to the file's import table. Scylla's job is exactly this: from the running process it reads which library functions the program actually wired up, and writes a correct import table into your dump. Point it at the OEP, let it find the imports, and fix the dump. The result is a file you can open in a disassembler and read like any unpacked program.</p>
+<p>That is the whole loop: find the OEP, dump at the OEP, fix the imports. Every packer adds friction, more anti-debugging, a stub that unpacks in stages, junk to hide the tail jump, but the loop does not change.</p>
+<h2>When the stub fights back</h2>
+<p>Harder packers watch for a debugger and behave differently when one is attached, a subject covered in <a ref="#protections">#lesson-protections</a> and practised in the deobfuscation track. The usual answers are to hide the debugger, to let the program run under instrumentation instead of a debugger, or to dump from a memory image taken another way. Some packers never fully unpack: they decrypt one function, run it, and re-encrypt it, so there is no single moment when everything is in the clear. Those need a different approach, unpacking function by function, which is where the expert packers track picks up.</p>
+<h2>Practice</h2>
+<p><a ref="upx">upx</a> in this guide is the gentle first unpack. <a ref="onion">onion</a> layers packers so you repeat the loop. <a href="https://www.akamai.com/blog/security/upx-packed-headaches">pk-upx-packed-headaches</a>, then <a ref="pk-oalabs-triage-and-unpacking-with-x64dbg">pk-oalabs-triage-and-unpacking-with-x64dbg</a> for the hand method, and the packers track take you from clean UPX to modified headers to commercial protectors. Build a packed sample yourself first: compress a small program, confirm Detect It Easy shows the entropy plateau, then unpack it, so you have seen the signal and the fix before a challenge adds obstacles.</p>
+<h2>Check yourself</h2>
+<ol><li>A file's entropy graph is a flat line near 8 bits per byte across most of the file, and it imports only <code>LoadLibrary</code>, <code>GetProcAddress</code> and <code>VirtualProtect</code>. What is it, and why those imports?</li></ol>
+<details><summary>Show the answer</summary>
+<p>It is packed: the flat high-entropy region is the compressed or encrypted payload. Those three imports are what the stub needs to unpack and hand over, load libraries, find functions in them and make memory executable, so the program's real imports can be rebuilt in memory at run time.</p>
+</details>
+<ol><li><code>upx -d</code> refuses the file, but the program runs fine. What happened, and what do you do?</li></ol>
+<details><summary>Show the answer</summary>
+<p>The UPX headers were modified so the official tool will not touch it, while the stub still works. Unpack by hand: run the stub to its hand-over jump (the OEP), dump the process memory there, and rebuild the import table.</p>
+</details>
+<ol><li>You dump the process at the OEP and the dump opens in a disassembler with readable code, but it crashes when you run it, and the imports look wrong. What step did you miss?</li></ol>
+<details><summary>Show the answer</summary>
+<p>Rebuilding the import table. The real imports were resolved in memory and never written back to the file, so the dump's import table is the stub's or is broken. Use Scylla (or equivalent) against the running process to recover and write a correct import table into the dump.</p>
+</details>
+<ol><li>Why can a disassembler not just show the real code from the packed file on disk, without running it?</li></ol>
+<details><summary>Show the answer</summary>
+<p>Because the real code does not exist in runnable form on disk. It is stored compressed or encrypted, and only the stub turns it back into instructions, in memory, at run time. Until then there is nothing for the disassembler to decode but the stub and a blob of data.</p>
+</details>
+'''

@@ -1,0 +1,62 @@
+title = "Inside a disk image"
+summary = "Walk from the partition table to a deleted file with The Sleuth Kit, then do the same in Autopsy."
+topic = "Forensics / Disks"
+next = ["pfo-disks", "cdl-insider", "dfc-hacking", "dfc-deleted", "xdownunderctf-2025-for-golf-beginner"]
+html = '''
+<p>Autopsy shows a disk as a tree of folders and finds most things for you. Do the steps by hand once, because then you know what it did and can tell when it's wrong. The example is a 34 MB USB stick with one file left on it and two deleted.</p>
+<h2>Layer one: partitions</h2>
+<pre>$ mmls usb.dd
+DOS Partition Table
+Units are in 512-byte sectors
+
+      Slot      Start        End          Length       Description
+000:  Meta      0000000000   0000000000   0000000001   Primary Table (#0)
+001:  -------   0000000000   0000002047   0000002048   Unallocated
+002:  000:000   0000002048   0000069631   0000067584   DOS FAT16 (0x06)</pre>
+<p>The file system starts at sector <strong>2048</strong>. Every later command needs that number, as <code>-o 2048</code>. Note the unallocated space too: a gap that's larger than usual is a place to hide things.</p>
+<h2>Layer two: the file system</h2>
+<pre>$ fls -r -p -o 2048 usb.dd
+r/r 3:      HOLIDAY     (Volume Label Entry)
+r/r 4:      todo.txt
+d/d 5:      work
+r/r * 581:  work/_rices.txt
+r/r * 582:  work/_each.jpg</pre>
+<p><code>r</code> is a file, <code>d</code> a folder, and the star means deleted. The number is the file's <strong>metadata address</strong>, which the next commands use. Deleting on FAT overwrites the first letter of the name and frees the space. That's why <code>prices.txt</code> became <code>_rices.txt</code>.</p>
+<h2>Layer three: one file</h2>
+<pre>$ istat -o 2048 usb.dd 581
+Directory Entry: 581
+Not Allocated
+Size: 31
+Name: _rices.txt
+
+Written:    2026-05-20 09:12:40 (UTC)
+Accessed:   2026-05-20 00:00:00 (UTC)
+Created:    2026-05-20 09:12:40 (UTC)
+
+Sectors:
+180 0 0 0
+$ icat -o 2048 usb.dd 581
+Q3 prices: do not send outside</pre>
+<p>The file is back, with its dates. Look at the access time: midnight exactly. FAT stores only the day for that field, so "read at midnight" would be a false statement. FAT also keeps local time without saying which zone, and the tool printed UTC because this test image was made that way. Learn what each file system can't tell you.</p>
+<h2>How file systems differ</h2>
+<table><thead><tr><th></th><th>FAT and exFAT</th><th>NTFS</th><th>ext4</th></tr></thead><tbody><tr><td>Found on</td><td>sticks, cameras</td><td>Windows</td><td>Linux, Android</td></tr><tr><td>A file is described by</td><td>a folder entry</td><td>a record in <code>$MFT</code></td><td>an inode</td></tr><tr><td>After deletion</td><td>first letter lost, start known</td><td>record kept until reused</td><td>name often kept in the folder, location usually erased by Linux</td></tr><tr><td>Small files</td><td>take a whole cluster</td><td>stored inside the record</td><td>take a block</td></tr><tr><td>Extra history</td><td>none</td><td><code>$LogFile</code>, <code>$UsnJrnl</code></td><td>journal</td></tr></tbody></table>
+<p>That NTFS row about small files matters. Here is a 24-byte file on an NTFS volume:</p>
+<pre>$ istat nt.img 64
+Entry: 64        Sequence: 1
+Allocated File
+Name: todo.txt
+...
+Type: $DATA (128-2)   Name: N/A   Resident   size: 24</pre>
+<p><strong>Resident</strong> means the contents sit in the file table itself. Overwriting the free space of the disk would not touch them, so a deleted small file can survive a careful wipe.</p>
+<p>NTFS also keeps two sets of dates, in <code>$STANDARD_INFORMATION</code> and <code>$FILE_NAME</code>. Common tools that fake dates change only the first. When the first set is older than the second, ask why. Copying and moving files can also cause it, so it's a question and not yet an answer.</p>
+<h2>The space between</h2>
+<ul><li><strong>Unallocated space</strong> belongs to no file now. Carve it, as in <a ref="#carving">#lesson-carving</a>.</li><li><strong>Slack</strong> is the unused end of a file's last cluster. Old data can sit there.</li><li><strong>Alternate data streams</strong> let one NTFS file hold several contents. <code>fls</code> prints them as <code>name:stream</code>. Windows puts a download's address in a stream called <code>Zone.Identifier</code>.</li></ul>
+<h2>The same in Autopsy</h2>
+<ol><li>Make a new case and add the image as a data source. Autopsy reads the partitions itself.</li><li>Pick the ingest modules: start with Recent Activity, File Type Identification, Embedded File Extractor and Keyword Search. All of them on a big disk can take hours.</li><li>Look at Deleted Files and at Web History, then open the Timeline.</li><li>Tag what matters, with a comment that says why. The report is built from your tags.</li></ol>
+<p>Autopsy uses The Sleuth Kit underneath, so its numbers match the ones above. The <a href="https://sleuthkit.org/autopsy/docs/user-docs/latest/">user guide</a> covers each module.</p>
+<h2>Practice</h2>
+<ol><li><a ref="pfo-disks">pfo-disks</a> by hand, without Autopsy.</li><li><a ref="dfc-deleted">dfc-deleted</a>, one image per file system, to see which details each one loses.</li><li><a ref="cdl-insider">cdl-insider</a>, then <a ref="dfc-hacking">dfc-hacking</a> in Autopsy.</li></ol>
+<h2>Check yourself</h2>
+<details><summary>fls says "Cannot determine file system type". What did you probably forget?</summary>The offset. Without `-o`, the tool reads the partition table at sector 0 as if it were a file system.</details>
+<details><summary>Why can't you always get a deleted file back from ext4, even minutes later?</summary>On deletion Linux clears the part of the inode that says where the blocks are. The data may still be there, but you need the journal or carving to find it.</details>
+'''

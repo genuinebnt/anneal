@@ -9,7 +9,7 @@ items = ["upx", "pmat-basic-static-analysis", "pma-0-and-1-primer-and-basic-stat
 [[stages]]
 title = "1.2 Naming the packer"
 text = "Signatures (DIE and YARA packer rules), stub shapes, and the difference between a compressor, a crypter, a protector and a virtualiser. Practise on many packers at once."
-items = ["pk-packing-box", "pk-cyberdefenders-unpackme"]
+items = ["pk-packing-box"]
 
 [[stages]]
 title = "1.3 Simple unpacking: find the original entry point"
@@ -24,7 +24,7 @@ items = ["pma-18-packers-and-unpacking", "rpi-lab-9-packing-and-unpacking", "rkr
 [[stages]]
 title = "1.5 Malware loaders: run-PE, hollowing, in-memory payloads"
 text = "The unpacked code never touches disk; catch it with breakpoints on VirtualAlloc, WriteProcessMemory and ResumeThread, or scan memory for it."
-items = ["m-pmat", "mbcrackme1", "rmx-pe-x86-runpe", "pk-oalabs-triage-and-unpacking-with-x64dbg", "pk-pe-sieve-and-mal-unpack"]
+items = ["m-pmat", "mbcrackme1", "rmx-pe-x86-runpe", "pk-oalabs-triage-and-unpacking-with-x64dbg", "pk-pe-sieve-and-mal-unpack", "pk-cyberdefenders-unpackme"]
 
 [[stages]]
 title = "1.6 .NET packers and protectors"

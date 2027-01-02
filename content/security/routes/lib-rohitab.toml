@@ -1,0 +1,7 @@
+title = "In order"
+note = "The Rohitab discuss forum could not be read (robots-blocked), so nothing from it is wired here beyond the API Monitor tool."
+
+[[stages]]
+title = "The tool"
+text = "Learn API Monitor on a benign target."
+items = ["rht-apimonitor"]

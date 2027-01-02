@@ -6,4 +6,4 @@ goal = "build or break a small quantum circuit"
 intro = "Learn what a qubit and a gate are first, then read, build and simplify circuits. There are few public tasks on this, so the courses carry most of the learning."
 needs = ["misc-program"]
 learn = [["Basics of quantum information (IBM Quantum Learning)", "https://quantum.cloud.ibm.com/learning/courses/basics-of-quantum-information"], ["Quantum Katas (Microsoft, exercises in the browser)", "https://learn.microsoft.com/en-us/azure/quantum/katas-qdk-learning"], ["Circuit for Shor's algorithm using 2n+3 qubits (Beauregard, paper)", "https://arxiv.org/abs/quant-ph/0205095"]]
-steps = ["xdicectf-2023-quantum-super-qomputer", "xdicectf-2021-quantum-1", "xuiuctf-2023-schrodingers-cat", "xdicectf-2021-quantum-2", "xdicectf-2024-mea-shor-ment", "xdicectf-2022-universal"]
+steps = ["xdicectf-2023-quantum-super-qomputer", "htb-quantum", "xdicectf-2021-quantum-1", "xuiuctf-2023-schrodingers-cat", "xdicectf-2021-quantum-2", "xdicectf-2024-mea-shor-ment", "xdicectf-2022-universal"]

@@ -1,0 +1,306 @@
+id = "lib-picofor"
+kind = "library"
+name = "picoCTF forensics, all 86 tasks"
+summary = "Every forensics task picoCTF has published from 2019 to 2026, sorted by what you learn instead of by year. The best place to start: small files, quick wins and a flag that tells you when you are right."
+
+[[steps]]
+id = "pfo-look"
+title = "picoCTF: look before you open"
+new = "Check type, metadata and plain text before you trust a file name."
+topic = 13
+subtopic = "Files, metadata and carving"
+difficulty = 1
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+lessons = ["carving"]
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 9, in this order: extensions, Glory of the Garden, So Meta, Information, CanYouSee, Verify, Enhance!, Lookey here, Binary Digits."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pfo-nested"
+title = "picoCTF: files inside files"
+new = "Unpack archives, pictures and files that are two types at once."
+topic = 13
+subtopic = "Files, metadata and carving"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+lessons = ["carving"]
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 7, in this order: File types, Matryoshka doll, like1000, hideme, Flag in Flame, Secret of the Polyglot, Scan Surprise."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pfo-documents"
+title = "picoCTF: documents and apps"
+new = "Look inside Office files, PDFs, app packages and photo dates."
+topic = 13
+subtopic = "Files, metadata and carving"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 6, in this order: Redaction gone wrong, Riddle Registry, MacroHard WeakEdge, Weird File, Mob psycho, Blast from the past."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pfo-repair"
+title = "picoCTF: repair a broken file"
+new = "Fix damaged headers by hand, using the format's own rules."
+topic = 13
+subtopic = "Files, metadata and carving"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+lessons = ["carving"]
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 5, in this order: Corrupted file, tunn3l v1s10n, advanced-potion-making, c0rrupt, endianness-v2."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pfo-git"
+title = "picoCTF: what Git remembers"
+new = "Recover deleted work from a Git folder's history."
+topic = 13
+subtopic = "Files, metadata and carving"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 3, in this order: Forensics Git 0, Forensics Git 1, Forensics Git 2."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pfo-sidechannel"
+title = "picoCTF: SideChannel"
+new = "Learn a PIN from how long the checker takes to say no."
+topic = 13
+subtopic = "Files, metadata and carving"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pfo-disks"
+title = "picoCTF: first disk images"
+new = "Find partitions, list files and search the raw bytes with The Sleuth Kit."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+format = "Image"
+kind = "CTF"
+lessons = ["disk-images"]
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 8, in this order: Disk, disk, sleuth!, Disk, disk, sleuth! II, Sleuthkit Intro, Sleuthkit Apprentice, DISKO 1, DISKO 2, DISKO 3, DISKO 4."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pfo-timeline"
+title = "picoCTF: build a timeline"
+new = "Sort everything on a disk by time and see what stands out."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+format = "Image"
+kind = "CTF"
+lessons = ["investigation"]
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 2, in this order: Timeline 0, Timeline 1."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pfo-disk-secrets"
+title = "picoCTF: keys and secrets on a disk"
+new = "Find an SSH key, a saved command and text hidden between files."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 5, in this order: Operation Oni, Operation Orchid, Pitter, Patter, Platters, Dear Diary, B1g_Mac."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pfo-bitlocker"
+title = "picoCTF: BitLocker"
+new = "Open an encrypted Windows disk, first with a weak password and then with a key left in memory."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 2, in this order: Bitlocker-1, Bitlocker-2."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pfo-unforgotten"
+title = "picoCTF: UnforgottenBits"
+new = "Chain browser history, notes, hidden pictures and slack space on one disk."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Image"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pfo-events"
+title = "picoCTF: Event-Viewing"
+new = "Follow an install, a changed setting and a shutdown through a Windows event log."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "win"
+kind = "CTF"
+lessons = ["windows-traces"]
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pfo-pcap-start"
+title = "picoCTF: first captures"
+new = "Use filters, follow a stream and read the payload."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 1
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+format = "Capture"
+kind = "CTF"
+lessons = ["pcap-forensics"]
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 6, in this order: Packets Primer, PcapPoisoning, Wireshark doo dooo do doo..., shark on wire 1, Ph4nt0m 1ntrud3r, FindAndOpen."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pfo-pcap-odd"
+title = "picoCTF: hidden in the protocol"
+new = "Notice data carried in ports, names and timing instead of in the payload."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Capture"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 8, in this order: Wireshark twoo twooo two twoo..., shark on wire 2, Trivial Flag Transfer Protocol, Torrent Analyze, Eavesdrop, scrambled-bytes, Very very very Hidden, Rogue Tower."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pfo-pcap-keys"
+title = "picoCTF: encrypted captures"
+new = "Open TLS with the server's key, and a Wi-Fi capture with a guessed password."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Capture"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 3, in this order: WebNet0, WebNet1, WPA-ing Out."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pfo-pixels"
+title = "picoCTF: bits of a picture"
+new = "Read data out of the lowest and highest bits of each pixel."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+lessons = ["hidden-data"]
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 8, in this order: What Lies Within, St3g0, RED, flags are stepic, MSB, Milkslap, Hidden in plainsight, Invisible WORDs."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pfo-signals"
+title = "picoCTF: sound and blank space"
+new = "Turn a radio signal, a sound file and odd spaces back into a message."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+lessons = ["hidden-data"]
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 4, in this order: WhitePages, m00nwalk, m00nwalk2, Surfing the Waves."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pfo-encoders"
+title = "picoCTF: reverse the hiding program"
+new = "You get the program that hid the flag, so reverse it and write the undo."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 7, in this order: investigation_encoded_1, investigation_encoded_2, Investigative Reversing 0, Investigative Reversing 1, Investigative Reversing 2, Investigative Reversing 3, Investigative Reversing 4."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."

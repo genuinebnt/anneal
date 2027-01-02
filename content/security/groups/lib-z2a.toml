@@ -1,0 +1,97 @@
+id = "lib-z2a"
+kind = "library"
+name = "Zero2Automated, module by module"
+summary = "The malware track's lecture spine. You own this course (paid) - link the module as the lecture, never its content. Each module pairs with a hands-on exercise; where a book already teaches the technique, the module is the lecture and the exercise is cross-linked, not duplicated. The course moved from zero2auto.com to 0ffset.net."
+
+[[steps]]
+id = "z2a-algorithms"
+title = "1. Algorithms"
+new = "Spot crypto, compression and hash routines by their API calls, constants and magic numbers."
+topic = 2
+subtopic = "Crypto inside programs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+with = "The book exercise for this is Practical Malware Analysis ch13, Data Encoding - this module is the lecture that introduces it."
+links = [["Open", "https://courses.0ffset.net/"]]
+tasks = ["Run FindCrypt (or a constants scan) over a benign sample and name the cipher - RC4 and Serpent are the course's examples."]
+done_when = "You named the algorithm from its constants, not from a string."
+gap = "Review-sourced module list - confirm the order and detail against your enrolled Zero2Automated account."
+
+[[steps]]
+id = "z2a-stagers"
+title = "2. Initial stagers"
+new = "The whole infection chain - packer ID, unpacking, maldocs - then build a Python config extractor."
+topic = 1
+subtopic = "Scripting"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+with = "Unpack the stages first with the unpacking step and Evasive Malware ch17; deobfuscate maldocs with olevba (the CyberDefenders MalDoc room is the exercise)."
+links = [["Open", "https://courses.0ffset.net/"]]
+tasks = ["Write a Python config extractor that pulls the C2 addresses and keys out of an unpacked payload. This build-your-own-tool lab is the course's signature and is in no book."]
+done_when = "Your script prints the C2 and key from a sample you did not hand-edit."
+gap = "Review-sourced module list - confirm the order and detail against your enrolled Zero2Automated account."
+related = ["evm-ch17"]
+
+[[steps]]
+id = "z2a-analysis"
+title = "5. In-depth analysis"
+new = "A full end-to-end worked analysis of one real sample."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://courses.0ffset.net/"]]
+tasks = ["Take one sample from first triage to a written analysis report - behaviour, capabilities, IOCs, and how to detect it."]
+done_when = "Someone could act on your report without the sample in front of them."
+gap = "Review-sourced module list - confirm the order and detail against your enrolled Zero2Automated account."
+
+[[steps]]
+id = "z2a-ti"
+title = "8. Threat intelligence and YARA"
+new = "Use threat intel and write solid YARA signatures."
+topic = 8
+subtopic = "Detection rules"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://courses.0ffset.net/"]]
+tasks = ["Pivot from one sample's IOCs - hashes, C2, mutexes - to a named family using public intel; write the YARA rule in your existing YARA step, not here."]
+done_when = "You tied the sample to a family and can show the intel that did it."
+gap = "Review-sourced module list - confirm the order and detail against your enrolled Zero2Automated account."
+
+[[steps]]
+id = "z2a-exam"
+title = "Final exam: custom sample"
+new = "Reverse the course's custom exam sample end to end and write the full report."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://courses.0ffset.net/"]]
+tasks = ["Reverse the exam sample from triage to a complete written report; this owned practical is the full malware-report capstone the guide was missing."]
+done_when = "You have a portfolio-grade report a malware team could read and act on."
+gap = "Review-sourced module list - confirm the order and detail against your enrolled Zero2Automated account."

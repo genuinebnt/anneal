@@ -1,0 +1,71 @@
+id = "lib-hacker101"
+kind = "library"
+name = "Hacker101 CTF, the named levels"
+summary = "Small web sites from HackerOne with several flags in each. Flags here earn invitations to private bug bounty programs."
+
+[[steps]]
+id = "hkr-first-levels"
+title = "Hacker101: First levels"
+new = "Find several different flaws in one small site, such as a blog you can edit."
+topic = 12
+subtopic = "Logins and access control"
+difficulty = 2
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://ctf.hacker101.com/ctf"]]
+tasks = ["Do all 5, in this order: A little something to get you started, Micro-CMS v1, Micro-CMS v2, Postbook, Petshop Pro."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-xss", "web-sql"]
+
+[[steps]]
+id = "hkr-middle-levels"
+title = "Hacker101: Middle levels"
+new = "Move from a database flaw or an upload to files and code on the server."
+topic = 12
+subtopic = "Injection into code and templates"
+difficulty = 3
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://ctf.hacker101.com/ctf"]]
+tasks = ["Do all 4, in this order: Cody's First Blog, Photo Gallery, Ticketastic: Live Instance, TempImage."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-sql", "web-path"]
+
+[[steps]]
+id = "hkr-graphql-mobile-and-a-binary"
+title = "Hacker101: GraphQL, mobile and a binary"
+new = "Query an interface for records it should hide, open an Android app and overflow one small program."
+topic = 12
+subtopic = "Logins and access control"
+difficulty = 3
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://ctf.hacker101.com/ctf"]]
+tasks = ["Do all 5, in this order: BugDB v1, BugDB v2, BugDB v3, H1 Thermostat, Hello World!."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["lang-jvm", "pwn-stack"]
+
+[[steps]]
+id = "hkr-the-levels-not-named-here"
+title = "Hacker101: The levels not named here"
+new = "Work through the rest of the level list in the site's order."
+topic = 12
+subtopic = "Chained web bugs"
+difficulty = 4
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://ctf.hacker101.com/ctf"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The level list needs an account, so the other levels are not named here."

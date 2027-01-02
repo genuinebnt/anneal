@@ -3,7 +3,7 @@ kind = "level"
 number = 1
 name = "First contact"
 summary = "Get comfortable with one debugger and one decompiler, and see the same ideas as source, assembly and a stripped binary."
-read = "OST2 Architecture 1001 and Debuggers 1012 (GDB) and 1102 (Ghidra). <a href=\"https://www.beginners.re\">Reverse Engineering for Beginners</a>, opening chapters. LiveOverflow bin 0x06, on simple tools for reversing."
+read = "<a ref=\"reb-architecture-1001-x86-64-assembly\">reb-architecture-1001-x86-64-assembly</a>, <a ref=\"reb-debuggers-1011-and-1012-windbg-and-gdb\">reb-debuggers-1011-and-1012-windbg-and-gdb</a> and <a ref=\"reb-debuggers-1102-ghidra\">reb-debuggers-1102-ghidra</a>. <a ref=\"reb-code-patterns\">reb-code-patterns</a>, the opening chapters of <a href=\"https://www.beginners.re\">Reverse Engineering for Beginners</a>. LiveOverflow bin 0x06, on simple tools for reversing."
 extra = "<a href=\"https://crackmes.one\">crackmes.one</a> difficulty 1, OverTheWire Leviathan, picoCTF \"asm2\" to \"asm4\" (2019)"
 path = ["otw-levels-0-to-6", "pc-nibbling-on-numbers", "otw-levels-7-to-12", "pc-control-flow", "rm-elf0", "crackme101", "t-hex", "t-gdb", "t-pe", "t-lldb", "t-x64dbg", "rm-pe0", "otw-levels-18-to-21", "reb-code-patterns", "pc-program-misuse-51-challenges", "fl-pixelpoker", "t-ghidra", "t-ida", "t-r2"]
 

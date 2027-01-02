@@ -1,0 +1,7 @@
+title = "In order"
+note = "The site could not be opened from here, so these thirteen names come from players' write-ups. It has many more."
+
+[[stages]]
+title = "By topic"
+text = "Thirteen short tasks. Take them in any order."
+items = ["tfs-web", "tfs-reversing-and-numbers", "tfs-exploitation", "tfs-a-jail-and-a-leaking-server", "tfs-the-tasks-not-named-here"]

@@ -1,0 +1,7 @@
+title = "In order"
+note = "Only the chapters that add something not already in the guide are listed; the rest (Linux/Windows userland exploits, cloud, IoT, SDR) live in their own tracks. The 6th edition (2022) is the current one - re-check for a newer edition before relying on the link."
+
+[[stages]]
+title = "Selected chapters"
+text = "The parts worth owning this book for."
+items = ["ghh-ch12", "ghh-ch14", "ghh-ch18"]

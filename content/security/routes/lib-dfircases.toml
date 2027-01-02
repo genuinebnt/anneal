@@ -1,0 +1,32 @@
+title = "In order"
+note = "Files run from a few kilobytes to 100 GB, so check the size before you download. Compare the hash you compute with the one on the page every time. Cases marked as malware belong in the isolated lab from <a ref=\"m-lab\">m-lab</a>."
+
+[[stages]]
+title = "NIST's teaching cases"
+text = "The best-known cases in the field, with questions and published answers. Read <a ref=\"#disk-images\">#lesson-disk-images</a> first."
+items = ["dfc-deleted", "dfc-carving", "dfc-hacking", "dfc-rhino", "dfc-registry", "dfc-leakage", "dfc-cfreds-small", "dfc-cfreds-new"]
+
+[[stages]]
+title = "Ali Hadi's challenges"
+text = "One free case per idea, each with its own questions."
+items = ["dfc-hadi-ntfs", "dfc-hadi-policy", "dfc-hadi-hacked", "dfc-hadi-sysinternals", "dfc-hadi-anti", "dfc-hadi-ransom", "dfc-hadi-linux"]
+
+[[stages]]
+title = "Digital Corpora's scenarios"
+text = "Long university cases with several people in them. Solutions are given to teachers only."
+items = ["dfc-m57jean", "dfc-lonewolf", "dfc-m57patents", "dfc-gallery", "dfc-corpora2019", "dfc-nps"]
+
+[[stages]]
+title = "The DFRWS research challenges"
+text = "Yearly problems set by a research conference. They ask for a new tool as often as for an answer, so the winners' papers are worth reading afterwards."
+items = ["dfc-dfrws-memory", "dfc-dfrws-carving", "dfc-dfrws2009", "dfc-dfrws-phones", "dfc-dfrws-blocks", "dfc-dfrws-gpu", "dfc-dfrws-sdn", "dfc-dfrws-iot", "dfc-dfrws2021", "dfc-dfrws2023"]
+
+[[stages]]
+title = "The Honeynet Project's challenges"
+text = "Attacks caught by honeypots between 2010 and 2015. Five of them are also graded labs at CyberDefenders, which is the easier way to do those."
+items = ["dfc-hn1", "dfc-hn2", "dfc-hn3", "dfc-hn4", "dfc-hn5", "dfc-hn6", "dfc-hn7", "dfc-hn8", "dfc-hn9", "dfc-hn10", "dfc-hn11", "dfc-hn12", "dfc-hn13", "dfc-hn14"]
+
+[[stages]]
+title = "Whole break-ins, with everything collected"
+text = "Disks, memory and logs from the same attack."
+items = ["dfc-szechuan", "dfc-honeypot", "dfc-kestrel", "dfc-bots", "dfc-belka", "dfc-circl", "dfc-locker", "dfc-evtx"]

@@ -1,0 +1,9 @@
+name = "Linux privilege escalation"
+kind = "main"
+topic = 10
+level = 3
+goal = "go from a normal shell to root on a Linux host you are allowed to test, by finding what it trusts wrongly"
+intro = "Starts with single SUID binaries, then sudo, capabilities, cron and PATH mistakes, then whole vulnerable machines. Kernel exploits hand off to the Linux kernel skill. For authorised and lab targets only."
+needs = ["net-shell"]
+learn = [["Linux privilege escalation", "#linux-privesc"], ["GTFOBins", "https://gtfobins.github.io/"], ["HackTricks: Linux local privilege escalation", "https://book.hacktricks.xyz/linux-hardening/privilege-escalation"], ["The Linux Command Line, chapter 9: Permissions", "https://pld.cs.luc.edu/courses/141/shotts/09.pdf"]]
+steps = ["rmx-app-script-28-tasks", "px-thm-linux-privesc", "px-basic-pentesting", "px-pwncollege-privesc", "px-linsecurity", "px-pwncollege-program-misuse"]

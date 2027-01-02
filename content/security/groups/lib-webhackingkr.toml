@@ -1,0 +1,108 @@
+id = "lib-webhackingkr"
+kind = "library"
+name = "webhacking.kr, every challenge"
+summary = "All 82 web tasks. The 61 old ones are short PHP puzzles, and the newer ones come from contest authors."
+
+[[steps]]
+id = "whk-old-tasks-5-to-20-points"
+title = "webhacking.kr: Old tasks, 5 to 20 points"
+new = "Read the page source and change what your browser sends."
+topic = 12
+subtopic = "How sites work"
+difficulty = 1
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://webhacking.kr/chall.php"]]
+tasks = ["Do all 26, in this order: old-15 (5), old-06 (10), old-17 (10), old-14 (10), old-32 (15), old-19 (15), old-42 (20), old-23 (20), old-01 (20), old-54 (10), old-24 (10), old-39 (10), old-16 (10), old-27 (15), old-58 (15), old-20 (20), old-59 (20), old-61 (20), old-26 (10), old-18 (10), old-38 (10), old-31 (15), old-25 (15), old-47 (15), old-36 (20), old-33 (20)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "whk-old-tasks-25-to-40-points"
+title = "webhacking.kr: Old tasks, 25 to 40 points"
+new = "Solve small PHP puzzles, some with a database behind them."
+topic = 12
+subtopic = "Database injection"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://webhacking.kr/chall.php"]]
+tasks = ["Do all 24, in this order: old-43 (25), old-56 (25), old-10 (25), old-60 (30), old-46 (30), old-48 (35), old-08 (35), old-34 (40), old-37 (25), old-21 (25), old-04 (30), old-11 (30), old-05 (30), old-03 (35), old-52 (40), old-29 (40), old-41 (25), old-51 (25), old-12 (25), old-49 (30), old-07 (30), old-35 (35), old-53 (35), old-55 (40)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-base"]
+
+[[steps]]
+id = "whk-old-tasks-45-points-and-up"
+title = "webhacking.kr: Old tasks, 45 points and up"
+new = "Finish the numbered tasks. Several are easier with a script."
+topic = 12
+subtopic = "Database injection"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://webhacking.kr/chall.php"]]
+tasks = ["Do all 11, in this order: old-02 (50), old-40 (50), old-45 (55), old-09 (90), old-22 (50), old-30 (55), old-50 (45), old-44 (50), old-28 (50), old-57 (60), old-13 (100)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "whk-named-tasks-up-to-150-points"
+title = "webhacking.kr: Named tasks, up to 150 points"
+new = "Win a race against a server, and solve an old task again after its hole was closed."
+topic = 12
+subtopic = "Shop logic and races on the web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://webhacking.kr/chall.php"]]
+tasks = ["Do all 8, in this order: g00gle2 (50), NotSQL (150), 4xx (50), g00gle1 (50), BABY (100), CHILD (150), baby toctou🍼 (50), old-43 RevengE😈 (150)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-rce"]
+
+[[steps]]
+id = "whk-named-tasks-200-points-and-up"
+title = "webhacking.kr: Named tasks, 200 points and up"
+new = "Take on the hardest tasks here, two of them old ones made harder."
+topic = 12
+subtopic = "Chained web bugs"
+difficulty = 5
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://webhacking.kr/chall.php"]]
+tasks = ["Do all 11, in this order: RPG1 (200), sliping beauty (200), RegexMaster (300), MEMO Service (350), Better than 𝒳ℳℒ (200), invisible_dragon (300), 🍊 (300), PRO (400), child toctou🚲 (200), old-25 RevengE😈 (300), old-44 RevengE😈 (300)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "whk-two-golf-tasks"
+title = "webhacking.kr: Two golf tasks"
+new = "Do the whole job in as few characters as you can. They give no points."
+topic = 12
+subtopic = "Injection into code and templates"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://webhacking.kr/chall.php"]]
+tasks = ["Do all 2, in this order: alien golf, ouroboros golf."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."

@@ -1,0 +1,52 @@
+id = "lib-grayhat"
+kind = "library"
+name = "Gray Hat Hacking 6e, the additive chapters"
+summary = "Gray Hat Hacking: The Ethical Hacker's Handbook, 6th ed. (McGraw-Hill, 2022, paid). A 30-chapter grab-bag that mostly overlaps tracks you already have, so only its genuinely additive chapters are placed here, each on its own skill. Not a full spine."
+
+[[steps]]
+id = "ghh-ch12"
+title = "12. Linux kernel exploits"
+new = "Work a Linux kernel bug to privilege escalation."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "linux"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.mhprofessional.com/9781264268948"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ghh-ch14"
+title = "14. Windows kernel exploitation"
+new = "Exploit a Windows kernel bug (ties to HEVD)."
+topic = 7
+subtopic = "Windows kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.mhprofessional.com/9781264268948"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ghh-ch18"
+title = "18. Next-generation patch exploitation"
+new = "Diff a patch to find the fixed bug."
+topic = 4
+subtopic = "Patches and diffing"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.mhprofessional.com/9781264268948"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

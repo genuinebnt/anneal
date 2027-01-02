@@ -1,0 +1,42 @@
+title = "In order"
+note = "Pages read 2027-01-02. CyberDefenders labs need a free account (\"Join for Free\"); how2rev, challenges.re, radare2 advent and CVE-North-Stars are free and page-hosted; Quarkslab firmware diffing needs Google Drive downloads and Docker; HTB SimpleEncryptor's files are on Hack The Box, not in the linked write-up."
+
+[[stages]]
+title = "Patches and diffing"
+text = "Compare two builds and find what changed. Start with listings on the page, then real binaries."
+items = ["gf-radare2-advent-2024-day-15", "gf-how2rev-diffing", "gf-quarkslab-firmware-diffing"]
+
+[[stages]]
+title = "Ransomware"
+text = "Undo a weak locker by finding the key it failed to hide."
+items = ["gf-htb-simpleencryptor", "gf-wpictf-2020-notwannasigh"]
+
+[[stages]]
+title = "Script malware"
+text = "Peel apart a malicious document by hand, layer by layer. Open these only in the isolated lab from the malware-lab lesson, with the network cut off."
+items = ["gf-cyberdefenders-maldoc101", "gf-cyberdefenders-obfuscated"]
+
+[[stages]]
+title = "Memory forensics"
+text = "Answer questions from a whole machine's memory."
+items = ["gf-memlabs"]
+
+[[stages]]
+title = "Secret sharing"
+text = "Put a split secret back together."
+items = ["gf-timisoara-ctf-2018-sss-part-1", "gf-heroctf-v6-interpolation"]
+
+[[stages]]
+title = "Deserialisation and library gadgets"
+text = "Turn trusted-looking data back into running code."
+items = ["gf-php-insecure-deserialization", "gf-picoctf-super-serial", "xuiuctf-2024-push-and-pickle"]
+
+[[stages]]
+title = "Optimised code"
+text = "Read real compiler output, not textbook assembly."
+items = ["gf-challenges-re-optimised", "xgoogle-ctf-2020-beginner"]
+
+[[stages]]
+title = "ARM and ARM64"
+text = "Read and write ARM, not just x86."
+items = ["gf-challenges-re-arm64", "gf-pwncollege-intro-to-arm"]

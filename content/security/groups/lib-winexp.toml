@@ -1,0 +1,55 @@
+id = "lib-winexp"
+kind = "library"
+name = "Windows user-mode exploitation"
+summary = "Closes gap G08. The Windows side of the stack, SEH, egg hunters, Windows shellcode, the mitigation bypasses and ROP past DEP, worked in order against one small practice server, then HEVD's user-to-kernel bridge. Two classic tutorial series carry it: Corelan and FuzzySecurity, each part paired with a target. Learn the Linux stack, ROP and heap skills first. Everything runs in a throwaway Windows VM, never on a machine you rely on."
+
+[[steps]]
+id = "winexp-vulnserver-trun"
+title = "vulnserver: set-up and TRUN"
+new = "The practice server and its first command: one plain buffer overflow, found with a little fuzzing."
+topic = 6
+subtopic = "Windows exploitation"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://github.com/stephenbradshaw/vulnserver"]]
+tasks = ["Read the repo's warning and run it only in an isolated VM."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "secoats overview and setup: https://secoats.github.io/posts/vulnserver_0_overview.html ; TRUN part: https://secoats.github.io/posts/vulnserver_1_trun.html"
+
+[[steps]]
+id = "winexp-vulnserver-gmon"
+title = "vulnserver: GMON"
+new = "The SEH command on the practice server."
+topic = 6
+subtopic = "Windows exploitation"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://secoats.github.io/posts/vulnserver_2_gmon.html"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "winexp-vulnserver-kstet"
+title = "vulnserver: KSTET"
+new = "The small-buffer command, where an egg hunter earns its keep."
+topic = 6
+subtopic = "Windows exploitation"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://github.com/stephenbradshaw/vulnserver"]]
+tasks = ["The command is on the same server; work it with an egg hunter once the earlier commands are solved."]
+done_when = "Solved without a writeup, and you can say what it taught you."

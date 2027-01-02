@@ -1,0 +1,12 @@
+title = "In order"
+note = "Points in brackets. Names and points come from the site's own list on 2027-01-02. The old tasks have numbers and no names, so there is nothing to spoil and nothing to guess from. The site says its accounts are not meant for people living in the European Union."
+
+[[stages]]
+title = "1. The old tasks"
+text = "One trick each, mostly in PHP and MySQL."
+items = ["whk-old-tasks-5-to-20-points", "whk-old-tasks-25-to-40-points", "whk-old-tasks-45-points-and-up"]
+
+[[stages]]
+title = "2. The named tasks"
+text = "Later additions, much harder on average."
+items = ["whk-named-tasks-up-to-150-points", "whk-named-tasks-200-points-and-up", "whk-two-golf-tasks"]

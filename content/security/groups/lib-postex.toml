@@ -1,0 +1,229 @@
+id = "lib-postex"
+kind = "library"
+name = "Shells, and getting to root"
+summary = "Catch a shell on a machine you are allowed to test, make it usable, then climb from that first user to root on Linux and to SYSTEM on Windows. Everything here is for your own VMs, intentionally vulnerable targets and lab or CTF boxes. Start with the lessons Shells and payloads, Linux privilege escalation and Windows privilege escalation."
+
+[[steps]]
+id = "px-first-reverse-shell"
+title = "Catch your first reverse shell"
+new = "On a VM you own, build a listener and catch bash, then a bind shell, then stabilise the terminal."
+topic = 10
+subtopic = "Shells and payloads"
+difficulty = 1
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+lessons = ["shells"]
+tasks = ["On a Linux VM you own, run <code>nc -lvnp 4444</code>, then from a second shell connect back with the bash <code>/dev/tcp</code> one-liner from the lesson. Do a bind shell too: the target listens, you connect.", "Upgrade the caught shell to a real terminal: <code>python3 -c 'import pty;pty.spawn(\"/bin/bash\")'</code>, press Ctrl-Z, then <code>stty raw -echo; fg</code>, then <code>export TERM=xterm</code>."]
+done_when = "You can say which side listens in a bind versus a reverse shell, and you have arrow keys and tab completion in the caught shell."
+
+[[steps]]
+id = "px-what-the-shell"
+title = "TryHackMe: What the Shell?"
+new = "Bind, reverse and web shells, payload tools and TTY stabilisation, on a box the room gives you."
+topic = 10
+subtopic = "Shells and payloads"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+lessons = ["shells"]
+links = [["Open", "https://tryhackme.com/room/introtoshells"]]
+tasks = ["Work through every section, catching each shell type against the target machine.", "If the room shows as subscriber-only, the same ground is free in the cheat sheets below plus the VM exercise above."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "px-msfvenom-payloads"
+title = "msfvenom: payloads as files and bytes"
+new = "Build standalone payloads, and understand staged versus stageless and what an encoder really does."
+topic = 10
+subtopic = "Shells and payloads"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+lessons = ["shells"]
+links = [["Open", "https://docs.metasploit.com/docs/using-metasploit/basics/how-to-use-msfvenom.html"]]
+tasks = ["On a VM you own, build a stageless and a staged Linux reverse shell, catch each one (netcat for the stageless, Metasploit's multi/handler for the staged), and compare the bytes with and without an encoder."]
+done_when = "You can explain staged versus stageless, and why an encoder is about avoiding bad bytes, not hiding. Writing the bytes by hand is <a ref=\"#shellcode\">#lesson-shellcode</a> and the Shellcode skill."
+
+[[steps]]
+id = "px-web-shells"
+title = "From a web bug to a shell"
+new = "Trade a clumsy web shell for a proper reverse shell, without duplicating the Web track."
+topic = 10
+subtopic = "Shells and payloads"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+lessons = ["shells"]
+links = [["Open", "https://portswigger.net/web-security/file-upload"]]
+tasks = ["Using the upload labs in <a ref=\"ps-file-upload\">ps-file-upload</a>, get a web shell running, then run one of the lesson's one-liners to catch a reverse shell. When a field is passed to a shell, that is <a ref=\"ps-os-command-injection\">ps-os-command-injection</a>."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "px-pwncollege-program-misuse"
+title = "pwn.college: Program Misuse"
+new = "Dozens of SUID binaries, each one trick for reading a root file or getting a root shell."
+topic = 10
+subtopic = "Linux privilege escalation"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+lessons = ["linux-privesc"]
+links = [["Open", "https://pwn.college/fundamentals/program-misuse/"]]
+tasks = ["Work the module, keeping <a href=\"https://gtfobins.github.io/\">px-gtfobins</a> open; each challenge is one primitive you will reuse everywhere."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+repeats = "pc-program-misuse-51-challenges"
+
+[[steps]]
+id = "px-thm-linux-privesc"
+title = "TryHackMe: Linux PrivEsc"
+new = "SUID, sudo, capabilities, cron, PATH and NFS mistakes, each on one box."
+topic = 10
+subtopic = "Linux privilege escalation"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+lessons = ["linux-privesc"]
+links = [["Open", "https://tryhackme.com/room/linuxprivesc"]]
+tasks = ["If the room is subscriber-only, Program Misuse above and the Nebula levels <a ref=\"ee-levels-00-to-04\">ee-levels-00-to-04</a> cover the same mistakes for free."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "px-pwncollege-privesc"
+title = "pwn.college: Privilege Escalation"
+new = "Past single binaries to full local-root chains."
+topic = 10
+subtopic = "Linux privilege escalation"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+lessons = ["linux-privesc"]
+links = [["Open", "https://pwn.college/"]]
+tasks = ["Open the Privilege Escalation dojo from the pwn.college dojo list and work it after Program Misuse."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The Privilege Escalation dojo's per-cohort URL changes; open it from the dojo list on pwn.college."
+
+[[steps]]
+id = "px-linsecurity"
+title = "Lin.Security (VulnHub)"
+new = "A whole VM built around sudo, cron, capability and NFS mistakes: get a shell, then climb to root."
+topic = 10
+subtopic = "Linux privilege escalation"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+kind = "Lab"
+lessons = ["linux-privesc"]
+links = [["Open", "https://www.vulnhub.com/entry/linsecurity-1,244/"]]
+tasks = ["Download and run the VM on a host-only network, find a foothold, then escalate with what you enumerate."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Stuck? A full walkthrough: https://www.hackingarticles.in/hack-the-lin-security-vm-boot-to-root/"
+
+[[steps]]
+id = "px-basic-pentesting"
+title = "Basic Pentesting 1 (VulnHub)"
+new = "A gentle whole machine, end to end: foothold, shell, then root."
+topic = 10
+subtopic = "Linux privilege escalation"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+kind = "Lab"
+links = [["Open", "https://www.vulnhub.com/entry/basic-pentesting-1,216/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "px-thm-windows-privesc"
+title = "TryHackMe: Windows PrivEsc"
+new = "Tib3rius's comprehensive free lab: services, registry, tokens and autoruns, each with a working box."
+topic = 10
+subtopic = "Windows privilege escalation"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+lessons = ["windows-privesc"]
+links = [["Open", "https://tryhackme.com/room/windowsprivesc20"]]
+tasks = ["If the room shows as subscriber-only, the Arena below plus the LOLBAS and HackTricks references cover the same ground."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "px-thm-windows-arena"
+title = "TryHackMe: Windows PrivEsc Arena"
+new = "The same attacks drilled hands-on against a target."
+topic = 10
+subtopic = "Windows privilege escalation"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+lessons = ["windows-privesc"]
+links = [["Open", "https://tryhackme.com/room/windowsprivescarena"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "px-potato-seimpersonate"
+title = "Token impersonation: SeImpersonate and the Potato attacks"
+new = "How a service account with SeImpersonatePrivilege becomes SYSTEM, and how to reproduce it."
+topic = 10
+subtopic = "Windows privilege escalation"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+lessons = ["windows-privesc"]
+links = [["Open", "https://itm4n.github.io/printspoofer-abusing-impersonation-privileges/"]]
+tasks = ["Understand the mechanism, then reproduce PrintSpoofer on a Windows VM you own whose service account holds SeImpersonatePrivilege."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "px-htb-starting-point"
+title = "HackTheBox Starting Point (free tier)"
+new = "Guided boxes, several Windows, each ending in a privilege-escalation step; a good first real target."
+topic = 10
+subtopic = "Windows privilege escalation"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://app.hackthebox.com/starting-point"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "Only the free Starting Point tier is free; retired machines and later tiers need a paid plan."

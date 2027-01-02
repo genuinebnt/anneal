@@ -1,0 +1,7 @@
+title = "In order"
+note = "Read for the lineage of each technique; the matching exercise lives in The Rootkit Arsenal (hooking, patching, DKOM) or The Art of Memory Forensics (detection)."
+
+[[stages]]
+title = "Chapter by chapter"
+text = "The classic techniques, as reading, with the detection chapter hands-on."
+items = ["rks-ch10"]

@@ -1,0 +1,9 @@
+name = "Windows traces"
+kind = "main"
+topic = 13
+level = 4
+goal = "show which program ran, which file was opened and who logged in"
+intro = "Starts with one event log, then the registry, shortcuts and the file table one at a time, and ends with a full theft case that needs all of them."
+needs = ["for-disk"]
+learn = [["What Windows remembers", "#windows-traces"], ["Eric Zimmerman's tools", "https://ericzimmerman.github.io/"]]
+steps = ["xdownunderctf-2024-badpolicies", "xdownunderctf-2024-samiam", "pfo-events", "hkr-pslogs", "shl-logjammer", "shl-bft", "shl-thm-surface", "cdl-hunter", "cdl-hireme", "cdl-krakenkeylogger", "cdl-phishy", "cdl-silent-breach", "cdl-sysinternals", "shl-ad", "shl-win", "shl-thm-windows", "dfc-registry", "dfc-hadi-policy", "dfc-evtx", "dfc-hadi-sysinternals", "cdl-corporatesecrets", "dfc-leakage", "dfc-hadi-hacked", "dfc-hadi-anti"]

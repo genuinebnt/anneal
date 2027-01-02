@@ -1,0 +1,47 @@
+title = "Reading memory with Volatility 3"
+summary = "Turn an image of RAM into processes, connections and files, and tell odd from normal."
+topic = "Forensics / Memory"
+next = ["shl-thm-memory", "cdl-ramnit", "cdl-redline", "cdl-reveal", "gf-memlabs"]
+html = '''
+<p>Memory holds what the disk never sees: running programs, open connections, decrypted data and typed commands. This lesson gives you a working order and real output. The chapters of The Art of Memory Forensics in this guide, from <a ref="amf-ch5">amf-ch5</a> on, explain the structures underneath.</p>
+<p>The output below comes from a free Windows 10 practice image with 75 processes. Long lines are cut.</p>
+<h2>First: does it read at all?</h2>
+<pre>$ vol -f memory.raw windows.info
+Kernel Base     0xf8046a80e000
+Is64Bit         True
+Major/Minor     15.19041
+SystemTime      2026-01-03 06:41:58+00:00</pre>
+<p><code>SystemTime</code> is the moment of the copy, in UTC. Every other time is measured against it. The first run on a new Windows version downloads that kernel's <strong>symbols</strong> from Microsoft, which name its structures. With no internet in your lab, run this once outside it or install the <a href="https://github.com/volatilityfoundation/volatility3#symbol-tables">symbol packs</a>.</p>
+<h2>Processes</h2>
+<pre>$ vol -f memory.raw windows.pslist
+PID  PPID  ImageFileName   Threads  SessionId  CreateTime
+4    0     System          150      N/A        2026-01-03 06:31:48 UTC
+336  4     smss.exe        2        N/A        2026-01-03 06:31:48 UTC
+460  444   csrss.exe       12       0          2026-01-03 06:31:50 UTC
+536  444   wininit.exe     4        0          2026-01-03 06:31:50 UTC
+616  528   winlogon.exe    8        1          2026-01-03 06:31:50 UTC
+688  536   services.exe    10       0          2026-01-03 06:31:50 UTC
+708  536   lsass.exe       9        0          2026-01-03 06:31:50 UTC
+824  688   svchost.exe     19       0          2026-01-03 06:31:51 UTC</pre>
+<p>This is the normal start of Windows, and it's worth learning by heart:</p>
+<ul><li><code>System</code> is always 4 and starts <code>smss.exe</code>.</li><li><code>wininit.exe</code> starts <code>services.exe</code> and <code>lsass.exe</code>. There is one of each.</li><li><code>services.exe</code> starts every <code>svchost.exe</code>.</li><li>The parents 444 and 528 are missing from the list. They were short-lived copies of <code>smss.exe</code>, so that is normal too.</li></ul>
+<p>Now read the rest of your list against it. Ask of each process: is the name spelled right, is the parent right, is the path right, and did it start long after the system did?</p>
+<p><code>pslist</code> follows the kernel's own list. <code>windows.psscan</code> searches all of memory for process records, so it also finds ended and unlinked ones. Something that only <code>psscan</code> shows deserves a look.</p>
+<h2>The working order</h2>
+<table><thead><tr><th>Question</th><th>Plugin</th></tr></thead><tbody><tr><td>Who started whom?</td><td><code>windows.pstree</code></td></tr><tr><td>With which command?</td><td><code>windows.cmdline</code></td></tr><tr><td>Who talks to the network?</td><td><code>windows.netscan</code></td></tr><tr><td>Which files were open?</td><td><code>windows.filescan</code>, then <code>windows.dumpfiles</code></td></tr><tr><td>Is there code where none should be?</td><td><code>windows.malware.malfind</code></td></tr><tr><td>Which libraries does it use?</td><td><code>windows.dlllist</code>, <code>windows.ldrmodules</code></td></tr><tr><td>What starts by itself?</td><td><code>windows.svcscan</code>, <code>windows.registry.printkey</code></td></tr><tr><td>What did the user open?</td><td><code>windows.registry.userassist</code></td></tr><tr><td>All times together?</td><td><code>timeliner</code></td></tr></tbody></table>
+<p>Older write-ups say <code>windows.malfind</code>. In current versions several plugins moved under <code>windows.malware.</code>. Volatility 2 needed a <code>--profile</code>; version 3 works that out alone.</p>
+<h2>A hit is not a verdict</h2>
+<p><code>malfind</code> looks for private memory that can be both written and executed, which injected code needs. On this image its first and only process is:</p>
+<pre>PID   Process      Start VPN       End VPN         Protection
+2312  MsMpEng.exe  0x248cc170000   0x248cc26ffff   PAGE_EXECUTE_READWRITE</pre>
+<p><code>MsMpEng.exe</code> is Windows Defender. It generates code as it runs, and so do browsers and .NET programs. Before you call a hit malicious, look at the bytes: does the region start with <code>MZ</code>, or with sensible instructions? Then look for a second sign, such as a strange parent or a connection.</p>
+<p>It cuts the other way as well: a bad program that runs from its own file, with no injection, never appears in <code>malfind</code>.</p>
+<h2>Linux and Mac</h2>
+<p>The same ideas apply, with <code>linux.pslist</code>, <code>linux.bash</code>, <code>linux.sockstat</code> and <code>linux.malware.hidden_modules</code>. The symbols are the hard part. Each kernel build needs its own file, which you make from that kernel's debug package with <code>dwarf2json</code>. <code>vol -f image banners</code> tells you which kernel you need.</p>
+<h2>Practice</h2>
+<ol><li><a ref="shl-thm-memory">shl-thm-memory</a> if this is your first image, or <a ref="cdl-ramnit">cdl-ramnit</a> if it isn't.</li><li><a ref="cdl-redline">cdl-redline</a>: you meet <code>malfind</code> again, and this time decide for yourself.</li><li><a ref="gf-memlabs">gf-memlabs</a> in order, then the book's chapter on <a ref="amf-ch8">amf-ch8</a>.</li></ol>
+<h2>Check yourself</h2>
+<details><summary>psscan shows a process that pslist doesn't. Rootkit?</summary>Perhaps, but first look at its exit time. Ended processes stay in memory for a while and give the same result.</details>
+<details><summary>Why do some command lines come back empty?</summary>That part of the process's memory was paged out or already released when the copy was made. The page file, if you have it, may hold the rest.</details>
+<p>Reference: the <a href="https://volatility3.readthedocs.io/en/latest/">Volatility 3 documentation</a>.</p>
+'''

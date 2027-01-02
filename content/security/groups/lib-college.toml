@@ -352,7 +352,7 @@ related = ["rmx-linkern-x64-rowhammer", "xgoogle-ctf-2019-finals-ridl", "pc-micr
 
 [[steps]]
 id = "cc-css"
-title = "MIT 6.566 labs: buffer overflows, privilege separation, symbolic execution"
+title = "MIT 6.5660 labs: buffer overflows, privilege separation, symbolic execution"
 new = "MIT's systems security labs: break a web server, split its privileges, then hunt bugs symbolically."
 topic = 6
 subtopic = "Stack overflows"

@@ -1,0 +1,27 @@
+title = "In order"
+note = "The number in brackets is the site's own difficulty, from 1 to 30. Names come from the site's own list on 2027-01-02."
+
+[[stages]]
+title = "1. Exploitation"
+text = "Five ladders: basic, x86, shellcode, x64 and the kernel."
+items = ["w3c-basic-exploitation", "w3c-linux-x86", "w3c-shellcoding", "w3c-linux-x64", "w3c-linux-kernel"]
+
+[[stages]]
+title = "2. Reversing"
+text = "Short, and each one has its own idea."
+items = ["w3c-reversing-all-nine"]
+
+[[stages]]
+title = "3. Crypto"
+text = "Well made, and heavy on theory near the end."
+items = ["w3c-crypto-2-to-16", "w3c-crypto-17-to-20", "w3c-crypto-23-and-up"]
+
+[[stages]]
+title = "4. Web"
+text = "Real servers, old and new bugs."
+items = ["w3c-web-1-to-12", "w3c-web-15-and-up"]
+
+[[stages]]
+title = "5. Forensics and the rest"
+text = "Nine tasks."
+items = ["w3c-forensics", "w3c-miscellaneous"]

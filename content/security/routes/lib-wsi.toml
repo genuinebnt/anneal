@@ -1,0 +1,12 @@
+title = "In order"
+note = "Everything runs in a PowerShell testing environment on your own machine or VM. The authentication-protocol chapters are reading."
+
+[[stages]]
+title = "Part I. The security model"
+text = "Tokens, descriptors, access checks."
+items = ["wsi-ch1", "wsi-ch4", "wsi-ch5", "wsi-ch6", "wsi-ch7"]
+
+[[stages]]
+title = "Part II. Authentication and Active Directory"
+text = "The domain side."
+items = ["wsi-ch11", "wsi-ch14"]

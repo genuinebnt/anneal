@@ -1,0 +1,27 @@
+title = "In order"
+note = "Both sites need a free account. Hack The Box keeps only a few Sherlocks free at a time and puts the rest behind a paid plan, so open the page before you plan around one. Names and difficulty come from a community index read on 2027-01-02, because the site's own list needs a login."
+
+[[stages]]
+title = "Sherlocks on logs"
+text = "Start here: small files, clear questions. Read <a ref=\"#log-forensics\">#lesson-log-forensics</a> and <a ref=\"#windows-traces\">#lesson-windows-traces</a> first."
+items = ["shl-brutus", "shl-meerkat", "shl-unit42", "shl-bumblebee", "shl-logjammer", "shl-logs", "shl-ad"]
+
+[[stages]]
+title = "Sherlocks on disks, captures and memory"
+text = "Read the matching lesson before each group."
+items = ["shl-bft", "shl-win", "shl-net", "shl-mem", "shl-cloud"]
+
+[[stages]]
+title = "Sherlocks with malware and whole cases"
+text = "Real or realistic samples: use an isolated lab."
+items = ["shl-malware", "shl-tinsel", "shl-hard", "shl-rest"]
+
+[[stages]]
+title = "TryHackMe rooms"
+text = "Short lessons with a machine in the browser. They are marked free in a community list; the site blocked our check, so confirm on the room's page."
+items = ["shl-thm-start", "shl-thm-autopsy", "shl-thm-case", "shl-thm-windows", "shl-thm-surface", "shl-thm-linux", "shl-thm-memory", "shl-thm-net", "shl-thm-mobile", "shl-thm-stego"]
+
+[[stages]]
+title = "Another site"
+text = "Needs a login to see its list."
+items = ["shl-kc7"]

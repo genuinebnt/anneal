@@ -19,6 +19,13 @@ the guide.
 - Design review by a fresh critic on the real pages, until nothing is left: rounds 1 to 18 came with the section, the later ones
   in the PR after it. A tick that could not be saved no longer looks saved (`web/src/security/data.tsx`).
 - Waiting for the owner: a mockup of a calm home, a one-screen challenge page and a solve moment. Do not build them before a yes.
+- Done 2027-01-02: every task of Root-Me (608, and its practice machines), RingZer0 (452), CryptoHack (324), PortSwigger (279), Flare-On
+  (137) and Cryptopals (66) has a place, checked name by name against the sites' own lists. Also all guide content added since the merge:
+  2,697 challenges in 117 groups, 37 lessons.
+- Done 2027-01-02, second batch: picoCTF (514), pwnable.kr (59), pwnable.tw (46), CTFlearn (217), HackUCF (238), W3Challs (97) and
+  webhacking.kr (82) are complete by name. Hack The Box (449 named), Microcorruption, Hacker101 and 247CTF are as far as public lists go.
+  The guide's forensics section came in with the same import: a 14th topic (colour `--tp13`) and nine lessons. Now 3,070 challenges in
+  135 groups and 145 skills, 49 lessons.
 - Next, one PR each: what SECURITY.md lists under "Next, agreed with the owner", starting with the loader for our own challenges.
 - Not tried: live compiling against the real Compiler Explorer (the tests use a stand-in), Safari, a real phone.
 

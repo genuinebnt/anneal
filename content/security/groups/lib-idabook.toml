@@ -1,0 +1,196 @@
+id = "lib-idabook"
+kind = "library"
+name = "The IDA Pro Book 2e, chapter by chapter"
+summary = "Chris Eagle (No Starch, 2011, paid). Takes IDA well past the one chapter in Practical Malware Analysis: navigation, structures, FLIRT, scripting, patching, obfuscation and the debugger. Chapter 24 is free. Exercises run on a binary you compiled or an offline sample."
+
+[[steps]]
+id = "ida-ch4"
+title = "4. Getting started with IDA"
+new = "Load a binary and navigate it."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/idapro2"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ida-ch6"
+title = "6. Disassembly navigation"
+new = "Jump, search and follow cross-references."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/idapro2"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ida-ch7"
+title = "7. Disassembly manipulation"
+new = "Annotate and retype a function."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/idapro2"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ida-ch8"
+title = "8. Datatypes and data structures"
+new = "Recover a struct from raw data."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/idapro2"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ida-ch9"
+title = "9. Cross-references and graphing"
+new = "Graph a function's flow."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/idapro2"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ida-ch12"
+title = "12. Library recognition with FLIRT"
+new = "Run FLIRT on a static-linked binary."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/idapro2"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ida-ch14"
+title = "14. Patching binaries and other tricks"
+new = "Patch a binary from IDA."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/idapro2"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ida-ch15"
+title = "15. Scripting with IDC and IDAPython"
+new = "An IDAPython script that lists and renames functions."
+topic = 1
+subtopic = "Scripting"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/idapro2"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ida-ch18"
+title = "18. Binary files and IDA loader modules"
+new = "Write a simple loader module."
+topic = 1
+subtopic = "Scripting"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/idapro2"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ida-ch21"
+title = "21. Obfuscated code analysis"
+new = "Deobfuscate a sample in IDA."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/idapro2"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ida-ch22"
+title = "22. Vulnerability analysis"
+new = "Find a bug with IDA."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/idapro2"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ida-ch24"
+title = "24. The IDA debugger (free)"
+new = "Debug your binary inside IDA."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/idapro2"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

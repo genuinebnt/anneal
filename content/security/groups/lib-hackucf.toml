@@ -1,0 +1,330 @@
+id = "lib-hackucf"
+kind = "library"
+name = "HackUCF, every challenge"
+summary = "All 238 tasks of a university club that competes at the top, by topic and in point order. Its ladder of 86 exploitation tasks is the reason to come."
+
+[[steps]]
+id = "ucf-exploitation-up-to-50-points"
+title = "HackUCF: Exploitation, up to 50 points"
+new = "Overflow variables and return addresses until the steps are routine."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 12, in this order: bof1 (5), stack0 pt1 (5), heap0 (10), Log Me In! (15), bof2 (20), bof3 (25), Hacker Name (25), Melbourne (25), ret (50), Fleas (50), Canaveral (2024) (50), Miami (50)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "ucf-speedruns-00-to-17"
+title = "HackUCF: Speedruns 00 to 17"
+new = "Solve eighteen tiny programs, each with one trick, and time yourself."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 18, in this order: speedrun-00 (25), speedrun-01 (25), speedrun-02 (50), speedrun-04 (50), speedrun-07 (50), speedrun-09 (50), speedrun-16 (50), speedrun-03 (75), speedrun-05 (75), speedrun-06 (75), speedrun-10 (75), speedrun-13 (75), speedrun-17 (75), speedrun-08 (100), speedrun-15 (100), speedrun-11 (125), speedrun-12 (150), speedrun-14 (175)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-rop", "pwn-fmt"]
+
+[[steps]]
+id = "ucf-exploitation-75-to-125-points"
+title = "HackUCF: Exploitation, 75 to 125 points"
+new = "Move on to larger programs, such as a shop, a log search and a restricted shell."
+topic = 6
+subtopic = "Bad indexes and integers"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 15, in this order: mem_test (75), Prepared (75), return-to-mania (75), CTF Simulator (75), Fort Pierce (75), stack0 pt2 (100), Notetorious (100), FlagShop (100), Palm Beach (100), Jacksonville (2025) (100), super stack (125), Restricted Shell (125), Log Search (125), The Memory Remains (125), Array of Sunshine (125)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-stack"]
+
+[[steps]]
+id = "ucf-exploitation-150-to-225-points"
+title = "HackUCF: Exploitation, 150 to 225 points"
+new = "Work through longer programs, with a first heap task among them."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 19, in this order: so rude (150), age calc (150), Rot13 (150), Bugspray (150), Boca Raton (150), Jupiter (2024) (150), SpaceIsMyBanner (150), Jupiter (2025) (150), Grades (175), OOMG SPACE! (175), Jacksonville (2024) (175), Titusville (175), Heaps of Love (200), CyberRumble (200), flock (200), Daytona (200), Drone Adventure (225), Daytona Beach (225), SpaceIsLessThanIdeal (225)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-heap"]
+
+[[steps]]
+id = "ucf-exploitation-250-points-and-up"
+title = "HackUCF: Exploitation, 250 points and up"
+new = "Attack heaps, memory used after it was freed, and a small compiler."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 22, in this order: Hexalicious (250), OOMG SPACE! 2 (250), ChessFEN (250), [RII] EldenRIIngLite (250), Heap 1 (250), AstroJIT AI (250), Canaveral (2025) (250), UAF (275), Florida Forecaster (275), Adventure on the High C (275), arr (300), House of Sus (300), HAL9000 (300), [RII] MagicTheGatheRIIng (325), Bookwriter (400), RET2 Snake (400), Robot Assembly Line (400), Welcome to the Jungle (400), Clone Army (400), Secure Flag Terminal (425), HeapX (450), LilChompy's (500)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-heapadv", "pwn-engine"]
+
+[[steps]]
+id = "ucf-reversing-up-to-50-points"
+title = "HackUCF: Reversing, up to 50 points"
+new = "Read conditions and loops in a decompiler."
+topic = 2
+subtopic = "Direct checks"
+difficulty = 1
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 14, in this order: Baby's First ELF (1), Not Found? (2), Conditional 1 (5), Conditional 2 (10), Loop 1 (15), Aunt Mildred (20), 64 bit (25), Twine (25), missioncritical1 (25), Source Protection (50), Alternative Solution (50), Patches' Punches (50), BASEic (50), Roman Romance (50)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["tool-decomp"]
+
+[[steps]]
+id = "ucf-reversing-75-to-100-points"
+title = "HackUCF: Reversing, 75 to 100 points"
+new = "Undo number games, a packer and a first ARM program."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 13, in this order: Order Matters (75), Let's-a-Go! (75), Dill (75), Moody Numbers (100), arm1 (100), WTF? (100), Smash (100), Hotel Door Puzzle (100), ChompFeed (100), Middle Endian (100), First Date (100), Numbers Game (100), Palatine Pack (100)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "ucf-reversing-125-points-and-up"
+title = "HackUCF: Reversing, 125 points and up"
+new = "Rebuild a picture, beat a keymaster and read a virtual machine."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 13, in this order: Build-A-Flag-Workshop (125), Dropped ELF (175), Mutant (200), ImageRecovery (200), Dungeon Keymaster (200), ExceLLM (200), Wasteland (250), WebChallenge (250), NewGameOnline (250), Space Race (275), The Whole Pkg (300), UselessVM (300), PlutoChat (300)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["vm-simple"]
+
+[[steps]]
+id = "ucf-crypto-up-to-125-points"
+title = "HackUCF: Crypto, up to 125 points"
+new = "Recognise encodings and break a few home-made ciphers."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 13, in this order: xorly (10), WelcomeCrypto (25), MrRobot (25), Not Caesar (50), BeepBoop (50), Certified (50), Magically Delicious (75), Base128 (75), Adventure Cipher (100), 16-bit AES (125), ArbCrypt (125), MultipleExponents (125), BitsOfSpace (125)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "ucf-crypto-150-points-and-up"
+title = "HackUCF: Crypto, 150 points and up"
+new = "Use an oracle, and take apart an old cipher machine and a modern one."
+topic = 5
+subtopic = "Block ciphers and modes"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 9, in this order: Visionary (150), Vanity (150), Doubly Secure (150), Plutonian (150), The Oracle (200), Bomba (200), AudioCrypto (200), MoonClicker (225), AESChall (250)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-classic"]
+
+[[steps]]
+id = "ucf-scripting-up-to-75-points"
+title = "HackUCF: Scripting, up to 75 points"
+new = "Answer a server by script, a little faster each time."
+topic = 1
+subtopic = "Scripting"
+difficulty = 1
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 10, in this order: Repetition 1 (10), Repetition 2 (15), Gimme Shellcode (20), Homework (50), Predictor Programmer 1 (50), Simon Programmer 1 (50), Fallout Comrade (75), Simon Programmer 2 (75), DDR (75), Guessy Programmer 0 (75)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-program"]
+
+[[steps]]
+id = "ucf-scripting-100-points-and-up"
+title = "HackUCF: Scripting, 100 points and up"
+new = "Predict random numbers and walk mazes against the clock."
+topic = 11
+subtopic = "Programming puzzles"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 13, in this order: Low High (100), Guessy Programmer 1 (100), Guessy Programmer 2 (125), Maze Runner (150), Missing Bytes (150), Predictor Programmer 2 (150), Guessy Programmer 3 (150), Simon Programmer 3 (175), Hail Mary (175), Workshop Helper (200), Entry Exam (200), ProcrastinatorProgrammer (200), Predictor Programmer 3 (200)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-random"]
+
+[[steps]]
+id = "ucf-web-up-to-50-points"
+title = "HackUCF: Web, up to 50 points"
+new = "Start with the page source, then find the one weak spot in each small site."
+topic = 12
+subtopic = "How sites work"
+difficulty = 1
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 12, in this order: Superhacker part 1 (25), Easy1 (25), Inspect Element (25), calc (50), Superhacker part 2 (50), Easy2 (50), Evaluation (50), Home Sweet Home (50), Transparent (50), BeepBoop Blog (50), Hotdog Stand (50), Lunar Auth (50)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-sql"]
+
+[[steps]]
+id = "ucf-web-75-points-and-up"
+title = "HackUCF: Web, 75 points and up"
+new = "Move to larger sites, some of them holding two flags."
+topic = 12
+subtopic = "Shop logic and races on the web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 20, in this order: Marceau (75), PasswordPandemonium (75), BotNet (flag 1) (75), WrestlerBook (100), Network Pong (100), File Islands (100), Lunar Shop (100), SearchBox (125), portfolio (125), Timely (125), Zombiedex (150), Wrestler Name Generator (150), emoji-browser (150), Listy (150), Flag Vault 1 (175), Intergalactic Webhook Service (200), Enter the Polygon 1 (250), BotNet (flag 2) (250), Web Forge (250), Enter the Polygon 2 (300)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-ssrf"]
+
+[[steps]]
+id = "ucf-forensics-up-to-100-points"
+title = "HackUCF: Forensics, up to 100 points"
+new = "Get data out of captures, pictures and a sound file."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 10, in this order: Tay (10), icmp-1 (25), rabbit-hole (30), icmp-2 (50), t0let0le (50), Low-effort Wave (75), Pretty Delicious Food (75), Data Exfil (100), My Secret Stash (100), Golly Gee Willikers (100)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-forensics"]
+
+[[steps]]
+id = "ucf-forensics-125-points-and-up"
+title = "HackUCF: Forensics, 125 points and up"
+new = "Recover a family's backup and follow a phishing mail to its end."
+topic = 13
+subtopic = "Files, metadata and carving"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 11, in this order: Tag (125), Sonar (125), High Aptitude (150), Old Favorites (150), Big Bad (150), We Will We Will (175), Intergalactic Copyright Infringement (175), Castles (200), Family Nas Backup (275), Old Favorites 2 (300), Phishy Phishy (350)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "ucf-steganography"
+title = "HackUCF: Steganography"
+new = "Find messages that a plain look does not show."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 3, in this order: Nonlinear 1 (75), Nonlinear 2 (100), Hello Friend (150)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "ucf-miscellaneous"
+title = "HackUCF: Miscellaneous"
+new = "Solve riddles, strange languages and a broken picture format."
+topic = 11
+subtopic = "One of a kind"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctf.hackucf.org/challenges"]]
+tasks = ["Do all 11, in this order: BigMak (25), Brainmeat (50), t9 (50), middle_ocean (75), DownUnder (75), Poop Challenge (75), typing (125), TSATechie (150), framed (150), Knowledge Repository (175), Half a JXL (200)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."

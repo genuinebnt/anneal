@@ -1,0 +1,9 @@
+name = "Running a Linux server"
+kind = "main"
+topic = 10
+level = 2
+goal = "set up a Linux server, reach it by SSH, read its logs and fix it when it breaks"
+intro = "Starts with a mystery solved with grep on a real server, then a few weeks of daily tasks building one, then broken servers to fix against the clock."
+needs = ["tool-shell"]
+learn = [["What a server is made of", "#linux-server"], ["Linux Upskill Challenge", "https://linuxupskillchallenge.org/"], ["systemd.service manual", "https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html"]]
+steps = ["nt-sad-command-line-murders", "nt-linux-upskill", "nt-sad-saint-john", "nt-sad-saskatoon", "nt-sad-easy"]

@@ -1,0 +1,32 @@
+title = "In order"
+note = "Every title here is from the site's listing read on 2027-01-02; the individual file pages were not all opened, so confirm a file still downloads before you rely on it. A few picks from the archive are already steps in this guide (the BinaryShield VM crackme and the standing weekly cm-tuts step) and are not repeated. Where a challenge ships a protected binary, unpack or analyse it in an isolated VM."
+
+[[stages]]
+title = "CrackMe, easiest first"
+text = "Find the check and explain it; no patching."
+items = ["t4u-crackme-math", "t4u-freedom", "t4u-poetic-autoit", "t4u-pyarmor", "t4u-clumsyvm", "t4u-python-customvm", "t4u-vsec-hyper"]
+
+[[stages]]
+title = "KeygenMe, easiest first"
+text = "Write a key generator, not a patch."
+items = ["t4u-hekliet-1", "t4u-easy-crackme-1", "t4u-simple-keygenme-02", "t4u-blackett", "t4u-md5-keygenme", "t4u-polynomial", "t4u-r00t0-v4", "t4u-dhae-1"]
+
+[[stages]]
+title = "UnPackMe, easiest first"
+text = "Restore the original program from a packed one; pairs with the packers skill."
+items = ["t4u-consoleapp6", "t4u-dotfix-niceprotect", "t4u-obsidium-169", "t4u-licensevault", "t4u-themida-x32", "t4u-eclipse", "t4u-codevirtualizer"]
+
+[[stages]]
+title = "UnPackMe .NET, easiest first"
+text = ".NET protectors: unpack or explain; pairs with the .NET and deobfuscation skills."
+items = ["t4u-byundefined", "t4u-armdot", "t4u-eazfuscator", "t4u-net-reactor", "t4u-rika", "t4u-dnguard", "t4u-lumavm"]
+
+[[stages]]
+title = "Papers worth doing"
+text = "A few of the site's papers, each paired with an exercise; the full archives are large, so the index steps cover the rest."
+items = ["t4u-paper-upx", "t4u-paper-pespin", "t4u-paper-technique1"]
+
+[[stages]]
+title = "Malware-analysis papers"
+text = "Academic papers; every exercise is benign and offline. LAB WARNING items describe real malware: read and analyse in an isolated VM only, never obtain a sample."
+items = ["t4u-mal-mayhem", "t4u-mal-conficker", "t4u-mal-selfunpack"]

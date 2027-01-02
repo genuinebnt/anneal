@@ -1,0 +1,565 @@
+id = "lib-tuts4you"
+kind = "library"
+name = "Tuts4you, challenges and papers"
+summary = "The Tuts4you \"Challenge of Reverse Engineering\" archive, graded easiest first, plus a few of the site's papers paired with something to do. Study crackmes, keygenmes and unpackmes only: no cracks of real software, no licence bypass. Run anything that ships a binary in a throwaway VM. Each step is also sorted under its skill on the Skills map."
+
+[[steps]]
+id = "t4u-crackme-math"
+title = "A Crackme with Math Problem"
+new = "A .NET crackme with no protection: invert the maths in dnSpy."
+topic = 3
+subtopic = ".NET"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2134-a-crackme-with-math-problem/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-freedom"
+title = "Freedom Crackme"
+new = "An unpacked C++ x64 binary: recover the username and serial, no patching."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2567-freedom-crackme/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-poetic-autoit"
+title = "Poetic AutoIt"
+new = "AutoIt string and integer obfuscation to read through."
+topic = 4
+subtopic = "Scrambled code and flattening"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2127-poetic-autoit-stringinteger-obfuscation/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-pyarmor"
+title = "Pyarmor CrackMe"
+new = "A Pyarmor-obfuscated Python program: recover the check."
+topic = 3
+subtopic = "Python bytecode"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2140-pyarmor-crackme/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-clumsyvm"
+title = "ClumsyVM"
+new = "A tiered custom VM: patch it, then explain the VM, then write a new one."
+topic = 4
+subtopic = "Small virtual machines"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2178-clumsyvm/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-python-customvm"
+title = "Python Patchme Custom VM v1.2"
+new = "A small Python VM with control-flow flattening."
+topic = 4
+subtopic = "Small virtual machines"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2324-python-patchme-custom-vm-updated-v12/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-vsec-hyper"
+title = "VSEC Hyper Crackme"
+new = "Code virtualization with junk and flattening, no patching."
+topic = 4
+subtopic = "Hard virtual machines"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2480-vsec-hyper-crackme/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-hekliet-1"
+title = "hekliet keygenme #1"
+new = "Plain C at -O0 with symbols kept: the gentlest keygen, test keys included."
+topic = 2
+subtopic = "Keygens"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2547-hekliet-keygemne-1/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-easy-crackme-1"
+title = "Easy CrackMe #1"
+new = "A simple algorithm, one key per name."
+topic = 2
+subtopic = "Keygens"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2166-easy-crackme-1/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-simple-keygenme-02"
+title = "Simple KeygenMe 02"
+new = "A serial tied to a user ID."
+topic = 2
+subtopic = "Keygens"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2191-simple-keygenme-02/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-blackett"
+title = "Blackett"
+new = "Rename-only: write a keygen for unlimited name and serial pairs."
+topic = 2
+subtopic = "Keygens"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2141-blackett/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-md5-keygenme"
+title = "MD5 KeygenMe"
+new = "A hash-based key, the formula hinted."
+topic = 2
+subtopic = "Crypto inside programs"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2518-md5-keygenme/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-polynomial"
+title = "Brute-Force Polynomial for Coefficients"
+new = "A 26th-degree coefficient search."
+topic = 2
+subtopic = "Systems of checks"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2350-brute-force-polynomial-for-coefficients/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-r00t0-v4"
+title = "r00t0 KeygenMe v4"
+new = "A self-made packer over the keygen: unpack, then write the generator."
+topic = 2
+subtopic = "Keygens"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2521-r00t0-keygenme-v4/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-dhae-1"
+title = "DhaeCrackme #1 x64"
+new = "A custom packer and VM over an x64 keygen."
+topic = 4
+subtopic = "Hard virtual machines"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2563-dhaecrackme-1-keygenme-x64/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-consoleapp6"
+title = "ConsoleApp6_packed"
+new = "A .NET loader stub: extract the real app."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2543-consoleapp6_packedexe/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-dotfix-niceprotect"
+title = "DotFix NiceProtect x32 v7.1"
+new = "A Delphi binary: restore the encrypted OEP and rebuild the IAT."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2520-dotfix-niceprotect-x32-v71/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-obsidium-169"
+title = "Obsidium v1.6.9"
+new = "Unpack an Obsidium-protected UnPackMe."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2437-obsidium-v169/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-licensevault"
+title = "LicenseVault"
+new = "Nuitka compiled to a native ELF on Linux x64: unpack and explain the method."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2591-licensevault/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-themida-x32"
+title = "Themida x32 v3.1.8.0"
+new = "Entry virtualized: unpack so it runs, no devirtualization needed."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2475-themida-x32-v3180/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-eclipse"
+title = "Eclipse Runtime Obfuscator"
+new = "VMProtect with a VEH trick: a hard unpack."
+topic = 4
+subtopic = "Hard virtual machines"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2478-eclipse-runtime-obfuscator/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-codevirtualizer"
+title = "Code Virtualizer v4.0.1.0"
+new = "Eagle64 black: a hard virtualization unpack."
+topic = 4
+subtopic = "Hard virtual machines"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2584-code-virtualizer-v4010-eagle64-black/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-byundefined"
+title = "ByUndefined Protector v1"
+new = "Layered .NET protection: unpack."
+topic = 3
+subtopic = ".NET"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2484-byundefined-protector-v1/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-armdot"
+title = "ArmDot .NET v2026.1"
+new = "String hiding, flattening and some virtualization: unpack or explain."
+topic = 3
+subtopic = ".NET"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2538-armdot-net-v20261/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-eazfuscator"
+title = "Eazfuscator.NET v2025.1"
+new = "Code virtualization: find the registration check."
+topic = 3
+subtopic = ".NET"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2503-eazfuscatornet-v20251/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-net-reactor"
+title = ".NET Reactor v7.3"
+new = "Code virtualization."
+topic = 3
+subtopic = ".NET"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2502-net-reactor-v73/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-rika"
+title = "Rika .NET Obfuscator"
+new = "Virtualization plus anti-tamper."
+topic = 3
+subtopic = ".NET"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2499-rika-net-obfuscator-v20250407/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-dnguard"
+title = "DNGuard HVM v4.94"
+new = "A hard .NET VM protector."
+topic = 4
+subtopic = "Hard virtual machines"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2528-dnguard-hvm-v494/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-lumavm"
+title = "LumaVM 2.0"
+new = "A modern .NET VM protector."
+topic = 4
+subtopic = "Hard virtual machines"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2575-lumavm-20-20260912/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-paper-upx"
+title = "UPX packing and unpacking"
+new = "UPX-pack your own EXE, then unpack it by hand and compare the section headers."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 2
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2364-"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-paper-pespin"
+title = "PeSpin x64 1.22, rebuilding the IAT"
+new = "Unpack PeSpin and rebuild the import table with Scylla, then CHimpREC, and compare."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/2150-"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-paper-technique1"
+title = "Reverse engineering techniques, part 1"
+new = "Solve the bundled Nemo crackme in x64dbg as the paper walks it."
+topic = 2
+subtopic = "Direct checks"
+difficulty = 2
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/1825-"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-mal-mayhem"
+title = "Unleashing Mayhem on Binary Code"
+new = "Hybrid symbolic execution: run angr on a tiny crackme to reach its success string."
+topic = 1
+subtopic = "Solvers and symbolic execution"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/1648-"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-mal-conficker"
+title = "The Conficker Mystery"
+new = "Reimplement the worm's domain-generation maths in Python, offline, no network."
+topic = 8
+subtopic = "Script malware"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "read"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/1643-"]]
+tasks = ["LAB WARNING: the paper describes real malware. Reimplement only the DGA maths from the paper; do not fetch or run any sample."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "t4u-mal-selfunpack"
+title = "On the semantics of self-unpacking malware"
+new = "Trace a UPX stub in x64dbg and find the original entry point."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.tuts4you.com/files/file/1632-"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
