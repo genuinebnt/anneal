@@ -3313,5 +3313,6 @@ test("a lesson in the search says what it is, and Tab reaches its actions", asyn
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: /Open here/ })).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/lessons\/defences\?part=\d/);
+    await expect(page).toHaveURL(/lessons\/defences/);
+    await expect(page.getByRole("heading", { name: "A canary in assembly" })).toBeFocused();
 });
