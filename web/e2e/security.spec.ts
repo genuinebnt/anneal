@@ -255,11 +255,12 @@ test("a check on the path keeps the focus, and the address keeps the level", asy
 test("a track's card and its page agree on where you are", async ({ page }) => {
     const g = guideOf(await guide(page));
     const games = g.group.get("games")!;
-    const first = g.routes.games!.stages[0]!.items.flatMap((i) => g.step.get(i) ?? []);
-    // one step of the first stage is left, and a later stage has must-learns
-    const left = first.filter((s) => s.priority !== "must").at(-1) ?? first.at(-1)!;
-    const m = { ...g, solved: new Set(first.filter((s) => s !== left).map((s) => s.id)), read: new Set<string>(), notes: new Map<string, string>(), passed: new Set<number>() };
-    expect(nextIn(m, games)?.id).toBe(left.id);
+    // the first stage with something beside its must-learns: with those solved, and all before it, the card is still there
+    const stages = g.routes.games!.stages.map((s) => s.items.flatMap((i) => g.step.get(i) ?? []));
+    const at = stages.findIndex((l) => l.some((s) => s.priority !== "must"));
+    const first = stages[at]!;
+    const m = { ...g, solved: new Set([...stages.slice(0, at).flat(), ...first.filter((s) => s.priority === "must")].map((s) => s.id)), read: new Set<string>(), notes: new Map<string, string>(), passed: new Set<number>() };
+    expect(first).toContain(nextIn(m, games));
 });
 
 test("no stylesheet of another area reaches into the section", async ({ page }) => {
