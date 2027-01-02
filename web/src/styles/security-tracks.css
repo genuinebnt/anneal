@@ -3,6 +3,7 @@
 .hx{
     .hx-trk.hx-rt-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
     .hx-rt-grid .hx-tk{grid-template-rows:auto auto auto 1fr auto auto;gap:14px}
+    @supports (grid-template-rows:subgrid){.hx-rt-grid .hx-tk{grid-row:span 6;grid-template-rows:subgrid}}
     .hx-rt-grid .hx-tk p{font-size:14.5px;min-height:3.1em}
     .hx-rt-mix{display:flex;gap:2px;height:12px}
     .hx-rt-mix i{display:block;min-width:3px;border-radius:3px;background:color-mix(in oklab,var(--t) 30%,transparent);overflow:hidden}

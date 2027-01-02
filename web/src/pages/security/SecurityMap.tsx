@@ -210,6 +210,7 @@ function Dump({ m }: { m: Model }) {
     };
     const show = (on: boolean) => {
         const top = dump.current!.getBoundingClientRect().top;
+        const from = calm() ? null : places(dump.current!);
         setNames(on);
         setPref(NAMES, on);
         requestAnimationFrame(() => {
@@ -217,6 +218,7 @@ function Dump({ m }: { m: Model }) {
             scrollBy({ top: dump.current.getBoundingClientRect().top - top, behavior: "instant" });
             // a card that is open stays with its byte, wherever the other view has put it
             if (sheet) reveal(s, true, true);
+            if (from) turn(dump.current, from, on);
         });
     };
 
@@ -282,6 +284,23 @@ function Dump({ m }: { m: Model }) {
             <ByteTip m={m} tip={tip} />
         </TrailContext>
     );
+}
+
+/** Where the digits of every byte stand in the window. */
+const places = (dump: HTMLElement) => new Map([...dump.querySelectorAll<HTMLElement>("[data-b]")].flatMap((b): [string, DOMRect][] => (b.offsetParent ? [[b.dataset.b!, b.firstElementChild!.getBoundingClientRect()]] : [])));
+/** Digits to names and back: each byte that is in the window goes from where it was to where it is now, and its name comes in after it. */
+function turn(dump: HTMLElement, from: Map<string, DOMRect>, names: boolean) {
+    const [low, high] = sight();
+    for (const [id, r] of places(dump)) {
+        if (r.bottom < low || r.top > high) continue;
+        const b = dump.querySelector<HTMLElement>(`[data-b="${CSS.escape(id)}"]`)!;
+        const was = from.get(id);
+        const near = was && was.bottom > low && was.top < high;
+        const moving = names ? (b.firstElementChild as HTMLElement) : b;
+        if (near) moving.animate([{ transform: `translate(${was.x + was.width / 2 - r.x - r.width / 2}px,${was.y + was.height / 2 - r.y - r.height / 2}px)` }, {}], { duration: 240, easing: "cubic-bezier(.16,1,.3,1)" });
+        else moving.animate([{ opacity: 0 }, {}], { duration: 200, easing: "ease-out" });
+        b.querySelector("em")?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, {}], { duration: 300, easing: "ease-out" });
+    }
 }
 
 const byteIn = (s: Step, topic?: number) => (topic === undefined || s.topic === topic) && (!!s.level || s.group.kind === "track");

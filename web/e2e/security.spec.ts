@@ -3389,6 +3389,16 @@ test("on a phone the card of the map is one line while its byte is out of sight"
     await expect(card.getByRole("button", { name: "Next byte" })).toHaveCount(0);
     await expect(card.getByRole("link", { name: "Open" })).toBeVisible();
     expect((await card.boundingBox())!.height).toBeLessThan(tall / 2);
+    // its button reads like any other main button
+    const inks = await card.getByRole("link", { name: "Open" }).evaluate((e) => {
+        const s = getComputedStyle(e);
+        const probe = document.createElement("i");
+        probe.style.color = "var(--on-acc)";
+        e.append(probe);
+        return [s.color, getComputedStyle(probe).color, s.justifyContent];
+    });
+    expect(inks[0]).toBe(inks[1]);
+    expect(inks[2]).toBe("center");
     await card.getByRole("button", { name: /back to its byte$/ }).click();
     await expect(byte).toBeInViewport();
     await expect(card.getByRole("button", { name: "Next byte" })).toBeVisible();
@@ -3422,4 +3432,57 @@ test("on a phone a stage of a job's track says first what to read, and its skill
     // six skills run on from one another, in two lines or three
     await expect(skills.getByRole("link")).toHaveCount(6);
     expect((await skills.boundingBox())!.height).toBeLessThan(110);
+});
+
+test("the path marks the next challenge in its list, with the card every other page has", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/path");
+    const card = page.locator(".hx-rail .hx-pick");
+    await expect(card).toContainText(/Carry on with|Start with/);
+    const corner = page.locator(".hx-steps .hx-b.next");
+    await expect(corner).toHaveCount(1);
+    await expect(page.locator(".hx-st:has(.hx-b.next) strong")).toHaveText(new RegExp(`^${(await card.locator("strong").innerText()).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}, up next`));
+});
+
+test("no line stays lit once the pointer has left the code, and the code stays put when it is shown", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    const line = bench.locator(".csrc .cl.u").nth(1);
+    await line.hover();
+    await line.click();
+    await bench.locator(`#p0 .cl[data-c="${await line.getAttribute("data-c")}"]`).first().click();
+    await bench.getByRole("button", { name: "Next line" }).click();
+    const code = bench.locator(".csrc .cl.u code").first();
+    const before = (await code.boundingBox())!.x;
+    await bench.getByRole("button", { name: "Show all" }).click();
+    await expect(bench.locator(".hx-cd")).toContainText("instructions");
+    await expect(bench.locator(".cl.hot")).toHaveCount(0);
+    expect((await code.boundingBox())!.x).toBe(before);
+});
+
+test("the names of the map come from their bytes, and with less motion they are simply there", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security");
+    await expect(page.locator("[data-b]").first()).toBeVisible();
+    const moving = () => page.evaluate(() => {
+        const el = [...document.querySelectorAll<HTMLButtonElement>(".hx-segm button")].find((b) => b.getAttribute("aria-pressed") === "false")!;
+        el.click();
+        return new Promise<number>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(document.getAnimations().filter((a) => ((a.effect as KeyframeEffect).target as Element).closest("[data-b]")).length))));
+    });
+    expect(await moving()).toBeGreaterThan(10);
+    expect(await moving()).toBeGreaterThan(50);
+    await page.waitForTimeout(500);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await moving()).toBe(0);
+    // and back to the digits, as the choice is kept
+    await moving();
+});
+
+test("the cards of the tracks by job line up in each row", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/tracks");
+    await expect(page.locator(".hx-rt-grid .hx-tk").first()).toBeVisible();
+    const cards = await page.locator(".hx-rt-grid .hx-tk").evaluateAll((l) => l.map((t) => [t.getBoundingClientRect().top, t.children[4]!.getBoundingClientRect().top].map(Math.round)));
+    for (const [top, bar] of cards) expect(cards.filter((c) => c[0] === top).every((c) => c[1] === bar)).toBe(true);
 });

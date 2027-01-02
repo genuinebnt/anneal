@@ -99,6 +99,8 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - What an action brought about is said in text beside its button, never on a dimmed button.
 - On a phone, what a press brings about is scrolled into sight when it lands below the fold.
 - Every difficulty has its own row in the map's strips for libraries and contests.
+- Digits to names is one move: every byte in the window goes from its square to its name and back (`turn` in `SecurityMap.tsx`); with less
+  motion it is a plain switch.
 - On a phone or tablet the map's card stays open while the arrows move, and shrinks to one line (`small` in `SecurityMap.tsx`) while its byte
   is out of sight. With the card shut the arrows name each byte they come to (`tell`). With a topic chosen the folded corner is on what is next
   of that topic.
@@ -106,7 +108,8 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - The keyboard goes with the page: on a new page it starts at the page's name, and after Back at what was opened (`arrive.ts`).
 - The link up of a page ("All tracks") goes one page back when the page was opened from that list, so the list stands where it was left; the
   trail is noted for the whole tab (`watchWays` in `trail.ts`). Opened directly, it goes to the list's top.
-- The challenge a page recommends has the map's folded corner in the page's own list (`NextContext`).
+- The challenge a page recommends has the map's folded corner in the page's own list (`NextContext`), the path
+  included, and the card for it is the same everywhere (`PickStep`).
 - In Ctrl K lessons, skills and tracks come before the challenges, of which five are shown and then the link to them all.
 - A track's stages: the tiles mark the stage you are in (`aria-current="step"`), and once they have scrolled away the same stages stand as
   numbers above the title that sticks in the left column (`Numbers` in `SecurityTrack.tsx`), where the mark is the stage in view.

@@ -191,6 +191,7 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
                     const line = Number((e.target as HTMLElement).closest<HTMLElement>(".cl.u")?.dataset.c ?? 0);
                     onHover(line);
                 }}
+                onPointerLeave={() => onHover(0)}
             >
                 {rows.map((r) => (
                     <RowView key={r.id} r={r} style={r.tinted ? hue(r.line) : undefined} hot={hot(r)} cur={name !== "source" && cursor === r.id} picked={name === "source" && pinned > 0 && pinned === r.line} onPick={() => (setCursor(r.id), onPin(r.line, false, r.id))}>

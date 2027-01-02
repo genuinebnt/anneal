@@ -323,7 +323,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         setPin({ line: to, from });
     };
     const point = (from: string) => (line: number) => {
-        if (!pin.line && (hover.line !== line || hover.from !== from)) setHover({ line, from });
+        if (hover.line !== line || hover.from !== from) setHover({ line, from });
     };
     // on top of whatever the build is by then: flags that were just typed arrive a moment later
     const build = (i: number, part: Partial<Build>) => setS((o) => {
@@ -527,7 +527,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     };
 
     return (
-        <div className="hx-bench cmp" role="group" aria-label={title} data-tab={s.tab} data-n={p.length} data-bad={complaint ? "" : undefined} data-covered={s.covered ? "" : undefined} data-beside={p.length === 2 && beside ? "" : undefined} style={{ "--cw": `${beside || 0}px` } as CSSProperties} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={escape}>
+        <div className="hx-bench cmp" role="group" aria-label={title} data-tab={s.tab} data-n={p.length} data-bad={complaint ? "" : undefined} data-covers={setup.covered ? "" : undefined} data-beside={p.length === 2 && beside ? "" : undefined} style={{ "--cw": `${beside || 0}px` } as CSSProperties} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={escape}>
             <header>
                 <h2>{title}</h2>
                 <p className="cld"><Txt>{(s.covered ? s.program === setup.program && !s.mine : asked && !setup.covered) ? setup.lead : s.covered ? MATCH : lead(p.length)}</Txt></p>
