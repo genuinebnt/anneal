@@ -14,6 +14,9 @@ import { Topics } from "./shared";
 
 const PAGE = 40;
 
+/** What "Pick one for me" gave from the last set it chose from. */
+let drawn: { pool: string; ids: string[] } = { pool: "", ids: [] };
+
 export function SecurityChallenges() {
     const { model: m, failed, retry } = useSecurity();
     return <Page title="Challenges">{m ? <List m={m} /> : <Waiting failed={failed} retry={retry} shape="list" title="Challenges" />}</Page>;
@@ -85,7 +88,13 @@ function List({ m }: { m: Model }) {
         // a difficulty that was asked for is kept to
         const from = !open.length ? found : f.diff ? free(m, open) : within(m, on.length ? open : worth(open));
         if (!open.length) toast("in", "You have solved all of these", "So here is one to do again.");
-        const s = from[Math.floor(Math.random() * from.length)]!;
+        // the same one comes again only when every other has been
+        const pool = from.map((s) => s.id).join();
+        if (drawn.pool !== pool) drawn = { pool, ids: [] };
+        if (from.every((s) => drawn.ids.includes(s.id))) drawn.ids = drawn.ids.slice(-1).filter(() => from.length > 1);
+        const left = from.filter((s) => !drawn.ids.includes(s.id));
+        const s = left[Math.floor(Math.random() * left.length)]!;
+        drawn.ids.push(s.id);
         follow(s.id);
         void navigate({ to: "/security/c/$id", params: { id: s.id } });
     };

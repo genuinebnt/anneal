@@ -142,8 +142,9 @@ function Dump({ m }: { m: Model }) {
         if (lit) return;
         lit = true;
         if (calm()) return;
+        // what is solved starts as a byte to do, so the grid has no holes, and only its fill goes over it
         const on = [...(dump.current?.querySelectorAll(".hx-b.done[data-b]") ?? [])];
-        on.forEach((b, i) => b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: (i * 400) / on.length, fill: "backwards", easing: "ease-out" }));
+        on.forEach((b, i) => b.animate([{ background: "transparent", color: "color-mix(in oklab,var(--t) 55%,var(--dim))" }, {}], { duration: 200, delay: (i * 400) / on.length, fill: "backwards", easing: "ease-out" }));
     }, []);
 
     const choose = (t: number | undefined) => {

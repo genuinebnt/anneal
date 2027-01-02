@@ -15,6 +15,8 @@ import { landOn, useSpy } from "./shared";
 
 /** The levels left open, so Back finds them open. */
 let kept: Set<string> | null = null;
+/** The check that was answered with "not yet" last: its steps stand first in their level, also after a look at one of them. */
+let unready: number | null = null;
 interface Landed {
     landed?: boolean;
 }
@@ -38,8 +40,10 @@ function Flow({ m }: { m: Model }) {
     kept ??= reloaded<string[]>("levels") ? new Set(reloaded<string[]>("levels")) : null;
     const back = useRef(!!kept && !!(history.location.state as Landed).landed);
     const [open, setOpen] = useState(() => (asked && !back.current ? new Set([`L${asked}`]) : (kept ?? new Set(current ? [current.id] : []))));
-    /** What a jump landed on: a level, and the steps in it to redo, or the one challenge it came from. */
-    const [hit, setHit] = useState<{ level: number; rows: string[]; one?: boolean } | null>(null);
+    /** What a jump landed on: a level, or a challenge in it. */
+    const [hit, setHit] = useState<{ level: number; row?: string } | null>(null);
+    const [redo, setRedo] = useState(() => (back.current ? m.path.checks.find((c) => c.before === unready) : undefined));
+    unready = redo?.before ?? null;
     const flow = useRef<HTMLDivElement>(null);
     kept = open;
     useEffect(() => { keep("levels", [...open]); }, [open]);
@@ -56,14 +60,15 @@ function Flow({ m }: { m: Model }) {
         if (on) name(g.number ?? undefined);
         else if (asked === g.number) name(undefined);
     };
-    const jump = (n: number, rows: string[] = []) => {
+    const jump = (n: number, check?: SecCheck) => {
         show(`L${n}`, true);
-        setHit({ level: n, rows });
+        setRedo(check);
+        setHit({ level: n });
         name(n);
     };
     useEffect(() => {
         if (!hit) return;
-        if (hit.one) return landOn(hit.rows[0]!);
+        if (hit.row) return landOn(hit.row);
         const box = flow.current?.querySelector<HTMLElement>(`#level-${hit.level}`);
         const land = (behavior: ScrollBehavior) => {
             const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
@@ -77,7 +82,7 @@ function Flow({ m }: { m: Model }) {
         const kinds = ["wheel", "touchstart", "pointerdown", "keydown"];
         kinds.forEach((k) => addEventListener(k, free, { passive: true }));
         void document.fonts.ready.then(() => mine && land("instant"));
-        const t = setTimeout(() => setHit(null), hit.rows.length ? 4000 : 1400);
+        const t = setTimeout(() => setHit(null), 1400);
         return () => {
             free();
             clearTimeout(t);
@@ -88,7 +93,7 @@ function Flow({ m }: { m: Model }) {
     useEffect(() => {
         if (!asked || asked === named.current) return;
         jump(asked);
-        if (step && m.step.get(step)?.level === asked) setHit({ level: asked, rows: [step], one: true });
+        if (step && m.step.get(step)?.level === asked) setHit({ level: asked, row: step });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [asked]);
 
@@ -103,7 +108,7 @@ function Flow({ m }: { m: Model }) {
                     <div className="hx-flow" ref={flow}>
                         <Jumps m={m} open={open} />
                         {all.map((g, i) => (
-                            <Level key={g.id} m={m} g={g} before={all[i - 1]} current={g === current} open={open.has(g.id)} hit={hit?.level === g.number && !hit.one ? hit.rows : null} onToggle={(on) => toggle(g, on)} onJump={jump} />
+                            <Level key={g.id} m={m} g={g} before={all[i - 1]} current={g === current} open={open.has(g.id)} hit={hit?.level === g.number && !hit.row} redo={redo && Number(redo.back) === g.number ? redo : undefined} onToggle={(on) => toggle(g, on)} onJump={jump} />
                         ))}
                     </div>
                     <aside className="hx-rail">
@@ -151,13 +156,15 @@ interface LevelProps {
     before: Group | undefined;
     current: boolean;
     open: boolean;
-    /** The steps to mark when a jump landed here; an empty list marks the level. */
-    hit: string[] | null;
+    /** A jump landed here. */
+    hit: boolean;
+    /** The check that was not passed yet and sends here. */
+    redo: SecCheck | undefined;
     onToggle: (on: boolean) => void;
-    onJump: (level: number, rows?: string[]) => void;
+    onJump: (level: number, check?: SecCheck) => void;
 }
 
-function Level({ m, g, before, current, open, hit, onToggle, onJump }: LevelProps) {
+function Level({ m, g, before, current, open, hit, redo, onToggle, onJump }: LevelProps) {
     const full = mastered(m, g);
     // the last must-learn was solved while the path was open: the level's number and the line to the next one light up
     const was = useRef(full);
@@ -175,7 +182,7 @@ function Level({ m, g, before, current, open, hit, onToggle, onJump }: LevelProp
     return (
         <>
             {check ? <Gate m={m} c={check} fed={fed} onJump={onJump} /> : before && <div className={`hx-join${fed}`} />}
-            <section className={`hx-pn hx-blk${current ? " cur" : ""}${full ? " full" : ""}${hit && !hit.length ? " hit" : ""}${won ? " won" : ""}`} id={`level-${g.number}`}>
+            <section className={`hx-pn hx-blk${current ? " cur" : ""}${full ? " full" : ""}${hit ? " hit" : ""}${won ? " won" : ""}`} id={`level-${g.number}`}>
                 <button type="button" aria-expanded={open} aria-controls={`in-${g.number}`} onClick={() => onToggle(!open)}>
                     <span className="lv">{g.number}</span>
                     <h2>{g.name}</h2>
@@ -183,24 +190,25 @@ function Level({ m, g, before, current, open, hit, onToggle, onJump }: LevelProp
                     <span className="ds">{g.summary}</span>
                     <span className="hx-strip" aria-hidden="true">{g.steps.map((s) => <i key={s.id} className={m.solved.has(s.id) ? "done" : undefined} style={tone(s.topic)} />)}</span>
                 </button>
-                <div className="hx-in" id={`in-${g.number}`} hidden={!open}>{open && <Inside m={m} g={g} full={full} hit={hit} fresh={shown.current} />}</div>
+                <div className="hx-in" id={`in-${g.number}`} hidden={!open}>{open && <Inside m={m} g={g} full={full} redo={redo} fresh={shown.current} />}</div>
             </section>
         </>
     );
 }
 
-function Inside({ m, g, full, hit, fresh }: { m: Model; g: Group; full: boolean; hit: string[] | null; fresh: boolean }) {
+function Inside({ m, g, full, redo, fresh }: { m: Model; g: Group; full: boolean; redo: SecCheck | undefined; fresh: boolean }) {
     // only a level that was opened here comes in row by row, not one that was open when the page came
     const [moves] = useState(fresh);
     const note = m.path.levels.find((l) => l.number === g.number);
     return (
         <div className={`hx-drop${moves ? " hx-new" : ""}`}>
-            {note && !full && <p className="hx-skip"><b>Skip this level if you can already</b> {note.skip}.</p>}
-            <ol className="hx-steps">{g.steps.slice(0, g.walk).map((s) => <StepRow key={s.id} m={m} s={s} hit={hit?.includes(s.id)} />)}</ol>
+            {redo && <Redo m={m} c={redo} />}
+            {note && !full && !redo && <p className="hx-skip"><b>Skip this level if you can already</b> {note.skip}.</p>}
+            <ol className="hx-steps">{g.steps.slice(0, g.walk).map((s) => <StepRow key={s.id} m={m} s={s} />)}</ol>
             {g.steps.length > g.walk && (
                 <>
                     {g.walk > 0 && <h3 className="hx-h3">Also at this level<small>not needed to go on</small></h3>}
-                    <ol className="hx-steps">{g.steps.slice(g.walk).map((s) => <StepRow key={s.id} m={m} s={s} hit={hit?.includes(s.id)} />)}</ol>
+                    <ol className="hx-steps">{g.steps.slice(g.walk).map((s) => <StepRow key={s.id} m={m} s={s} />)}</ol>
                 </>
             )}
             <div className="hx-side hx-tx">
@@ -220,8 +228,24 @@ function Inside({ m, g, full, hit, fresh }: { m: Model; g: Group; full: boolean;
     );
 }
 
+/** The few steps a check asks for, before all the others of their level, and the way back to the check. */
+function Redo({ m, c }: { m: Model; c: SecCheck }) {
+    const steps = c.steps.flatMap((id) => m.step.get(id) ?? []);
+    const back = () => {
+        const gate = document.querySelector<HTMLElement>(`.hx-gate[data-from="${c.before}"]`)!;
+        gate.scrollIntoView({ block: "center", behavior: calm() ? "instant" : "smooth" });
+        gate.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+    };
+    return (
+        <div className="hx-redo">
+            <div><h3>Redo {steps.length > 1 ? `these ${steps.length}` : "this one"} before {inline(c.name)}</h3><button type="button" className="hx-lk" onClick={back}>Back to the check</button></div>
+            <ol className="hx-steps">{steps.map((s) => <StepRow key={s.id} m={m} s={s} />)}</ol>
+        </div>
+    );
+}
+
 /** A readiness check, drawn as the branch before a level. */
-function Gate({ m, c, fed, onJump }: { m: Model; c: SecCheck; fed: string; onJump: (level: number, rows?: string[]) => void }) {
+function Gate({ m, c, fed, onJump }: { m: Model; c: SecCheck; fed: string; onJump: (level: number, check?: SecCheck) => void }) {
     const p = useProgress();
     const passed = m.passed.has(c.before);
     // the button that was pressed goes away, so the one in its place takes the focus
@@ -250,7 +274,7 @@ function Gate({ m, c, fed, onJump }: { m: Model; c: SecCheck; fed: string; onJum
                     <p id={said}><b>Ready for {inline(c.name)}?</b> {c.test}</p>
                     <div className="hx-row">
                         <button ref={button} type="button" className="hx-btn hx-quiet" aria-describedby={said} onClick={() => pass(true)}>I can do this</button>
-                        {lesson ? <Link className="hx-lk no" to="/security/lessons/$id" params={{ id: lesson }}>Not yet, {c.redo}</Link> : <button type="button" className="hx-lk no" onClick={() => onJump(Number(c.back), c.steps)}>Not yet, {c.redo}</button>}
+                        {lesson ? <Link className="hx-lk no" to="/security/lessons/$id" params={{ id: lesson }}>Not yet, {c.redo}</Link> : <button type="button" className="hx-lk no" onClick={() => onJump(Number(c.back), c)}>Not yet, {c.redo}</button>}
                     </div>
                 </div>
             )}

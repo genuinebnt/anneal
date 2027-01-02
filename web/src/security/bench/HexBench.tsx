@@ -1,6 +1,7 @@
 // A hex editor over the read-only data of `lock`. Change bytes, run the program, see what it prints.
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Txt } from "../html";
+import { scrollPage, sight } from "../sight";
 import { hex, printable } from "./cpu";
 import { BASE, BYTES, REGIONS, runLock } from "./hexdata";
 
@@ -33,6 +34,7 @@ function keptPast(): [number, number][] {
 /** `onOpen`: the lock was opened with its real password. */
 export function HexBench({ onOpen }: { onOpen?: () => void }) {
     const box = useRef<HTMLDivElement>(null);
+    const out = useRef<HTMLDivElement>(null);
     const [bytes, setBytes] = useState<readonly number[]>(kept);
     const [cur, setCur] = useState(0x2e);
     /** The first digit of a byte that is half typed. */
@@ -147,11 +149,18 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
                     const { real, ...went } = runLock(bytes, password);
                     setRun({ password, ...went, of: bytes });
                     if (real) onOpen?.();
+                    // on a phone the letters go away, and what it printed comes up over the dock
+                    if (matchMedia("(pointer:coarse)").matches) (document.activeElement as HTMLElement | null)?.blur();
+                    requestAnimationFrame(() => {
+                        const [top, low] = sight();
+                        const r = out.current!.getBoundingClientRect();
+                        scrollPage(Math.max(0, Math.min(r.bottom - low + 16, r.top - top - 12)));
+                    });
                 }}>
                     <label>Password to try<input className="hx-in2" id="pw" value={password} maxLength={32} autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={(e) => setPassword(e.target.value)} /></label>
                     <button className="hx-btn" type="submit">Run lock</button>
                 </form>
-                <div className={`hx-out${old ? " old" : ""}`} aria-live="polite">
+                <div className={`hx-out${old ? " old" : ""}`} aria-live="polite" ref={out}>
                     {run ? (
                         <>
                             <span>$ ./lock {run.password}<br /><b className={run.ok ? "g" : undefined}>{[...run.prints].map((c) => shown(c.charCodeAt(0))).join("") || "(an empty line)"}</b></span>

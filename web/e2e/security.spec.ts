@@ -1377,7 +1377,7 @@ test("an answer that is not ours is put in words", async ({ page }) => {
     await bench.getByRole("button", { name: "Edit", exact: true }).click();
     await bench.locator("textarea").fill("int a;");
     await bench.locator("textarea").press("ControlOrMeta+Enter");
-    await expect(bench.getByText("Compiler Explorer could not be reached. Try again in a moment.").first()).toBeVisible();
+    await expect(bench.getByText("Anneal could not be reached. Your code is kept. Try again in a moment.").first()).toBeVisible();
     await expect(bench).not.toContainText(/502|Bad gateway/);
 });
 
@@ -1622,4 +1622,139 @@ test("the real password opens the lock in green and offers to mark it solved; mo
     await expect(said).toHaveClass(/g/);
     await expect(solved).not.toHaveClass(/hx-quiet/);
     expect((await stateOf(page, "t-hex")).solved_at).toBeNull();
+});
+
+test("on a phone what the lock printed comes up over the dock", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/c/t-hex");
+    const word = page.getByLabel("Password to try");
+    await word.evaluate((e) => scrollTo({ top: e.getBoundingClientRect().bottom + scrollY - innerHeight + 110, behavior: "instant" }));
+    await word.fill("abc");
+    await page.getByRole("button", { name: "Run lock" }).click();
+    const room = () => page.locator(".hx-out").evaluate((e) => innerHeight - parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dock-h")) - e.getBoundingClientRect().bottom);
+    await expect.poll(room).toBeGreaterThanOrEqual(0);
+});
+
+test("not yet puts the steps to redo first in their level, and leads back to the check", async ({ page }) => {
+    const g = guideOf(await guide(page));
+    for (const c of g.path.checks.filter((x) => x.steps.length)) {
+        await page.goto("/security/path");
+        const gate = page.locator(`.hx-gate[data-from="${c.before}"]`);
+        await gate.getByRole("button", { name: /^Not yet/ }).click();
+        const box = page.locator(`#level-${c.back} .hx-redo`);
+        await expect(box.locator("[data-row]")).toHaveCount(c.steps.length);
+        await expect(box.getByRole("heading")).toContainText(`Redo these ${c.steps.length} before`);
+        await expect(box.getByRole("heading")).toBeInViewport();
+        await box.getByRole("button", { name: "Back to the check" }).click();
+        await expect(gate.getByRole("button", { name: "I can do this" })).toBeFocused();
+        await expect(gate).toBeInViewport();
+    }
+    // still there after a look at one of them
+    const row = page.locator(".hx-redo [data-row] a").first();
+    await row.click();
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("The path");
+    await page.goBack();
+    await expect(row).toBeVisible();
+    // and gone once another level is asked for
+    await page.getByRole("button", { name: /^Level 1,/ }).click();
+    await expect(page.locator(".hx-redo")).toHaveCount(0);
+});
+
+test("in the editor the matching waits, and says what ends the wait", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    await expect(bench.locator("#p0").getByLabel("covered").first()).toBeVisible();
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    await expect(bench.locator(".hx-cd")).toHaveText("Press Done to match its lines.");
+    await expect(bench.getByLabel("covered")).toHaveCount(0);
+    await bench.locator("#p0 .cl").nth(5).click({ force: true });
+    await expect(bench.locator(".hx-cd")).toHaveText("Press Done to match its lines.");
+    await bench.getByRole("button", { name: "Done", exact: true }).click();
+    await expect(bench.locator(".hx-cd")).toContainText("lines became instructions");
+    await expect(bench.locator("#p0").getByLabel("covered").first()).toBeVisible();
+});
+
+test("the mark of a matched line stands clear of its number", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.locator('.csrc [data-c="12"]').click();
+    await bench.getByRole("button", { name: "Show this line" }).click();
+    const gap = await bench.locator(".csrc .cl.given i").first().evaluate((e) => {
+        const text = document.createRange();
+        text.selectNodeContents(e);
+        const mark = getComputedStyle(e, "::before");
+        return text.getBoundingClientRect().left - (e.getBoundingClientRect().left + e.clientLeft + parseFloat(mark.left) + parseFloat(mark.width));
+    });
+    expect(gap).toBeGreaterThanOrEqual(6);
+});
+
+test("who could not be reached is named right", async ({ page }) => {
+    let answer: "none" | "theirs" = "none";
+    await page.route("**/api/security/compile", (r) => (answer === "none" ? r.abort() : r.fulfill({ status: 502, json: { error: "explorer", message: "Compiler Explorer did not answer." } })));
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    await bench.locator("textarea").fill("int a;");
+    await bench.locator("textarea").press("ControlOrMeta+Enter");
+    await expect(bench.getByRole("alert")).toHaveText("Anneal could not be reached. Your code is kept. Try again in a moment.");
+    answer = "theirs";
+    await bench.locator("textarea").press("ControlOrMeta+Enter");
+    await expect(bench.getByRole("alert")).toHaveText("Compiler Explorer did not answer.");
+});
+
+test("on a phone the switch between the builds stays in sight, and the other build opens at the same line", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const bench = page.locator(".hx-bench.cmp");
+    const turn = bench.getByRole("group", { name: "Build to show" });
+    const under = () => turn.evaluate((e) => e.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")));
+    for (const at of ["lessons/asm", "c/threechips", "c/hello"]) {
+        await page.goto(`/security/${at}`);
+        await bench.locator("#p0 .cl").last().evaluate((e) => scrollTo({ top: e.getBoundingClientRect().bottom + scrollY - 700, behavior: "instant" }));
+        await expect(turn).toBeInViewport();
+        await expect.poll(under).toBeGreaterThanOrEqual(0);
+        await expect.poll(under).toBeLessThan(20);
+    }
+    await bench.locator('.csrc [data-c="13"]').click();
+    await bench.getByRole("button", { name: "Show this line" }).click();
+    await expect(bench.locator('#p0 [data-c="13"]').first()).toBeInViewport();
+    await turn.getByRole("button", { name: "-O2" }).click();
+    const row = bench.locator('#p1 [data-c="13"]').first();
+    await expect.poll(async () => (await row.boundingBox())!.y - (await turn.boundingBox())!.y).toBeGreaterThan(40);
+    await expect(row).toBeInViewport();
+});
+
+test("Pick one for me gives every challenge once before one comes again", async ({ page }) => {
+    await page.goto("/security/challenges?topic=7&diff=4&priority=must");
+    await expect(page.locator("[data-row]").first()).toBeVisible();
+    const seen: string[] = [];
+    for (let i = 0; i < 9; i++) {
+        await page.getByRole("button", { name: "Pick one for me" }).click();
+        await expect(page).toHaveURL(/\/security\/c\//);
+        seen.push(new URL(page.url()).pathname);
+        await page.goBack();
+        await expect(page.getByRole("button", { name: "Pick one for me" })).toBeVisible();
+    }
+    const all = new Set(seen).size;
+    expect(all).toBeGreaterThan(2);
+    expect(new Set(seen.slice(0, all)).size).toBe(all);
+    for (const [i, s] of seen.entries()) expect(s).not.toBe(seen[i - 1]);
+});
+
+test("the map has no holes while what is solved lights up", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.request.put("/api/security/steps/t-hex", { data: { solved: true } });
+    await page.addInitScript(() => {
+        const run = Element.prototype.animate;
+        const log = ((window as unknown as { log: string[] }).log = []) as string[];
+        Element.prototype.animate = function (this: Element, frames, options) {
+            if (this.matches(".hx-b.done")) log.push(JSON.stringify(frames));
+            return run.call(this, frames, options);
+        };
+    });
+    await page.goto("/security");
+    await expect(page.locator('[data-b="t-hex"]')).toHaveClass(/done/);
+    const log = await page.evaluate(() => (window as unknown as { log: string[] }).log);
+    expect(log.length).toBeGreaterThan(0);
+    for (const frames of log) expect(frames).not.toContain("opacity");
+    await clear(page, "t-hex");
 });
