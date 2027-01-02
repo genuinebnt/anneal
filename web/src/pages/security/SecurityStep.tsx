@@ -37,6 +37,8 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
     // back to unsolved is another try: what opened by itself shuts
     if (was && !solved) setWas(false);
     const [trail] = useState(() => trailTo(s.id));
+    // the exercise in the page's own bench was done
+    const [proved, setProved] = useState(false);
     // what is written while working stands before the button that ends it
     const narrow = useNarrow(980);
     const level = levelOf(m, s);
@@ -61,10 +63,10 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
     const before = full.needs.flatMap((id) => m.step.get(id) ?? []);
     const same = s.repeats ? m.step.get(s.repeats) : undefined;
     const within = trail ? trail.within : level ? ` in level ${level.number}` : "";
-    // a page with somewhere to go first keeps one filled button: marking waits for the tasks
-    const quiet = full.links.length > 0 && (full.tasks.length === 0 || ticked < full.tasks.length);
+    // a page with somewhere to go first keeps one filled button: marking waits for the tasks, or the bench
+    const quiet = !proved && full.links.length > 0 && (full.tasks.length === 0 || ticked < full.tasks.length);
     const ids = trail && trail.to !== "/security" ? trail.ids : undefined;
-    const bench = stepBench(s.id, <Onward m={m} s={s} ids={ids} />);
+    const bench = stepBench(s.id, <Onward m={m} s={s} ids={ids} />, () => setProved(true));
     const task = (i: number) => p.task(s.id, i, tasks.map((t, j) => (i === j ? !t : t)));
     return (
         <TrailContext value={null}>

@@ -244,7 +244,7 @@ const Row = memo(function Row({ m, g, steps, offset, names, topic, next, picked,
                 })}
             </div>
             <Link {...(g.kind === "level" ? { to: "/security/path", search: { level: g.number ?? undefined } } : { to: "/security/tracks/$id", params: { id: g.id } })}>
-                <b>{g.kind === "level" && `${g.number}. `}{g.name}{away > 0 && <small>{steps.length} here, {away} elsewhere</small>}</b>
+                <b>{g.kind === "level" && `${g.number}. `}{g.name}{away > 0 && <small>{away} more in other rows</small>}</b>
                 <span>{done(m, all)}/{all.length}</span>
                 <Right />
             </Link>

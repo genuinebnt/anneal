@@ -1311,8 +1311,8 @@ test("what was compiled is still there after a reload, and every build says when
     const code = bench.locator("textarea");
     await code.fill("oops a;");
     await code.press("ControlOrMeta+Enter");
-    await expect(bench.getByText("From the last code that compiled")).toHaveCount(2);
-    await expect(bench.locator("#p1").getByText("From the last code that compiled")).toBeVisible();
+    await expect(bench.getByText("Last that compiled")).toHaveCount(2);
+    await expect(bench.locator("#p1").getByText("Last that compiled")).toBeVisible();
     await code.fill("int a;");
     await code.press("ControlOrMeta+Enter");
     await expect(bench.getByText(/Compiled live with/)).toHaveCount(2);
@@ -1491,7 +1491,7 @@ test("while the code does not compile, each build keeps its place and shows what
     const before = await tall();
     await code.fill("oops a;");
     await code.press("ControlOrMeta+Enter");
-    await expect(bench.getByText("From the last code that compiled")).toHaveCount(2);
+    await expect(bench.getByText("Last that compiled")).toHaveCount(2);
     await expect(bench.locator("#p0 .cout")).toContainText("fine:");
     expect(Math.abs((await tall()) - before)).toBeLessThanOrEqual(2);
 });
@@ -1532,4 +1532,94 @@ test("the search bar's preview of a skill says what it teaches, how far you are 
         await page.keyboard.press("Escape");
         await expect(page.locator(".pk-in")).toHaveCount(0);
     }
+});
+
+test("a note of a challenge is a line of text, not squeezed by another rule", async ({ page }) => {
+    test.setTimeout(90_000);
+    for (const id of ["bandit", "lk01", "cc-sekai-e", "xdownunderctf-2024-co2"]) {
+        for (const width of [390, 1440]) {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto(`/security/c/${id}`);
+            const note = page.locator("p.hx-gp").first();
+            await expect(note).toBeVisible();
+            const [display, tall] = await note.evaluate((e) => [getComputedStyle(e).display, (e as HTMLElement).offsetHeight] as const);
+            expect(display, id).toBe("block");
+            expect(tall, id).toBeLessThan(120);
+        }
+    }
+});
+
+test("typing, or a failed compile, keeps the last listing in sight", async ({ page }) => {
+    let down = false;
+    await page.route("**/api/security/compile", (r) => (down ? r.abort() : r.fulfill({ json: { ok: true, lines: ["fine:", "        ret"], from: [0, 1], messages: "" } })));
+    await page.goto("/security/lessons/defences");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    const code = bench.locator("textarea");
+    await code.fill("int a;");
+    await code.press("ControlOrMeta+Enter");
+    await expect(bench.getByText(/Compiled live with/)).toHaveCount(2);
+    await expect(bench.getByText("Last that compiled")).toHaveCount(0);
+    await code.press("End");
+    await page.keyboard.type(" ");
+    for (const pane of ["#p0", "#p1"]) {
+        await expect(bench.locator(`${pane} .hx-lines.old`)).toContainText("fine:");
+        await expect(bench.locator(pane).getByText("Last that compiled")).toBeVisible();
+        await expect(bench.locator(pane)).toContainText("1 instruction, from the last code that compiled.");
+    }
+    down = true;
+    await code.press("ControlOrMeta+Enter");
+    await expect(bench.getByRole("alert").first()).toBeVisible();
+    await expect(bench.locator("#p0 .hx-lines.old")).toContainText("fine:");
+});
+
+test("the bench's name says what it compares", async ({ page }) => {
+    await page.goto("/security/lessons/defences");
+    const name = page.locator(".hx-bench.cmp h2");
+    const pick = (pair: string) => page.locator(".hx-bench.cmp").getByRole("button", { name: pair }).click();
+    await expect(name).toHaveText("See the canary appear");
+    await pick("All three processors");
+    await expect(name).toHaveText("Compare three builds");
+    await pick("GCC and Clang");
+    await expect(name).toHaveText("Compare two builds");
+    await pick("Canary off and on");
+    await expect(name).toHaveText("See the canary appear");
+});
+
+test("a bench takes about the same room before and after it has loaded", async ({ page }) => {
+    for (const [width, at] of [[1440, "lessons/defences"], [1440, "c/hello"], [390, "c/hello"]] as const) {
+        await page.setViewportSize({ width, height: 900 });
+        let go = () => {};
+        const held = new Promise<void>((r) => (go = r));
+        await page.route("**/api/security/bench", async (r) => (await held, r.continue()));
+        await page.goto(`/security/${at}`);
+        const tall = () => page.locator(".hx-bench.cmp").evaluate((e) => (e as HTMLElement).offsetHeight);
+        await expect(page.locator(".hx-bg")).toBeVisible();
+        const before = await tall();
+        go();
+        await expect(page.locator(".hx-bg")).toHaveCount(0);
+        await expect(page.locator("#p0 .cl").first()).toBeVisible();
+        expect(Math.abs((await tall()) - before), `${at} at ${width}`).toBeLessThan(120);
+        await page.unroute("**/api/security/bench");
+    }
+});
+
+test("the real password opens the lock in green and offers to mark it solved; moving the target does not", async ({ page }) => {
+    await clear(page, "t-hex");
+    await page.goto("/security/c/t-hex");
+    const solved = page.getByRole("button", { name: "Mark solved" });
+    const said = page.locator(".hx-out b").first();
+    await expect(solved).toHaveClass(/hx-quiet/);
+    await page.locator('[data-h="46"]').click();
+    for (const k of "4f70656e6564") await page.keyboard.press(k);
+    await page.getByLabel("Password to try").fill("wrong");
+    await page.getByRole("button", { name: "Run lock" }).click();
+    await expect(said).toHaveText("Opened");
+    await expect(said).not.toHaveClass(/g/);
+    await expect(solved).toHaveClass(/hx-quiet/);
+    await page.getByLabel("Password to try").fill("rev3rse!");
+    await page.getByRole("button", { name: "Run lock" }).click();
+    await expect(said).toHaveClass(/g/);
+    await expect(solved).not.toHaveClass(/hx-quiet/);
+    expect((await stateOf(page, "t-hex")).solved_at).toBeNull();
 });

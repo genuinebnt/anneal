@@ -137,7 +137,7 @@ const row = (i: number) => <div className="hx-gr"><Sk h={20} w="20px" /><Sk h={2
 const chips = <div className="hx-topics">{some(12, (i) => <Sk h={36} w={`${[118, 78, 104, 112, 122, 88][i % 6]}px`} />)}</div>;
 const stages = (n: number) => some(2, () => <div className="hx-stage"><div><Sk h={20} w="60%" /><Sk h={13} w="40%" top={12} /></div><div>{some(n, row)}</div></div>);
 const GHOSTS = {
-    path: <div className="hx-two"><div className="hx-flow">{some(6, () => <div className="hx-pn hx-gp"><Sk h={34} w="28px" /><div><Sk h={18} w="34%" /><Sk h={13} w="86%" top={14} /><Sk h={13} w="52%" top={8} /></div></div>)}</div><div className="hx-rail"><div>{some(7, () => <Sk h={14} top={16} />)}</div></div></div>,
+    path: <div className="hx-two"><div className="hx-flow">{some(6, () => <div className="hx-pn hx-gc"><Sk h={34} w="28px" /><div><Sk h={18} w="34%" /><Sk h={13} w="86%" top={14} /><Sk h={13} w="52%" top={8} /></div></div>)}</div><div className="hx-rail"><div>{some(7, () => <Sk h={14} top={16} />)}</div></div></div>,
     skills: <>{chips}<div style={{ marginTop: 112 }}>{stages(6)}</div></>,
     tracks: <div className="hx-trk">{some(6, () => <div className="hx-pn hx-gt"><Sk h={20} w="36%" /><Sk h={13} w="88%" top={16} /><Sk h={13} w="64%" top={8} /><Sk h={54} top={20} /><Sk h={8} top={24} /></div>)}</div>,
     list: <><div className="hx-find"><div className="hx-sk" style={{ flex: 1, height: 46 }} /></div><div className="hx-fp">{some(5, () => <Sk h={46} w="150px" top={22} />)}</div>{chips}<div style={{ marginTop: 40 }}>{some(9, row)}</div></>,

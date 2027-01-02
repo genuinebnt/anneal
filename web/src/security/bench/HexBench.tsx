@@ -30,7 +30,8 @@ function keptPast(): [number, number][] {
     return BYTES.flatMap((v, i): [number, number][] => (v === now[i] ? [] : [[i, v]]));
 }
 
-export function HexBench() {
+/** `onOpen`: the lock was opened with its real password. */
+export function HexBench({ onOpen }: { onOpen?: () => void }) {
     const box = useRef<HTMLDivElement>(null);
     const [bytes, setBytes] = useState<readonly number[]>(kept);
     const [cur, setCur] = useState(0x2e);
@@ -38,7 +39,7 @@ export function HexBench() {
     const [half, setHalf] = useState("");
     const [past, setPast] = useState(keptPast);
     const [password, setPassword] = useState("");
-    const [run, setRun] = useState<{ password: string; prints: string; why: [string, number, string]; of: readonly number[] } | null>(null);
+    const [run, setRun] = useState<{ password: string; prints: string; why: [string, number, string]; ok: boolean; of: readonly number[] } | null>(null);
     const [wide, setWide] = useState(true);
     /** Set when the next drawing should put the focus on the chosen byte. */
     const focus = useRef(false);
@@ -141,14 +142,19 @@ export function HexBench() {
                 </div>
             </div>
             <div className="hx-run">
-                <form onSubmit={(e) => (e.preventDefault(), setRun({ password, ...runLock(bytes, password), of: bytes }))}>
+                <form onSubmit={(e) => {
+                    e.preventDefault();
+                    const { real, ...went } = runLock(bytes, password);
+                    setRun({ password, ...went, of: bytes });
+                    if (real) onOpen?.();
+                }}>
                     <label>Password to try<input className="hx-in2" id="pw" value={password} maxLength={32} autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={(e) => setPassword(e.target.value)} /></label>
                     <button className="hx-btn" type="submit">Run lock</button>
                 </form>
                 <div className={`hx-out${old ? " old" : ""}`} aria-live="polite">
                     {run ? (
                         <>
-                            <span>$ ./lock {run.password}<br /><b>{[...run.prints].map((c) => shown(c.charCodeAt(0))).join("") || "(an empty line)"}</b></span>
+                            <span>$ ./lock {run.password}<br /><b className={run.ok ? "g" : undefined}>{[...run.prints].map((c) => shown(c.charCodeAt(0))).join("") || "(an empty line)"}</b></span>
                             <span className="hx-sans"><Txt>{run.why[0]}</Txt><button type="button" className="hx-lk" aria-label={`Go to byte ${hex(BASE + run.why[1], 4)}`} onClick={() => select(run.why[1])}>{hex(BASE + run.why[1], 4)}</button><Txt>{run.why[2]}</Txt></span>
                             {/* always there, so nothing below moves when a byte changes */}
                             <span className={`hx-sans${old ? " lt" : " at"}`}>{old ? "You changed bytes since. Run it again." : "Ran with the bytes above."}</span>

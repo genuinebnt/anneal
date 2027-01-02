@@ -19,6 +19,8 @@ export interface Setup {
     id: string;
     program: string;
     pair: Pair;
+    /** How many lines its C has, and how tall its assembly is on a phone: the room it takes until it has loaded. */
+    size: [number, number];
     title: string;
     lead: string;
     /** Start with the pairs of lines covered, to guess first. */
@@ -72,7 +74,14 @@ export function CompilerBench({ setup, end }: { setup: Setup; end?: ReactNode })
                             <p>The compiler output did not load. Check the connection, then try again.</p>
                             <button type="button" className="hx-btn" onClick={() => void q.refetch()}>Try again</button>
                         </div>
-                    ) : <div className="hx-sk" style={{ height: 320, margin: "16px 20px 20px" }} />}
+                    ) : (
+                        <div className={`hx-bg${setup.size[0] < 10 ? " bes" : ""}`} role="status" aria-label="Loading" style={{ "--ln": setup.size[0], "--ph": `${setup.size[1]}px` } as CSSProperties}>
+                            <div className="tl"><i className="hx-sk" /><i className="hx-sk" /></div>
+                            <div className="sr"><i className="hx-sk" /></div>
+                            <div className="pa"><i className="hx-sk" /></div>
+                            <div className="pa"><i className="hx-sk" /></div>
+                        </div>
+                    )}
                 </div>
             )}
         </div>
@@ -398,8 +407,11 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         e.closest(".ced")!.querySelector(`[data-n="${line}"]`)?.scrollIntoView({ block: "nearest" });
     } : undefined;
 
-    /** The code this bench was made for. */
-    const first = s.program === setup.program && !s.mine;
+    /** What a build became before the code was changed, while nothing newer can be shown. */
+    const old = (i: number) => (complaint || central ? good.current.get(buildKey(i)) : undefined);
+    /** The code this bench was made for, in the builds it was made for. */
+    const asked = s.program === setup.program && !s.mine && PAIRS[setup.pair].of.length === p.length && PAIRS[setup.pair].of.every((x, i) => same(x, p[i]!));
+    const title = s.covered || asked ? setup.title : `Compare ${p.length > 2 ? "three" : "two"} builds`;
     /** Escape closes the pickers it is pressed in, and lets go of the chosen line anywhere else. */
     const escape = (e: KeyboardEvent<HTMLElement>) => {
         if (e.key !== "Escape") return;
@@ -412,10 +424,10 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     };
 
     return (
-        <div className="hx-bench cmp" role="group" aria-label={setup.title} data-tab={s.tab} data-n={p.length} data-bad={complaint ? "" : undefined} data-beside={p.length === 2 && beside ? "" : undefined} style={{ "--cw": `${beside || 0}px` } as CSSProperties} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={escape}>
+        <div className="hx-bench cmp" role="group" aria-label={title} data-tab={s.tab} data-n={p.length} data-bad={complaint ? "" : undefined} data-beside={p.length === 2 && beside ? "" : undefined} style={{ "--cw": `${beside || 0}px` } as CSSProperties} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={escape}>
             <header>
-                <h2>{setup.title}</h2>
-                <p className="cld"><Txt>{first && (s.covered || (!setup.covered && PAIRS[setup.pair].of.length === p.length && PAIRS[setup.pair].of.every((x, i) => same(x, p[i]!)))) ? setup.lead : s.covered ? MATCH : lead(p.length)}</Txt></p>
+                <h2>{title}</h2>
+                <p className="cld"><Txt>{(s.covered ? s.program === setup.program && !s.mine : asked && !setup.covered) ? setup.lead : s.covered ? MATCH : lead(p.length)}</Txt></p>
             </header>
             <div className="hx-cmpb">
                 <div className="hx-cmpt">
@@ -511,6 +523,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                         <button type="button" aria-pressed={s.views[i] === "dec"} onClick={() => view(i, "dec")}>Decompiled<span className="vh">, {where}</span></button>
                                     </div>
                                     {(s.views[i] === "dec" ? dec : list) && <Copy text={s.views[i] === "dec" ? dec! : list![0].join("\n")} label={`Copy the ${where} side`} />}
+                                    {s.views[i] === "asm" && !list && old(i) && <span className="cold">{busy ? "Compiling…" : "Last that compiled"}</span>}
                                 </div>
                                 <div className="cout">
                                     {s.views[i] === "dec" ? (
@@ -528,13 +541,14 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                     ) : list ? (
                                         <Assembly name={`r${i}`} label={`Assembly, ${where}. Up and down follow the instructions.${s.covered ? " Enter matches one with the chosen line." : ""}`} list={list} marks={aligned?.near ? aligned.marks[i as 0 | 1] : undefined} open={open} covered={s.covered} seen={s.seen} wrong={answer && typeof answer === "object" && asks(answer.from) ? answer.id : undefined} hue={hue} follow={follow} onPin={choose(`r${i}`)} onHover={point(`r${i}`)} />
                                     ) : (
-                                        <Ask q={live[i]!} x={x} data={data} code={code} central={central ? name : undefined} said={!!complaint} last={good.current.get(buildKey(i))} goTo={goTo} compile={() => compile(i)} mine={s.mine} />
+                                        <Ask q={live[i]!} x={x} data={data} code={code} central={central ? name : undefined} said={!!complaint} last={old(i)} goTo={goTo} compile={() => compile(i)} mine={s.mine} />
                                     )}
                                 </div>
                                 <p className="cft">
                                     {s.views[i] === "dec" && dec && pin.line > 0 && <span className="cfd">Decompiled code isn't tied to lines. <button type="button" className="hx-lk" onClick={(e) => (view(i, "asm"), e.currentTarget.closest(".cpane")?.querySelector<HTMLElement>(".cvw button")?.focus({ preventScroll: true }))}>Open the assembly</button> to follow line {pin.line}.</span>}
                                     {s.views[i] === "dec" ? dec && `Decompiled by ${r.dec.by}. ` : list && `${instructions(list)} ${count(instructions(list))}. `}
                                     {(s.views[i] === "dec" ? dec : kept[i]) && `Recorded with ${CC[x.c]} ${r.ver[x.c]}${x.o === "macos" ? ", using Clang's macOS target" : ""}.`}
+                                    {s.views[i] === "asm" && !list && old(i) && `${instructions(old(i)!)} ${count(instructions(old(i)!))}, from the last code that compiled.`}
                                     {s.views[i] === "asm" && !kept[i] && list && `Compiled ${live[i]!.isFetchedAfterMount ? "live" : "earlier"} with ${compilerOf(all, x)?.name}.`}
                                 </p>
                             </section>
@@ -681,15 +695,12 @@ function Ask({ q, x, data, code, central, said, last, goTo, compile, mine }: { q
     const flags = flagsOf(x, k.flags);
     const link = <a className={`hx-btn${data.live ? " hx-quiet" : ""}`} href={explorerLink(code, [{ id: k.id, options: flags }])} target="_blank" rel="noopener">Open in Compiler Explorer<Out /></a>;
     // the message under the code is for every build
-    if (said && !last) return <div className="cno">Nothing to show until it compiles.</div>;
-    if (said)
+    // what there was before stays until there is something new to compare it with
+    if (last && (said || central))
         return (
-            <>
-                <div className="cno narrow">Nothing to show until it compiles.</div>
-                <p className="cold">From the last code that compiled</p>
-                <div className="hx-lines old" tabIndex={0} role="region" aria-label="From the last code that compiled">{last![0].map((l, n) => <div key={n} className="cl"><i /><code dangerouslySetInnerHTML={{ __html: instruction(l, undefined, false) }} /></div>)}</div>
-            </>
+            <div className="hx-lines old" tabIndex={0} role="region" aria-label="From the last code that compiled">{last![0].map((l, n) => <div key={n} className="cl"><i /><code dangerouslySetInnerHTML={{ __html: instruction(l, undefined, false) }} /></div>)}</div>
         );
+    if (said) return <div className="cno">Nothing to show until it compiles.</div>;
     if (q.data && !q.data.ok)
         return (
             <div className="cno" role="status">

@@ -105,7 +105,8 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - The page has `scroll-padding` for the header and the dock, so a `scroll-margin-top` here leaves the header's height out.
 - Topics stand in the order of their digits everywhere, the sections of the skills page included.
 - A challenge has one priority everywhere; "Warm-up" and "Repeat" are notes beside it (`notesOf`).
-- What a page shows while it loads has the shape of what comes, so nothing moves when it does.
+- What a page shows while it loads has the shape of what comes, so nothing moves when it does. Its classes are its own:
+  a class the real page uses brings that page's rules to both (`hx-gc`, `hx-bg`).
 - A search (`how`, `inText`) puts a word of its own before the start of a word, that before the inside of one, and a title before the rest.
   Up to three letters the inside of a word does not count, unless nothing else is found. The words are marked in the rows, and a row that
   does not show one says which field has it (`because`).
@@ -113,7 +114,9 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - "Run" in the CPU stepper leaves each sentence its reading time the first time; "Fast" shows only which letter it is at. On a phone its
   buttons stick above the dock, and everything from the name to the sentence fits over them.
 - When no build compiles, the compiler's message stands once, under the code, and its places lead into the editor.
-  Each build keeps its place and shows, dimmed, what last compiled.
+  Each build keeps its place and shows, dimmed, what last compiled: from the first key typed until there is something new.
+- The name over a bench is the exercise's only while it still shows that exercise; else it says what is compared.
+- A bench says how much room it will take (`size` in `benches.tsx`), so the page below it stays where it is.
 - The ring of a link that stretches over a card is drawn around the card.
 - A reload keeps the place (`reload.ts`): the router's own way back runs before the challenges are there. What the address does not say
   (open levels, rows shown) is kept with it. The stage of a track is in its address, as the level is on the path.
