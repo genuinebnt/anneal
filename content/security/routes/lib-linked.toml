@@ -1,0 +1,26 @@
+title = "In order"
+
+[[stages]]
+title = "websec.fr"
+text = "31 PHP puzzles that show you their source. The best of this group for web work."
+items = ["lnk-websec-fr-baby-steps-and-easy", "lnk-websec-fr-medium-and-hard", "lnk-websec-fr-bonus"]
+
+[[stages]]
+title = "SuNiNaTaS"
+text = "32 numbered levels from Korea, with little text to translate."
+items = ["lnk-suninatas-web", "lnk-suninatas-reversing", "lnk-suninatas-system", "lnk-suninatas-puzzles", "lnk-suninatas-forensics-and-the-rest"]
+
+[[stages]]
+title = "HackThisSite"
+text = "One of the oldest free sites. Eight kinds of mission."
+items = ["lnk-hackthissite-basic-1-to-11", "lnk-hackthissite-realistic-1-to-16", "lnk-hackthissite-application", "lnk-hackthissite-programming", "lnk-hackthissite-javascript-and-extended-basic", "lnk-hackthissite-steganography-1-to-17-and-forensic"]
+
+[[stages]]
+title = "Riddle ladders"
+text = "Numbered levels that open one after another. Good for a slow evening."
+items = ["lnk-rankk-levels-1-to-4", "lnk-rankk-levels-5-to-9", "lnk-try-to-decrypt", "lnk-hacker-org-challenge", "lnk-ma-s-reversing"]
+
+[[stages]]
+title = "Machines to break into"
+text = "Whole Linux machines you download."
+items = ["lnk-hackmyvm"]

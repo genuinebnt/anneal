@@ -1,0 +1,353 @@
+id = "lib-mtwister"
+kind = "library"
+name = "MysteryTwister, every cipher"
+summary = "All 382 cipher challenges of the CrypTool project, from a first Caesar shift to wartime machines and RSA records."
+
+[[steps]]
+id = "mtw-number-sequences"
+title = "MysteryTwister: Number sequences"
+new = "Find the rule behind ten short rows of numbers."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 1
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 10, in this order: Number Sequence, Number Sequence — Part 2, Number Sequence — Part 3, Number Sequence — Part 4, Number Sequence — Part 8, Number Sequence — Part 6, Number Sequence — Part 9, Number Sequence — Part 10, Number Sequence — Part 5, Number Sequence — Part 7."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "mtw-old-ciphers-first-ones"
+title = "MysteryTwister: Old ciphers, first ones"
+new = "Break shifts, codes and letters from history, most solved first."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 1
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 32, in this order: Original Caesar Cipher, Caesar Encryption, Beaver Code, Letter to the Templars — Part 1, Letter to the Templars — Part 2, Advent-Challenge — Part 1, Grille Cipher, From Russia with Love, Snow White and the seven dwarfs, Cryptanalysis Hacking Puzzles — Part 2, Modified Caesar Cipher, Autokey Cipher, How do you become a big cryptographer?, Alberti Challenge — Part 1, Classical Ciphers^3, Nils away on travel, ¿No Hablas Español? No problemo!, Letter from the Alleged Countess Julie von Ortenburg, Molehunt (Part 1/3), The Book Code: A Challenge for Bookworms, Molehunt (Part 2/3), Trifid Cipher, Playfair Encryption, Playfair with hints about the grid, A disguised code, Zodiac Cipher, New Year's Greetings — Part 1, New Year's Greetings — Part 2, New Year's Greetings — Part 3, New Year's Greetings — Part 4, Strange Message from Thessaloniki, Cryptanalysis Hacking Puzzles — Part 1."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "mtw-substitution-level-1"
+title = "MysteryTwister: Substitution, level 1"
+new = "Use letter counts, then meet ciphers built to spoil them."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 9, in this order: Monoalphabetic Substitution, A modified homophonic cipher with reduced alphabets — Part 1, A modified homophonic cipher with reduced alphabets — Part 2, Pigpen with a twist — Part 1, Bigram Substitution – Part 1 (Tutorial), Multilingual Monoalphabetic Substitution, Monoalphabetic substitution with camouflage — Part 1, Polyhomophonic Substitution — Part 1, Monoalphabetic substitution with camouflage — Part 4."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "mtw-hidden-messages"
+title = "MysteryTwister: Hidden messages"
+new = "Look for text in noise, music and routes."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 11, in this order: A hidden word, Image Noise, A hidden word — Part 2, Find the right route — Part 1, The Last Note, An Invisible Message, Find the right route — Part 2, Find the right route — Part 3, An 'unhearable' message, Music Code — Part 1, Music Code — Part 2."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-classic"]
+
+[[steps]]
+id = "mtw-hand-ciphers-level-1"
+title = "MysteryTwister: Hand ciphers, level 1"
+new = "Undo swaps of position and grids used in two world wars."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 9, in this order: The Syllabary Cipher – Part 1, Reserve Hand Procedure — Part 1, ADFGVX — Part 1, ADFGVX — Part 2, A Secret Message from Castle Mansfeld, Double Columnar Transposition, Hill Cipher with Sudoku Key, News from Castle Mansfeld, Weakened Granit — Part 1."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "mtw-machines-level-1"
+title = "MysteryTwister: Machines, level 1"
+new = "Start with Enigma messages that leak through repeats."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 10, in this order: M-138 — Part 1, Enigma Messages with Repeated Letters — Part 1, Wheatstone Cryptograph — Part 1, Enigma Combinatorics, Enigma Messages with Repeated Letters — Part 2, Enigma Messages with Repeated Letters — Part 3, Enigma Messages, Enigma Messages with Repeated Letters — Part 5, Enigma Messages with Repeated Letters — Part 4, Turing Bombe Enigma I."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-program"]
+
+[[steps]]
+id = "mtw-machines-level-2"
+title = "MysteryTwister: Machines, level 2"
+new = "Write programs that recover wheel settings."
+topic = 5
+subtopic = "Randomness and stream ciphers"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 59, in this order: M-138 — Part 2, Enigma Part 1, Enigma Part 2, M-138 — Part 3, The Einstein Enigma, M-138 — Part 4, The Hutton Cipher – Part 2, The Hutton Cipher – Part 1, Typex — Part 1, Wheatstone Cryptograph — Part 2, The SZ42 Challenge — Part 1, The T52 Sturgeon Challenge — Part 1, The SZ42 Challenge — Part 2, Typex — Part 2, The T52 Sturgeon Challenge — Part 2, The SZ42 Challenge — Part 4, Sticky T52A, Flawed Usage of a OTP Cipher by the BND, Purple 1, The SZ42 Challenge — Part 5, The T52 Sturgeon Challenge — Part 3, The SZ42 Challenge — Part 3, The SZ42 Challenge — Part 6, The Josse Challenge – Part 1, The T52 Sturgeon Challenge — Part 4, The Josse Challenge – Part 2, The SZ42 Challenge — Part 8, The SZ42 Challenge — Part 7, The SZ42 Challenge — Part 9, Sigaba Part 1, The SIGABA Challenge — Part 1, The Josse Challenge – Part 3, PX-1000 Encryption – Part 1, The SZ42 Challenge — Part 12, The SZ42 Challenge — Part 13, The T52 Sturgeon Challenge — Part 8, The SIGABA Challenge — Part 2, The T52 Sturgeon Challenge — Part 9, The T52 Sturgeon Challenge — Part 5, The T52 Sturgeon Challenge — Part 11, The T52 Sturgeon Challenge — Part 12, The T52 Sturgeon Challenge — Part 7, The SZ42 Challenge — Part 10, The T52 Sturgeon Challenge — Part 10, The T52 Sturgeon Challenge — Part 6, The Fialka Challenge – Part 1, Spirale — Part 2, The Fialka Challenge – Part 3, The Fialka Challenge – Part 2, Spirale — Part 1, Spirale — Part 3, The Hutton Cipher – Part 4, The SZ42 Challenge — Part 11, The Hutton Cipher – Part 3, SIGABA CSP-2900 — Part 1, SIGABA CSP-889 — Part 2, SIGABA CSP-2900 — Part 2, SIGABA CSP-889 — Part 1, The Hutton Cipher – Part 5."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-program"]
+
+[[steps]]
+id = "mtw-machines-level-3"
+title = "MysteryTwister: Machines, level 3"
+new = "Attack the full machines with little text to work from."
+topic = 5
+subtopic = "Cryptanalysis and side channels"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 18, in this order: The Heavy T52 Sturgeon Challenge — Part 7, The Heavy T52 Sturgeon Challenge — Part 5, The Heavy T52 Sturgeon Challenge — Part 4, The Heavy T52 Sturgeon Challenge — Part 6, The SIGABA Challenge — Part 3, The Heavy T52 Sturgeon Challenge — Part 2, The Heavy T52 Sturgeon Challenge — Part 9, The Heavy T52 Sturgeon Challenge — Part 3, The Heavy T52 Sturgeon Challenge — Part 1, Sigaba Part 2, The SIGABA Challenge — Part 4, A Heavy SZ42 Challenge – Part 14, The SIGABA Challenge — Part 5, SIGABA CSP-889 — Part 3, The SIGABA Challenge — Part 6, SIGABA CSP-2900 — Part 3, The Heavy T52 Sturgeon Challenge — Part 8, Spirale — Part 4."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "mtw-rsa"
+title = "MysteryTwister: RSA"
+new = "Use shared factors, small exponents, leaked keys and bad implementations."
+topic = 5
+subtopic = "RSA"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 17, in this order: Affine Codes / Modulo Arithmetic with N / Extended Euclid, Factorization Cipher — Part 1, Alice's Birthday Party (Part 2), Alice's Birthday Party (Part 1), Broadcasting and low exponent — RSA Attack, Not-so-Secret Message from Malawi — Part I (RSA), RSA: Two different keys — same ciphertext, Factorization Cipher — Part 2, Partial Key Exposure with RSA — Part 1, Factorization Cipher — Part 3, Smartcard RSA, BCR code (Book-Caesar-RSA), Summer Job, Unusual encryption using a diophantine equation, Unconcealed RSA messages, RSA with Special d, The Impatient Notary."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "mtw-rsa-numbers-others-have-factored"
+title = "MysteryTwister: RSA numbers others have factored"
+new = "Learn what a record factoring took, from RSA-210 up to RSA-250."
+topic = 5
+subtopic = "RSA"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 7, in this order: RSA Factoring Challenge: RSA-704, RSA Factoring Challenge: RSA-210, RSA Factoring Challenge: RSA-220, RSA Factoring Challenge: RSA-230, RSA Factoring Challenge: RSA-240, RSA Factoring Challenge: RSA-232, RSA Factoring Challenge: RSA-250."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "mtw-stream-ciphers-pads-and-hashes"
+title = "MysteryTwister: Stream ciphers, pads and hashes"
+new = "Break phone ciphers, reused pads and toy generators."
+topic = 5
+subtopic = "Randomness and stream ciphers"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 21, in this order: Cracking SHA1-Hashed Passwords, One-Time Pad with Flaws, Modular Sequences, Assembly Point – Part 1, ORYX Stream Cipher Part I, Recycled One-Time Pad, MACs in Orbit, ORYX Stream Cipher Part II, CMEA 1, Keyshanc — Part 1, Keyshanc — Part 2, Assembly Point – Part 2, CMEA 2, ORYX Stream Cipher — Part 3 (revised), The LoRa Cipher: Logic Randomness — Part 1, Breaking a Filter Generator, Twisting the Rubik's Cube, ORYX Stream Cipher — Part 4a, ORYX Stream Cipher — Part 4b, ORYX Stream Cipher — Part 4c, ORYX Stream Cipher — Part 4d."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-hash"]
+
+[[steps]]
+id = "mtw-block-ciphers"
+title = "MysteryTwister: Block ciphers"
+new = "Search cut-down keys, then try differences on small ciphers."
+topic = 5
+subtopic = "Cryptanalysis and side channels"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 23, in this order: Brute-Force-Attack on Triple-DES with Reduced Key Space, Hybrid Encryption I, Kaskade-S/T — Part 1, AES key — encoded in the machine readable zone of a European ePassport, Cascading Encryption — Part 1/3, Kaskade-S/T — Part 2, AES ECB Wrong Encoding, Kaskade-S/T — Part 3, Cascading Encryption — Part 2/3, Cascading Encryption — Part 3/3, Akelarre Part 1, Holographic Encryption — Part 1, Christmas Challenge 2019: Differential Cryptanalysis — Part 1, Kaskade-S/T — Part 5, Differential Cryptanalysis — Part 2, Kaskade-S/T — Part 6 (RansomKaskade Part 1), Weakened ElsieFour — Part 1, Holographic Encryption — Part 2, ElsieFour — Part 1, Weakened ElsieFour — Part 3, Weakened ElsieFour — Part 2, Kaskade-S/T — Part 4, World Record Challenge: Break 65 Bits of AES."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-block"]
+
+[[steps]]
+id = "mtw-curves-signatures-and-sharing"
+title = "MysteryTwister: Curves, signatures and sharing"
+new = "Exchange a first key on a curve, then find weak curves and Heartbleed leftovers."
+topic = 5
+subtopic = "Elliptic curves"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 11, in this order: ECDH-Key Exchange for Beginners, Heartbleed — Part 1, Heartbleed — Part 2, Not-so-Secret Message from Malawi — Part II (ECC), Trendy Messenger, Heartbleed — Part 3, Three Grandchildren One Safe, Elliptic Boogaloo – Part 1, Elliptic Boogaloo – Part 3, Elliptic Boogaloo – Part 2, Digital Signatures: DSA with Medium Fields."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-share"]
+
+[[steps]]
+id = "mtw-lattices-knapsacks-and-post-quantum"
+title = "MysteryTwister: Lattices, knapsacks and post-quantum"
+new = "Start with the friendly lattice lessons and go on to homomorphic schemes."
+topic = 5
+subtopic = "Lattices"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 12, in this order: A really long number sequence, Merkle-Hellman Knapsack Challenge - Part 1, Post-Quantum Cryptography: Unbalanced Oil and Vinegar System — Part 1, Lightweight Introduction to Lattices — Part 1, Lightweight Introduction to Lattices — Part 2, Lightweight Introduction to Lattices — Part 3, Lunchtime Attack on the Fully Homomorphic Encryption Scheme, Lattice Part 1, Merkle-Hellman Knapsack Challenge — Part 2, Vinaigrette Signature Scheme, Post-Quantum Cryptography: Unbalanced Oil and Vinegar System — Part 2, Recovering the Private Key in the Fully Homomorphic Encryption Scheme."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-modern"]
+
+[[steps]]
+id = "mtw-old-ciphers-levels-2-and-3"
+title = "MysteryTwister: Old ciphers, levels 2 and 3"
+new = "Crack larger puzzles made of several old ideas."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 9, in this order: Letter to the Templars — Part 3, Molehunt (Part 3/3), Advent-Challenge — Part 2, Advent Challenge — Part 3, Advent Challenge — Part 4, Fastest in the West, Modified Vigenère Cipher, New Year's Greetings — Part 5, Alberti Challenge — Part 2."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "mtw-substitution-levels-2-and-3"
+title = "MysteryTwister: Substitution, levels 2 and 3"
+new = "Write a solver that climbs towards readable text."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 19, in this order: Monoalphabetic substitution with camouflage — Part 2, Monoalphabetic substitution with camouflage — Part 3, Homophonic Encryption — Part 1, Pigpen with a twist — Part 2, Monoalphabetic Substitution with Nostradamus Flavor, Pigpen with a twist — Part 3, Homophonic Encryption — Part 2, Homophonic Encryption — Part 3, Homophonic Encryption — Part 4, Monoalphabetic Substitution with Camouflage — Part 5, Polyhomophonic Substitution — Part 2, Polyphonic Substitution Cipher — Part 1, Polyphonic Substitution Cipher — Part 2, A Cloaked Substitution Cipher — Part 1, Polyhomophonic Substitution — Part 3, A Cloaked Substitution Cipher — Part 2, Bigram Substitution – Part 2, Monoalphabetic Substitution with Camouflage — Part 6, Substitution Cipher with Non-Prefix Codes."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-program"]
+
+[[steps]]
+id = "mtw-hand-ciphers-level-2"
+title = "MysteryTwister: Hand ciphers, level 2"
+new = "Work through Handycipher, double transposition and the Syllabary series."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 43, in this order: Double Column Transposition — Part 4, Double Column Transposition — Part 2, Double Column Transposition — Part 3, The Syllabary Cipher – Part 2, Double Column Transposition — Part 1, Spanish Strip Cipher — Part 1, Spanish Strip Cipher — Part 2, Handycipher made in love — Part 1, The Syllabary Cipher – Part 3, ASAC — A Strong(er) ADFGVX Cipher — Part 1, Handycipher made in love — Part 2, Hill Cipher, Cipher ID — Part 1, Weakened Handycipher — Part 1, Weakened Handycipher — Part 3, Weakened Handycipher — Part 2, The Syllabary Cipher – Part 4, The Syllabary Cipher – Part 5, \"The Road\" — Part 1, Double Column Transposition — Part 5, Hilly — Part 1, Handycipher — Part 2, Handycipher — Part 1, Weakened Handycipher — Part 4, Weakened Handycipher — Part 5, Weakened Handycipher — Part 6, \"The Road\" — Part 2, Extended Handycipher — Part 2, Extended Handycipher — Part 3, Extended Handycipher — Part 1, ASAC — A Strong(er) ADFGVX Cipher — Part 2, Handycipher — Part 10, ASAC — A Strong(er) ADFGVX Cipher — Part 3, Weakened Granit — Part 3, Hilly — Part 2, ASAC — A Strong(er) ADFGVX Cipher — Part 5, Weakened Granit — Part 2, ASAC — A Strong(er) ADFGVX Cipher — Part 4, \"The Road\" — Part 3, Double-Column Transposition/Granit — Part 2, Double-Column Transposition/Granit — Part 1, Double-Column Transposition/Granit — Part 3, The Lady Liz Challenge."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-program"]
+
+[[steps]]
+id = "mtw-hand-ciphers-level-3"
+title = "MysteryTwister: Hand ciphers, level 3"
+new = "Finish those series."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Do all 13, in this order: Handycipher — Part 3, Handycipher — Part 5, Handycipher — Part 6, Handycipher — Part 4, Extended Handycipher — Part 4, Extended Handycipher — Part 5, Extended Handycipher — Part 6, Handycipher — Part 8, Handycipher — Part 9, Handycipher — Part 7, Double Column Transposition Reloaded — Part 2, Double Column Transposition Reloaded — Part 1, Double Column Transposition Reloaded — Part 3."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "mtw-mysteries-from-history"
+title = "MysteryTwister: Mysteries from history"
+new = "See what real unsolved messages look like, such as Kryptos and Dorabella."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Look at what is known about each: Ku Klux Klan, Concealed Messages — Vigenère's Night Sky, The Vatican Challenge — Part 4, Notes of an Italian Soldier, The Vatican Challenge — Part 1, The Vatican Challenge — Part 2, The Vatican Challenge — Part 5, Catherine of Aragon's Letter to King Ferdinand her Father (1509), Double Column Transposition, Unknown Author, Beale Ciphers, D'Agapeyeff, Kryptos, Dorabella, Spanish Strip Cipher — Part 3, The Vatican Challenge — Part 3, Twelve-Year-Old Murder Case, The third ENIGMA M4 message."]
+done_when = "You can say why each one still stands, or what was tried."
+
+[[steps]]
+id = "mtw-rsa-numbers-nobody-has-solved-here"
+title = "MysteryTwister: RSA numbers nobody has solved here"
+new = "Know which key sizes still hold."
+topic = 5
+subtopic = "RSA"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://mysterytwister.org/challenges/list"]]
+tasks = ["Look at what is known about each: RSA Factoring Challenge: RSA-330, RSA Factoring Challenge: RSA-370, RSA Factoring Challenge: RSA-320, RSA Factoring Challenge: RSA-480, RSA Factoring Challenge: RSA-270, RSA Factoring Challenge: RSA-300, RSA Factoring Challenge: RSA-309, RSA Factoring Challenge: RSA-420, RSA Factoring Challenge: RSA-440, RSA Factoring Challenge: RSA-430, RSA Factoring Challenge: RSA-290, RSA Factoring Challenge: RSA-380, RSA Factoring Challenge: RSA-1536, RSA Factoring Challenge: RSA-350, RSA Factoring Challenge: RSA-450, RSA Factoring Challenge: RSA-470, RSA Factoring Challenge: RSA-460, RSA Factoring Challenge: RSA-2048, RSA Factoring Challenge: RSA-500, RSA Factoring Challenge: RSA-400, RSA Factoring Challenge: RSA-617, RSA Factoring Challenge: RSA-280, RSA Factoring Challenge: RSA-340, RSA Factoring Challenge: RSA-360, RSA Factoring Challenge: RSA-310, RSA Factoring Challenge: RSA-1024, RSA Factoring Challenge: RSA-410, RSA Factoring Challenge: RSA-390, RSA Factoring Challenge: RSA-260, RSA Factoring Challenge: RSA-896, RSA Factoring Challenge: RSA-490."]
+done_when = "You can say why each one still stands, or what was tried."
