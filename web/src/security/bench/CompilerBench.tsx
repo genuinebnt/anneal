@@ -318,8 +318,8 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         // a button that has just been switched off can still hold the focus for a moment
         const held = document.activeElement;
         if (held && held !== document.body && !held.matches(":disabled")) return;
-        const find = (q: string) => bench.current?.querySelector<HTMLElement>(q);
-        (find(at < 0 ? ".ccp:not(:disabled)" : `#p${at} .cno .hx-btn`) ?? (at < 0 ? text.current : null) ?? find(`#p${at < 0 ? s.tab : at} .cvw [aria-pressed=true]`))?.focus({ preventScroll: true });
+        const find = (q: string) => [...(bench.current?.querySelectorAll<HTMLElement>(q) ?? [])].find((e) => e.offsetParent);
+        (find(at < 0 ? ".ccp:not(:disabled)" : `#p${at} .cno .hx-btn`) ?? (at < 0 ? text.current : null) ?? find(`#p${at < 0 ? s.tab : at} .cvw [aria-pressed=true]`) ?? find(`#p${at < 0 ? s.tab : at} .cbt`))?.focus({ preventScroll: true });
     }, [busy, waiting.length]); // eslint-disable-line react-hooks/exhaustive-deps
     // more than one side to compile: one button for them all, over the code
     const central = data.live && waiting.length > 1;
@@ -331,6 +331,19 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     /** What the button over the code says; `went` stands in its place once it is done, until the code changes again. */
     const send = central ? (busy ? "Compiling…" : name) : null;
     const went = !central && edit && s.mine && data.live && !waiting.length ? !bad.some((t) => t !== null) : null;
+    const broken = sides.filter((i) => bad[i] !== null);
+    const outcome = went ? "Compiled" : broken.length === sides.length ? "Does not compile" : broken.length === 1 ? `${short(p, broken[0]!)} does not compile` : `${broken.length} of ${sides.length} do not compile`;
+    /** The lines of your version that a compiler complains about, and a way to get there. */
+    const wrong = new Set(edit ? bad.flatMap((t) => (t ? [...t.matchAll(PLACE)].filter((m) => /^:? (fatal )?error/.test(t.slice(m.index + m[0].length))).map((m) => Number(m[1] ?? m[3])) : [])) : []);
+    const goTo = edit ? (line: number, column: number) => {
+        const e = text.current;
+        if (!e) return;
+        const at = plain.slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0) + Math.min(column - 1, plain[line - 1]?.length ?? 0);
+        e.focus({ preventScroll: true });
+        e.setSelectionRange(at, at);
+        const row = e.closest(".ced")!.querySelector<HTMLElement>(`[data-n="${line}"]`);
+        row?.scrollIntoView({ block: "nearest" });
+    } : undefined;
 
     /** The code this bench was made for. */
     const first = s.program === setup.program && !s.mine;
@@ -346,7 +359,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     };
 
     return (
-        <div className="hx-bench cmp" role="group" aria-label={setup.title} data-tab={s.tab} data-n={p.length} data-beside={p.length === 2 && beside ? "" : undefined} style={{ "--cw": `${beside || 0}px` } as CSSProperties} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={escape}>
+        <div className="hx-bench cmp" role="group" aria-label={setup.title} data-tab={s.tab} data-n={p.length} data-bad={complaint ? "" : undefined} data-beside={p.length === 2 && beside ? "" : undefined} style={{ "--cw": `${beside || 0}px` } as CSSProperties} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={escape}>
             <header>
                 <h2>{setup.title}</h2>
                 <p className="cld"><Txt>{first && (s.covered || (!setup.covered && PAIRS[setup.pair].of.length === p.length && PAIRS[setup.pair].of.every((x, i) => same(x, p[i]!)))) ? setup.lead : s.covered ? MATCH : lead(p.length)}</Txt></p>
@@ -383,7 +396,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                             <b>C</b>
                             <span>
                                 {send && <button type="button" className="hx-btn ccp" disabled={busy} onClick={() => compile(-1)}>{send}</button>}
-                                {went !== null && <span className={`cwt${went ? " ok" : ""}`}>{went ? <TickMark /> : <Small />}{went ? "Compiled" : "Does not compile"}</span>}
+                                {went !== null && <span className={`cwt${went ? " ok" : ""}`}>{went ? <TickMark /> : <Small />}{outcome}</span>}
                                 {setup.covered && !edit && lists.some(Boolean) && <button type="button" className="hx-copy" onClick={() => (unpin(), set({ covered: !s.covered, seen: [], shown: [] }))}>{s.covered ? "Show all" : "Cover again"}</button>}
                                 <Copy text={code} />
                                 <button type="button" className="hx-copy" ref={editButton} onClick={startEdit}>{edit ? "Done" : "Edit"}</button>
@@ -393,7 +406,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                             {edit ? (
                                 <>
                                     <div className="ced">
-                                        <pre className="cgt" aria-hidden="true">{plain.map((_, i) => i + 1).join("\n")}</pre>
+                                        <pre className="cgt" aria-hidden="true">{plain.map((_, i) => <span key={i} data-n={i + 1} className={wrong.has(i + 1) ? "bad" : undefined}>{i + 1}{"\n"}</span>)}</pre>
                                         <div>
                                             <pre aria-hidden="true" dangerouslySetInnerHTML={{ __html: `${source.join("\n")}\n` }} />
                                             <textarea ref={text} value={code} wrap="off" spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" aria-label="C source, your version" onChange={(e) => write(e.target.value)} onKeyDown={(e) => {
@@ -414,7 +427,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                             )}
                         </div>
                         {central && <p className="csay">{lost ? <span role="alert">{reason(lost)}</span> : <>{name} sends your C and the flags to Compiler Explorer, a public website.{edit && <span className="key"> <kbd>{/mac|iphone|ipad/i.test(navigator.platform) ? "⌘" : "Ctrl"}</kbd> <kbd>Enter</kbd> does it too.</span>}</>}</p>}
-                        {complaint && <div className="csay" role="status"><b>It does not compile</b><pre className="cer" tabIndex={0}>{complaint}</pre></div>}
+                        {complaint && <div className="csay" role="status"><b className={went === null ? undefined : "vh"}>It does not compile</b><Complaint text={complaint} goTo={goTo} /></div>}
                     </section>
                     {/* while lines are matched, what to find and how the last guess went stay in sight over the instructions */}
                     <div className={`hx-cd${s.covered && (pin.line || answer) ? " on" : ""}`}><div><Tell s={s} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} code={plain} answer={answer} asks={asks(pin.line)} left={next(pin.line)} end={end} onNext={seek} onShow={show} onAgain={() => (unpin(), set({ seen: [], shown: [] }))} /></div></div>
@@ -462,7 +475,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                     ) : list ? (
                                         <Assembly name={`r${i}`} label={`Assembly, ${where}. Up and down follow the instructions.${s.covered ? " Enter matches one with the chosen line." : ""}`} list={list} marks={aligned?.near ? aligned.marks[i as 0 | 1] : undefined} open={open} covered={s.covered} seen={s.seen} wrong={answer && typeof answer === "object" && asks(answer.from) ? answer.id : undefined} hue={hue} follow={follow} onPin={choose(`r${i}`)} onHover={point(`r${i}`)} />
                                     ) : (
-                                        <Ask q={live[i]!} x={x} data={data} code={code} central={central ? name : undefined} said={!!complaint} compile={() => compile(i)} mine={s.mine} />
+                                        <Ask q={live[i]!} x={x} data={data} code={code} central={central ? name : undefined} said={!!complaint} goTo={goTo} compile={() => compile(i)} mine={s.mine} />
                                     )}
                                 </div>
                                 <p className="cft">
@@ -577,16 +590,35 @@ function Answer({ line, builds, lists, aligned, hue }: { line: number; builds: r
 
 const reason = (e: Error | null) => (e instanceof ApiError ? e.message : "Compiler Explorer could not be reached. Try again in a moment.");
 
+/** Where a compiler says the trouble is: `<source>:3:7` from GCC and Clang, `<source>(3)` or `(3,7)` from Microsoft's. */
+const PLACE = /<source>(?::(\d+)(?::(\d+))?|\((\d+)(?:,(\d+))?\))/g;
+type GoTo = (line: number, column: number) => void;
+/** What a compiler complains about. While the code is being edited its places lead there. */
+function Complaint({ text, goTo }: { text: string; goTo?: GoTo }) {
+    if (!goTo) return <pre className="cer" tabIndex={0}>{text}</pre>;
+    const out: ReactNode[] = [];
+    let at = 0;
+    for (const m of text.matchAll(PLACE)) {
+        const [line, column] = [Number(m[1] ?? m[3]), Number(m[2] ?? m[4] ?? 1)];
+        out.push(text.slice(at, m.index), <button key={m.index} type="button" className="hx-lk" aria-label={`Go to line ${line}, column ${column}`} onClick={() => goTo(line, column)}>{m[0]}</button>);
+        at = m.index + m[0].length;
+    }
+    return <pre className="cer" tabIndex={0}>{out}{text.slice(at)}</pre>;
+}
+
 /** A build that is not recorded: what would be sent where, and the button that sends it, unless one over the code does (`central`). */
-function Ask({ q, x, data, code, central, said, compile, mine }: { q: ReturnType<typeof useLive>; x: Build; data: SecBench; code: string; central: string | undefined; said: boolean; compile: () => void; mine: boolean }) {
+function Ask({ q, x, data, code, central, said, goTo, compile, mine }: { q: ReturnType<typeof useLive>; x: Build; data: SecBench; code: string; central: string | undefined; said: boolean; goTo: GoTo | undefined; compile: () => void; mine: boolean }) {
     const k = compilerOf(data.compilers, x)!;
     const flags = flagsOf(x, k.flags);
     const link = <a className={`hx-btn${data.live ? " hx-quiet" : ""}`} href={explorerLink(code, [{ id: k.id, options: flags }])} target="_blank" rel="noopener">Open in Compiler Explorer<Out /></a>;
+    // the message under the code is for every build
+    if (said) return <div className="cno">Nothing to show until it compiles.</div>;
     if (q.data && !q.data.ok)
         return (
             <div className="cno" role="status">
                 <p><b>It does not compile</b></p>
-                {said ? <p>The compiler's message is under the code.</p> : <><pre className="cer" tabIndex={0}>{q.data.messages.trim() || "The compiler gave no reason."}</pre>{link}</>}
+                <Complaint text={q.data.messages.trim() || "The compiler gave no reason."} goTo={goTo} />
+                {link}
             </div>
         );
     const failed = q.isError && !q.isFetching;

@@ -29,7 +29,7 @@ const soft = (t: string): ReactNode =>
 const tail = (t: string) => /^[.,;:!?)\]]+/.exec(t)?.[0] ?? "";
 const loose = (t: string) => t.slice(tail(t).length);
 
-const Code = ({ text, after = "" }: { text: string; after?: string }) => (after ? <span className={text.length < SHORT ? "nb" : undefined}><Code text={text} />{after}</span> : text.length < SHORT ? <code className="hx-ic nb">{text}</code> : <code className="hx-ic">{soft(text)}</code>);
+const Code = ({ text, after = "", marks }: { text: string; after?: string; marks?: readonly RegExp[] }) => (after ? <span className={text.length < SHORT ? "nb" : undefined}><Code text={text} marks={marks} />{after}</span> : text.length < SHORT ? <code className="hx-ic nb"><Marked text={text} by={marks} /></code> : <code className="hx-ic">{soft(text)}</code>);
 
 function toReact(nodes: NodeListOf<ChildNode> | ChildNode[], m: Model | undefined, heading: () => string): ReactNode[] {
     const list = [...nodes];
@@ -71,9 +71,23 @@ export function Rich({ html, from = 0 }: { html: string; from?: number }) {
     }, [html, from, m]);
 }
 
-/** Plain text with `code` marks. */
-export function Txt({ children }: { children: string }) {
-    return <>{Children.toArray(children.split(/`([^`]+)`/g).map((t, i, all) => (i % 2 ? <Code text={t} after={tail(all[i + 1]!)} /> : i ? loose(t) : t)))}</>;
+/** Plain text with `code` marks. `marks`: words to mark in it. */
+export function Txt({ children, marks }: { children: string; marks?: readonly RegExp[] }) {
+    return <>{Children.toArray(children.split(/`([^`]+)`/g).map((t, i, all) => (i % 2 ? <Code text={t} after={tail(all[i + 1]!)} marks={marks} /> : <Marked text={i ? loose(t) : t} by={marks} />)))}</>;
+}
+
+/** A text with the words that were searched for marked. */
+export function Marked({ text, by }: { text: string; by?: readonly RegExp[] }) {
+    if (!by?.length) return text;
+    const found = by.flatMap((re) => [...text.matchAll(re)].filter((m) => m[0]).map((m): [number, number] => [m.index, m.index + m[0].length])).sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+    const out: ReactNode[] = [];
+    let at = 0;
+    for (const [from, to] of found) {
+        if (from < at) continue;
+        out.push(text.slice(at, from), <mark key={from}>{text.slice(from, to)}</mark>);
+        at = to;
+    }
+    return <>{out}{text.slice(at)}</>;
 }
 
 /** Code with its language's colours, line numbers where they help, Copy, and a way to build it when it is a whole function. */

@@ -242,6 +242,9 @@ export interface Filters {
     sort?: "easy" | "hard";
 }
 
+/** The filters as the address holds them: a number stands there as it is, where the router would write `"3"` as `%223%22`. */
+export const writeFilters = (f: Filters) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, typeof v === "string" && String(Number(v)) === v ? Number(v) : v])) as { [K in keyof Filters]: K extends "q" | "diff" ? string | number : Filters[K] };
+
 export function readFilters(s: Record<string, unknown>): Filters {
     const one = <T extends string>(v: unknown, of: readonly T[]) => of.find((x) => x === v);
     const topic = Number(s.topic);
@@ -261,21 +264,54 @@ export function readFilters(s: Record<string, unknown>): Filters {
 /** Text as the search reads it: small letters and words, so `rootme`, `Root-Me` and `root me` can meet. A text of signs
  *  alone stays as it is: one challenge is called 🌌. */
 export const simple = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, " ").trim() || t.trim();
-/** Whether a text answers one word of a search: a letter or digit alone has to be a whole word, a number the start of one. */
-function has(text: string, w: string): boolean {
-    if (w.length === 1) return ` ${text} `.includes(` ${w} `);
-    if (/^\d+$/.test(w)) return ` ${text}`.includes(` ${w}`);
-    return text.includes(w) || (w.length > 4 && text.replaceAll(" ", "").includes(w));
+const literal = (c: string) => c.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");
+/** A word to look for in a text. `root me` answers `rootme`: a longer word may be written in parts. */
+const searched = new Map<string, RegExp>();
+const closed = new Map<string, string>();
+/** A text without its spaces. */
+function joined(text: string): string {
+    let t = closed.get(text);
+    if (t === undefined) closed.set(text, (t = text.replaceAll(" ", "")));
+    return t;
 }
+/** How well a text answers one word of a search: 0 as a word of its own, 1 as the start of one, 2 inside one (`rsa` in `universal`).
+ *  A letter or digit alone has to be a whole word, a number the start of one. */
+function how(text: string, w: string): 0 | 1 | 2 | null {
+    // most texts do not have it at all, which is quick to say
+    if (!(w.length > 4 ? joined(text) : text).includes(w)) return null;
+    let re = searched.get(w);
+    if (!re) {
+        if (searched.size > 200) searched.clear();
+        searched.set(w, (re = new RegExp(`(?<= )${[...w].map(literal).join(w.length > 4 ? " ?" : "")}(?= |(.))`, "gu")));
+    }
+    let best: 0 | 1 | null = null;
+    for (const m of ` ${text} `.matchAll(re)) {
+        if (m[1] === undefined) return 0;
+        best = 1;
+    }
+    if (w.length === 1) return null;
+    return best ?? (/^\d+$/.test(w) ? null : 2);
+}
+/** Whether a text has a word of a search. Inside another word counts from four letters on. */
+const has = (text: string, w: string) => (how(text, w) ?? 9) < (w.length > 3 ? 3 : 2);
 
-/** One thing a search asks for: how well a step answers it (0 is best), or null for not at all. */
+/** One thing a search asks for: how well a step answers it (0 is best), or null for not at all. A word of its own comes before the start
+ *  of a word, that before the inside of one, and a title before what a step teaches and the topic it is in. */
 type Ask = (s: Step) => number | null;
 /** `stack 0` also finds Stack Zero. */
 const SPELLED = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
-const inText = (s: Step, w: string) => {
+/** `inside`: whether the inside of another word counts. */
+const inText = (s: Step, w: string, inside = w.length > 3): number | null => {
     const word = w.length === 1 ? SPELLED[Number(w)] : undefined;
-    const at = s.hay.findIndex((h) => has(h, w) || (word && has(h, word)));
-    return at < 0 ? null : at;
+    let best: number | null = null;
+    s.hay.forEach((h, at) => {
+        const t = how(h, w) ?? (word ? how(h, word) : null);
+        if (t === null || (t === 2 && !inside)) return;
+        // the start of a word in a title says more than the word itself elsewhere, unless it is so short that it starts many
+        const r = t === 0 ? (at ? at + 1 : 0) : t === 1 ? (at ? at + 4 : w.length > 3 ? 1 : 4) : at + 7;
+        best = Math.min(best ?? r, r);
+    });
+    return best;
 };
 /** Something the page itself shows, or the same words in a text. */
 const either = (test: (s: Step) => boolean, words: string): Ask => (s) => (test(s) ? 0 : words.split(" ").every((w) => inText(s, w) !== null) ? 1 : null);
@@ -293,15 +329,30 @@ const SHORT: Record<string, string> = {
 };
 const DIFFICULTY_WORD: Record<string, number> = { easy: 2, medium: 3, hard: 4 };
 
+/** A word of a search, and what it is short for, in a text as the page shows it: `rootme` in `Root-Me`. */
+const marking = (w: string, inside: boolean) => {
+    const edge = "[\\p{L}\\p{N}+#]";
+    const form = (t: string) => t.split(" ").map((p) => [...p].map(literal).join(p.length > 4 ? "[^\\p{L}\\p{N}+#]?" : "")).join("[^\\p{L}\\p{N}+#]+");
+    const word = w.length === 1 ? `(?<!${edge})(?:${[w, SPELLED[Number(w)]].flatMap((x) => (x ? [form(x)] : [])).join("|")})(?!${edge})` : `${inside && !/^\d+$/.test(w) ? "" : `(?<!${edge})`}${form(w)}`;
+    return new RegExp(`(${[word, ...(SHORT[w] ? [form(SHORT[w]!)] : [])].join("|")})`, "giu");
+};
+/** Why a step is among the results, for each word that its row does not show: the first thing that has it. `row` is what the row shows. */
+export function because(g: Guide, s: Step, marks: readonly RegExp[], row: string): string[] {
+    const more: [string, string | null][] = [["Skill", s.subtopic], ["Kind", s.kind], ["Language", s.language], ["Format", s.format], ["Topic", g.topics[s.topic]!], ["From", capital(s.group.name)]];
+    const found = marks.filter((re) => row.search(re) < 0).flatMap((re) => more.filter(([, t]) => t && t.search(re) >= 0).slice(0, 1).map(([k, t]) => `${k}: ${t}`));
+    return [...new Set(found)];
+}
+
 /** Reads a search. `codes` are its words that mean a topic (`6`, on its own) or a byte of the map (`63`); `level` is set when a level
- *  (`level 3`) is all that was typed. */
-export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes: string[]; level?: number } {
+ *  (`level 3`) is all that was typed. `marks` find each word in a text as it is written. */
+export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes: string[]; marks: RegExp[]; level?: number } {
     const text = simple(q);
     const level = Number(/^level ([1-8])$/.exec(text)?.[1]);
-    if (level) return { text, asks: [(s) => (s.level === level ? 0 : has(s.hay[0], text) ? 1 : null)], codes: [], level };
-    if (/^[0-9a-f]$/.test(text) && parseInt(text, 16) < g.topics.length) return { text, asks: [(s) => (s.topic === parseInt(text, 16) ? 0 : null)], codes: [text] };
+    if (level) return { text, asks: [(s) => (s.level === level ? 0 : has(s.hay[0], text) ? 1 : null)], codes: [], marks: [], level };
+    if (/^[0-9a-f]$/.test(text) && parseInt(text, 16) < g.topics.length) return { text, asks: [(s) => (s.topic === parseInt(text, 16) ? 0 : null)], codes: [text], marks: [] };
     const asks: Ask[] = [];
     const codes = new Set<string>();
+    const marks: RegExp[] = [];
     let rest = ` ${text} `;
     for (const [phrase, ask] of PHRASES) {
         const m = rest.match(phrase);
@@ -312,9 +363,17 @@ export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes
     for (const w of rest.split(" ").filter(Boolean)) {
         const byte = /^[0-9a-f][1-5]$/.test(w) && g.steps.some((s) => byteOf(s) === w);
         if (byte) codes.add(w);
-        asks.push((s) => (byte && byteOf(s) === w ? 0 : (inText(s, w) ?? (DIFFICULTY_WORD[w] === s.difficulty || (SHORT[w] && s.hay.some((h) => h.includes(SHORT[w]!))) ? 2 : null))));
+        // `rsa` inside `universal` is not meant, unless there is nothing else
+        const inside = w.length > 3 || (w.length > 1 && !g.steps.some((s) => inText(s, w) !== null));
+        marks.push(marking(w, inside));
+        asks.push((s) => {
+            if (byte && byteOf(s) === w) return 0;
+            const long = SHORT[w] ? s.hay.findIndex((h) => h.includes(SHORT[w]!)) : -1;
+            const r = Math.min(inText(s, w, inside) ?? 9, long < 0 ? 9 : long + 1, DIFFICULTY_WORD[w] === s.difficulty ? 2 : 9);
+            return r === 9 && inText(s, w, inside) === null ? null : r;
+        });
     }
-    return { text, asks, codes: [...codes] };
+    return { text, asks, codes: [...codes], marks };
 }
 
 /** The steps that pass every filter, those that answer the search best first. `keep`: steps that stay although their state no longer
@@ -341,7 +400,7 @@ export function find(m: Model, f: Filters, keep: ReadonlySet<string> = new Set()
         }
         if (sum !== null && level) rank.set(s, sum);
         // the whole search in a title, and above all as the title, is what was meant
-        else if (sum !== null) rank.set(s, text && s.hay[0] === text ? -2 : text.length > 1 && s.hay[0].includes(text) ? -1 : sum);
+        else if (sum !== null) rank.set(s, text && s.hay[0] === text ? -2 : text.includes(" ") && ` ${s.hay[0]}`.includes(` ${text}`) ? -1 : sum);
     }
     const found = [...rank.keys()];
     if (f.sort) return found.sort((a, b) => (f.sort === "easy" ? a.difficulty - b.difficulty : b.difficulty - a.difficulty));

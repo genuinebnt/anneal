@@ -84,6 +84,7 @@ function Dump({ m }: { m: Model }) {
         });
     const tap = (id: string) => {
         pick(id);
+        setTip(null); // the panel says it now
         if (innerWidth <= 980) reveal(m.step.get(id)!, true);
     };
     const shut = () => {
@@ -91,6 +92,7 @@ function Dump({ m }: { m: Model }) {
         byteEl(s.id)?.focus({ preventScroll: true });
     };
     const keys = (e: KeyboardEvent<HTMLElement>) => {
+        setTip(null);
         if (e.key === "Escape" && (sheet || (e.target as Element).closest(".hx-insp"))) return shut();
         const b = (e.target as Element).closest<HTMLElement>("[data-b]");
         if (!b) return;

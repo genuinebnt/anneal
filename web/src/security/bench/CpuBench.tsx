@@ -1,10 +1,11 @@
 // Registers, one instruction at a time: type a name, step through the program, and read the serial it makes.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { getPref, setPref } from "../../prefs";
 import { toast } from "../../components/toasts";
 import { asmLine, highlight } from "../code";
 import { Left, Right } from "../icons";
 import { calm } from "../morph";
-import { PROGRAM, SOURCE, hex, printable, serial, trace } from "./cpu";
+import { PROGRAM, SOURCE, hex, printable, serial, trace, type Step } from "./cpu";
 
 const REGISTERS = ["eax", "ecx", "edx"] as const;
 const LINES = SOURCE.map((l) => highlight(l, "c").replace(/^<span class="hx-l">|\n<\/span>$/g, ""));
@@ -12,6 +13,12 @@ const ASM = PROGRAM.map((l) => asmLine(l.text));
 const JUMPS = PROGRAM.flatMap((l, from) => (l.to === undefined ? [] : [{ from, to: l.to }]));
 /** How many letters of a name fit in the strip over the code. */
 const ROOM = 16;
+const FAST = "security.stepper.fast";
+/** What a step did, in a sentence. */
+const said = (s: Step) => {
+    const l = PROGRAM[s.pc]!;
+    return l.did ? l.did[s.now.zf ? "zero" : "not"] : l.does!;
+};
 
 export function CpuBench() {
     const [name, setName] = useState("Alice");
@@ -19,6 +26,7 @@ export function CpuBench() {
     const { bytes, steps } = useMemo(() => trace(name), [name]);
     const [k, setK] = useState(0);
     const [running, setRunning] = useState(false);
+    const [fast, setFast] = useState(() => getPref(FAST, false));
     /** The line the keyboard is on, 0 for none. */
     const [pick, setPick] = useState(0);
     const src = useRef<HTMLPreElement>(null);
@@ -29,10 +37,13 @@ export function CpuBench() {
     const end = k >= last;
 
     useEffect(() => {
-        if (!running) return;
-        const t = setInterval(() => setK((x) => Math.min(x + 1, last)), 170);
-        return () => clearInterval(t);
-    }, [running, last]);
+        if (!running || end) return;
+        // slow leaves each sentence the time it takes to read, and is quicker once it has been read
+        const text = said(step);
+        const again = steps.findIndex((s) => said(s) === text) < k;
+        const t = setTimeout(() => setK(k + 1), fast ? 170 : again ? 800 : 700 + 45 * text.length);
+        return () => clearTimeout(t);
+    }, [running, end, fast, k, step, steps]);
     useEffect(() => {
         if (end) setRunning(false);
     }, [end]);
@@ -123,7 +134,7 @@ export function CpuBench() {
                         <i className="hx-bar" />
                         {LINES.map((l, i) => <span key={i} className={i === line.source ? "hot" : undefined} dangerouslySetInnerHTML={{ __html: l }} />)}
                     </pre>
-                    <p className="hx-say" aria-live="polite"><small>Step {k + 1}, just ran</small><span>{line.did ? line.did[now.zf ? "zero" : "not"] : line.does}</span></p>
+                    <p className="hx-say" aria-live="polite">{running && fast ? <><small>Running fast</small><span>{at === undefined ? "The end of the name" : <>Letter {now.i + 1} of {bytes.length}: {printable(at) ? String.fromCharCode(at) : `byte ${hex(at, 2)}`}</>}</span></> : <><small>Step {k + 1}, just ran</small><span>{said(step)}</span></>}</p>
                     <div className="regs">
                         <h3>Registers</h3>
                         {REGISTERS.map((r) => (
@@ -145,7 +156,7 @@ export function CpuBench() {
                         </div>
                         <div className={`hx-reg${now.zf !== before.zf ? " ch" : ""}`} data-r="zf">
                             <b>ZF</b><span>{now.zf === null ? "\u2013" : Number(now.zf)}</span>
-                            <span className="rn">{now.zf === null ? "no test yet" : `last test: ${now.zf ? "zero" : "not zero"}`}</span>
+                            <span className="rn">{now.zf === null ? "no test yet" : <><span className="lt">last test: </span>{now.zf ? "zero" : "not zero"}</>}</span>
                         </div>
                     </div>
                 </section>
@@ -163,9 +174,12 @@ export function CpuBench() {
                 </section>
             </div>
             <div className="hx-ctl">
-                <button type="button" className="hx-btn" id="bp" onClick={() => (running ? setRunning(false) : (end && setK(0), setRunning(true)))}>{running ? "Pause" : end ? "Run again" : "Run"}</button>
+                <button type="button" className="hx-btn" id="bp" onClick={() => (running ? setRunning(false) : (setK(end ? 0 : k + 1), setRunning(true)))}>{running ? "Pause" : end ? "Run again" : "Run"}</button>
                 <button type="button" className="hx-ib" aria-label="Step back" aria-disabled={k === 0} onClick={() => go(k - 1)}><Left /></button>
                 <button type="button" className="hx-ib" aria-label="Step forward" aria-disabled={end} onClick={() => go(k + 1)}><Right /></button>
+                <div className="hx-segm" role="group" aria-label="Speed of Run">
+                    {[false, true].map((f) => <button key={String(f)} type="button" aria-pressed={fast === f} onClick={() => (setFast(f), setPref(FAST, f))}>{f ? "Fast" : "Slow"}</button>)}
+                </div>
                 <input type="range" id="bg" min={0} max={last} value={k} aria-label="Step" onChange={(e) => go(Number(e.target.value))} />
                 <span id="bi">{k + 1} of {steps.length}</span>
             </div>

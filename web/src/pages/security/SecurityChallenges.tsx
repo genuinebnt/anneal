@@ -1,13 +1,13 @@
 // Every challenge in one list, with a search and filters. They live in the address, so a reload, Back and a bookmark bring the same list.
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { useDeferredValue, useEffect, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { SecPriority } from "../../api";
 import { toast } from "../../components/toasts";
 import { Page, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Chevron, Small } from "../../security/icons";
 import { useNarrow } from "../../security/narrow";
-import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, instead, meant, readSearch, tone, within, type Filters, type From, type Model } from "../../security/model";
+import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, instead, meant, readFilters, readSearch, tone, within, type Filters, type From, type Model } from "../../security/model";
 import { TrailContext, useFollow } from "../../security/trail";
 import { Topics } from "./shared";
 
@@ -26,7 +26,8 @@ const address = (f: Filters) => {
 const shown = new Map<string, number>();
 
 function List({ m }: { m: Model }) {
-    const f = useSearch({ strict: false }) as Filters;
+    const given = useSearch({ strict: false });
+    const f = useMemo(() => readFilters(given), [given]);
     const navigate = useNavigate();
     const follow = useFollow();
     const box = useRef<HTMLInputElement>(null);
@@ -39,7 +40,7 @@ function List({ m }: { m: Model }) {
     const [n, setN] = useState(() => shown.get(here) ?? PAGE);
 
     const set = (change: Partial<Filters>) => {
-        const next = Object.fromEntries(Object.entries({ ...f, ...change }).filter(([, v]) => v !== undefined && v !== "")) as Filters;
+        const next = Object.fromEntries(Object.entries({ ...f, ...change }).filter(([, v]) => v !== undefined && v !== ""));
         setKeep(new Set());
         setN(PAGE);
         void navigate({ to: "/security/challenges", search: next, replace: true, resetScroll: false });
@@ -151,7 +152,7 @@ function List({ m }: { m: Model }) {
                         <p key={c} className="hx-code1" style={tone(parseInt(c[0]!, 16))}><b>{c}</b>means {m.topics[parseInt(c[0]!, 16)]}{c[1] && `, ${DIFFICULTY[Number(c[1])]!.toLowerCase()}`}</p>
                     ))}
                     {found.length ? (
-                        <ol className="hx-steps">{found.slice(0, n).map((s) => <StepRow key={s.id} m={m} s={s} where onTick={() => f.state && setKeep(new Set([...keep, s.id]))} />)}</ol>
+                        <ol className="hx-steps">{found.slice(0, n).map((s) => <StepRow key={s.id} m={m} s={s} where marks={search.marks} onTick={() => f.state && setKeep(new Set([...keep, s.id]))} />)}</ol>
                     ) : (
                         <div className="hx-empty">
                             <p>{on.length > (f.q?.trim() ? 1 : 0) ? without.length ? "Nothing matches all of that." : "Nothing matches all of that, or all but one of it. Clear some filters, or search for something wider." : others?.words.length ? "No challenge has all of those words." : "No challenge has those words. Try fewer, or a tool, a topic or a site."}</p>

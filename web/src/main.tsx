@@ -63,7 +63,7 @@ import { SecurityStep } from "./pages/security/SecurityStep";
 import { SecurityLessons } from "./pages/security/SecurityLessons";
 import { SecurityLesson } from "./pages/security/SecurityLesson";
 import { stepQuery } from "./security/data";
-import { readFilters } from "./security/model";
+import { readFilters, writeFilters } from "./security/model";
 import "./styles/design.css";
 import "./styles/app.css";
 import "./styles/catalog.css";
@@ -343,7 +343,7 @@ const routes = [
       return <SecurityTrack key={id} id={id} />;
     },
   }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/security/challenges", validateSearch: readFilters, component: SecurityChallenges }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/security/challenges", validateSearch: (search: Record<string, unknown>) => writeFilters(readFilters(search)), component: SecurityChallenges }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/security/c/$id",

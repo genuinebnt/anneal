@@ -551,7 +551,7 @@ test("on a phone what the compiler answered comes into sight, and a line of text
     await code.fill("oops\n".repeat(30));
     await bench.getByRole("button", { name: "Compile both" }).click();
     await expect(bench.getByText("Does not compile", { exact: true })).toBeVisible();
-    await expect(bench.getByText("It does not compile").first()).toBeInViewport();
+    await expect(bench.getByText("unknown type name").first()).toBeInViewport();
     await code.fill("int main(void) { return 3; }\n" + "\n".repeat(30));
     await bench.getByRole("button", { name: "Compile both" }).click();
     await expect(bench.getByText("Compiled", { exact: true })).toBeVisible();
@@ -994,4 +994,104 @@ test("a byte in the search bar has the colour of its topic", async ({ page }) =>
     const colour = (glyph: string) => page.locator(".pk-opt", { has: page.locator(".pk-ico", { hasText: new RegExp(`^${glyph}$`) }) }).first().locator(".pk-ico").evaluate((e) => getComputedStyle(e).color);
     await expect(page.locator(".pk-ico", { hasText: /^81$/ }).first()).toBeVisible();
     expect(await colour("81")).not.toBe(await colour("23"));
+});
+
+test("a search puts a word of its own before the inside of another, marks it, and says where it is when the row does not show it", async ({ page }) => {
+    const rows = page.locator("#res .hx-st");
+    await page.goto("/security/challenges?q=rsa");
+    await expect(rows.first().locator("strong mark")).toHaveText(/^rsa$/i);
+    await expect(rows.filter({ hasText: /conversation|universal|traversal/i }).filter({ hasNot: page.locator("mark") })).toHaveCount(0);
+    for (const [q, title] of [["rop", /\bROP\b/], ["go", /\bGo\b/i], ["rootme", /^Root-Me/]] as const) {
+        await page.goto(`/security/challenges?q=${q}`);
+        await expect(rows.first().locator("strong")).toHaveText(title);
+    }
+    await page.goto("/security/challenges?q=heap+uaf");
+    await expect(rows.first().locator("mark", { hasText: /use.after.free/i }).first()).toBeVisible();
+    await page.goto("/security/challenges?q=crackmes");
+    await expect(rows.getByText("Crackmes and keygens").first()).toHaveText(/^ (Skill|Topic): Crackmes and keygens\.$/);
+});
+
+test("the difficulty and a number that is searched for stand in the address as they are", async ({ page }) => {
+    await page.goto("/security/challenges?q=63");
+    await expect(page.locator("#res .hx-st").first()).toBeVisible();
+    await expect(page).toHaveURL(/\?q=63$/);
+    await page.goto("/security/challenges");
+    await page.getByRole("button", { name: /^3, / }).click();
+    await expect(page).toHaveURL(/\?diff=3$/);
+    await page.goto("/security/challenges?diff=%223%22");
+    await expect(page.getByRole("button", { name: /^3, / })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("code in a row stays in its sentence", async ({ page }) => {
+    await page.goto("/security/challenges?q=C02+Mirror");
+    const code = page.locator("#res .hx-st").first().locator("a>span .nb");
+    await expect(code.first()).toBeVisible();
+    expect(await code.evaluateAll((l) => l.map((e) => getComputedStyle(e).display).filter((d) => d === "block"))).toEqual([]);
+});
+
+test("Run leaves time to read each step, or is fast and says only which letter it is at", async ({ page }) => {
+    await page.goto("/security/lessons/keygen");
+    const bench = page.locator(".hx-bench.cpu");
+    await bench.getByRole("button", { name: "Run", exact: true }).click();
+    await expect(bench.locator("#bi")).toHaveText(/^2 of /);
+    await page.waitForTimeout(900);
+    await expect(bench.locator("#bi")).toHaveText(/^2 of /);
+    await bench.getByRole("button", { name: "Fast" }).click();
+    await expect(bench.locator(".hx-say")).toContainText("Letter 2 of 5: l");
+    await expect(bench.locator(".hx-out")).toContainText("Registered", { timeout: 15_000 });
+    await page.reload();
+    await expect(bench.getByRole("button", { name: "Fast" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("on a phone the stepper is in sight with its buttons", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/lessons/keygen");
+    const bench = page.locator(".hx-bench.cpu");
+    await bench.evaluate((e) => scrollBy({ top: e.getBoundingClientRect().top - 100, behavior: "instant" }));
+    for (const part of [".hx-name", "#bc", "#ba", '[data-r="zf"]', ".hx-say", "#bg", "#bp"]) await expect(bench.locator(part)).toBeInViewport({ ratio: 1 });
+    const [say, buttons, dock] = await page.evaluate(() => [document.querySelector(".hx-say span")!.getBoundingClientRect().bottom, document.querySelector(".hx-ctl")!.getBoundingClientRect().top, innerHeight - parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dock-h"))]);
+    expect(say).toBeLessThanOrEqual(buttons);
+    expect((await bench.locator("#bp").boundingBox())!.y + 44).toBeLessThanOrEqual(dock);
+});
+
+test("a version that does not compile says so once, marks its line, and the message leads there", async ({ page }) => {
+    await page.route("**/api/security/compile", (r) => r.fulfill({ json: { ok: false, lines: [], from: [], messages: "<source>:3:5: error: unknown type name 'oops'\n<source>:1:1: note: here" } }));
+    await page.goto("/security/c/threechips");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    const code = bench.getByLabel("C source, your version");
+    await code.fill("int a;\nint c;\nint oops b;\n");
+    await bench.getByRole("button", { name: "Compile all three" }).click();
+    await expect(bench.getByText("Does not compile", { exact: true })).toBeVisible();
+    await expect(bench.locator(".cgt .bad")).toHaveText(/^3\s*$/);
+    await expect(bench.locator(".cno:visible")).toHaveCount(0);
+    await expect(bench.locator(".cbt:visible")).toHaveCount(3);
+    await bench.getByRole("button", { name: "Go to line 3, column 5" }).click();
+    await expect(code).toBeFocused();
+    expect(await code.evaluate((e: HTMLTextAreaElement) => e.selectionStart)).toBe("int a;\nint c;\nint ".length);
+    await code.fill("int a;");
+    await expect(bench.locator(".cgt .bad")).toHaveCount(0);
+});
+
+test("the map's label goes once a byte is pressed or the arrows move on", async ({ page }) => {
+    await page.goto("/security");
+    const byte = page.locator("button[data-b]").nth(5);
+    const label = page.locator(".hx-tip.on");
+    await byte.hover();
+    await expect(label).toHaveCount(1);
+    await byte.click();
+    await expect(label).toHaveCount(0);
+    await page.locator("button[data-b]").nth(6).hover();
+    await expect(label).toHaveCount(1);
+    await page.keyboard.press("ArrowRight");
+    await expect(label).toHaveCount(0);
+});
+
+test("the ring of a track's link is around its card", async ({ page }) => {
+    await page.goto("/security/tracks");
+    const link = page.locator(".hx-tk h2 a").first();
+    await expect(link).toBeVisible();
+    await page.keyboard.press("Tab");
+    await link.focus();
+    expect(await link.evaluate((e) => [getComputedStyle(e).outlineStyle, getComputedStyle(e, "::after").outlineStyle])).toEqual(["none", "solid"]);
 });
