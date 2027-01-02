@@ -27,7 +27,7 @@ function One({ m, k }: { m: Model; k: Skill }) {
     const again = k.steps.filter((s) => s.repeats);
     const sets: [Show, string, Step[]][] = [
         ["must", "Must learn", once.filter((s) => s.priority === "must")],
-        ["most", "Practice too", once.filter((s) => s.priority !== "optional")],
+        ["most", once.some((s) => s.priority === "must") ? "Practice too" : "Practice", once.filter((s) => s.priority !== "optional")],
         ["all", "Everything", once],
     ];
     // a choice that would show nothing new isn't offered
@@ -53,7 +53,7 @@ function One({ m, k }: { m: Model; k: Skill }) {
     return (
         <TrailContext value={{ to: `/security/skills/${k.id}${asked ? `?show=${asked}` : ""}`, label: k.name, within: " in this skill", ids: [...rows, ...(more ? again : [])].map((s) => s.id) }}>
             <div className="hx-top" style={tone(k.topic)}>
-                <p className="hx-bks"><Back to="/security/skills">All skills</Back><Link className="hx-back" to="/security/skills" search={{ topic: k.topic }}>{m.topics[k.topic]}</Link></p>
+                <p className="hx-bks"><Back to="/security/skills">All skills</Back><Link className="hx-back" activeOptions={{ exact: true }} to="/security/skills" search={{ topic: k.topic }}>{m.topics[k.topic]}</Link></p>
                 <h1 className="hx-h1 sm">{k.name}</h1>
                 <p className="hx-sub">{list ? k.intro || "A collection: whole sites and contests, each in its own order." : <>Learn to {k.goal}. {k.intro}</>}</p>
                 <div className="hx-skh">

@@ -159,7 +159,7 @@ export function Byte({ m, s, big }: { m: Model; s: Step; big?: boolean }) {
 }
 
 /** The link to a challenge: it remembers the list it was opened from and turns the pressed byte into the next page's opcode. */
-export function StepLink({ id, children, within = "li", ...rest }: { id: string; children: ReactNode; within?: string; className?: string; style?: CSSProperties; "aria-label"?: string }) {
+export function StepLink({ id, children, within = "li", ...rest }: { id: string; children: ReactNode; within?: string; className?: string; style?: CSSProperties; "aria-label"?: string; "data-next"?: boolean }) {
     const follow = useFollow();
     const press = (e: MouseEvent<HTMLAnchorElement>) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -278,7 +278,7 @@ export function Actions({ m, s, ids, open = false, small = false, quiet = false 
             ) : null}
             <button type="button" className={`hx-btn${on || open || quiet ? " hx-quiet" : ""}`} onClick={() => p.solve(s, !on)}><span>{say[Number(on)]}</span></button>
             {/* after the button, which stays where it was pressed */}
-            {!open && go && <StepLink id={go.step.id} className="hx-btn"><span>{go.label}: {go.step.title}</span></StepLink>}
+            {!open && go && <StepLink id={go.step.id} className="hx-btn" data-next><span>{go.label}: {go.step.title}</span></StepLink>}
             {open && !small && go && <StepLink id={go.step.id} within=".hx-insp" className="hx-lk hx-nxl">{go.label}: {go.step.title}</StepLink>}
         </>
     );
@@ -301,7 +301,7 @@ export const stepTurn = (s: Step | undefined): Turn | undefined => s && { title:
 
 /** Back to where a page belongs. */
 export const Back = ({ children, ...to }: { children: ReactNode } & Pick<LinkProps, "to" | "params" | "search" | "hash">) => (
-    <Link className="hx-back" {...to}><Left />{children}</Link>
+    <Link className="hx-back" activeOptions={{ exact: true }} {...to}><Left />{children}</Link>
 );
 
 /** A skill's name, which leads to its exercises. */

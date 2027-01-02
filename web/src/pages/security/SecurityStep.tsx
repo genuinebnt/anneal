@@ -196,7 +196,7 @@ function Onward({ m, s, ids }: { m: Model; s: Step; ids: readonly string[] | und
     }, [on]);
     return (
         <span ref={box} className="hx-onw">
-            {!on ? <button type="button" className="hx-btn" onClick={() => ((pressed.current = true), void p.solve(s, true))}>{s.own ? "Mark done" : "Mark solved"}</button> : next && next.step !== s && <StepLink id={next.step.id} className="hx-btn"><span>{next.label}</span></StepLink>}
+            {!on ? <button type="button" className="hx-btn" onClick={() => ((pressed.current = true), void p.solve(s, true))}>{s.own ? "Mark done" : "Mark solved"}</button> : next && next.step !== s && <StepLink id={next.step.id} className="hx-btn" data-next><span>{next.label}</span></StepLink>}
         </span>
     );
 }

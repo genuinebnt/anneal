@@ -5,7 +5,7 @@ import { align, buildCommand, change, differs, flagsOf, hues, instructions, reco
 import { hex, serial, trace } from "./security/bench/cpu.ts";
 import { BYTES, TARGET, runLock } from "./security/bench/hexdata.ts";
 import { withDraft } from "./security/drafts.ts";
-import { sources } from "./security/model.ts";
+import { readSearch, sources } from "./security/model.ts";
 import { codeLines, highlight, langOf } from "./security/code.ts";
 
 const r = JSON.parse(readFileSync(new URL("../../content/security/bench/compiled.json", import.meta.url), "utf8")) as Recorded;
@@ -106,4 +106,14 @@ test("walkthroughs are told from the challenge itself", () => {
     assert.equal(s([["Open the walkthrough", "https://a.org/w"]]).open.length, 1);
     assert.deepEqual(s([video]).open, [video]);
     assert.deepEqual(s([video], [], alone), { open: [], solutions: [video], both: false });
+});
+
+test("solved and unsolved are a filter, but not inside the name of a challenge", () => {
+    const g = { topics: ["Crypto"], steps: [{ hay: ["rsa numbers nobody has solved here", "", "", ""], topic: 0, difficulty: 1 }] } as unknown as Parameters<typeof readSearch>[0];
+    const state = (q: string) => readSearch(g, q).state;
+    assert.equal(state("RSA numbers nobody has solved here"), undefined);
+    assert.equal(state("nobody has solved"), undefined);
+    assert.equal(state("rsa solved"), "done");
+    assert.equal(state("solved"), "done");
+    assert.equal(state("rsa not solved"), "todo");
 });

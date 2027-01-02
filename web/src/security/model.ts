@@ -401,9 +401,9 @@ export function because(g: Guide, s: Step, marks: readonly RegExp[], row: string
  *  `state`: solved or unsolved was typed among them. */
 export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes: string[]; marks: RegExp[]; level?: number; state?: Filters["state"] } {
     const all = simple(q);
-    // the two choices of Progress can be typed too
+    // the two choices of Progress can be typed too, unless the words are from the name of a challenge
     const state = STATES.exec(` ${all} `);
-    if (state) return { ...readSearch(g, ` ${all} `.replace(state[0], " ")), state: state[1] === "solved" ? "done" : "todo" };
+    if (state && (state[0].trim() === all || !g.steps.some((s) => s.hay[0].includes(all)))) return { ...readSearch(g, ` ${all} `.replace(state[0], " ")), state: state[1] === "solved" ? "done" : "todo" };
     const text = all;
     const level = Number(/^level ([1-8])$/.exec(text)?.[1]);
     if (level) return { text, asks: [(s) => (s.level === level ? 0 : has(s.hay[0], text) ? 1 : null)], codes: [], marks: [], level };

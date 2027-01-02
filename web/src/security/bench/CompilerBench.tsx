@@ -432,11 +432,11 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         const at = pressed.current;
         pressed.current = null;
         if (at < 0) come();
-        // a button that has just been switched off can still hold the focus for a moment
         const held = document.activeElement;
         if (held && held !== document.body && !held.matches(":disabled")) return;
         const find = (q: string) => [...(bench.current?.querySelectorAll<HTMLElement>(q) ?? [])].find((e) => e.offsetParent);
-        (find(at < 0 ? ".ccp:not(:disabled)" : `#p${at} .cno .hx-btn`) ?? (at < 0 ? text.current : null) ?? find(`#p${at < 0 ? s.tab : at} .cvw [aria-pressed=true]`) ?? find(`#p${at < 0 ? s.tab : at} .cbt`))?.focus({ preventScroll: true });
+        // on a wide page the code is still in sight, on a phone the page has moved on to the answer
+        (find(at < 0 ? ".ccp" : `#p${at} .cno .hx-btn`) ?? (at >= 0 ? undefined : phone ? (find(".csay .cer button") ?? find(".csay .cer")) : text.current) ?? find(`#p${at < 0 ? s.tab : at} .cvw [aria-pressed=true]`) ?? find(`#p${at < 0 ? s.tab : at} .cbt`))?.focus({ preventScroll: true });
     }, [busy, waiting.length]); // eslint-disable-line react-hooks/exhaustive-deps
     // more than one side to compile: one button for them all, over the code
     const central = data.live && waiting.length > 1;
@@ -515,7 +515,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                         <div className="bar">
                             <b>C</b>
                             <span>
-                                {send && <button type="button" className="hx-btn ccp" disabled={busy} onClick={() => compile(-1)}>{send}</button>}
+                                {send && <button type="button" className="hx-btn ccp" aria-disabled={busy || undefined} onClick={() => busy || compile(-1)}>{send}</button>}
                                 {went !== null && <span className={`cwt${went ? " ok" : ""}`}>{went ? <TickMark /> : <Small />}{outcome}</span>}
                                 {setup.covered && !edit && lists.some(Boolean) && <button type="button" className="hx-copy" onClick={() => (unpin(), set({ covered: !s.covered }), !s.covered && used.every((l) => seen.includes(l)) && match(NONE))}>{s.covered ? "Show all" : "Cover again"}</button>}
                                 <Copy text={code} />

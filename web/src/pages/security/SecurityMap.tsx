@@ -413,7 +413,7 @@ function Inspector({ m, s, why, then, thenIs, onMove }: { m: Model; s: Step; why
         <aside className="hx-pn hx-insp" style={tone(s.topic)} aria-label="The chosen byte">
             <div className="hx-insp-in">
                 <div className="hx-row">
-                    <span className="hx-where">{why && <><b>{why}</b><br /></>}{g.kind === "level" ? `Level ${g.number}, ${g.name}` : capital(g.name)}</span>
+                    <span className="hx-where">{m.solved.has(s.id) ? <><span className="hx-sv"><TickMark />Solved</span><br /></> : why && <><b>{why}</b><br /></>}{g.kind === "level" ? `Level ${g.number}, ${g.name}` : capital(g.name)}</span>
                     <span className="hx-nav"><MoveButtons onMove={onMove} /></span>
                 </div>
                 <div aria-live="polite">
@@ -427,7 +427,7 @@ function Inspector({ m, s, why, then, thenIs, onMove }: { m: Model; s: Step; why
                         </div>
                         <h3><StepLink id={s.id} within=".hx-insp">{s.title}</StepLink></h3>
                         <p><Txt>{s.new}</Txt></p>
-                        <ul className="hx-facts">{m.solved.has(s.id) && <li className="hx-sv"><TickMark />Solved</li>}<li><b>{PRIORITY[s.priority]}</b></li>{[...notesOf(m, s), ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
+                        <ul className="hx-facts"><li><b>{PRIORITY[s.priority]}</b></li>{[...notesOf(m, s), ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
                     </div>
                 </div>
                 <div className="hx-row hx-act"><Actions m={m} s={s} open />{then && then !== s && !m.solved.has(s.id) && <StepLink id={then.id} within=".hx-insp" className="hx-lk hx-nxl">{thenIs}: {then.title}</StepLink>}</div>

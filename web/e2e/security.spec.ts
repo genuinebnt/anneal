@@ -445,6 +445,13 @@ test("your own code compiles from the keyboard, one button sends it, and one mes
     await expect(bench.getByText("unknown type name 'oops'")).toHaveCount(1);
     // the button is gone, and the keyboard goes on in the code
     await expect(code).toBeFocused();
+    // on a phone that is above what is in sight, so it goes on at the place the compiler complains about
+    await page.setViewportSize({ width: 390, height: 844 });
+    await code.fill("oops g(void);");
+    await bench.getByRole("button", { name: "Compile both" }).click();
+    await expect(bench.getByRole("button", { name: "Go to line 1, column 1" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(code).toBeFocused();
 });
 
 test("solving moves nothing under the pointer", async ({ page }) => {
@@ -1135,6 +1142,8 @@ test("on a wide page what the compiler answered comes into sight, and the keyboa
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await code.fill("oops a;");
     await code.press("ControlOrMeta+Enter");
+    // said once, as soon as the last of the three has answered
+    await expect(bench.getByText("unknown type name 'oops'")).toHaveCount(1);
     await expect(bench.getByText("unknown type name 'oops'")).toBeInViewport();
     await expect(code).toBeFocused();
 });
@@ -2286,4 +2295,87 @@ test("the other view of the map opens at the chosen byte, above its card", async
             return b.y > 110 && b.y + b.height < c.y;
         }).toBe(true);
     }
+});
+
+test("the message that says solved leaves the way to the next one free", async ({ page }) => {
+    await clear(page, "t-gdb");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/c/t-gdb");
+    const mark = page.getByRole("button", { name: "Mark solved" }).last();
+    await mark.evaluate((e) => scrollBy({ top: e.getBoundingClientRect().bottom - innerHeight + 150, behavior: "instant" }));
+    await mark.click();
+    const said = page.locator(".k-tt");
+    await expect(said).toBeVisible();
+    await expect.poll(async () => {
+        const t = (await said.boundingBox())!;
+        const b = (await page.locator("main [data-next]").last().boundingBox())!;
+        return b.y > 56 && b.y + b.height <= t.y;
+    }).toBe(true);
+    await clear(page, "t-gdb");
+});
+
+test("after Compile the keyboard goes on at the answer, not in the code above it", async ({ page }) => {
+    await page.route("**/api/security/compile", (r) => r.fulfill({ json: { ok: true, lines: ["main:", "        mov     eax, 3", "        ret"], from: [0, 1, 1], messages: "" } }));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    await bench.getByRole("textbox", { name: /^C source/ }).fill("int main(void) { return 3; }\n" + "\n".repeat(30));
+    await bench.getByRole("button", { name: "Compile both" }).click();
+    await expect(bench.getByText("Compiled", { exact: true })).toBeVisible();
+    await expect(bench.getByRole("button", { name: /^Assembly/ }).filter({ visible: true })).toBeFocused();
+    await expect(page.locator(":focus")).toBeInViewport();
+});
+
+test("only the open tab is called the current page", async ({ page }) => {
+    for (const [path, tab] of [["/security/lessons/asm", "Lessons"], ["/security/skills/set-site", "Skills"], ["/security/c/hello", "Challenges"]] as const) {
+        await page.goto(path);
+        await expect(page.locator("main h1")).toBeVisible();
+        await expect(page.locator(".hd-tabs [aria-current]")).toHaveText([tab]);
+        await expect(page.locator("main [aria-current=page]")).toHaveCount(0);
+    }
+});
+
+test("practice is only called more where something must be learnt first", async ({ page }) => {
+    await page.goto("/security/skills/set-site?show=all");
+    await expect(page.getByRole("group", { name: "Show" }).getByRole("button")).toHaveText([/^Practice\s*\d+$/, /^Everything/]);
+});
+
+test("the first press of Down chooses a line that became instructions", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    const code = page.getByRole("listbox", { name: /^C source/ });
+    await code.focus();
+    await page.keyboard.press("ArrowDown");
+    const first = await code.locator(".cl.u").first().getAttribute("id");
+    await expect(code).toHaveAttribute("aria-activedescendant", first!);
+    await page.keyboard.press("ArrowUp");
+    await expect(code).not.toHaveAttribute("aria-activedescendant", first!);
+});
+
+test("solving on the map leaves the button where it was pressed", async ({ page }) => {
+    for (const width of [1440, 1024]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/security");
+        const card = page.locator(".hx-insp");
+        const mark = card.getByRole("button", { name: "Mark solved" });
+        const was = (await mark.boundingBox())!;
+        const id = (await card.locator("h3 a").getAttribute("href"))!.split("/").at(-1)!;
+        await mark.click();
+        await expect(card.locator(".hx-where")).toContainText("Solved");
+        const now = (await card.getByRole("button", { name: "Mark unsolved" }).boundingBox())!;
+        expect(Math.abs(now.y - was.y)).toBeLessThan(1);
+        await expect(page.locator(".k-tt")).toBeVisible();
+        await clear(page, id);
+    }
+});
+
+test("search fills up with challenges that are about the words", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.locator(".hx-dump")).toBeVisible();
+    await page.keyboard.press("ControlOrMeta+k");
+    await page.keyboard.type("canary");
+    await expect(page.getByText(/^See all \d+ in Challenges$/)).toBeVisible();
+    await expect(page.locator(".pk-opt small mark").first()).toHaveText(/canary/i);
+    expect(await page.locator(".pk-opt", { has: page.locator("em", { hasText: /^challenge$/i }) }).count()).toBeGreaterThanOrEqual(6);
 });

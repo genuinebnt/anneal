@@ -148,7 +148,7 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
         if (!live.length) return;
         const at = live.findIndex((r) => r.id === (active ?? was.current));
         const n = live.length;
-        const to = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : e.key === "ArrowDown" ? (at + 1) % n : at < 0 ? n - 1 : (at - 1 + n) % n;
+        const to = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : e.key === "ArrowDown" ? (at < 0 ? Math.max(0, live.findIndex((r) => r.tinted)) : (at + 1) % n) : at < 0 ? n - 1 : (at - 1 + n) % n;
         setCursor(live[to]!.id);
         if (!live[to]!.asks) onPin(live[to]!.line, true, live[to]!.id);
     };

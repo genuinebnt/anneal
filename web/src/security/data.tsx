@@ -8,6 +8,7 @@ import { dismissToast, toast } from "../components/toasts";
 import { byteOf, guideOf, learned, levelOf, mastered, tone, type Guide, type Model, type Step } from "./model";
 import { dropDraft, withDraft } from "./drafts";
 import { Digits } from "./digits";
+import { uncover } from "./sight";
 
 const KEY = ["security"];
 const stepKey = (id: string) => ["security-step", id];
@@ -187,6 +188,7 @@ export function useProgress() {
                 else steps.delete(s.id);
                 const id = toast(on ? "ok" : "in", level ? `Level ${level} must-learns done` : done ? `${done.name} learned` : `${s.title} ${what}`, done ? (level ? `${done.name} learned` : `${s.title} ${what}`) : on && steps.size > 1 ? `${steps.size} solved just now` : undefined, { label: "Undo", run: () => void mark(s.id, !on) }, opens || undefined, byte);
                 said = { id, until: Date.now() + 9000, steps };
+                requestAnimationFrame(() => uncover(id));
             },
             read(id: string, on: boolean) {
                 const key = `lesson ${id}`;

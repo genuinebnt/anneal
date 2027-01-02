@@ -28,6 +28,8 @@ type Hit = {
     cls?: string;
     go: () => void;
     sub?: string;
+    /** The words that were typed are marked in `sub`: that is where they were found. */
+    found?: boolean;
     /** Words that find it beside the label. */
     also?: string;
     /** A sentence on what it is. */
@@ -81,6 +83,15 @@ function marked(label: string, words: string[]): ReactNode {
     const found = words.filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     if (!found.length) return label;
     return label.split(new RegExp(`(${found.join("|")})`, "ig")).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part));
+}
+
+/** The part of a description that has one of the words, cut so that the word is near its start and a short line shows it. */
+function excerpt(about: string, words: string[]): { sub: string; found: true } | undefined {
+    const text = about.replaceAll("`", "");
+    const at = words.map((w) => text.toLowerCase().indexOf(w)).filter((i) => i >= 0);
+    if (!at.length) return undefined;
+    const from = Math.min(...at) < 28 ? 0 : text.lastIndexOf(" ", Math.min(...at) - 16) + 1;
+    return { sub: `${from ? "… " : ""}${text.slice(from)}`, found: true };
 }
 
 function readDid(): Did[] {
@@ -555,9 +566,15 @@ export function Palette({ onClose }: { onClose: () => void }) {
             scored.unshift({ key: `secb-${code}`, label: `${security!.topics[s.topic]}, ${DIFFICULTY[s.difficulty]!.toLowerCase()}`, kind: "Shelf", glyph: code!.toUpperCase(), color: `var(--tp${s.topic})`, cls: " hx-ink", sub: `security · ${byte.length} challenge${byte.length === 1 ? "" : "s"} with the byte ${code!.toUpperCase()}`, about: `The first digit is the topic, ${security!.topics[s.topic]}, and the second how hard it is.`, rows: solvedRows(security!, byte, byte.find((x) => !security!.solved.has(x.id))), go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/challenges?q=${code}`, "_blank", "noopener") }] });
         }
         // the search of the section also reads what a challenge is about, so it knows more than these
-        const near = scored.filter((h) => h.kind === "Security").length;
-        const total = near && !actionsOnly ? find(security!, { q: text }).length : 0;
-        if (total > near) scored.push({ key: "sec-all", label: `See all ${total.toLocaleString()} in Challenges`, kind: "Security", total, glyph: "≡", color: "var(--lt)", sub: `security · everything its search finds for “${text}”`, go: close(() => void nav({ to: "/security/challenges", search: writeFilters({ q: text }) })) });
+        const named = new Set(scored.flatMap((h) => (h.kind === "Security" ? [h.key] : [])));
+        const wide = security && !actionsOnly && words.length > 0 && (named.size > 0 || here.length > 0) ? find(security, { q: text }) : [];
+        const more = wide.filter((s) => !named.has(`sec-${s.id}`)).slice(0, Math.max(0, 6 - named.size));
+        for (const s of more) {
+            const h = all.find((x) => x.key === `sec-${s.id}`);
+            if (h) scored.push({ ...h, ...excerpt(s.new, words) });
+        }
+        const total = wide.length;
+        if (total > named.size + more.length) scored.push({ key: "sec-all", label: `See all ${total.toLocaleString()} in Challenges`, kind: "Security", total, glyph: "≡", color: "var(--lt)", sub: `security · everything its search finds for “${text}”`, go: close(() => void nav({ to: "/security/challenges", search: writeFilters({ q: text }) })) });
         const of = (kinds: string[]) => kinds.filter((g) => g !== "Read" && g !== "Matching").flatMap((g) => scored.filter((h) => h.kind === g));
         return [...of(here), ...readHits, ...of(GROUPS.filter((g) => !here.includes(g)))];
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -667,7 +684,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                                     <span className="pk-ico" aria-hidden="true">{h.glyph}</span>
                                     <span className="pk-txt">
                                         <span className="hd-lab">{marked(h.label, words)}</span>
-                                        {h.sub && <small>{h.sub}</small>}
+                                        {h.sub && <small>{h.found ? marked(h.sub, words) : h.sub}</small>}
                                     </span>
                                     <em className="pk-kind">{h.total ? "list" : KIND_WORD[h.kind] ?? h.kind.toLowerCase()}</em>
                                     {i === sel && <kbd className="hd-enter" aria-hidden="true">↵</kbd>}
@@ -684,7 +701,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                         <aside className={`hd-prev pk-prev${cur.cls ?? ""}`} aria-label="Preview" style={{ "--c": cur.color } as CSSProperties}>
                             <span className="pk-pk">{cur.total ? "list" : KIND_WORD[cur.kind] || cur.kind.toLowerCase()}</span>
                             <b className="t">{cur.label}</b>
-                            {cur.sub && <p className="pk-sub">{cur.sub}</p>}
+                            {cur.sub && !cur.found && <p className="pk-sub">{cur.sub}</p>}
                             {cur.about && <p className="pk-about">{cur.about}</p>}
                             {!!cur.squares?.length && <span className="pk-sq" aria-hidden="true">{cur.squares.map((on, i) => <i key={i} className={on ? "on" : undefined} />)}</span>}
                             {p && (
