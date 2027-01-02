@@ -1,7 +1,7 @@
 // One skill: what it is good for, what to read first, and its exercises from the easiest up.
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
-import { Back, Musts, Page, Pager, PickStep, Progress, ReadTick, SkillLinks, StepRow, Waiting } from "../../security/bits";
+import { Back, NextContext, Musts, Page, Pager, PickStep, Progress, ReadTick, SkillLinks, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Chevron, Out, TickMark } from "../../security/icons";
 import { done, host, mastered, nextOf, tone, type Model, type Skill, type Step } from "../../security/model";
@@ -51,7 +51,7 @@ function One({ m, k }: { m: Model; k: Skill }) {
     return (
         <TrailContext value={{ to: `/security/skills/${k.id}${asked ? `?show=${asked}` : ""}`, label: k.name, within: " in this skill", ids: [...rows, ...(more ? again : [])].map((s) => s.id) }}>
             <div className="hx-top" style={tone(k.topic)}>
-                <p className="hx-bks"><Back to="/security/skills">All skills</Back><Link className="hx-back" activeOptions={{ exact: true }} to="/security/skills" search={{ topic: k.topic }}>{m.topics[k.topic]}</Link></p>
+                <p className="hx-bks"><Back to="/security/skills">All skills</Back><Back bare to="/security/skills" search={{ topic: k.topic }}>{m.topics[k.topic]}</Back></p>
                 <h1 className="hx-h1 sm">{k.name}</h1>
                 <p className="hx-sub">{list ? k.intro || "A collection: whole sites and contests, each in its own order." : <>Learn to {k.goal}. {k.intro}</>}</p>
                 <div className={next && "hx-way"}>
@@ -80,7 +80,7 @@ function One({ m, k }: { m: Model; k: Skill }) {
                                 </div>
                             )}
                         </div>
-                        <ol className="hx-steps">{rows.map((s) => <StepRow key={s.id} m={m} s={s} where={!s.own} bare />)}</ol>
+                        <NextContext value={next?.id}><ol className="hx-steps">{rows.map((s) => <StepRow key={s.id} m={m} s={s} where={!s.own} bare />)}</ol></NextContext>
                         {again.length > 0 && (
                             <details className="hx-hint" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
                                 <summary>{again.length === 1 ? "One more is a repeat" : `${again.length} more are repeats`} of a task you meet elsewhere<Chevron /></summary>

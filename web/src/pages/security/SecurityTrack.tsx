@@ -2,7 +2,7 @@
 // the rest are lists, split by kind when they are long.
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
-import { Back, Page, PickStep, Progress, ReadTick, StepRow, Waiting } from "../../security/bits";
+import { Back, NextContext, Page, PickStep, Progress, ReadTick, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Rich, Txt } from "../../security/html";
 import { Book, TickMark } from "../../security/icons";
@@ -57,7 +57,7 @@ function Track({ m, g }: { m: Model; g: Group }) {
                     {next && <PickStep s={next} why={done(m, all) ? "Carry on with" : "Start with"} />}
                 </div>
                 {all.length > g.steps.length && <p className="hx-n2">{g.steps.length} belong to this track. The other {all.length - g.steps.length} are borrowed from the path and other tracks, and count in both places.</p>}
-                {route ? <Stages m={m} id={g.id} stages={route.stages.map((s) => ({ ...s, steps: stepsOf(m, s.items), beside: s.links.length > 0 && <ul className="hx-read">{s.links.map(([label, url]) => <li key={url}><a className="hx-x" href={url} target="_blank" rel="noopener">{label}</a></li>)}</ul>, rows: s.items.map((item) => <Item key={item} m={m} item={item} />) }))} rest={rest} step={step} /> : <List m={m} parts={parts} common={common} bare={!!system} />}
+                <NextContext value={next?.id}>{route ? <Stages m={m} id={g.id} stages={route.stages.map((s) => ({ ...s, steps: stepsOf(m, s.items), beside: s.links.length > 0 && <ul className="hx-read">{s.links.map(([label, url]) => <li key={url}><a className="hx-x" href={url} target="_blank" rel="noopener">{label}</a></li>)}</ul>, rows: s.items.map((item) => <Item key={item} m={m} item={item} />) }))} rest={rest} step={step} /> : <List m={m} parts={parts} common={common} bare={!!system} />}</NextContext>
             </div>
         </TrailContext>
     );

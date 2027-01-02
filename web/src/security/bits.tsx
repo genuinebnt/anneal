@@ -1,6 +1,6 @@
 // The small parts the Security pages share: a byte, a tick box, a row, a progress bar, the page itself.
-import { Link, type LinkProps } from "@tanstack/react-router";
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { Link, useRouter, type LinkProps } from "@tanstack/react-router";
+import { Fragment, createContext, useContext, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Header } from "../components/Header";
 import { ApiError, type SecLessonRow, type SecPriority } from "../api";
 import { useArrival } from "./arrive";
@@ -11,12 +11,16 @@ import { Book, Left, Pen, Right, TickMark } from "./icons";
 import { DIFFICULTY, PRIORITY, after, because, byteOf, done, home, mastered, noteLine, notesOf, platformOf, tone, type Group, type Model, type Skill, type Step } from "./model";
 import { canMorph, morph } from "./morph";
 import { useReload } from "./reload";
-import { useFollow } from "./trail";
+import { cameFrom, useFollow, watchWays } from "./trail";
 
 /** The frame of every page of the section. */
 export function Page({ children, title }: { children: ReactNode; title?: string }) {
     useFreshMarks();
     useReload();
+    const router = useRouter();
+    useEffect(() => {
+        watchWays(router);
+    }, [router]);
     const main = useRef<HTMLElement>(null);
     const follow = useArrival(main);
     useEffect(() => {
@@ -157,10 +161,10 @@ const GHOSTS = {
 export const byteClass = (s: Step, solved: boolean) => `hx-b${solved ? " done" : ""}${s.priority === "optional" ? " opt" : ""}`;
 
 /** A byte that only shows something. */
-export function Byte({ m, s, big }: { m: Model; s: Step; big?: boolean }) {
+export function Byte({ m, s, big, next }: { m: Model; s: Step; big?: boolean; next?: boolean }) {
     const solved = m.solved.has(s.id);
     return (
-        <i className={byteClass(s, solved && !big)} style={tone(s.topic)} title={`${m.topics[s.topic]}, ${DIFFICULTY[s.difficulty]!.toLowerCase()}${solved ? ", solved" : ""}`}>
+        <i className={`${byteClass(s, solved && !big)}${next ? " next" : ""}`} style={tone(s.topic)} title={`${m.topics[s.topic]}, ${DIFFICULTY[s.difficulty]!.toLowerCase()}${solved ? ", solved" : ""}${next ? ", up next" : ""}`}>
             <Digits code={byteOf(s)} lit={solved} />
         </i>
     );
@@ -190,13 +194,17 @@ export function Tick({ m, s, onTick }: { m: Model; s: Step; onTick?: () => void 
 
 export const PriorityTag = ({ p }: { p: SecPriority }) => <span className={`hx-pr ${p}`}>{PRIORITY[p]}</span>;
 
+/** The challenge a page recommends at its head: its row has the folded corner it has on the map. */
+export const NextContext = createContext<string | undefined>(undefined);
+
 /** A challenge in a list. `where` also says what it belongs to; `text` replaces the sentence under the title, and an empty one drops it.
  *  `marks`: the words of a search, which are marked, and when the row does not show one, what has it is said.
  *  `note`: your own note is shown although nothing in it was searched for.
- *  `tag` stands instead of its priority, `place` instead of what it belongs to.
+ *  `tag` stands instead of its priority, null for none, `place` instead of what it belongs to.
  *  `hit`: a jump landed here, so it stands out for a moment. `bare`: every row here runs on the same system, which is said once above. */
-export function StepRow({ m, s, where, text, marks, hit, bare = false, note = false, tag, place, onTick }: { m: Model; s: Step; where?: boolean; text?: string; marks?: readonly RegExp[]; hit?: boolean; bare?: boolean; note?: boolean; tag?: { cls: string; text: string }; place?: string; onTick?: () => void }) {
+export function StepRow({ m, s, where, text, marks, hit, bare = false, note = false, tag, place, onTick }: { m: Model; s: Step; where?: boolean; text?: string; marks?: readonly RegExp[]; hit?: boolean; bare?: boolean; note?: boolean; tag?: { cls: string; text: string } | null; place?: string; onTick?: () => void }) {
     const solved = m.solved.has(s.id);
+    const next = useContext(NextContext) === s.id && !solved;
     const notes = [...(s.own ? [solved ? "Stand-in done" : "Stand-in for now"] : []), ...notesOf(m, s)];
     // a rough step only says its skill, unless the search was answered by its own sentence
     const answers = marks?.some((re) => s.title.search(re) < 0 && s.new.search(re) >= 0);
@@ -210,16 +218,16 @@ export function StepRow({ m, s, where, text, marks, hit, bare = false, note = fa
     return (
         <li className={`hx-st${solved ? " ok" : ""}${hit ? " hit" : ""}${slim ? " slim" : ""}`} data-row={s.id}>
             <Tick m={m} s={s} onTick={onTick} />
-            <Byte m={m} s={s} />
+            <Byte m={m} s={s} next={next} />
             <StepLink id={s.id}>
-                <strong><Marked text={s.title} by={marks} />{notes.map((n) => <Fragment key={n}>{"\u2002"}<em className="hx-own">{n}</em></Fragment>)}{own && <span className="hx-nm" title="You wrote a note">{"\u2002"}<Pen /><span className="vh">, with your note</span></span>}</strong>
+                <strong><Marked text={s.title} by={marks} />{next && <span className="vh">, up next</span>}{notes.map((n) => <Fragment key={n}>{"\u2002"}<em className="hx-own">{n}</em></Fragment>)}{own && <span className="hx-nm" title="You wrote a note">{"\u2002"}<Pen /><span className="vh">, with your note</span></span>}</strong>
                 {text !== "" && <span><Txt marks={marks}>{about}</Txt>{why.map((w) => <small key={w}> <Marked text={w} by={marks} />.</small>)}</span>}
                 {line && <span className="hx-nl"><b>Your note:</b> <Marked text={line} by={marks} /></span>}
             </StepLink>
             <div className="hx-tags">
                 {(where || place !== undefined) && <span className="tw">{place ?? home(s)}</span>}
                 {!bare && <span className="tp">{platformOf(s)}</span>}
-                {tag ? <span className={`hx-pr ${tag.cls}`}>{tag.text}</span> : <PriorityTag p={s.priority} />}
+                {tag ? <span className={`hx-pr ${tag.cls}`}>{tag.text}</span> : tag === undefined && <PriorityTag p={s.priority} />}
             </div>
         </li>
     );
@@ -285,12 +293,12 @@ export function Actions({ m, s, ids, open = false, small = false, quiet = false 
     return (
         <>
             {open ? (
-                <StepLink id={s.id} within=".hx-insp,.hx-sheet" className="hx-btn" aria-label={small ? `Open challenge: ${s.title}` : undefined}><span>{small ? "Open" : "Open challenge"}</span></StepLink>
+                <StepLink id={s.id} within=".hx-insp,.hx-sheet" className={`hx-btn${go && !small ? " hx-quiet" : ""}`} aria-label={small ? `Open challenge: ${s.title}` : undefined}><span>{small ? "Open" : "Open challenge"}</span></StepLink>
             ) : null}
             <button type="button" className={`hx-btn${on || open || quiet ? " hx-quiet" : ""}`} onClick={() => p.solve(s, !on)}><span>{say[Number(on)]}</span></button>
             {/* after the button, which stays where it was pressed */}
             {!open && go && <StepLink id={go.step.id} className="hx-btn hx-onto" data-next><span><small>{go.label}:</small> {go.step.title}</span></StepLink>}
-            {open && !small && go && <StepLink id={go.step.id} within=".hx-insp" className="hx-lk hx-nxl">{go.label}: {go.step.title}</StepLink>}
+            {open && !small && go && <StepLink id={go.step.id} within=".hx-insp" className="hx-btn hx-onto"><span><small>{go.label}:</small> {go.step.title}</span></StepLink>}
         </>
     );
 }
@@ -311,9 +319,24 @@ export function Pager({ prev, next, within = "" }: { prev?: Turn; next?: Turn; w
 export const stepTurn = (s: Step | undefined): Turn | undefined => s && { title: s.title, link: (c, cls) => <StepLink id={s.id} className={cls}>{c}</StepLink> };
 
 /** Back to where a page belongs. */
-export const Back = ({ children, ...to }: { children: ReactNode } & Pick<LinkProps, "to" | "params" | "search" | "hash">) => (
-    <Link className="hx-back" activeOptions={{ exact: true }} {...to}><Left />{children}</Link>
-);
+export function Back({ children, bare = false, ...to }: { children: ReactNode; bare?: boolean } & Pick<LinkProps, "to" | "params" | "search" | "hash">) {
+    const router = useRouter();
+    /** The list without what it only shows differently. */
+    const list = (href: string | undefined) => {
+        if (!href) return;
+        const u = new URL(href, location.origin);
+        u.searchParams.delete("now");
+        return u.pathname + u.search;
+    };
+    const go = (e: MouseEvent) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        // opened from that list: one page back it stands as it was left
+        if (list(cameFrom(history.state ?? {})) !== list(router.buildLocation(to).href)) return;
+        e.preventDefault();
+        router.history.back();
+    };
+    return <Link className="hx-back" activeOptions={{ exact: true }} {...to} onClick={go}>{!bare && <Left />}{children}</Link>;
+}
 
 /** A skill's name, which leads to its exercises. */
 export const SkillLink = ({ m, id }: { m: Model; id: string }) => <Link className="hx-x" to="/security/skills/$id" params={{ id }}>{m.skill.get(id)?.name}</Link>;

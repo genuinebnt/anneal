@@ -17,8 +17,12 @@
     .hx-rt-how .hx-rt-key{margin-top:12px}
     .hx-rt-bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-top:30px}
     .hx-rt-bar p{margin:0;font-size:14px;line-height:1.5;color:var(--dim)}
-    .hx-rt-sk{margin:12px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.6;color:var(--dim)}
+    .hx-rt-sk,.hx-rt-sk ul{margin:0;padding:0;list-style:none}
+    .hx-rt-sk{display:grid;gap:12px;margin-top:14px;font-size:14px;line-height:1.35}
     .hx-rt-sk b{color:var(--mut);font-weight:600}
+    .hx-rt-sk ul{margin-top:2px}
+    .hx-rt-sk a{display:inline-block;padding-block:4px}
+    @media (max-width:720px){.hx-rt-sk a{padding-block:7px}}
     .hx-rt-core{padding:3px 9px;border-radius:6px;background:color-mix(in oklab,var(--sc) 14%,transparent);color:var(--sc);font-weight:600}
     .hx-rt-extra{padding-left:9px}
     @media (max-width:720px){.hx-tags .hx-rt-extra{padding-left:0}}

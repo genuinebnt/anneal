@@ -1,5 +1,5 @@
 // Every challenge in one list, with a search and filters. They live in the address, so a reload, Back and a bookmark bring the same list.
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { Link, useBlocker, useNavigate, useSearch } from "@tanstack/react-router";
 import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { SecPriority } from "../../api";
 import { toast } from "../../components/toasts";
@@ -83,6 +83,8 @@ function List({ m }: { m: Model }) {
         const top = document.getElementById("res")!.getBoundingClientRect().top;
         if (top < row) scrollBy({ top: top - row - 8, behavior: "instant" });
     };
+    // the phone's Back shuts them before it leaves the page
+    useBlocker({ shouldBlockFn: ({ action }) => (action === "BACK" ? (shut(), true) : false), disabled: !(panel && phone), enableBeforeUnload: false });
     const any = () => {
         const open = found.filter((s) => !m.solved.has(s.id));
         // a difficulty that was asked for is kept to
@@ -142,7 +144,7 @@ function List({ m }: { m: Model }) {
         <TrailContext value={list}>
             <div className="hx-top">
                 <h1 className="hx-h1 sm">Challenges</h1>
-                <div className="hx-find" onKeyDown={(e) => e.key === "Escape" && panel && phone && (e.stopPropagation(), shut())}>
+                <div className="hx-find" onBlur={(e) => panel && phone && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && setPanel(false)} onKeyDown={(e) => e.key === "Escape" && panel && phone && (e.stopPropagation(), shut())}>
                     <input ref={box} type="search" enterKeyHint="search" autoComplete="off" placeholder="Try 63, keygen or level 3" aria-label="Search challenges" value={text} onChange={(e) => (setText(e.target.value), set({ q: e.target.value.trim() || undefined }))} />
                     <button type="button" className="hx-btn hx-quiet hx-ft" aria-expanded={panel} aria-controls="filters" onClick={() => setPanel(!panel)}>Filters<b>{inPanel || ""}</b></button>
                     {phone && filters}

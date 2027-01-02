@@ -13,14 +13,16 @@ export function SecurityTracks() {
     return <Page title="Tracks">{m ? <Tracks m={m} /> : <Waiting failed={failed} retry={retry} shape="tracks" title="Tracks" />}</Page>;
 }
 
-/** Contests by name, newest first: `CSAW Quals 2023` is the year 2023 of CSAW Quals. */
-function families(contests: Group[]): [string, { year: string; g: Group }[]][] {
+/** Contests by name, those begun first, and each newest first: `CSAW Quals 2023` is the year 2023 of CSAW Quals. */
+function families(m: Model, contests: Group[]): [string, { year: string; g: Group }[]][] {
     const by = new Map<string, { year: string; g: Group }[]>();
     for (const g of contests) {
         const [, name = g.name, year = "", rest = ""] = g.name.match(/^(.*?) (\d{4})(.*)$/) ?? [];
         by.set(name, [...(by.get(name) ?? []), { year: (year + rest).trim() || "All", g }]);
     }
-    return [...by].map(([name, l]) => [name, l.sort((a, b) => (parseInt(b.year) || 0) - (parseInt(a.year) || 0))]);
+    const begun = (l: { g: Group }[]) => Number(l.some(({ g }) => done(m, g.steps)));
+    const names = [...by].sort(([a, x], [b, y]) => begun(y) - begun(x) || a.localeCompare(b, "en", { sensitivity: "base" }));
+    return names.map(([name, l]) => [name, l.sort((a, b) => (parseInt(b.year) || 0) - (parseInt(a.year) || 0))]);
 }
 
 function Tracks({ m }: { m: Model }) {
@@ -29,7 +31,7 @@ function Tracks({ m }: { m: Model }) {
         <div className="hx-top">
             <Intro title="Tracks" />
             <nav className="hx-parts" aria-label="On this page">
-                {[["jobs", "Jobs", m.roles.length], ["subjects", "By subject", ofKind(m, "track").length], ["libraries", "Libraries", ofKind(m, "library").length], ["contests", "Contests", families(contests).length]].map(([id, name, n]) => <button key={id} type="button" className="hx-btn hx-quiet" onClick={() => jumpTo(String(id), 20)}>{name}<small>{n}</small></button>)}
+                {[["jobs", "Jobs", m.roles.length], ["subjects", "By subject", ofKind(m, "track").length], ["libraries", "Libraries", ofKind(m, "library").length], ["contests", "Contests", families(m, contests).length]].map(([id, name, n]) => <button key={id} type="button" className="hx-btn hx-quiet" onClick={() => jumpTo(String(id), 20)}>{name}<small>{n}</small></button>)}
             </nav>
             <h2 className="vh" id="jobs">Jobs</h2>
             <div className="hx-trk hx-rt-grid">{m.roles.map((r) => <RoleCard key={r.id} m={m} r={r} />)}</div>
@@ -50,7 +52,7 @@ function Tracks({ m }: { m: Model }) {
             ))}
             <h2 className="hx-h2" id="contests">Contests<small>{count(contests.reduce((n, g) => n + g.steps.length, 0))} tasks, pick a year</small></h2>
             <div className="hx-fam">
-                {families(contests).map(([name, l]) => (
+                {families(m, contests).map(([name, l]) => (
                     <div key={name}>
                         <strong>{name}</strong>
                         <div>

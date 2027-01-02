@@ -46,8 +46,10 @@ type Hit = {
 type Lens = { type: "about"; kind: "pro" | "tec" | "co"; id: string; title: string } | { type: "similar"; id: string; title: string } | { type: "did" };
 type Did = { id: string; title: string; label: string; at: number; undone?: boolean };
 
+/** How many security challenges are shown before the link to them all. */
+const FEW = 5;
 /** The order the groups are shown in. */
-const GROUPS = ["Read", "Now", "Did", "Recent", "Alike", "Matching", "Log", "Action", "Page", "Problem", "Concept", "Drill", "Cookbook", "Shelf", "Skill", "Security", "Lesson", "Technique", "Company", "Stage", "Challenge", "Track", "About"];
+const GROUPS = ["Read", "Now", "Did", "Recent", "Alike", "Matching", "Log", "Action", "Page", "Problem", "Concept", "Drill", "Cookbook", "Lesson", "Skill", "Shelf", "Security", "Technique", "Company", "Stage", "Challenge", "Track", "About"];
 const HEADINGS: Record<string, string> = { Cookbook: "COOKBOOK", Shelf: "SECURITY LEVELS, TRACKS AND LISTS", Skill: "SECURITY SKILLS", Security: "SECURITY CHALLENGES", Lesson: "SECURITY LESSONS", Read: "READ AS", Alike: "LOOKS LIKE IT", Matching: "MATCHING", Did: "WHAT I DID", Technique: "TECHNIQUES", Company: "COMPANIES", Now: "DO NEXT", Recent: "RECENT", Log: "LOG A PROBLEM", Action: "ACTIONS", Page: "PAGES", Problem: "PROBLEMS", Concept: "SYSTEM DESIGN PAGES", Drill: "SYSTEM DESIGN DRILLS", Stage: "COURSE STAGES", Challenge: "COURSE CHALLENGES", Track: "RUST TRACKS" };
 const KIND_WORD: Record<string, string> = { Cookbook: "page", Shelf: "list", Skill: "skill", Security: "challenge", Lesson: "lesson", Problem: "problem", Technique: "technique", Company: "company", Page: "page", Action: "action", Concept: "page", Drill: "drill", Stage: "stage", Challenge: "challenge", Track: "track", Log: "log", Alike: "problem", Matching: "problem", Now: "next", Did: "log", Read: "list", About: "" };
 const DIFF_COL: Record<string, string> = { easy: "var(--grn)", medium: "var(--warn)", hard: "var(--bad)" };
@@ -560,7 +562,9 @@ export function Palette({ onClose }: { onClose: () => void }) {
               ]
             : [];
         // grouped, each group keeping the best-first order inside it
-        const here = location.pathname.startsWith("/security") ? ["Shelf", "Skill", "Security", "Lesson"] : []; // the section you are in comes first
+        const taught = scored.some((h) => h.kind === "Lesson" && words.every((w) => h.label.toLowerCase().includes(w)));
+        // the section you are in comes first, and in it what teaches the thing that was typed
+        const here = location.pathname.startsWith("/security") ? (taught ? ["Lesson", "Skill", "Shelf", "Security"] : ["Skill", "Shelf", "Security", "Lesson"]) : [];
         // a byte of the map means the same here as it does there
         const code = /^(?:0x)?([0-9a-f][1-5])$/.exec(text)?.[1];
         const byte = code ? security?.steps.filter((s) => byteOf(s) === code) : undefined;
@@ -572,7 +576,13 @@ export function Palette({ onClose }: { onClose: () => void }) {
         // the search of the section also reads what a challenge is about, so it knows more than these
         const named = new Set(scored.flatMap((h) => (h.kind === "Security" ? [h.key] : [])));
         const wide = security && !actionsOnly && words.length > 0 && (named.size > 0 || here.length > 0) ? find(security, { q: text }) : [];
-        const more = wide.filter((s) => !named.has(`sec-${s.id}`)).slice(0, Math.max(0, 6 - named.size));
+        // the rest is one press away
+        if (wide.length > FEW)
+            for (const h of scored.filter((x) => x.kind === "Security").slice(FEW)) {
+                scored.splice(scored.indexOf(h), 1);
+                named.delete(h.key);
+            }
+        const more = wide.filter((s) => !named.has(`sec-${s.id}`)).slice(0, Math.max(0, FEW - named.size));
         for (const s of more) {
             const h = all.find((x) => x.key === `sec-${s.id}`);
             if (h) scored.push({ ...h, ...excerpt(s.new, words) });

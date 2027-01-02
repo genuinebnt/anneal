@@ -879,8 +879,9 @@ export type Streaks = { today: string; streak: number; perfect: number; longest:
 /** When the server last answered anything. */
 let heard = 0;
 /** `within`: how long the server may take to answer, in seconds. Without it a request on a stalled connection waits for ever. What it then
- *  sends may take a minute, for a big answer on a slow connection. */
-async function request<T>(method: string, path: string, body?: unknown, within?: number): Promise<T> {
+ *  sends may take a minute, for a big answer on a slow connection. `others`: the server asks someone else, so an answer that takes too
+ *  long says nothing about the server itself. */
+async function request<T>(method: string, path: string, body?: unknown, within?: number, others = false): Promise<T> {
   const stop = new AbortController();
   const limit = (s: number) => setTimeout(() => stop.abort(new DOMException("No answer in time", "TimeoutError")), s * 1000);
   const began = Date.now();
@@ -893,7 +894,7 @@ async function request<T>(method: string, path: string, body?: unknown, within?:
     });
   } catch (e) {
     // one stalled request doesn't mean that the server is gone when it answered another one meanwhile
-    if (stop.signal.aborted && heard < began) markDown();
+    if (stop.signal.aborted && heard < began && !others) markDown();
     throw e;
   } finally {
     clearTimeout(timer);
@@ -1196,7 +1197,7 @@ export const api = {
     securityLesson: (id: string) => request<SecLesson>("GET", `/security/lessons/${encodeURIComponent(id)}`, undefined, SOON),
     saveSecurityLesson: (id: string, read: boolean) => request<{ read: boolean }>("PUT", `/security/lessons/${encodeURIComponent(id)}`, { read }, SOON),
     securityBench: () => request<SecBench>("GET", "/security/bench", undefined, SOON),
-    securityCompile: (b: { compiler: string; flags: string; source: string }) => request<SecListing>("POST", "/security/compile", b, 30),
+    securityCompile: (b: { compiler: string; flags: string; source: string }) => request<SecListing>("POST", "/security/compile", b, 30, true),
     saveSecurityCheck: (level: number, passed: boolean) => request<{ passed: boolean }>("PUT", `/security/checks/${level}`, { passed }, SOON),
     vim: () => request<VimOverview>("GET", "/vim"),
     vimLesson: (id: string) => request<VimLessonView>("GET", `/vim/lessons/${id.split("/").map(encodeURIComponent).join("/")}`),

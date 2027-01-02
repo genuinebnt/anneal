@@ -199,7 +199,7 @@ function instruction(t: string, d: "only" | boolean[] | undefined, open: boolean
 
 /** What came of the last press on a covered instruction (`id`): the line it is from, or that a line of C has to be chosen first. Or the
  *  chosen line was shown without a guess. */
-type Guess = { from: number; id: string } | "first" | "shown" | null;
+type Guess = { from: number; id: string } | "first" | "shown" | "next" | null;
 
 function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: ReactNode }) {
     const r = data.recorded;
@@ -208,6 +208,8 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     const [edit, setEdit] = useState(false);
     const [pin, setPin] = useState({ line: 0, from: "" });
     const [answer, setAnswer] = useState<Guess>(null);
+    /** How often an instruction was pressed while no line was asked about. */
+    const [nudge, setNudge] = useState(0);
     const [hover, setHover] = useState({ line: 0, from: "" });
     const phone = useNarrow(720);
     const text = useRef<HTMLTextAreaElement>(null);
@@ -301,7 +303,8 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         if (from !== "source" && keep && asks(pin.line)) return;
         if (from !== "source" && asks(line)) {
             if (!asks(pin.line)) {
-                setAnswer("first");
+                setAnswer(pin.line ? "next" : "first");
+                setNudge(nudge + 1);
                 return void (phone && requestAnimationFrame(come));
             }
             setAnswer({ from: line, id });
@@ -407,6 +410,13 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     }, [busy]);
     const qc = useQueryClient();
     const halted = useRef(false);
+    /** How the last compile went, for who does not see the builds change. */
+    const [told, setTold] = useState<"" | "Compiling" | "Compiled" | "Stopped">("");
+    const builds = JSON.stringify(p);
+    useEffect(() => {
+        setTold((t) => (t === "Compiling" ? t : ""));
+    }, [code, builds]);
+    const since = useRef(0);
     const halt = () => {
         halted.current = true;
         void qc.cancelQueries({ queryKey: ["security-compile"] });
@@ -418,7 +428,10 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         set({ views: s.views.map((v, i) => (p[i] && (at === null || at < 0 || at === i) && (s.mine || !decompiled(r, s.program, p[i]!)) ? "asm" : v)) });
         if (!waiting.length) return;
         pressed.current = at;
-        if (!busy) waiting.forEach((i) => void live[i]!.refetch());
+        if (busy) return;
+        setTold("Compiling");
+        since.current = Date.now();
+        waiting.forEach((i) => void live[i]!.refetch());
     };
     const bench = useRef<HTMLDivElement>(null);
     /** How tall the text over the switch is: it goes under the header while the switch stays. */
@@ -464,6 +477,8 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         pressed.current = null;
         // nothing came that would have to be brought into sight
         if (at < 0 && !halted.current) come();
+        // what went wrong is said where it is shown
+        setTold(halted.current ? "Stopped" : waiting.length || sides.some((i) => !lists[i]) ? "" : "Compiled");
         halted.current = false;
         const held = document.activeElement;
         if (held && held !== document.body && !held.matches(":disabled")) return;
@@ -548,7 +563,9 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                         <div className="bar">
                             <b>C</b>
                             <span>
-                                {send && <button type="button" className="hx-btn ccp" aria-disabled={(busy && !long) || undefined} aria-label={busy && long ? "Stop compiling" : undefined} onClick={() => (busy ? long && halt() : compile(-1))}>{send}</button>}
+                                <span className="vh" role="status">{told === "Compiled" ? "The compiler is done" : told}{told === "Stopped" && s.mine && ". Your code is kept."}</span>
+                                {send && busy && long && <span className="cwt cwr" aria-hidden="true">Compiling… <Seconds since={since.current} /></span>}
+                                {send && <button type="button" className={`hx-btn ccp${busy && long ? " hx-quiet" : ""}`} aria-disabled={(busy && !long) || undefined} aria-label={busy && long ? "Stop compiling" : undefined} onClick={() => (busy ? long && halt() : compile(-1))}>{send}</button>}
                                 {went !== null && <span className={`cwt${went ? " ok" : ""}`}>{went ? <TickMark /> : <Small />}{outcome}</span>}
                                 {setup.covered && !edit && lists.some(Boolean) && <button type="button" className="hx-copy" onClick={() => (unpin(), set({ covered: !s.covered }), !s.covered && used.every((l) => seen.includes(l)) && match(NONE))}>{s.covered ? "Show all" : "Cover again"}</button>}
                                 <Copy text={code} />
@@ -579,13 +596,13 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                 </>
                             )}
                         </div>
-                        {central && <p className="csay">{lost ? <span role="alert">{reason(lost)}</span> : <>{name} sends your C and the flags to Compiler Explorer, a public website.{edit && <span className="key"> <kbd>{/mac|iphone|ipad/i.test(navigator.platform) ? "⌘" : "Ctrl"}</kbd> <kbd>Enter</kbd> does it too.</span>}</>}</p>}
+                        {central && <p className="csay">{lost ? <span role="alert">{reason(lost)}</span> : <>{told === "Stopped" && <><b>Stopped.</b>{s.mine && " Your code is kept."} </>}{name} sends your C and the flags to Compiler Explorer, a public website.{edit && <span className="key"> <kbd>{/mac|iphone|ipad/i.test(navigator.platform) ? "⌘" : "Ctrl"}</kbd> <kbd>Enter</kbd> does it too.</span>}</>}</p>}
                         {complaint && <div className="csay" role="status"><b className={went === null ? undefined : "vh"}>It does not compile</b><Complaint text={complaint} goTo={goTo} /></div>}
                     </section>
                     {/* while lines are matched, what to find and how the last guess went stay in sight over the instructions */}
                     {/* and where one build is shown at a time, the switch between them always */}
                     <div className="hx-cdw" ref={strip}>
-                        <div className={`hx-cd${s.covered && (pin.line || answer) ? " on" : ""}`}><div><Tell s={s} seen={seen} shown={shown} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} code={plain} answer={answer} asks={asks(pin.line)} paused={paused} left={next(pin.line)} end={end} onNext={seek} onShow={show} onAgain={again} /></div></div>
+                        <div className={`hx-cd${s.covered && (pin.line || answer) ? " on" : ""}`}><div><Tell s={s} seen={seen} shown={shown} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} code={plain} answer={answer} asks={asks(pin.line)} paused={paused} left={next(pin.line)} nudge={nudge} end={end} onNext={seek} onShow={show} onAgain={again} /></div></div>
                         <div className="hx-segm ctab" role="group" aria-label="Build to show">
                             {sides.map((i) => <button key={i} type="button" aria-pressed={s.tab === i} onClick={() => turn(i)}>{short(p, i)}</button>)}
                         </div>
@@ -636,7 +653,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                     ) : list ? (
                                         <Assembly name={`r${i}`} label={`Assembly, ${where}. Up and down follow the instructions.${s.covered && !paused ? " Enter matches one with the chosen line." : ""}`} list={list} marks={aligned?.near ? aligned.marks[i as 0 | 1] : undefined} open={open} covered={s.covered} paused={paused} seen={seen} wrong={answer && typeof answer === "object" && asks(answer.from) ? answer.id : undefined} hue={hue} follow={follow} onPin={choose(`r${i}`)} onHover={point(`r${i}`)} />
                                     ) : (
-                                        <Ask q={live[i]!} x={x} data={data} code={code} central={central ? name : undefined} said={!!complaint} last={old(i)} goTo={goTo} compile={() => compile(i)} halt={long ? halt : undefined} mine={s.mine} />
+                                        <Ask q={live[i]!} x={x} data={data} code={code} central={central ? name : undefined} said={!!complaint} last={old(i)} goTo={goTo} compile={() => compile(i)} halt={long ? halt : undefined} since={since.current} stopped={told === "Stopped"} mine={s.mine} />
                                     )}
                                 </div>
                                 <p className="cft">
@@ -799,7 +816,7 @@ function Complaint({ text, goTo }: { text: string; goTo?: GoTo }) {
 }
 
 /** A build that is not recorded: what would be sent where, and the button that sends it, unless one over the code does (`central`). */
-function Ask({ q, x, data, code, central, said, last, goTo, compile, halt, mine }: { q: ReturnType<typeof useLive>; x: Build; data: SecBench; code: string; central: string | undefined; said: boolean; last: Listing | undefined; goTo: GoTo | undefined; compile: () => void; halt: (() => void) | undefined; mine: boolean }) {
+function Ask({ q, x, data, code, central, said, last, goTo, compile, halt, since, stopped, mine }: { q: ReturnType<typeof useLive>; x: Build; data: SecBench; code: string; central: string | undefined; said: boolean; last: Listing | undefined; goTo: GoTo | undefined; compile: () => void; halt: (() => void) | undefined; since: number; stopped: boolean; mine: boolean }) {
     const k = compilerOf(data.compilers, x)!;
     const flags = flagsOf(x, k.flags);
     const link = <a className={`hx-btn${data.live ? " hx-quiet" : ""}`} href={explorerLink(code, [{ id: k.id, options: flags }])} target="_blank" rel="noopener">Open in Compiler Explorer<Out /></a>;
@@ -823,12 +840,13 @@ function Ask({ q, x, data, code, central, said, last, goTo, compile, halt, mine 
         <div className="cno" role="status">
             <p><b>{k.name}</b><code>{whole(flags)}</code></p>
             {failed && !central && <p className="cer">{reason(q.error)}</p>}
+            {stopped && !central && <p><b>Stopped.</b>{mine && " Your code is kept."}</p>}
             {central && q.isFetching ? <p>Compiling…{halt && " This takes longer than usual."}</p> : central ? (
                 <p>{mine ? "Your own code" : "This build"} is not recorded here. Press {central} over the code to see what it becomes.</p>
             ) : data.live ? (
                 <>
                     <p>{mine ? "Your own code is" : x.c === "msvc" ? "Microsoft's compiler is" : "These flags are"} not recorded here. Compile sends your C and these flags to Compiler Explorer, a public website.</p>
-                    {q.isFetching && halt && <p>This takes longer than usual.</p>}
+                    {q.isFetching && halt && <p>Compiling… <Seconds since={since} /> This takes longer than usual.</p>}
                     <button type="button" className="hx-btn" disabled={q.isFetching && !halt} onClick={q.isFetching ? halt : compile}>{q.isFetching ? (halt ? "Stop compiling" : "Compiling…") : failed ? "Try again" : "Compile"}</button>
                 </>
             ) : (
@@ -838,13 +856,25 @@ function Ask({ q, x, data, code, central, said, last, goTo, compile, halt, mine 
     );
 }
 
+/** How long it has taken, counted on. A screen reader is not told every second. */
+function Seconds({ since }: { since: number }) {
+    const passed = () => Math.max(0, Math.round((Date.now() - since) / 1000));
+    const [n, setN] = useState(passed);
+    useEffect(() => {
+        const t = setInterval(() => setN(passed()), 1000);
+        return () => clearInterval(t);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [since]);
+    return <span className="nb" aria-hidden="true">{n} s</span>;
+}
+
 /** A flag never breaks after its hyphen. */
 const whole = (t: string) => t.split(/(-\S+)/).map((w, j) => (j % 2 ? <span key={j} className="nb">{w}</span> : w));
 const capital = (t: string) => t && t[0]!.toUpperCase() + t.slice(1);
 const count = (n: number) => `instruction${n === 1 ? "" : "s"}`;
 
 /** What the sides say about the chosen line, or about the whole function. */
-function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answer, asks, paused, left, end, onNext, onShow, onAgain }: {
+function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answer, asks, paused, left, nudge, end, onNext, onShow, onAgain }: {
     s: State;
     /** What was matched in this code, and what of it was shown. */
     seen: number[];
@@ -861,6 +891,7 @@ function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answ
     paused: boolean;
     /** The line to match after this one. */
     left: number | undefined;
+    nudge: number;
     end: ReactNode;
     onNext: (line: number) => void;
     onShow: () => void;
@@ -895,6 +926,9 @@ function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answ
             </>
         );
         press = ["Show this line", onShow];
+    } else if (pin && answer === "next" && left) {
+        head = <><strong>{lines.includes(pin) ? `Line ${pin} is done.` : `Line ${pin} became nothing.`}</strong> Choose another line of C, or press Next line.</>;
+        press = ["Next line", () => onNext(left)];
     } else if (pin) {
         const n = there.map(({ l }) => became(l, pin));
         const gone = n.indexOf(0);
@@ -924,7 +958,7 @@ function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answ
     return (
         <>
             <p role="status" className={asks ? "ask" : undefined}>{head}</p>
-            {(more || press || s.back) && <p ref={foot}>{s.back && <>Switched to <b>{r.prog[s.program]!.t}</b>, because <code>{s.back}</code> has no array to protect. </>}{more}{more && press && " "}{press && <>{s.covered && seen.length > 0 && <span className="csc">{seen.length} of {lines.length} </span>}{asks && <span className="cho" aria-hidden="true">{how}</span>}<button type="button" className="hx-lk" onClick={() => ((pressed.current = true), press![1]())}>{press[0]}</button></>}</p>}
+            {(more || press || s.back) && <p ref={foot}>{s.back && <>Switched to <b>{r.prog[s.program]!.t}</b>, because <code>{s.back}</code> has no array to protect. </>}{more}{more && press && " "}{press && <>{s.covered && seen.length > 0 && <span className="csc">{seen.length} of {lines.length} </span>}{asks && <span className="cho" aria-hidden="true">{how}</span>}<button type="button" className="hx-lk" onClick={() => ((pressed.current = true), press![1]())}>{answer === "next" ? <span key={nudge} className="cnu">{press[0]}</span> : press[0]}</button></>}</p>}
         </>
     );
 }

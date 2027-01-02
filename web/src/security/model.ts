@@ -28,7 +28,7 @@ export interface Skill extends Omit<SecSkill, "steps"> {
 }
 /** Why a step is in a track by job: it counts, it is more of the same, or a later one needs it. */
 export type Mark = "core" | "extra" | "first";
-export const MARK: Record<Mark, string> = { core: "Core", extra: "Extra", first: "Needed first" };
+export const MARK: Record<Mark, string> = { core: "Core", extra: "Extra", first: "Groundwork" };
 /** A track by job. The steps are the guide's own, so one that is solved is solved in every track that holds it. */
 export interface Role extends SecRole {
     /** In the order of its page. */

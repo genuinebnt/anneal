@@ -100,6 +100,10 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - On a phone, what a press brings about is scrolled into sight when it lands below the fold.
 - Every difficulty has its own row in the map's strips for libraries and contests.
 - The keyboard goes with the page: on a new page it starts at the page's name, and after Back at what was opened (`arrive.ts`).
+- The link up of a page ("All tracks") goes one page back when the page was opened from that list, so the list stands where it was left; the
+  trail is noted for the whole tab (`watchWays` in `trail.ts`). Opened directly, it goes to the list's top.
+- The challenge a page recommends has the map's folded corner in the page's own list (`NextContext`).
+- In Ctrl K lessons, skills and tracks come before the challenges, of which five are shown and then the link to them all.
 - A line of C has one colour per program, whatever it is compared with (`linesOf`, `hues`).
 - Code the owner wrote in a bench is changed only the way typing changes it, so the browser's undo works, and a cleared version is kept
   until the next edit.
@@ -118,6 +122,7 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
   Up to three letters the inside of a word does not count, unless nothing else is found. The words are marked in the rows, and a row that
   does not show one says which field has it (`because`).
 - Filters stand in the address through `writeFilters`, so a number is not written in quotes; read them with `readFilters`.
+- On a phone the filters shut when the keyboard leaves them, and the phone's Back shuts them before it leaves the page (`useBlocker`).
 - "Run" in the CPU stepper leaves each sentence its reading time the first time; "Fast" shows only which letter it is at. On a phone its
   buttons stick above the dock, and everything from the name to the sentence fits over them.
 - When no build compiles, the compiler's message stands once, under the code, and its places lead into the editor.
@@ -143,7 +148,7 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - What could not be saved is put back and its message has "Try again". The bar on top then doesn't say that nothing is lost (`markUndone`).
 - Every request of the section has a time limit (`SOON` in `api.ts`, 15 s to the first byte; the compiler 30 s), so a stalled connection ends in
   the same messages as a lost one. A save that takes over 2 s shows "Saving…" until it is done (`notice`), a slow page has "Try again", and a
-  slow compile can be stopped.
+  slow compile can be stopped. A compile without an answer says so in the bench only: it is not a lost connection (`others` in `request`).
 - A job card whose next step is not of the job's main topic names the first step that is (`aimOf`).
 - `level 3`, `must learn`, `solved` and `unsolved` are one term each in a search and join other words (`PHRASES`, `STATES` in `model.ts`).
 - A page shows its name and what it is for at once, and the shape of its own content until that comes (`Intro`, `GHOSTS` in `bits.tsx`).
