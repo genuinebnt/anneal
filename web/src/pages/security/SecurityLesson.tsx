@@ -1,8 +1,8 @@
 // One lesson: its text, the parts to run yourself, and the challenges that use it.
-import { Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
 import type { SecLesson } from "../../api";
-import { Back, MiniRow, Page, Pager, Waiting } from "../../security/bits";
+import { Back, MiniRow, Page, Pager, StepLink, Waiting } from "../../security/bits";
 import { useLesson, useProgress, useSecurity } from "../../security/data";
 import { Rich, Txt } from "../../security/html";
 import { Chevron } from "../../security/icons";
@@ -31,6 +31,8 @@ function Lesson({ m, l }: { m: Model; l: SecLesson }) {
     const p = useProgress();
     const read = m.read.has(l.id);
     const at = m.lessons.findIndex((x) => x.id === l.id);
+    const { part } = useSearch({ strict: false }) as { part?: number };
+    const navigate = useNavigate();
     const [menu, setMenu] = useState(false);
     // the bench stands in the middle of the text, as one more entry of the contents
     const { parts, toc, bench } = useMemo(() => {
@@ -47,12 +49,20 @@ function Lesson({ m, l }: { m: Model; l: SecLesson }) {
         hold(i);
         requestAnimationFrame(() => jumpTo(toc[i]!.id, 20));
     };
+    // opened at a part from the search; the address then stays the lesson's own
+    useEffect(() => {
+        if (part === undefined) return;
+        requestAnimationFrame(() => jumpTo(`h-${part}`, 20));
+        void navigate({ to: "/security/lessons/$id", params: { id: l.id }, search: {}, replace: true, resetScroll: false });
+    }, [part]);
     const contents = (
         <ol className="hx-toc">{toc.map((t, i) => <li key={t.id}><button type="button" className={spot === i ? "on" : undefined} aria-current={spot === i ? "true" : undefined} onClick={() => go(i)}>{t.title}</button></li>)}</ol>
     );
     const uses = l.next.flatMap((id) => m.step.get(id) ?? []);
     const before = m.lessons[at - 1];
     const after = m.lessons[at + 1];
+    /** What was read is used at once. */
+    const tryIt = uses.find((s) => !m.solved.has(s.id));
     return (
         <TrailContext value={{ to: `/security/lessons/${l.id}`, label: l.title, within: " in this list", ids: uses.map((s) => s.id) }}>
             <div className="hx-pg one">
@@ -70,6 +80,7 @@ function Lesson({ m, l }: { m: Model; l: SecLesson }) {
                     </div>
                     <div className="hx-row" style={{ marginTop: 34 }}>
                         <button type="button" className={`hx-btn${read ? " hx-quiet" : ""}`} onClick={() => p.read(l.id, !read)}>{read ? "Mark unread" : "Mark as read"}</button>
+                        {read && (tryIt ? <StepLink id={tryIt.id} className="hx-btn"><span>Try it: {tryIt.title}</span></StepLink> : after && <Link className="hx-btn" to="/security/lessons/$id" params={{ id: after.id }}>Next lesson: {after.title}</Link>)}
                     </div>
                 </article>
                 <aside className="hx-info">

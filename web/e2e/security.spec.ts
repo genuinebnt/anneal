@@ -1833,3 +1833,109 @@ test("what is not a byte stays out of the hex editor, and it says why", async ({
     await expect(page.locator("#hxbad")).toContainText("0 to 9 and a to f");
     await expect(byte).not.toHaveValue(/z/);
 });
+
+test("the packed bytes are walked with the arrows, and a press between two rows means the closest", async ({ page }) => {
+    await page.goto("/security");
+    const strip = page.locator("canvas[data-strip]").nth(2);
+    await strip.focus();
+    await page.keyboard.press("ArrowRight");
+    const title = page.locator(".hx-insp h2, .hx-insp h3").first();
+    const one = await title.textContent();
+    await expect(strip).toHaveAttribute("aria-valuetext", new RegExp(`^${one!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+    await page.keyboard.press("ArrowRight");
+    await expect(title).not.toHaveText(one!);
+    await page.keyboard.press("ArrowDown");
+    await expect(strip).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(title).toHaveText(one!);
+    // every height of the strip is a byte, the gaps between its rows too
+    const r = (await strip.boundingBox())!;
+    for (let y = 1; y < r.height - 1; y += 3) {
+        await strip.click({ position: { x: 21 + (y % 2), y } });
+        await expect(strip).not.toHaveAttribute("aria-valuetext", "none chosen");
+    }
+});
+
+test("the matching shows which covered line the keyboard is on", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    await expect(bench.locator("#p0 .cl").first()).toBeVisible();
+    await bench.locator('.csrc [data-c="1"], .csrc .cl.u').first().click();
+    await bench.locator("#p0 .hx-lines").focus();
+    await page.keyboard.press("Home");
+    const cur = bench.locator("#p0 .cl.cur");
+    await expect(cur).toHaveCount(1);
+    expect(await cur.evaluate((e) => getComputedStyle(e).boxShadow)).toContain("inset");
+    expect(await cur.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+});
+
+test("in high contrast what is not solved has no tick", async ({ page }) => {
+    await clear(page, "t-gdb");
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/security/challenges?q=gdb: watch");
+    const tick = page.locator('[data-row="t-gdb"] .hx-ck');
+    await expect(tick.locator("svg")).toBeHidden();
+    await tick.click();
+    await expect(tick.locator("svg")).toBeVisible();
+    await clear(page, "t-gdb");
+});
+
+test("a message with something to press stays while the pointer is on it", async ({ page }) => {
+    await clear(page, "t-gdb");
+    await page.clock.install();
+    await page.goto("/security/challenges?q=gdb: watch");
+    await page.locator('[data-row="t-gdb"] button').first().click();
+    const toast = page.locator(".k-tt", { hasText: "GDB: watch it run solved" });
+    await toast.hover();
+    await page.clock.runFor(20_000);
+    await expect(toast).toBeVisible();
+    await page.mouse.move(5, 500);
+    await page.clock.runFor(10_000);
+    await expect(toast).toHaveCount(0);
+    await clear(page, "t-gdb");
+});
+
+test("topic, difficulty and #63 can be typed like a level", async ({ page }) => {
+    await page.goto("/security/challenges?q=topic 6");
+    const first = page.locator("#res .hx-st").first();
+    await expect(first).toBeVisible();
+    const byTopic = await page.locator("#res [data-row]").first().getAttribute("data-row");
+    await page.goto("/security/challenges?q=6");
+    await expect(page.locator("#res [data-row]").first()).toHaveAttribute("data-row", byTopic!);
+    await page.goto("/security/challenges?q=%2363");
+    await expect(page.locator("#res [data-row]").first()).toBeVisible();
+    const byCode = await page.locator("#res [data-row]").first().getAttribute("data-row");
+    await page.goto("/security/challenges?q=63");
+    await expect(page.locator("#res [data-row]").first()).toHaveAttribute("data-row", byCode!);
+    await page.goto("/security/challenges?q=difficulty 5 xor");
+    await expect(page.locator("#res [data-row]").first()).toBeVisible();
+});
+
+test("a lesson that was read leads to the first challenge that uses it", async ({ page }) => {
+    await page.goto("/security/lessons/defences");
+    const mark = page.getByRole("button", { name: "Mark as read" });
+    if (await page.getByRole("button", { name: "Mark unread" }).isVisible()) await page.getByRole("button", { name: "Mark unread" }).click();
+    await expect(page.getByRole("link", { name: /^Try it: / })).toHaveCount(0);
+    await mark.click();
+    const go = page.getByRole("link", { name: /^Try it: / });
+    const name = (await go.textContent())!.replace("Try it: ", "");
+    await page.getByRole("button", { name: "Mark unread" }).focus();
+    await go.click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
+    await page.goBack();
+    await page.getByRole("button", { name: "Mark unread" }).click();
+});
+
+test("a part of a lesson is found from anywhere and opened at its heading", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.locator(".hx-insp")).toBeVisible();
+    await page.keyboard.press("Control+k");
+    await page.keyboard.type("canary in assembly");
+    const hit = page.getByRole("option", { name: /A canary in assembly/ });
+    await expect(hit).toContainText("The defences built into every program");
+    await hit.click();
+    await expect(page.locator("h2:focus")).toHaveText("A canary in assembly");
+    await page.waitForTimeout(900);
+    await expect(page.locator("h2:focus")).toBeInViewport();
+    await expect(page).toHaveURL(/\/security\/lessons\/defences$/);
+});

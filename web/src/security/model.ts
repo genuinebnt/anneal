@@ -337,10 +337,12 @@ const inText = (s: Step, w: string, inside = w.length > 3): number | null => {
 };
 /** Something the page itself shows, or the same words in a text. */
 const either = (test: (s: Step) => boolean, words: string): Ask => (s) => (test(s) ? 0 : words.split(" ").every((w) => inText(s, w) !== null) ? 1 : null);
-/** What the page itself shows can be typed: `level 3`, `must learn`, `very easy`. */
+/** What the page itself shows can be typed: `level 3`, `topic 6`, `difficulty 3`, `must learn`, `very easy`. */
 const PHRASES: [RegExp, (m: RegExpMatchArray) => Ask][] = [
     [/ level ([1-8]) /, (m) => either((s) => s.level === Number(m[1]), m[0].trim())],
     [/ very (easy|hard) /, (m) => either((s) => s.difficulty === (m[1] === "easy" ? 1 : 5), m[0].trim())],
+    [/ topic (?:0x)?([0-9a-f]) /, (m) => either((s) => s.topic === parseInt(m[1]!, 16), m[0].trim())],
+    [/ difficulty ([1-5]) /, (m) => either((s) => s.difficulty === Number(m[1]), m[0].trim())],
     [/ must learn /, (m) => either((s) => s.priority === "must", m[0].trim())],
 ];
 const STATES = / (not solved|unsolved|solved) /;
@@ -377,7 +379,8 @@ export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes
     const text = all;
     const level = Number(/^level ([1-8])$/.exec(text)?.[1]);
     if (level) return { text, asks: [(s) => (s.level === level ? 0 : has(s.hay[0], text) ? 1 : null)], codes: [], marks: [], level };
-    if (/^(0x)?[0-9a-f]$/.test(text) && parseInt(text, 16) < g.topics.length) return { text, asks: [(s) => (s.topic === parseInt(text, 16) ? 0 : null)], codes: [text.at(-1)!], marks: [] };
+    const topic = /^(?:0x|#|topic (?:0x)?)?([0-9a-f])$/.exec(text)?.[1];
+    if (topic && parseInt(topic, 16) < g.topics.length) return { text, asks: [(s) => (s.topic === parseInt(topic, 16) ? 0 : null)], codes: [topic], marks: [] };
     const asks: Ask[] = [];
     const codes = new Set<string>();
     const marks: RegExp[] = [];
@@ -386,10 +389,11 @@ export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes
         const m = rest.match(phrase);
         if (!m) continue;
         asks.push(ask(m));
+        if (m[0].startsWith(" topic") && parseInt(m[1]!, 16) < g.topics.length) codes.add(m[1]!);
         rest = rest.replace(m[0], " ");
     }
     for (const w of rest.split(" ").filter(Boolean)) {
-        const code = w.replace(/^0x/, "");
+        const code = w.replace(/^(0x|#)/, "");
         const byte = /^[0-9a-f][1-5]$/.test(code) && g.steps.some((s) => byteOf(s) === code);
         if (byte) codes.add(code);
         // `rsa` inside `universal` is not meant, unless there is nothing else

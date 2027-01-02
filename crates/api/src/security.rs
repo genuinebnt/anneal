@@ -54,7 +54,7 @@ fn group(g: &Group) -> Value {
 /// `GET /api/security`: everything but the steps' and lessons' own pages, with the owner's progress.
 pub async fn overview(State(s): State<AppState>) -> ApiResult<Json<Value>> {
     let cat = &s.catalog.security;
-    let lessons: Vec<Value> = cat.lessons.values().map(|l| json!({ "id": l.id, "title": l.title, "summary": l.summary, "topic": l.topic, "minutes": l.minutes(), "next": l.next })).collect();
+    let lessons: Vec<Value> = cat.lessons.values().map(|l| json!({ "id": l.id, "title": l.title, "summary": l.summary, "topic": l.topic, "minutes": l.minutes(), "next": l.next, "parts": l.parts() })).collect();
     Ok(Json(json!({
         "topics": cat.topics,
         "groups": cat.groups.iter().map(group).collect::<Vec<_>>(),

@@ -362,6 +362,8 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/security/lessons/$id",
+    // the heading to open it at, counted from 0
+    validateSearch: (search: Record<string, unknown>): { part?: number } => (Number.isInteger(search.part) ? { part: search.part as number } : {}),
     component: function SecurityLessonRoute() {
       const { id } = useParams({ strict: false }) as { id: string };
       return <SecurityLesson id={id} />;

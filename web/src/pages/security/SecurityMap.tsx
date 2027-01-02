@@ -91,21 +91,24 @@ function Dump({ m }: { m: Model }) {
     };
     const shut = () => {
         if (sheet) setSheet(false);
-        byteEl(s.id)?.focus({ preventScroll: true });
+        (byteEl(s.id) ?? dump.current?.querySelector<HTMLElement>(`[data-strip="${s.topic}"]`))?.focus({ preventScroll: true });
     };
     const keys = (e: KeyboardEvent<HTMLElement>) => {
         setTip(null);
         if (e.key === "Escape" && (sheet || (e.target as Element).closest(".hx-insp"))) return shut();
-        const b = (e.target as Element).closest<HTMLElement>("[data-b]");
+        const b = (e.target as Element).closest<HTMLElement>("[data-b], [data-strip]");
         if (!b) return;
+        const packed = b.dataset.strip !== undefined;
         if (e.key === "Enter") {
+            if (packed && String(s.topic) !== b.dataset.strip) return;
             // the challenge's own buttons are the next stop
             e.preventDefault();
             const phone = innerWidth <= 980;
-            pick(b.dataset.b!, phone);
+            pick(b.dataset.b ?? s.id, phone);
             requestAnimationFrame(() => document.querySelector<HTMLElement>(phone ? ".hx-sheet .hx-btn" : ".hx-insp .hx-btn")?.focus({ preventScroll: true }));
             return;
         }
+        if (packed) return; // a strip moves its own squares
         const all = [...dump.current!.querySelectorAll<HTMLElement>("[data-b]")].filter((x) => x.offsetParent);
         const at = all.indexOf(b);
         let to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];
@@ -209,7 +212,7 @@ function Dump({ m }: { m: Model }) {
                             const at = offset;
                             offset += l.length;
                             if (!l.length || !(topic === undefined || topic === i)) return null;
-                            return <StripRow key={i} m={m} topic={i} strip={l} offset={at} picked={s.topic === i ? s.id : null} onPick={tap} onTip={setTip} />;
+                            return <StripRow key={i} m={m} topic={i} strip={l} offset={at} picked={s.topic === i ? s.id : null} onPick={tap} onMove={(x) => (pick(x.id, false), reveal(x, false))} onTip={setTip} />;
                         })}
                     </div>
                     <Inspector m={m} s={s} why={m.solved.has(s.id) ? undefined : topic !== undefined && s === start(topic) ? `Next in ${m.topics[topic]}` : s === next ? "Next for you" : undefined} then={topic === undefined ? next : start(topic)} thenIs={topic === undefined ? "Next for you" : `Next in ${m.topics[topic]}`} onMove={move} />
@@ -256,7 +259,7 @@ const Row = memo(function Row({ m, g, steps, offset, names, topic, next, picked,
 /** Room for a row's byte beside its squares. */
 const LABEL = 28;
 /** One topic's packed squares, on a canvas: full colour is solved, pale is not. Each difficulty starts a row, named by its byte. */
-function StripRow({ m, topic, strip, offset, picked, onPick, onTip }: { m: Model; topic: number; strip: Step[]; offset: number; picked: string | null; onPick: (id: string) => void; onTip: (t: Tip | null) => void }) {
+function StripRow({ m, topic, strip, offset, picked, onPick, onMove, onTip }: { m: Model; topic: number; strip: Step[]; offset: number; picked: string | null; onPick: (id: string) => void; onMove: (s: Step) => void; onTip: (t: Tip | null) => void }) {
     const canvas = useRef<HTMLCanvasElement>(null);
     const sets = useMemo(() => [1, 2, 3, 4, 5].map((d) => strip.filter((s) => s.difficulty === d)).filter((l) => l.length), [strip]);
     /** Squares in a row, their size, and where each set begins. */
@@ -315,16 +318,45 @@ function StripRow({ m, topic, strip, offset, picked, onPick, onTip }: { m: Model
             dark.removeEventListener("change", draw);
         };
     }, [sets, m.solved, picked]);
-    const at = (e: { clientX: number; clientY: number }): { s: Step; x: number; y: number } | undefined => {
+    /** The square under the pointer; a press beside one means the closest, as the squares are smaller than a finger. */
+    const at = (e: { clientX: number; clientY: number }, press = false): { s: Step; x: number; y: number } | undefined => {
         const r = canvas.current!.getBoundingClientRect();
         const { n, size, tops } = grid.current;
         const y = e.clientY - r.top;
-        const col = Math.floor((e.clientX - r.left - LABEL) / size);
-        const k = tops.findLastIndex((t) => t <= y);
-        const line = Math.floor((y - tops[k]!) / size);
+        let col = Math.floor((e.clientX - r.left - LABEL) / size);
+        let k = Math.max(0, tops.findLastIndex((t) => t <= y));
+        let line = Math.floor((y - tops[k]!) / size);
+        if (press) {
+            const lines = Math.ceil(sets[k]!.length / n);
+            if (line >= lines && tops[k + 1] !== undefined && tops[k + 1]! - y < 2) [k, line] = [k + 1, 0];
+            line = Math.max(0, Math.min(line, Math.ceil(sets[k]!.length / n) - 1));
+            const end = Math.min(n, sets[k]!.length - line * n) - 1;
+            if (col > end && col - end < 2) col = end;
+            if (col === -1) col = 0;
+        }
         const s = col < 0 || col >= n ? undefined : sets[k]?.[line * n + col];
         return s && { s, x: r.left + LABEL + col * size, y: r.top + tops[k]! + line * size };
     };
+    /** The arrows walk the squares as they walk the bytes above: left and right through all of them, up and down by rows. */
+    const walk = (e: KeyboardEvent<HTMLCanvasElement>) => {
+        if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+        e.preventDefault();
+        const all = sets.flat();
+        const now = all.findIndex((s) => s.id === picked);
+        if (now < 0) return onMove(all[0]!);
+        let to = { ArrowLeft: now - 1, ArrowRight: now + 1, Home: 0, End: all.length - 1 }[e.key];
+        if (to === undefined) {
+            const { n } = grid.current;
+            const lines = sets.flatMap((l) => Array.from({ length: Math.ceil(l.length / n) }, (_, i) => l.slice(i * n, i * n + n)));
+            const row = lines.findIndex((l) => l.includes(all[now]!));
+            const next = lines[row + (e.key === "ArrowDown" ? 1 : -1)];
+            to = next ? all.indexOf(next[Math.min(lines[row]!.indexOf(all[now]!), next.length - 1)]!) : now;
+        }
+        if (all[to] && to !== now) onMove(all[to]!);
+    };
+    const order = sets.flat();
+    const at1 = order.findIndex((s) => s.id === picked);
+    const chosen = at1 < 0 ? undefined : { s: order[at1]!, at: at1 + 1 };
     return (
         <div className="hx-ln hx-rows hx-stp" style={tone(topic)}>
             <i>{offset.toString(16).padStart(8, "0")}</i>
@@ -332,10 +364,17 @@ function StripRow({ m, topic, strip, offset, picked, onPick, onTip }: { m: Model
                 ref={canvas}
                 data-strip={topic}
                 style={{ color: "var(--t)" }}
-                role="img"
+                role="slider"
+                aria-roledescription="strip of bytes"
+                aria-valuemin={1}
+                aria-valuemax={strip.length}
+                aria-valuenow={chosen ? chosen.at : 1}
+                aria-valuetext={chosen ? `${chosen.s.title}, ${m.solved.has(chosen.s.id) ? "solved" : "not solved"}` : "none chosen"}
+                tabIndex={0}
+                onKeyDown={walk}
                 aria-label={`${strip.length} ${m.topics[topic]} challenges, ${solved} solved. ${sets.map((l) => `${DIFFICULTY[l[0]!.difficulty]}: ${l.length}`).join(", ")}`}
                 onClick={(e) => {
-                    const b = at(e);
+                    const b = at(e, true);
                     if (b) onPick(b.s.id);
                 }}
                 onPointerMove={(e) => {

@@ -27,7 +27,7 @@ function Tracks({ m }: { m: Model }) {
         <div className="hx-top">
             <Intro title="Tracks" />
             <div className="hx-trk">{ofKind(m, "track").map((g) => <Card key={g.id} m={m} g={g} />)}</div>
-            <h2 className="hx-h2">Libraries<small>more of the same kind, by source</small></h2>
+            <h2 className="hx-h2">Libraries<small>by source, counted in entries; one entry can hold several tasks</small></h2>
             <div className="hx-lib">
                 {ofKind(m, "library").map((g) => {
                     // counted as its own page counts it

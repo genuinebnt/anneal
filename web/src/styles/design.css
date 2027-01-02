@@ -590,3 +590,5 @@ a.tr:hover{background:var(--sel)}
 .seg-bar>b[data-state="done"]{background:var(--seg,var(--grn))}
 .seg-bar>b[data-state="part"]{background:linear-gradient(0deg,var(--warn) 50%,var(--track) 0)}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Windows High Contrast drops the fills: where you are is outlined */
+@media (forced-colors:active){:is(.hd-tabs,.hd-dock,.hd-areas) [aria-current=page]{outline:2px solid Highlight;outline-offset:-2px}}

@@ -1132,8 +1132,8 @@ export interface SecStep {
 export interface SecGroup { id: string; kind: SecGroupKind; number: number | null; name: string; summary: string; read: string; extra: string; path: string[]; steps: SecStep[] }
 /** One thing to be good at, with its exercises from the easiest up. */
 export interface SecSkill { id: string; name: string; kind: "main" | "side" | "list"; topic: number; level: number; goal: string; intro: string; needs: string[]; learn: [string, string][]; steps: string[] }
-export interface SecLessonRow { id: string; title: string; summary: string; topic: string; minutes: number; next: string[] }
-export interface SecLesson extends Omit<SecLessonRow, "minutes"> { html: string }
+export interface SecLessonRow { id: string; title: string; summary: string; topic: string; minutes: number; next: string[]; /** The HTML of its headings. */ parts: string[] }
+export interface SecLesson extends Omit<SecLessonRow, "minutes" | "parts"> { html: string }
 export interface SecRoute { title: string; summary: string; note: string | null; stages: { title: string; text: string; items: string[]; links: [string, string][] }[] }
 export interface SecCheck { before: number; name: string; test: string; redo: string; back: string; steps: string[] }
 export interface SecOverview {

@@ -1,7 +1,7 @@
 // The mockup's toast stack (docs/mockups/course-motion.html, ".tstack" / ".tt"): a card slides in at the top right, a line runs down along its
 // bottom edge for how long it stays, and it can be closed. `toast()` can be called from anywhere.
 
-import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
 export type ToastKind = "ok" | "in" | "er";
 export interface ToastItem {
@@ -68,9 +68,31 @@ let items: ToastItem[] = [];
 let next = 1;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
+/** With something to press in it. */
+const LONG = 9000;
 const ICON: Record<ToastKind, string> = { ok: "✓", in: "i", er: "×" };
 
+/** How long each toast still has, and since when its time runs. It stops while the pointer or the keyboard is on the toast. */
+const clocks = new Map<number, { left: number; since: number; timer: ReturnType<typeof setTimeout> | undefined }>();
+function run(id: number, left: number) {
+    clocks.set(id, { left, since: Date.now(), timer: setTimeout(() => remove(id), left) });
+}
+function hold(id: number) {
+    const c = clocks.get(id);
+    if (!c?.timer) return;
+    clearTimeout(c.timer);
+    clocks.set(id, { left: Math.max(0, c.left - (Date.now() - c.since)), since: 0, timer: undefined });
+}
+/** At least long enough to see that it is about to go. */
+function letGo(id: number) {
+    const c = clocks.get(id);
+    if (c && !c.timer) run(id, Math.max(c.left, 1500));
+}
+const mouse = () => matchMedia("(hover:hover)").matches;
+
 function remove(id: number) {
+    clearTimeout(clocks.get(id)?.timer);
+    clocks.delete(id);
     const held = document.activeElement;
     const from = items.find((t) => t.id === id)?.from;
     if (held?.closest(`[data-toast="${id}"]`) && from instanceof HTMLElement && from.isConnected) from.focus({ preventScroll: !held.matches(":focus-visible") });
@@ -88,7 +110,7 @@ export function toast(kind: ToastKind, title: string, text?: string, action?: To
     record(kind, title, text);
     items = [...items.slice(-3), { id, kind, title, text, action, extra, icon, from: document.activeElement }];
     emit();
-    setTimeout(() => remove(id), action || extra ? 9000 : 4000);
+    run(id, action || extra ? LONG : 4000);
     return id;
 }
 
@@ -115,7 +137,12 @@ export function ToastHost() {
         <div className="k-root">
             <div className="k-tstack" role="region" aria-label="Notifications" aria-live="polite">
                 {list.map((t) => (
-                    <div key={t.id} data-toast={t.id} className={`k-tt k-${t.kind}${t.leaving ? " k-out" : ""}`} role="status">
+                    <div key={t.id} data-toast={t.id} className={`k-tt k-${t.kind}${t.leaving ? " k-out" : ""}`} role="status" style={t.action || t.extra ? ({ "--stay": `${LONG}ms` } as CSSProperties) : undefined} 
+                        onPointerEnter={() => mouse() && hold(t.id)}
+                        onPointerLeave={(e) => !e.currentTarget.contains(document.activeElement) && letGo(t.id)}
+                        onFocus={() => hold(t.id)}
+                        onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && !(mouse() && e.currentTarget.matches(":hover")) && letGo(t.id)}
+                    >
                         {t.icon ?? <span className="k-i" aria-hidden="true">{ICON[t.kind]}</span>}
                         <div>
                             <b>{t.title}</b>
