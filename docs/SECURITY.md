@@ -113,6 +113,7 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - "Run" in the CPU stepper leaves each sentence its reading time the first time; "Fast" shows only which letter it is at. On a phone its
   buttons stick above the dock, and everything from the name to the sentence fits over them.
 - When no build compiles, the compiler's message stands once, under the code, and its places lead into the editor.
+  Each build keeps its place and shows, dimmed, what last compiled.
 - The ring of a link that stretches over a card is drawn around the card.
 - A reload keeps the place (`reload.ts`): the router's own way back runs before the challenges are there. What the address does not say
   (open levels, rows shown) is kept with it. The stage of a track is in its address, as the level is on the path.
@@ -127,6 +128,8 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - A message that something was not saved names it, and goes once it is saved.
 - Solving changes the big byte's fill, never its size. What floats over the map stands beside the block it is about, not on it.
 - An answer without a sentence of ours (a proxy's 502) is put in words, never shown.
+- `level 3`, `must learn`, `solved` and `unsolved` are one term each in a search and join other words (`PHRASES`, `STATES` in `model.ts`).
+- A page shows its name and what it is for at once, and the shape of its own content until that comes (`Intro`, `GHOSTS` in `bits.tsx`).
 - In the search bar, levels, lists and skills with the words in their name come before challenges and are never cut off.
 - What was compiled live is kept on the device (`anneal.security.built`, the last six) and shown as compiled earlier.
 

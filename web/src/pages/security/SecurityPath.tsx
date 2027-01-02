@@ -3,7 +3,7 @@
 import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { SecCheck } from "../../api";
-import { Bar, Byte, Page, StepLink, StepRow, Waiting } from "../../security/bits";
+import { Bar, Byte, Intro, Page, StepLink, StepRow, Waiting } from "../../security/bits";
 import { useProgress, useSecurity } from "../../security/data";
 import { Rich, Txt } from "../../security/html";
 import { Chevron, Right, TickMark } from "../../security/icons";
@@ -21,7 +21,7 @@ interface Landed {
 
 export function SecurityPath() {
     const { model: m, failed, retry } = useSecurity();
-    return <Page title="The path">{m ? <Flow m={m} /> : <Waiting failed={failed} retry={retry} />}</Page>;
+    return <Page title="The path">{m ? <Flow m={m} /> : <Waiting failed={failed} retry={retry} shape="path" title="The path" />}</Page>;
 }
 
 /** Names that keep their capitals in the middle of a sentence. */
@@ -98,8 +98,7 @@ function Flow({ m }: { m: Model }) {
     return (
         <TrailContext value={{ to: "/security/path", label: "the path", within: "", ids: all.flatMap((g) => g.steps.map((s) => s.id)) }}>
             <div className="hx-top">
-                <h1 className="hx-h1 sm">The path</h1>
-                <p className="hx-sub">Eight levels drawn the way a disassembler draws a program. Most hard jumps have a check before them: pass it and go on, or go back to the steps to redo.</p>
+                <Intro title="The path" />
                 <div className="hx-two">
                     <div className="hx-flow" ref={flow}>
                         <Jumps m={m} open={open} />

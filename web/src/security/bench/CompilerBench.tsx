@@ -201,6 +201,12 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         const l: SecListing | undefined = live[i]!.data;
         return kept[i] ?? (l?.ok ? [l.lines, l.from] : undefined);
     });
+    /** What each build last became, to compare with while the code does not compile. */
+    const good = useRef(new Map<string, Listing>());
+    const buildKey = (i: number) => `${s.program} ${JSON.stringify(p[i])}`;
+    useEffect(() => {
+        lists.forEach((l, i) => l && good.current.set(buildKey(i), l));
+    });
     const [left, right, third] = lists;
     // a line of C keeps its colour whatever it is compiled with: the colours are given out per program, not per pair of builds
     const colours = useMemo(() => hues(s.mine ? code.split("\n").map((t, i) => (t.trim() ? i + 1 : 0)) : linesOf(r, s.program)), [s.mine, s.program, s.mine ? code : "", r]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -325,9 +331,9 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     const source = useMemo(() => codeLines(code), [code]);
     const plain = code.split("\n");
     const sourceRows = useMemo(
-        (): Row[] => source.map((html, i) => ({ id: `cs${i + 1}`, line: i + 1, mark: i + 1, html: html || " ", live: !!plain[i]!.trim(), tinted: used.includes(i + 1) })),
+        (): Row[] => source.map((html, i) => ({ id: `cs${i + 1}`, line: i + 1, mark: i + 1, html: html || " ", live: !!plain[i]!.trim(), tinted: used.includes(i + 1), extra: s.covered && s.seen.includes(i + 1) ? s.shown.includes(i + 1) ? " given" : " got" : "" })),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [source, used],
+        [source, used, s.covered, s.seen, s.shown],
     );
     const waiting = sides.filter((i) => !lists[i] && !live[i]!.data);
     const busy = waiting.some((i) => live[i]!.isFetching);
@@ -522,7 +528,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                     ) : list ? (
                                         <Assembly name={`r${i}`} label={`Assembly, ${where}. Up and down follow the instructions.${s.covered ? " Enter matches one with the chosen line." : ""}`} list={list} marks={aligned?.near ? aligned.marks[i as 0 | 1] : undefined} open={open} covered={s.covered} seen={s.seen} wrong={answer && typeof answer === "object" && asks(answer.from) ? answer.id : undefined} hue={hue} follow={follow} onPin={choose(`r${i}`)} onHover={point(`r${i}`)} />
                                     ) : (
-                                        <Ask q={live[i]!} x={x} data={data} code={code} central={central ? name : undefined} said={!!complaint} goTo={goTo} compile={() => compile(i)} mine={s.mine} />
+                                        <Ask q={live[i]!} x={x} data={data} code={code} central={central ? name : undefined} said={!!complaint} last={good.current.get(buildKey(i))} goTo={goTo} compile={() => compile(i)} mine={s.mine} />
                                     )}
                                 </div>
                                 <p className="cft">
@@ -670,12 +676,20 @@ function Complaint({ text, goTo }: { text: string; goTo?: GoTo }) {
 }
 
 /** A build that is not recorded: what would be sent where, and the button that sends it, unless one over the code does (`central`). */
-function Ask({ q, x, data, code, central, said, goTo, compile, mine }: { q: ReturnType<typeof useLive>; x: Build; data: SecBench; code: string; central: string | undefined; said: boolean; goTo: GoTo | undefined; compile: () => void; mine: boolean }) {
+function Ask({ q, x, data, code, central, said, last, goTo, compile, mine }: { q: ReturnType<typeof useLive>; x: Build; data: SecBench; code: string; central: string | undefined; said: boolean; last: Listing | undefined; goTo: GoTo | undefined; compile: () => void; mine: boolean }) {
     const k = compilerOf(data.compilers, x)!;
     const flags = flagsOf(x, k.flags);
     const link = <a className={`hx-btn${data.live ? " hx-quiet" : ""}`} href={explorerLink(code, [{ id: k.id, options: flags }])} target="_blank" rel="noopener">Open in Compiler Explorer<Out /></a>;
     // the message under the code is for every build
-    if (said) return <div className="cno">Nothing to show until it compiles.</div>;
+    if (said && !last) return <div className="cno">Nothing to show until it compiles.</div>;
+    if (said)
+        return (
+            <>
+                <div className="cno narrow">Nothing to show until it compiles.</div>
+                <p className="cold">From the last code that compiled</p>
+                <div className="hx-lines old" tabIndex={0} role="region" aria-label="From the last code that compiled">{last![0].map((l, n) => <div key={n} className="cl"><i /><code dangerouslySetInnerHTML={{ __html: instruction(l, undefined, false) }} /></div>)}</div>
+            </>
+        );
     if (q.data && !q.data.ok)
         return (
             <div className="cno" role="status">
@@ -783,7 +797,7 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, end,
     return (
         <>
             <p role="status">{head}</p>
-            {(more || press || s.back) && <p ref={foot}>{s.back && <>Switched to <b>{r.prog[s.program]!.t}</b>, because <code>{s.back}</code> has no array to protect. </>}{more}{more && press && " "}{press && <button type="button" className="hx-lk" onClick={() => ((pressed.current = true), press![1]())}>{press[0]}</button>}</p>}
+            {(more || press || s.back) && <p ref={foot}>{s.back && <>Switched to <b>{r.prog[s.program]!.t}</b>, because <code>{s.back}</code> has no array to protect. </>}{more}{more && press && " "}{press && <>{s.covered && seen.length > 0 && <span className="csc">{seen.length} of {lines.length} </span>}<button type="button" className="hx-lk" onClick={() => ((pressed.current = true), press![1]())}>{press[0]}</button></>}</p>}
         </>
     );
 }

@@ -34,7 +34,7 @@ export function Page({ children, title }: { children: ReactNode; title?: string 
 }
 
 /** What a page shows until its data is there, or that it could not be loaded. */
-export function Waiting({ failed, retry, what = "The challenge list", shape }: { failed: boolean; retry: () => void; what?: string; shape?: "map" | "step" | "body" | "lesson" }) {
+export function Waiting({ failed, retry, what = "The challenge list", shape, title }: { failed: boolean; retry: () => void; what?: string; shape?: "map" | "step" | "body" | "lesson" | keyof typeof GHOSTS; title?: keyof typeof ABOUT | "Challenges" }) {
     // a load is tried a few times before it counts as failed, which takes a while
     const [slow, setSlow] = useState(false);
     useEffect(() => {
@@ -45,6 +45,7 @@ export function Waiting({ failed, retry, what = "The challenge list", shape }: {
     if (failed)
         return (
             <div className="hx-empty" role="alert">
+                {title && <h1 className="vh">{title}</h1>}
                 <p>{what} did not load. Check the connection, then try again.</p>
                 <button type="button" className="hx-btn" onClick={retry}>Try again</button>
             </div>
@@ -89,6 +90,11 @@ export function Waiting({ failed, retry, what = "The challenge list", shape }: {
                     </div>
                     <div>{[1, 2, 3, 4, 5, 6].map((i) => <Sk key={i} h={18} />)}<Sk h={130} /></div>
                 </div>
+            ) : title ? (
+                <>
+                    {title === "Challenges" ? <h1 className="hx-h1 sm">Challenges</h1> : <Intro title={title} />}
+                    {GHOSTS[shape as keyof typeof GHOSTS]}
+                </>
             ) : (
                 <>
                     <Sk h={38} w="min(520px,80%)" />
@@ -109,7 +115,34 @@ export const MapName = () => (
     </div>
 );
 
+/** What the pages of the section are for, known before the challenges are there. */
+const ABOUT = {
+    "The path": "Eight levels drawn the way a disassembler draws a program. Most hard jumps have a check before them: pass it and go on, or go back to the steps to redo.",
+    Skills: "Every challenge again, sorted by what it trains. Each skill starts easy, climbs, and says what to learn before it.",
+    Tracks: "One subject at a time, beside the path. Dip in when you want a change, or follow one to the end.",
+    Lessons: "The ideas behind the challenges, explained here. Lectures and books are extra depth, and you never need them to go on.",
+};
+export const Intro = ({ title }: { title: keyof typeof ABOUT }) => (
+    <>
+        <h1 className="hx-h1 sm">{title}</h1>
+        <p className="hx-sub">{ABOUT[title]}</p>
+    </>
+);
+
 const Sk = ({ h, w, top }: { h?: number; w?: string; top?: number }) => <div className="hx-sk" style={{ height: h, width: w, marginTop: top }} />;
+
+/** The rough shape of each page's own content: words as bars, in the frames they will stand in. */
+const some = (n: number, of: (i: number) => ReactNode) => Array.from({ length: n }, (_, i) => <Fragment key={i}>{of(i)}</Fragment>);
+const row = (i: number) => <div className="hx-gr"><Sk h={20} w="20px" /><Sk h={20} w="26px" /><div><Sk h={14} w={`${[24, 31, 19, 27][i % 4]}%`} /><Sk h={12} w={`${[62, 48, 70, 55][i % 4]}%`} top={8} /></div></div>;
+const chips = <div className="hx-topics">{some(12, (i) => <Sk h={36} w={`${[118, 78, 104, 112, 122, 88][i % 6]}px`} />)}</div>;
+const stages = (n: number) => some(2, () => <div className="hx-stage"><div><Sk h={20} w="60%" /><Sk h={13} w="40%" top={12} /></div><div>{some(n, row)}</div></div>);
+const GHOSTS = {
+    path: <div className="hx-two"><div className="hx-flow">{some(6, () => <div className="hx-pn hx-gp"><Sk h={34} w="28px" /><div><Sk h={18} w="34%" /><Sk h={13} w="86%" top={14} /><Sk h={13} w="52%" top={8} /></div></div>)}</div><div className="hx-rail"><div>{some(7, () => <Sk h={14} top={16} />)}</div></div></div>,
+    skills: <>{chips}<div style={{ marginTop: 112 }}>{stages(6)}</div></>,
+    tracks: <div className="hx-trk">{some(6, () => <div className="hx-pn hx-gt"><Sk h={20} w="36%" /><Sk h={13} w="88%" top={16} /><Sk h={13} w="64%" top={8} /><Sk h={54} top={20} /><Sk h={8} top={24} /></div>)}</div>,
+    list: <><div className="hx-find"><div className="hx-sk" style={{ flex: 1, height: 46 }} /></div><div className="hx-fp">{some(5, () => <Sk h={46} w="150px" top={22} />)}</div>{chips}<div style={{ marginTop: 40 }}>{some(9, row)}</div></>,
+    lessons: <div style={{ marginTop: 110 }}>{stages(5)}</div>,
+};
 
 export const byteClass = (s: Step, solved: boolean) => `hx-b${solved ? " done" : ""}${s.priority === "optional" ? " opt" : ""}`;
 

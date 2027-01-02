@@ -134,7 +134,7 @@ export function CpuBench() {
                         <i className="hx-bar" />
                         {LINES.map((l, i) => <span key={i} className={i === line.source ? "hot" : undefined} dangerouslySetInnerHTML={{ __html: l }} />)}
                     </pre>
-                    <p className="hx-say" aria-live="polite">{running && fast ? <><small>Running fast</small><span>{at === undefined ? "The end of the name" : <>Letter {now.i + 1} of {bytes.length}: {printable(at) ? String.fromCharCode(at) : `byte ${hex(at, 2)}`}</>}</span></> : <><small>Step {k + 1}, just ran</small><span>{said(step)}</span></>}</p>
+                    <p className="hx-say" aria-live="polite">{running && fast ? <><small>Running fast</small><span>{at === undefined ? "The end of the name" : <>Letter {now.i + 1} of {bytes.length}: {printable(at) ? String.fromCharCode(at) : `byte ${hex(at, 2)}`}</>}</span></> : <><small>Step {k + 1}, just ran</small><span>{said(step)}</span>{end && <span className="res" aria-hidden="true">{serial(h)} <b className={long ? "g" : "w"}>{long ? "Registered" : "Wrong serial"}</b></span>}</>}</p>
                     <div className="regs">
                         <h3>Registers</h3>
                         {REGISTERS.map((r) => (

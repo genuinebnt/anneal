@@ -201,7 +201,7 @@
     .hx-back{display:inline-flex;gap:6px;align-items:center;min-height:44px;font-size:14px;color:var(--dim)}.hx-back svg{width:14px}
     @media (hover:hover){.hx-back:hover{color:var(--sc)}}
     .hx-hd{display:flex;gap:22px;align-items:flex-start;margin-top:4px}
-    .hx-hd>b{flex:none;font:600 72px/.9 var(--mono);letter-spacing:-.06em;color:var(--t);text-transform:uppercase;padding:8px 14px 8px 10px;margin:-4px 0 0 -10px;border-radius:12px;transition:background var(--m3) var(--out),color var(--m3) var(--out)}.hx-hd>b.done{background:var(--t);color:var(--bg)}
+    .hx-hd>b{flex:none;font:600 72px/.9 var(--mono);letter-spacing:-.06em;color:var(--t);text-transform:uppercase;padding:8px 14px 8px 10px;margin:-4px 0 0;border-radius:12px;background:color-mix(in oklab,var(--t) 13%,transparent);transition:background var(--m3) var(--out),color var(--m3) var(--out)}.hx-hd>b.done{background:var(--t);color:var(--bg)}
     .hx-body{font-size:16px;line-height:1.7;color:var(--fg)}
     .hx-body h2{margin:38px 0 10px;font-size:22px;letter-spacing:-.015em;line-height:1.25}
     .hx-body p{margin:0 0 14px}.hx-body li{margin:6px 0}.hx-body ul,.hx-body ol{padding-left:22px}
@@ -357,7 +357,7 @@
       .hx-blk .ct em{font-size:0;gap:0;margin:0}.hx-blk .ct em svg{width:17px;height:17px}
       .hx-ft{display:inline-flex}.hx-fp{display:none}.hx-fp.on{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px;border:1px solid var(--line2);border-radius:12px;background:var(--panel)}.hx-fp .hx-lab{grid-column:1/-1}.hx-fp .hx-segm button{flex:1;padding:0}.hx-sel select{min-width:0}.hx-fp .wide{grid-column:1/-1}
       #rnd{margin-left:0}
-      .hx-hd{gap:12px;align-items:flex-start}.hx-hd>b{font-size:46px;line-height:.95}.hx-hd .hx-sub{font-size:15.5px}
+      .hx-hd{gap:12px;align-items:flex-start}.hx-hd>b{font-size:46px;line-height:.95;padding:7px 9px 7px 6px;border-radius:10px}.hx-hd .hx-sub{font-size:15.5px}
       .hx-links{align-items:stretch;flex-direction:column}.hx-pager{grid-template-columns:minmax(0,1fr)}.hx-pager>span{display:none}
 
       .hx-bench{margin-inline:calc(var(--gutter)*-1);border-inline:0;border-radius:0}.hx-bench>header,.hx-key,.hx-hex,.hx-dec,.hx-run form,.hx-out,.hx-ctl,.hx-name{padding-inline:16px}
@@ -427,12 +427,12 @@
     .hx-ctl .hx-segm{flex:none}
     .ced .cgt span.bad{color:var(--bad);font-weight:700}.cer .hx-lk{font:inherit;color:inherit;min-height:0}
     /* one message under the code stands for every build: their names stay, so one can be changed */
-    .cmp[data-bad] .cpane>.bar,.cmp[data-bad]:not([data-beside]) .cout{display:none}.cmp[data-bad] .cno{min-height:0;background:none}
+    .cmp[data-bad] .cpane>.bar .hx-copy{visibility:hidden}
     /* on a phone the whole machine is in sight at once, and its buttons stay over the dock while it is */
     @media (max-width:720px){
       .hx-bench.cpu .regs{display:grid;grid-template-columns:1fr 1fr}.cpu .hx-reg{grid-column:1/-1}.cpu .hx-reg:is([data-r=rdi],[data-r=zf]){grid-column:auto;grid-template-columns:30px auto minmax(0,1fr)}.cpu [data-r=rdi] .rn,.cpu .lt{display:none}
       .cpu .hx-say{min-height:76px}.hx-bench.cpu>header{padding-top:6px}.hx-bench.cpu #bc{line-height:20px}
-      .cpu .hx-ctl{position:sticky;bottom:var(--dock-h,0px);z-index:3;gap:4px 8px;padding-block:4px 8px;border-top:1px solid var(--line2);background:var(--panel)}.cpu .hx-ctl input[type=range]{flex:1 0 calc(100% - 90px);height:30px}.cpu #bi{order:-1;margin:0}.cpu .hx-ctl .hx-segm{margin-left:auto}
+      .cpu .hx-ctl{gap:4px 8px;padding-block:4px 8px;border-top:1px solid var(--line2);background:var(--panel)}.cpu .hx-ctl input[type=range]{flex:1 0 calc(100% - 90px);height:30px}.cpu #bi{order:-1;margin:0}.cpu .hx-ctl .hx-segm{margin-left:auto}
     }
     /* round 18: how far a list is, and what to open next */
     .hx-way{display:grid;grid-template-columns:minmax(0,420px) minmax(0,420px);gap:16px 40px;align-items:center;margin-top:20px}
@@ -446,6 +446,14 @@
     @media (min-width:1181px){.hx-st:not(.mn) .hx-tags:has(.tw):not(:has(.tp)){grid-template-columns:120px 106px 92px}}
     .hx-tipb{position:fixed;left:0;top:0;z-index:49;box-sizing:border-box;border:2px solid var(--fg);pointer-events:none}
     .hx-dec input,.cfl input{outline-offset:-1px!important}.hx-dec label{gap:6px}
+    /* round 21: the buttons of the stepper stay over the dock only where that leaves room for the program */
+    @media (max-width:720px) and (min-height:560px){.cpu .hx-ctl{position:sticky;bottom:var(--dock-h,0px);z-index:3}}
+    .hx-say .res{display:none;font:500 14px/1.5 var(--code)}.hx-say .g{color:var(--grn)}.hx-say .w{color:var(--warn)}@media (max-width:720px){.hx-say .res{display:block}}
+    .hx-sks h2 button small{white-space:nowrap}.cno{flex:1}.cold{margin:0;box-sizing:border-box;height:42px;padding:10px 16px;font-size:13.5px;color:var(--warn);border-bottom:1px solid var(--line2)}.hx-lines.old code{opacity:.5}.cpane .hx-lines.old{min-height:0;height:336px;flex:none}.cno.narrow{display:none}@media (max-width:720px){.cno.narrow{display:block}.cold,.cpane .hx-lines.old{display:none}}
+    .hx-out .hx-sans:is(.at,.lt){flex:0 0 100%}.hx-out .at{color:var(--dim)}
+    .csc{margin-right:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+    .csrc .cl:is(.got,.given) i::before{content:"";position:absolute;left:4px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--grn)}.csrc .cl.given i::before{background:none;box-shadow:inset 0 0 0 1px var(--dim)}
+    .hx-gr{display:grid;grid-template-columns:20px 26px minmax(0,1fr);gap:14px;align-items:center;min-height:54px}.hx-gr .hx-sk,.hx-gp .hx-sk,.hx-gt .hx-sk,.hx-rail .hx-sk{border-radius:5px}.hx-gp{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;min-height:112px;padding:20px;box-sizing:border-box}.hx-gp+.hx-gp{margin-top:30px}.hx-gt{min-height:246px;padding:20px;box-sizing:border-box}
 
     /* only here, not in the mockup: what React draws anew fades in, and what a live compiler says */
     .hx-drop{animation:hxdrop .2s cubic-bezier(.16,1,.3,1)}.hx-insp [aria-live],.hx-fade{display:grid;gap:inherit}.hx-fade{animation:hxfade .15s cubic-bezier(.16,1,.3,1)}

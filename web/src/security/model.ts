@@ -343,6 +343,7 @@ const PHRASES: [RegExp, (m: RegExpMatchArray) => Ask][] = [
     [/ very (easy|hard) /, (m) => either((s) => s.difficulty === (m[1] === "easy" ? 1 : 5), m[0].trim())],
     [/ must learn /, (m) => either((s) => s.priority === "must", m[0].trim())],
 ];
+const STATES = / (not solved|unsolved|solved) /;
 /** What people write for short, and the words the challenges use. */
 const SHORT: Record<string, string> = {
     uaf: "use after free", bof: "buffer overflow", oob: "out of bounds", fmt: "format string", fsb: "format string", rop: "return oriented",
@@ -366,9 +367,14 @@ export function because(g: Guide, s: Step, marks: readonly RegExp[], row: string
 }
 
 /** Reads a search. `codes` are its words that mean a topic (`6`, on its own) or a byte of the map (`63`); `level` is set when a level
- *  (`level 3`) is all that was typed. `marks` find each word in a text as it is written. */
-export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes: string[]; marks: RegExp[]; level?: number } {
-    const text = simple(q);
+ *  (`level 3`) is all that was typed. `marks` find each word in a text as it is written.
+ *  `state`: solved or unsolved was typed among them. */
+export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes: string[]; marks: RegExp[]; level?: number; state?: Filters["state"] } {
+    const all = simple(q);
+    // the two choices of Progress can be typed too
+    const state = STATES.exec(` ${all} `);
+    if (state) return { ...readSearch(g, ` ${all} `.replace(state[0], " ")), state: state[1] === "solved" ? "done" : "todo" };
+    const text = all;
     const level = Number(/^level ([1-8])$/.exec(text)?.[1]);
     if (level) return { text, asks: [(s) => (s.level === level ? 0 : has(s.hay[0], text) ? 1 : null)], codes: [], marks: [], level };
     if (/^(0x)?[0-9a-f]$/.test(text) && parseInt(text, 16) < g.topics.length) return { text, asks: [(s) => (s.topic === parseInt(text, 16) ? 0 : null)], codes: [text.at(-1)!], marks: [] };
@@ -402,7 +408,7 @@ export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes
 /** The steps that pass every filter, those that answer the search best first. `keep`: steps that stay although their state no longer
  *  fits, because they were just ticked. */
 export function find(m: Model, f: Filters, keep: ReadonlySet<string> = new Set()): Step[] {
-    const { text, asks, level } = readSearch(m, f.q);
+    const { text, asks, level, state } = readSearch(m, f.q);
     const from = (s: Step) => !f.from || (f.from === "own" ? s.own : f.from === "level" ? !!s.level : f.from === "more" ? !s.level && (s.group.kind === "library" || s.group.kind === "contest") : s.group.kind === f.from);
     const rank = new Map<Step, number>();
     for (const s of m.steps) {
@@ -411,7 +417,7 @@ export function find(m: Model, f: Filters, keep: ReadonlySet<string> = new Set()
             (f.diff && !f.diff.includes(String(s.difficulty))) ||
             (f.priority && s.priority !== f.priority) ||
             (f.platform && s.platform !== f.platform) ||
-            (f.state && !keep.has(s.id) && (f.state === "done") !== m.solved.has(s.id)) ||
+            [f.state, state].some((x) => x && !keep.has(s.id) && (x === "done") !== m.solved.has(s.id)) ||
             !from(s)
         )
             continue;
@@ -466,9 +472,16 @@ export function meant(m: Model, q: string): string | undefined {
 
 /** For a search that finds nothing: its words that do find something, put right where they are misspelt, the rarest first, and the skills and lessons named after one of them. */
 export function instead(m: Model, f: Filters): { words: [string, number][]; skills: Skill[]; lessons: SecLessonRow[] } {
-    const all = [...new Set(simple(f.q ?? "").split(" "))].filter((w) => w.length > 1);
-    const words = all.length < 2 ? [] : all.map((w) => meant(m, w) ?? w).map((w): [string, number] => [w, find(m, { ...f, q: w }).length]).filter(([, n]) => n).sort((a, b) => a[1] - b[1]).slice(0, 4);
-    const named = (t: string) => all.some((w) => w.length > 2 && (has(simple(t), w) || (SHORT[w] && simple(t).includes(SHORT[w]!))));
+    // `level 3` is one thing to ask for, and so is `must learn`
+    let rest = ` ${simple(f.q ?? "")} `;
+    const phrases = [...PHRASES.map(([p]) => p), STATES].flatMap((p) => {
+        const found = rest.match(p)?.[0];
+        if (found) rest = rest.replace(found, " ");
+        return found ? [found.trim()] : [];
+    });
+    const all = [...new Set([...phrases, ...rest.split(" ").filter((w) => w.length > 1)])];
+    const words = all.length < 2 ? [] : all.map((w) => (phrases.includes(w) ? w : (meant(m, w) ?? w))).map((w): [string, number] => [w, find(m, { ...f, q: w }).length]).filter(([, n]) => n).sort((a, b) => a[1] - b[1]).slice(0, 4);
+    const named = (t: string) => all.some((w) => w.length > 2 && !phrases.includes(w) && (has(simple(t), w) || (SHORT[w] && simple(t).includes(SHORT[w]!))));
     return { words, skills: m.skills.filter((k) => k.kind !== "list" && named(k.name)).slice(0, 3), lessons: m.lessons.filter((l) => named(l.title)).slice(0, 2) };
 }
 

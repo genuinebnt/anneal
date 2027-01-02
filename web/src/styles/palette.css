@@ -42,3 +42,5 @@
 .pk-foot kbd{font:500 10.5px var(--mono);padding:0 5px;border-radius:4px;background:var(--inset);color:var(--mut)}
 @media (max-width:760px){.hd-pal.pk .pk-body{grid-template-columns:1fr}.hd-pal.pk .pk-prev{display:none}.pk-foot span:nth-child(n+4){display:none}}
 .hd-pal.pk .pk-txt small{margin-left:0;text-align:left;font:400 11.5px var(--sans);color:var(--dim)}
+.pk-about{margin:0;font-size:13.5px;line-height:1.5;color:var(--mut)}
+.pk-sq{display:flex;flex-wrap:wrap;gap:4px}.pk-sq i{width:12px;height:12px;border-radius:3px;background:color-mix(in oklab,var(--c) 28%,var(--panel))}.pk-sq i.on{background:var(--c)}

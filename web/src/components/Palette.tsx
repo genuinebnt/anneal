@@ -12,7 +12,7 @@ import { toast } from "./toasts";
 import { useDialog } from "./useDialog";
 import { plain } from "./InlineMd";
 import { useSecurity } from "../security/data";
-import { DIFFICULTY, byteOf, capital, done, home, listed, writeFilters } from "../security/model";
+import { DIFFICULTY, byteOf, capital, count, done, home, listed, mastered, nextIn, nextOf, writeFilters, type Model, type Step } from "../security/model";
 import { dropTrail } from "../security/trail";
 
 /** Something a result can do: the first runs on ↵, the second on ⌘↵, all of them from Tab. */
@@ -30,6 +30,10 @@ type Hit = {
     sub?: string;
     /** Words that find it beside the label. */
     also?: string;
+    /** A sentence on what it is. */
+    about?: string;
+    /** One square for each must-learn of a skill, on when it is solved. */
+    squares?: boolean[];
     rows?: [string, string][];
     acts?: Act[];
     problem?: DsaProblem;
@@ -92,6 +96,9 @@ function writeDid(d: Did[]) {
         // storage can be refused; the list then lasts as long as the bar is open
     }
 }
+
+/** How far a list is, and what comes next in it. */
+const solvedRows = (m: Model, steps: Step[], next: Step | undefined): [string, string][] => [["Solved", `${count(done(m, steps))} of ${count(steps.length)}`], ...(next ? [["Next", next.title] as [string, string]] : [])];
 
 const ago = (t: number) => {
     const m = Math.round((Date.now() - t) / 60_000);
@@ -375,9 +382,14 @@ export function Palette({ onClose }: { onClose: () => void }) {
             const steps = listed(security!, g);
             const level = g.kind === "level";
             const go = close(() => void (level ? nav({ to: "/security/path", search: { level: g.number! } }) : nav({ to: "/security/tracks/$id", params: { id: g.id } })), `secg-${g.id}`);
-            hits.push({ key: `secg-${g.id}`, label: level ? `Level ${g.number}: ${g.name}` : capital(g.name), kind: "Shelf", also: `${g.kind} ${g.kind === "contest" ? "ctf" : ""}`, glyph: level ? `L${g.number}` : "≡", color: "var(--lt)", sub: `security · ${g.kind} · ${done(security!, steps)} of ${steps.length} solved`, go });
+            hits.push({ key: `secg-${g.id}`, label: level ? `Level ${g.number}: ${g.name}` : capital(g.name), kind: "Shelf", also: `${g.kind} ${g.kind === "contest" ? "ctf" : ""}`, glyph: level ? `L${g.number}` : "≡", color: "var(--lt)", sub: `security · ${g.kind} · ${done(security!, steps)} of ${steps.length} solved`, about: g.summary, rows: [...solvedRows(security!, steps, nextIn(security!, g))], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(level ? `/security/path?level=${g.number}` : `/security/tracks/${g.id}`, "_blank", "noopener") }] });
         }
-        for (const k of security?.skills ?? []) hits.push({ key: `seck-${k.id}`, label: k.name, kind: "Skill", glyph: k.topic.toString(16).toUpperCase(), color: `var(--tp${k.topic})`, cls: " hx-ink", sub: `security · ${security!.topics[k.topic]} · ${k.once.length} challenges`, go: close(() => nav({ to: "/security/skills/$id", params: { id: k.id } }), `seck-${k.id}`) });
+        for (const k of security?.skills ?? []) {
+            const go = close(() => nav({ to: "/security/skills/$id", params: { id: k.id } }), `seck-${k.id}`);
+            const first = k.needs.filter((n) => !mastered(security!, security!.skill.get(n)!)).map((n) => security!.skill.get(n)!.name);
+            const must = k.kind === "list" ? [] : k.once.filter((s) => s.priority === "must");
+            hits.push({ key: `seck-${k.id}`, label: k.name, kind: "Skill", glyph: k.topic.toString(16).toUpperCase(), color: `var(--tp${k.topic})`, cls: " hx-ink", sub: `security · ${security!.topics[k.topic]} · ${k.once.length} challenges`, about: k.kind === "list" ? "A collection, in its own order." : `Learn to ${k.goal}.`, squares: must.map((s) => security!.solved.has(s.id)), rows: [...(must.length ? [["Must-learns", `${done(security!, must)} of ${must.length}`] as [string, string]] : []), ...solvedRows(security!, k.once, nextOf(security!, k)), ...(first.length ? [["Learn first", first.join(", ")] as [string, string]] : [])], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/skills/${k.id}`, "_blank", "noopener") }] });
+        }
         for (const l of security?.lessons ?? []) hits.push({ key: `secl-${l.id}`, label: l.title, kind: "Lesson", glyph: "◆", color: "var(--lt)", sub: "security · lesson", go: close(() => nav({ to: "/security/lessons/$id", params: { id: l.id } }), `secl-${l.id}`) });
         for (const s of security?.steps ?? []) {
             const go = close(() => {
@@ -385,7 +397,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                 void nav({ to: "/security/c/$id", params: { id: s.id } });
             }, `sec-${s.id}`);
             const topic = security!.topics[s.topic]!;
-            hits.push({ key: `sec-${s.id}`, label: s.title, kind: "Security", glyph: byteOf(s).toUpperCase(), color: `var(--tp${s.topic})`, cls: ` hx-ink${security!.solved.has(s.id) ? " pk-on" : ""}`, sub: `security · ${topic} · ${home(s)}`, rows: [["Topic", topic], ["Difficulty", DIFFICULTY[s.difficulty]!], ["Solved", security!.solved.has(s.id) ? "yes" : "not yet"]], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/c/${s.id}`, "_blank", "noopener") }] });
+            hits.push({ key: `sec-${s.id}`, label: s.title, kind: "Security", glyph: byteOf(s).toUpperCase(), color: `var(--tp${s.topic})`, cls: ` hx-ink${security!.solved.has(s.id) ? " pk-on" : ""}`, sub: `security · ${topic} · ${home(s)}`, about: s.new, rows: [["Topic", topic], ["Difficulty", DIFFICULTY[s.difficulty]!], ["Solved", security!.solved.has(s.id) ? "yes" : "not yet"]], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/c/${s.id}`, "_blank", "noopener") }] });
         }
         for (const t of tracks.data ?? []) hits.push({ key: `t-${t.slug}`, label: `${t.code} · ${t.name}`, kind: "Track", glyph: "R", color: "var(--vio)", go: close(() => nav({ to: "/t/$track", params: { track: t.slug } }), `t-${t.slug}`) });
         for (const p of course.data?.projects ?? [])
@@ -531,7 +543,8 @@ export function Palette({ onClose }: { onClose: () => void }) {
         const byte = code ? security?.steps.filter((s) => byteOf(s) === code) : undefined;
         if (byte?.length) {
             const s = byte[0]!;
-            scored.unshift({ key: `secb-${code}`, label: `${security!.topics[s.topic]}, ${DIFFICULTY[s.difficulty]!.toLowerCase()}`, kind: "Shelf", glyph: code!.toUpperCase(), color: `var(--tp${s.topic})`, cls: " hx-ink", sub: `security · ${byte.length} challenge${byte.length === 1 ? "" : "s"} with the byte ${code!.toUpperCase()}`, go: close(() => nav({ to: "/security/challenges", search: writeFilters({ q: code }) }), `secb-${code}`) });
+            const go = close(() => nav({ to: "/security/challenges", search: writeFilters({ q: code }) }), `secb-${code}`);
+            scored.unshift({ key: `secb-${code}`, label: `${security!.topics[s.topic]}, ${DIFFICULTY[s.difficulty]!.toLowerCase()}`, kind: "Shelf", glyph: code!.toUpperCase(), color: `var(--tp${s.topic})`, cls: " hx-ink", sub: `security · ${byte.length} challenge${byte.length === 1 ? "" : "s"} with the byte ${code!.toUpperCase()}`, about: `The first digit is the topic, ${security!.topics[s.topic]}, and the second how hard it is.`, rows: solvedRows(security!, byte, byte.find((x) => !security!.solved.has(x.id))), go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/challenges?q=${code}`, "_blank", "noopener") }] });
         }
         const of = (kinds: string[]) => kinds.filter((g) => g !== "Read" && g !== "Matching").flatMap((g) => scored.filter((h) => h.kind === g));
         return [...of(here), ...readHits, ...of(GROUPS.filter((g) => !here.includes(g)))];
@@ -659,6 +672,8 @@ export function Palette({ onClose }: { onClose: () => void }) {
                             <span className="pk-pk">{KIND_WORD[cur.kind] || cur.kind.toLowerCase()}</span>
                             <b className="t">{cur.label}</b>
                             {cur.sub && <p className="pk-sub">{cur.sub}</p>}
+                            {cur.about && <p className="pk-about">{cur.about}</p>}
+                            {!!cur.squares?.length && <span className="pk-sq" aria-hidden="true">{cur.squares.map((on, i) => <i key={i} className={on ? "on" : undefined} />)}</span>}
                             {p && (
                                 <div className="pk-chips">
                                     <span style={{ color: DIFF_COL[p.difficulty] }}>{p.difficulty}</span>

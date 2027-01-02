@@ -1,7 +1,7 @@
 // What there is to be good at: every skill by topic, in the order to learn them, with how far you are in each.
 import { useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { Musts, Page, SkillLinks, Waiting } from "../../security/bits";
+import { Musts, Intro, Page, SkillLinks, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Chevron } from "../../security/icons";
 import { done, isOpen, isStarted, mastered, nextUp, tone, type Model, type Skill } from "../../security/model";
@@ -13,7 +13,7 @@ let kept: ReadonlySet<number> | undefined;
 
 export function SecuritySkills() {
     const { model: m, failed, retry } = useSecurity();
-    return <Page title="Skills">{m ? <Skills m={m} /> : <Waiting failed={failed} retry={retry} />}</Page>;
+    return <Page title="Skills">{m ? <Skills m={m} /> : <Waiting failed={failed} retry={retry} shape="skills" title="Skills" />}</Page>;
 }
 
 function Skills({ m }: { m: Model }) {
@@ -37,8 +37,7 @@ function Skills({ m }: { m: Model }) {
     ];
     return (
         <div className="hx-top">
-            <h1 className="hx-h1 sm">Skills</h1>
-            <p className="hx-sub">Every challenge again, sorted by what it trains. Each skill starts easy, climbs, and says what to learn before it.</p>
+            <Intro title="Skills" />
             <Topics m={m} value={topic} onChange={(t) => go({ topic: t, now })} />
             <div className="hx-row" style={{ marginTop: 18 }}>
                 <div className="hx-segm" role="group" aria-label="Show">
@@ -62,7 +61,7 @@ function Skills({ m }: { m: Model }) {
                         <section key={i} className="hx-stage hx-sks" style={tone(i)}>
                             <div>
                                 <h2>{phone && topic !== i ? <button type="button" aria-expanded={shown} aria-controls={`sk-${i}`} onClick={() => fold(i)}>{name}<small>{learned} learned</small><Chevron /></button> : name}</h2>
-                                {shown && <p className="hx-n">{done(m, all.flatMap((k) => k.once))} of {all.reduce((n, k) => n + k.once.length, 0)} solved{real.length > 0 && `, ${learned} skills learned`}</p>}
+                                {shown && <p className="hx-n">{done(m, all.flatMap((k) => k.once))} of {all.reduce((n, k) => n + k.once.length, 0)} solved{real.length > 0 && !(phone && topic !== i) && `, ${learned} skills learned`}</p>}
                             </div>
                             <ol id={`sk-${i}`} hidden={!shown}>{shown && all.map((k) => <Row key={k.id} m={m} k={k} />)}</ol>
                         </section>

@@ -134,7 +134,7 @@ test("the hex editor patches what lock prints, and undoes it", async ({ page }) 
     await bench.getByRole("button", { name: "Go to byte 202e" }).click();
     await expect(bench.locator('[data-h="46"]')).toBeFocused();
     await page.keyboard.press("ControlOrMeta+z");
-    await expect(bench.locator(".hx-out")).toContainText("You changed bytes since this run");
+    await expect(bench.locator(".hx-out")).toContainText("You changed bytes since. Run it again.");
     await bench.getByLabel("Hex", { exact: true }).fill("5");
     await page.keyboard.press("Tab");
     await expect(bench.getByLabel("Hex", { exact: true })).toHaveValue(/^[0-9a-f]{2}$/);
@@ -1298,7 +1298,7 @@ test("a message that something was not saved names it, and goes once it is", asy
     await clear(page, "t-pe");
 });
 
-test("what was compiled is still there after a reload, and every build says when there is nothing to show", async ({ page }) => {
+test("what was compiled is still there after a reload, and every build says when what it shows is older", async ({ page }) => {
     let sent = 0;
     await page.route("**/api/security/compile", (r) => {
         sent++;
@@ -1311,8 +1311,8 @@ test("what was compiled is still there after a reload, and every build says when
     const code = bench.locator("textarea");
     await code.fill("oops a;");
     await code.press("ControlOrMeta+Enter");
-    await expect(bench.getByText("Nothing to show until it compiles.")).toHaveCount(2);
-    await expect(bench.locator("#p1").getByText("Nothing to show until it compiles.")).toBeVisible();
+    await expect(bench.getByText("From the last code that compiled")).toHaveCount(2);
+    await expect(bench.locator("#p1").getByText("From the last code that compiled")).toBeVisible();
     await code.fill("int a;");
     await code.press("ControlOrMeta+Enter");
     await expect(bench.getByText(/Compiled live with/)).toHaveCount(2);
@@ -1414,4 +1414,122 @@ test("a pick without filters leaves out repeats, contest servers and the optiona
     // when only such tasks are left, they can still be picked
     const servers = all.filter((s) => s.server);
     expect(worth(servers)).toEqual(servers);
+});
+
+test("on a phone the end of a run is read over its buttons, and a low window gets the buttons out of the way", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/lessons/keygen");
+    const cpu = page.locator(".hx-bench.cpu");
+    await expect(cpu.locator("#bi")).toBeVisible();
+    await cpu.evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 110));
+    await cpu.locator("#bg").focus();
+    await page.keyboard.press("End");
+    await expect(cpu.locator("#bi")).toHaveText("50 of 50");
+    await expect(cpu.locator(".hx-say .res")).toHaveText("0c42dc99 Registered");
+    await expect(cpu.locator(".hx-say .res")).toBeInViewport({ ratio: 1 });
+    const way = () => cpu.locator(".hx-ctl").evaluate((e) => getComputedStyle(e).position);
+    expect(await way()).toBe("sticky");
+    await page.setViewportSize({ width: 720, height: 450 });
+    expect(await way()).toBe("static");
+});
+
+test("a level joins other words, and solved and unsolved can be typed", async ({ page }) => {
+    await clear(page, "t-gdb");
+    await page.goto("/security/challenges?q=level 3 crackme");
+    await expect(page.locator("#res .hx-st").first()).toBeVisible();
+    await expect(page.locator("#res .hx-st").first()).toContainText("Level 3");
+    await page.goto("/security/challenges?q=level 3 xor");
+    await expect(page.getByText("Level 3 has no challenge with “xor”.")).toBeVisible();
+    await page.getByRole("button", { name: /^Only “level 3”/ }).click();
+    await expect(page.getByText("Level 3 is Shapes in memory. Its challenges come first.")).toBeVisible();
+    const box = page.getByRole("searchbox", { name: "Search challenges" });
+    await box.fill("unsolved gdb: watch");
+    await expect(page.locator('[data-row="t-gdb"]')).toBeVisible();
+    await expect(page.getByText("Only the ones you have not solved.")).toBeVisible();
+    // a row that was just ticked stays where it is
+    await page.locator('[data-row="t-gdb"] button').first().click();
+    await expect(page.getByText("GDB: watch it run solved")).toBeVisible();
+    await expect(page.locator('[data-row="t-gdb"]')).toBeVisible();
+    await expect(page.locator("#res [role=status]")).toHaveText("0 challenges");
+    await box.fill("solved gdb: watch");
+    await expect(page.locator('[data-row="t-gdb"]')).toBeVisible();
+    await clear(page, "t-gdb");
+});
+
+test("the hex editor calls its output old only while the bytes differ, and nothing moves", async ({ page }) => {
+    for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/security/c/t-hex");
+        await page.getByRole("button", { name: "Run lock" }).click();
+        const out = page.locator(".hx-out");
+        await expect(out).toContainText("Ran with the bytes above.");
+        const tall = () => page.locator(".hx-run").evaluate((e) => (e as HTMLElement).offsetHeight);
+        const before = await tall();
+        await page.locator('[data-h="46"]').click();
+        await page.keyboard.type("41");
+        await expect(out).toContainText("You changed bytes since. Run it again.");
+        expect(await tall()).toBe(before);
+        await page.locator(".hx-dec").getByRole("button", { name: "Reset" }).click();
+        await expect(out).toContainText("Ran with the bytes above.");
+        await expect(out).not.toHaveClass(/old/);
+    }
+});
+
+test("while the code does not compile, each build keeps its place and shows what last compiled", async ({ page }) => {
+    await page.route("**/api/security/compile", (r) => {
+        const bad = (r.request().postDataJSON() as { source: string }).source.includes("oops");
+        return r.fulfill({ json: { ok: !bad, lines: bad ? [] : ["fine:", "        ret"], from: bad ? [] : [0, 1], messages: bad ? "<source>:1:1: error: unknown type name 'oops'" : "" } });
+    });
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    const code = bench.locator("textarea");
+    await code.fill("int a;");
+    await code.press("ControlOrMeta+Enter");
+    await expect(bench.getByText(/Compiled live with/)).toHaveCount(2);
+    const tall = () => bench.locator("#p0").evaluate((e) => (e.querySelector(".cout") as HTMLElement).offsetHeight);
+    const before = await tall();
+    await code.fill("oops a;");
+    await code.press("ControlOrMeta+Enter");
+    await expect(bench.getByText("From the last code that compiled")).toHaveCount(2);
+    await expect(bench.locator("#p0 .cout")).toContainText("fine:");
+    expect(Math.abs((await tall()) - before)).toBeLessThanOrEqual(2);
+});
+
+test("matching says how many lines are done, and marks them", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    const asm = bench.locator("#p0 .cl[data-c]");
+    await expect(asm.first()).toBeVisible();
+    const lines = await asm.evaluateAll((l) => [...new Set(l.map((e) => (e as HTMLElement).dataset.c!))].filter((c) => c !== "0"));
+    for (const [i, line] of lines.slice(0, 2).entries()) {
+        await bench.locator(`.csrc [data-c="${line}"]`).first().click();
+        await bench.locator(`#p0 .cl[data-c="${line}"]`).first().click();
+        await expect(bench.locator(".hx-cd")).toContainText(`${i + 1} of ${lines.length}`);
+        await expect(bench.locator(".csrc .cl.got")).toHaveCount(i + 1);
+    }
+});
+
+test("a page says what it is before its challenges are there", async ({ page }) => {
+    await page.route("**/api/security", () => undefined); // never answered
+    for (const [at, name] of [["path", "The path"], ["skills", "Skills"], ["tracks", "Tracks"], ["challenges", "Challenges"], ["lessons", "Lessons"]] as const) {
+        await page.goto(`/security/${at}`);
+        await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+        await expect(page.locator(".hx-sk").first()).toBeVisible();
+        await noSideways(page);
+    }
+});
+
+test("the search bar's preview of a skill says what it teaches, how far you are and how to open it", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const preview = page.locator(".pk-prev");
+    for (const [q, text] of [["heap basics", /Learn to .*Must-learns.*Solved.*Next/s], ["63", /The first digit is the topic, Exploitation.*Solved.*Next/s], ["crypto track", /CryptoHack.*Solved.*Next/s]] as const) {
+        await page.keyboard.press("ControlOrMeta+k");
+        await page.locator(".pk-in input").fill(q);
+        await expect(preview).toContainText(text);
+        await expect(preview.getByRole("button", { name: "Open in a new tab" })).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(page.locator(".pk-in")).toHaveCount(0);
+    }
 });
