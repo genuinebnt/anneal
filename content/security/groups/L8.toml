@@ -3,9 +3,9 @@ kind = "level"
 number = 8
 name = "Expert"
 summary = "Long, mixed challenges. You choose the tools, and the writeup matters as much as the flag."
-read = "Rootkits and Bootkits, parts 2 and 3. OST2 Architecture 4001 and 4021. <a href=\"https://shd.mit.edu/2026\">MIT Secure Hardware Design</a> labs. REcon talks."
+read = "Rootkits and Bootkits, parts 2 and 3. <a ref=\"reb-architecture-4001-and-4021-x86-firmware-and-uefi\">reb-architecture-4001-and-4021-x86-firmware-and-uefi</a>. <a href=\"https://shd.mit.edu/2026\">MIT Secure Hardware Design</a> labs. REcon talks."
 extra = "SekaiCTF 2025 reversing set, UIUCTF 2025 \"SMM Is Asleep\", PhrackCTF, Flare-On 2014 to 2026"
-path = ["xsekaictf-2024-hayabusa", "pc-linux-firmware-rehosting-13-challenges", "xla-ctf-2024-flipma", "rkb-14-uefi-boot-against-mbr-boot", "xdownunderctf-2025-rw-py", "xgoogle-ctf-2022-electric-mayhem-cls", "xgoogle-ctf-2024-hwsim", "phxheap", "chk-lattice-attacks", "rkr-windowskernel-220", "xgoogle-ctf-2019-pastetastic", "xgoogle-ctf-2021-h1", "pc-microarchitecture-exploitation-13-challenges", "ps-insecure-deserialization", "chk-learning-with-errors-part-2", "cc-shd", "xgoogle-ctf-2025-inspector-gadget", "xdownunderctf-2024-super-party-computation", "lk01", "xgoogle-ctf-2017-finals-jail1", "xb01lers-ctf-2025-cver1", "xuiuctf-2025-baby-kernel", "ps-prototype-pollution", "chk-isogeny-starter", "rkb-17-how-secure-boot-works", "xsekaictf-2025-vite", "hollywood", "xdownunderctf-2024-kyber-decryption-oracle", "ps-request-smuggling-basics", "gsecure", "rmx-pe32-basic-rop", "ps-web-cache-poisoning", "hevd", "pc-exploitation-primitives-20-challenges", "xsekaictf-2023-chunky", "xnu", "pc-integrated-security-13-challenges", "xuiuctf-2024-pwnypass", "xdicectf-2023-dicer-visor", "pc-program-exploitation-14-challenges", "xdicectf-2024-another-csp", "xcrackmes-one-ctf-2026-flipvm", "xdicectf-2021-build-a-panel", "chk-linear-cryptanalysis", "rpi-project-3-unpacking-and-automation", "xgoogle-ctf-2018-finals-drm", "xsekaictf-2023-randsubware", "mba", "xuiuctf-2024-pwnypass-2", "xsekaictf-2024-sekai-licensing", "xgoogle-ctf-2022-eldar", "cm-tigress", "xsekaictf-2023-leakless-note", "chk-road-to-sidh", "xdicectf-2025-bassoon", "xsekaictf-2024-ndwpp", "df-vmprotect-devirtualization-samples"]
+path = ["xsekaictf-2024-hayabusa", "pc-linux-firmware-rehosting-13-challenges", "xla-ctf-2024-flipma", "rkb-14-uefi-boot-against-mbr-boot", "xdownunderctf-2025-rw-py", "xgoogle-ctf-2022-electric-mayhem-cls", "xgoogle-ctf-2024-hwsim", "phxheap", "chk-lattice-attacks", "rkr-windowskernel-220", "xgoogle-ctf-2019-pastetastic", "xgoogle-ctf-2021-h1", "pc-microarchitecture-exploitation-13-challenges", "ps-insecure-deserialization", "chk-learning-with-errors-part-2", "cc-shd", "xgoogle-ctf-2025-inspector-gadget", "xdownunderctf-2024-super-party-computation", "lk01", "xgoogle-ctf-2017-finals-jail1", "xb01lers-ctf-2025-cver1", "xuiuctf-2025-baby-kernel", "ps-prototype-pollution", "chk-isogeny-starter", "rkb-17-how-secure-boot-works", "xsekaictf-2025-vite", "hollywood", "xdownunderctf-2024-kyber-decryption-oracle", "ps-request-smuggling-basics", "gsecure", "rmx-pe32-basic-rop", "ps-web-cache-poisoning", "hevd", "pc-exploitation-primitives-20-challenges", "xsekaictf-2023-chunky", "xnu", "pc-integrated-security-13-challenges", "adv-dvrf", "xuiuctf-2024-pwnypass", "xdicectf-2023-dicer-visor", "pc-program-exploitation-14-challenges", "xdicectf-2024-another-csp", "xcrackmes-one-ctf-2026-flipvm", "xdicectf-2021-build-a-panel", "chk-linear-cryptanalysis", "rpi-project-3-unpacking-and-automation", "xgoogle-ctf-2018-finals-drm", "xsekaictf-2023-randsubware", "mba", "xuiuctf-2024-pwnypass-2", "xsekaictf-2024-sekai-licensing", "xgoogle-ctf-2022-eldar", "cm-tigress", "xsekaictf-2023-leakless-note", "chk-road-to-sidh", "xdicectf-2025-bassoon", "xsekaictf-2024-ndwpp", "df-vmprotect-devirtualization-samples"]
 
 [[steps]]
 id = "flare1"
@@ -135,7 +135,8 @@ builds = "C, D"
 lessons = ["bugs", "crashes"]
 tasks = ["Compare two versions of a server and name the bug.", "Trigger it in the old version."]
 done_when = "A crash in the old one, and none in the new one."
-alternative = "The diffing chapter of <a href=\"https://how2rev.github.io\">how2rev</a>."
+hint = "Worked diffs, after you try your own: <a href=\"https://rada.re/advent/2024/15.html\">radare2 advent 2024, day 15</a> and <a href=\"https://clearbluejar.github.io/posts/patch-tuesday-diffing-cve-2024-20696-windows-libarchive-rce\">clearbluejar on CVE-2024-20696</a>. No free graded task ends with triggering the bug in the old build, so that last part stays a gap."
+alternative = "Work through <a href=\"https://cve-north-stars.github.io/docs/Patch-Diffing\">CVE North Stars</a>, a free CVE-guided course on finding a bug from its fix; how2rev's <a href=\"https://how2rev.github.io/pages/C05/diffing.html\">function diffing and symbol reconstruction chapter</a>, which compares two kernel files, is a gentler start. Then diff one real update yourself, CVE-2024-20696 in Windows libarchive."
 language = "C"
 tags = ["bindiff", "patch analysis", "n day"]
 also = ["tool-decomp", "pwn-index"]
@@ -224,9 +225,10 @@ feel = "Steady"
 platform = "fw"
 format = "PE"
 kind = "CTF"
-links = [["Writeup, which shows the setup", "https://devcraft.io/2019/06/25/secure-boot-google-ctf-2019-quals.html"], ["Google CTF archive", "https://github.com/google/google-ctf"]]
-tasks = ["Find the key that opens the boot menu, then the overflow behind it."]
+links = [["Get the files from the Google CTF archive", "https://github.com/google/google-ctf"]]
+tasks = ["The files are under the 2019 folder of the archive; the original live service is gone, so build the QEMU setup the write-up describes and run it locally.", "Find the key that opens the boot menu, then the overflow behind it."]
 done_when = "The modified system boots."
+hint = "The <a href=\"https://devcraft.io/2019/06/25/secure-boot-google-ctf-2019-quals.html\">devcraft write-up</a> shows the setup and the full solution; use it for the setup, and read the rest only when stuck."
 language = "C"
 tags = ["uefi", "secure boot", "ovmf", "boot menu password"]
 also = ["pwn-stack", "pwn-index"]
@@ -235,22 +237,21 @@ related = ["xuiuctf-2025-lua-efi", "pc-linux-firmware-rehosting-13-challenges", 
 
 [[steps]]
 id = "capstone"
-title = "C36 Capstone"
-new = "Everything: a Rust client, its own virtual machine, broken crypto and an exploitable server."
+title = "Level 8 boss: walker, with a written report"
+new = "Rebuild a twisted stream cipher just to talk to the server, corrupt its ring allocator, then write up the whole attack."
 topic = 2
 subtopic = "Mixed reversing"
 difficulty = 5
 priority = "practice"
 relevance = "core"
 feel = "Stretch"
-platform = "multi"
-format = "ELF"
+platform = "any"
 kind = "CTF"
-own = true
-builds = "C"
-tasks = ["Plan on paper before you open a tool.", "Write the report as you go."]
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/walker"]]
+tasks = ["Plan on paper before you open a tool.", "Write the report as you go, like a malware triage report: what the service does, the protocol and cipher you rebuilt, the bug, and how you would fix it."]
 done_when = "You control the server, and someone else can follow your report."
-alternative = "The last three challenges of any Flare-On year, with a full report."
+alternative = "<a ref=\"xhitcon-ctf-2024-gleamering-star\">xhitcon-ctf-2024-gleamering-star</a>, a web app, a reused XOR keystream and a doctored native library, with the same report."
+gap = "No single existing task has all five parts this capstone first asked for (a Rust client, its own virtual machine, broken crypto, a practice server and a report). Walker plus the report is the nearest."
 language = "Rust"
 tags = ["custom vm", "broken crypto", "server exploit", "report writing"]
 also = ["lang-rust", "vm-hard", "pwn-rop"]

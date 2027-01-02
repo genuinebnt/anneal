@@ -1,0 +1,243 @@
+id = "lib-fill"
+kind = "library"
+name = "Extra practice where a topic was thin"
+summary = "Existing challenges added where a skill had too few, so no topic jumps straight to hard. Grouped by the skill they fill; each also appears under that skill on the Skills map."
+
+[[steps]]
+id = "gf-radare2-advent-2024-day-15"
+title = "radare2 advent 2024, day 15: diffing code"
+new = "Diff two small programs with radiff2, right in the browser, with no solution given."
+topic = 4
+subtopic = "Patches and diffing"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://rada.re/advent/2024/15.html"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "gf-how2rev-diffing"
+title = "How2Rev: the diffing chapter"
+new = "Diff two binaries with BinDiff or Diaphora: first a stripped library, then two kernel builds."
+topic = 4
+subtopic = "Patches and diffing"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://how2rev.github.io/pages/C05/diffing.html"]]
+tasks = ["The chapter's two challenge binaries download from the page; do both, in order."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "gf-quarkslab-firmware-diffing"
+title = "Quarkslab: firmware diffing"
+new = "Diff two Netgear router firmware versions with a BinDiff script over their exported functions."
+topic = 4
+subtopic = "Patches and diffing"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://diffing.quarkslab.com/tutorials/04c_firmware_diffing.html"]]
+tasks = ["The firmware and the export files are Google Drive downloads, and unpacking needs Docker; set that up first."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "gf-htb-simpleencryptor"
+title = "Hack The Box: SimpleEncryptor"
+new = "Recover the random seed the encryptor wrote into the file header, then decrypt."
+topic = 8
+subtopic = "Ransomware"
+difficulty = 2
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://app.hackthebox.com/challenges/SimpleEncryptor"]]
+tasks = ["The binary and flag.enc come from Hack The Box's challenge page (free account); the write-up only explains the trick."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Read the <a href=\"https://unclej4ck.github.io/farm/htb-simpleencryptor/\">SimpleEncryptor write-up</a> only after you solve it."
+
+[[steps]]
+id = "gf-wpictf-2020-notwannasigh"
+title = "WPICTF 2020: NotWannasigh"
+new = "Find the seed in a packet capture, regenerate the key and unlock the files."
+topic = 8
+subtopic = "Ransomware"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "mal"
+kind = "Lab"
+tasks = ["Real locker behaviour: work in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off.", "The four files are linked from the write-up; get them first, then solve it yourself."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "The <a href=\"https://ctftime.org/writeup/20541\">NotWannasigh write-up</a> has the files and, at the end, the solution."
+
+[[steps]]
+id = "gf-cyberdefenders-maldoc101"
+title = "CyberDefenders: MalDoc101"
+new = "Pull the macro out of a Word document and follow what it drops."
+topic = 8
+subtopic = "Script malware"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "mal"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/maldoc101/"]]
+tasks = ["Real malicious documents: open them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "gf-cyberdefenders-obfuscated"
+title = "CyberDefenders: Obfuscated"
+new = "Unwind a Word macro that hides JavaScript, then Base64, then RC4."
+topic = 8
+subtopic = "Script malware"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "mal"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/obfuscated/"]]
+tasks = ["A free CyberDefenders account is needed to download the files."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "gf-memlabs"
+title = "MemLabs: Lab 0 to Lab 6"
+new = "Seven Windows memory images, easy to hard, each built around a small story."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+kind = "Lab"
+lessons = ["volatility"]
+links = [["Open", "https://github.com/stuxnet999/MemLabs"]]
+tasks = ["Do the labs in order, 0 to 6, with Volatility."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "Open Lab 1 and confirm its image still downloads before relying on the set; the links were not checked here."
+
+[[steps]]
+id = "gf-timisoara-ctf-2018-sss-part-1"
+title = "Timisoara CTF 2018: SSS Part 1"
+new = "Reconstruct a secret from three shares, all printed on the page."
+topic = 5
+subtopic = "Secret sharing"
+difficulty = 1
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "Lab"
+links = [["Open", "https://ctftime.org/writeup/9780"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "gf-heroctf-v6-interpolation"
+title = "HeroCTF v6: Interpolation"
+new = "Recover a shared secret from a scheme whose source you are given."
+topic = 5
+subtopic = "Secret sharing"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "Lab"
+links = [["Open", "https://github.com/HeroCTF/HeroCTF_v6/tree/main/Crypto/Interpolation/interpolation"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "gf-php-insecure-deserialization"
+title = "Insecure deserialization in PHP"
+new = "Host a small PHP app at home and exploit its deserialization, modelled on CVE-2019-16759."
+topic = 12
+subtopic = "Deserialisation and library gadgets"
+difficulty = 2
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "Lab"
+links = [["Open", "https://github.com/jmoraissec/ctf-insecure-deserialization"]]
+tasks = ["Serve the folder with a local web server, such as Apache, then attack your own copy."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "gf-picoctf-super-serial"
+title = "picoCTF: Super Serial"
+new = "Read a site's files through a PHP object injection in a cookie."
+topic = 12
+subtopic = "Deserialisation and library gadgets"
+difficulty = 2
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "Lab"
+links = [["Open", "https://play.picoctf.org/practice"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "gf-challenges-re-optimised"
+title = "challenges.re: optimised listings"
+new = "Work out what five optimised functions do, including division by a constant."
+topic = 0
+subtopic = "Optimised code"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://challenges.re/27"]]
+tasks = ["Do exercises 27, 2, 8, 18 and 85; each is a listing printed on the page, no download."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "gf-challenges-re-arm64"
+title = "challenges.re: ARM64 listings"
+new = "Read ARM64 compiler output across a run of exercises."
+topic = 0
+subtopic = "ARM and ARM64"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "arm64"
+kind = "Lab"
+links = [["Open", "https://challenges.re/2"]]
+tasks = ["Do exercises 2 to 11 and 18 to 23; each ARM64 listing is on the page."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "gf-pwncollege-intro-to-arm"
+title = "pwn.college: Introduction to ARM"
+new = "Write AArch64 assembly yourself across sixteen exercises, with a pwntools template."
+topic = 0
+subtopic = "ARM and ARM64"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "arm64"
+kind = "Lab"
+links = [["Open", "https://pwn.college/robwaz-dojo/intro-to-arm"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

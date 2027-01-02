@@ -1,0 +1,340 @@
+id = "lib-ctflearn"
+kind = "library"
+name = "CTFlearn, every challenge"
+summary = "All 217 tasks by topic, in point order. Short and beginner-friendly, so use it as extra practice beside levels 1 to 4."
+
+[[steps]]
+id = "cfl-reversing-up-to-30-points"
+title = "CTFlearn: Reversing, up to 30 points"
+new = "Follow a small family of short Linux programs, then a first Android app."
+topic = 2
+subtopic = "Direct checks"
+difficulty = 1
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 10, in this order: Basic Android RE 1 (10), Reykjavik (10), Riyadh (10), Rangoon (10), Ramada (10), Recklinghausen (20), Riga (20), Raspberry (20), Rzeszow (30), Finish The Flag (30)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "cfl-reversing-40-to-50-points"
+title = "CTFlearn: Reversing, 40 to 50 points"
+new = "Read Python bytecode, an old games processor and a first ARM program."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 11, in this order: CTF 6502 (40), PyDis (40), Rio32 (40), Rotterdam Reversing Challenge (40), RE_verseDIS (50), Time to Eat (50), Reverse Me (50), Roma (50), Rabat Reversing Challenge (50), arm arch (50), Patcher (50)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["lang-python"]
+
+[[steps]]
+id = "cfl-reversing-60-to-70-points"
+title = "CTFlearn: Reversing, 60 to 70 points"
+new = "Find a PIN, follow jumps and work out what every bit does."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 9, in this order: Bite-code (60), Jumper (60), PIN (60), Regina (60), Not so fast (60), Old times (60), Dune (60), file manager (60), Every Bit Counts (70)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "cfl-reversing-80-points-and-up"
+title = "CTFlearn: Reversing, 80 points and up"
+new = "Undo vector instructions, a game and a very large check."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 11, in this order: Lost In The Binary (80), Sonnet (80), APK Login Cracking (80), Rainbow (80), Introduction to Intrinsics (80), quack3 (80), PACMAN (90), The Super Secure Service (100), Number Cruncher (100), Forbidden executable (100), Rouen (100)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cm-crypto"]
+
+[[steps]]
+id = "cfl-binaries-up-to-30-points"
+title = "CTFlearn: Binaries, up to 30 points"
+new = "Overflow a variable, leak a value and take over a return address."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 16, in this order: Simple bof (10), Leak me (10), Domain name resolver (10), Accumulator (10), secret (10), Two times sixteen (20), Positive challenge (20), Glob (20), slope (20), Lazy Game Challenge (30), RIP my bof (30), Runner (30), Readme (30), Cookies (30), Random malloc (30), school (30)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "cfl-binaries-40-to-60-points"
+title = "CTFlearn: Binaries, 40 to 60 points"
+new = "Get past a canary, banned bytes and a switched-off function."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 14, in this order: Shell time! (40), Disabled service (40), Lottery (50), Chain (50), No more cookies (50), Theft (50), Callsys (50), Buffer brothers (50), Hook (50), Favorite Color (60), Poor Login (60), Banned bytes (60), Management (60), Inspector gadget (60)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-rop"]
+
+[[steps]]
+id = "cfl-binaries-70-points-and-up"
+title = "CTFlearn: Binaries, 70 points and up"
+new = "Work without the program, or with a heap and a library in the way."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 9, in this order: Libraries (70), Redirected (70), Blackbox (80), Test Event Challenge 1 (80), House (80), Cryptoversing (90), Slow bin (90), Jenny (140), RE^2 I (160)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-heap"]
+
+[[steps]]
+id = "cfl-cryptography-up-to-40-points"
+title = "CTFlearn: Cryptography, up to 40 points"
+new = "Recognise encodings and old ciphers on sight."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 1
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 12, in this order: Character Encoding (20), Base 2 2 the 6 (20), BruXOR (20), Vigenere Cipher (20), Morse Code (20), Hextroadinary (30), Reverse Polarity (30), HyperStream Test #2 (30), Modern Gaius Julius Caesar (30), Suspecious message (30), Tone dialing (30), The Safest Encryption (40)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["pg-classical-ciphers"]
+
+[[steps]]
+id = "cfl-cryptography-50-to-80-points"
+title = "CTFlearn: Cryptography, 50 to 80 points"
+new = "Break RSA with small numbers and a pad used more than once."
+topic = 5
+subtopic = "RSA"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 13, in this order: RSA Beginner (50), RSA Noob (60), ALEXCTF CR2: Many time secrets (60), Substitution Cipher (60), 5x5 Crypto (60), Zippy.zip (60), Polycrypto (70), Image Editing (70), CoppeRSA Lattice (70), A secure LCG? (70), So many 64s (80), The Simpsons (80), Symbolic Decimals (80)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-classic"]
+
+[[steps]]
+id = "cfl-cryptography-90-points-and-up"
+title = "CTFlearn: Cryptography, 90 points and up"
+new = "Solve a shift register, shared primes and a few long puzzles."
+topic = 5
+subtopic = "RSA"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 9, in this order: Encryption Master (90), We want Nudes instead of Nukes (90), RSA Twins! (90), Common secret (90), Linear-feedback. Shift. Register. (90), XOR Is Friend Not Food (100), Defying Hell (100), Skynet Is (Almost) Taking Over (160), The Most Secured Crypto-Channel (160)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-random"]
+
+[[steps]]
+id = "cfl-programming-up-to-50-points"
+title = "CTFlearn: Programming, up to 50 points"
+new = "Write small programs, and read three short ones in assembly."
+topic = 11
+subtopic = "Programming puzzles"
+difficulty = 1
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 10, in this order: Adoni Assembler Chall (10), The Credit Card Fraudster (20), AndhraPradesh Assembler Chall (20), Impossible equation (20), Simple Programming (30), Bangalore Assembler Chall (30), Antigua (30), Programming a language (40), Tony Stark's Message (50), An Old Image (50)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "cfl-programming-60-points-and-up"
+title = "CTFlearn: Programming, 60 points and up"
+new = "Automate pictures, typing and a long chain of hashes."
+topic = 11
+subtopic = "Programming puzzles"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 14, in this order: Weird Android Calculator (60), Dawn's Lawn (60), Bit by Bit (60), Image Magic (70), Keyboard Prodigy (70), Read in Color (70), The Adventures of Boris Ivanov Part 2 (80), Old memories (80), Python Reversal (80), Fabio's Nachos (80), Is it the Flag? (JAVA) (90), Christmas Tree Hash (100), Jumping Chain Hash (100), Ten Thousand Hours (140)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "cfl-forensics-up-to-20-points"
+title = "CTFlearn: Forensics, up to 20 points"
+new = "Run the first five tools you would try on any file."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 1
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 10, in this order: Taking LS (10), I'm a dump (10), Rubber Duck (10), Exif (20), WOW.... So Meta (20), Snowboard (20), PikesPeak (20), Minions (20), PDF by fdpumyp (20), Tux! (20)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-forensics"]
+related = ["pfo-look"]
+
+[[steps]]
+id = "cfl-forensics-30-to-40-points"
+title = "CTFlearn: Forensics, 30 to 40 points"
+new = "Carve files out of files and read a git history."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 1
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 14, in this order: Forensics 101 (30), Git Is Good (30), Binwalk (30), Simple Steganography (30), GandalfTheWise (30), Blank Page (30), Pho Is Tasty! (30), Chalkboard (30), abandoned place (30), Milk's Best Friend (40), Digital Camouflage (40), Smiling ASCII (40), HailCaesar! (40), Mr.Bin (40)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-forensics"]
+
+[[steps]]
+id = "cfl-forensics-50-to-60-points"
+title = "CTFlearn: Forensics, 50 to 60 points"
+new = "Repair a broken picture and read a first network capture."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 14, in this order: A CAPture of a Flag (50), MountainMan (50), Naughty Cat (50), The Keymaker (50), ShahOfGimli (50), Jakarta (50), Nighthawk (50), TheVault (50), SpaceStation (50), 07601 (60), Up For A Little Challenge? (60), Dumpster (60), The adventures of Boris Ivanov. Part 1. (60), Exclusive Santa (60)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-forensics"]
+
+[[steps]]
+id = "cfl-forensics-70-points-and-up"
+title = "CTFlearn: Forensics, 70 points and up"
+new = "Hunt through sound, video and files that were mixed on purpose."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 14, in this order: Corrupted File (70), Music To My Ears (70), Noise? (70), Bobby Toe's iPad (70), Seeing is believing (70), The Data Scientist (70), QR-code inception (70), Phone (70), VargasIsland (80), The Awesome Gift! (90), F1L3 M1X3R 2 - MP4 Identity Issue (90), Scope (100), Brute Force is Fun! (140), Alternate Endings (200)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-forensics"]
+
+[[steps]]
+id = "cfl-web"
+title = "CTFlearn: Web"
+new = "Change a header, send a form by hand and inject into a database."
+topic = 12
+subtopic = "How sites work"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 9, in this order: My Blog (20), Basic Injection (30), Gobustme ? (30), Don't Bump Your Head(er) (40), POST Practice (40), Calculat3 M3 (80), Inj3ction Time (100), AudioEdit (160), Grid It! (160)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-sql"]
+
+[[steps]]
+id = "cfl-miscellaneous-up-to-50-points"
+title = "CTFlearn: Miscellaneous, up to 50 points"
+new = "Solve small riddles, mostly about encodings."
+topic = 11
+subtopic = "One of a kind"
+difficulty = 1
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 8, in this order: Practice Flag (10), Time Traveller (10), Where Can My Robot Go? (30), Wikipedia (30), QR Code (30), My Friend John (30), Rock Paper Scissors (40), eraser (50)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "cfl-miscellaneous-60-points-and-up"
+title = "CTFlearn: Miscellaneous, 60 points and up"
+new = "Solve longer riddles with an app, a safe and a pile of cubes."
+topic = 11
+subtopic = "One of a kind"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ctflearn.com/challenge/1/browse"]]
+tasks = ["Do all 10, in this order: What could this be? (60), Ambush Mission (60), Help Bity (60), Get Into Command Mission (70), Combo Safe-box (70), Flag Protocol (70), F1L3 M1X3R (80), Rock Paper Scissors 2 (80), Android, run! (140), Q's Cubes (160)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."

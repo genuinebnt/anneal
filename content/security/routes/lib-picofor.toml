@@ -1,0 +1,27 @@
+title = "In order"
+note = "Free account. picoCTF's practice site moved to CyLab Security Academy in 2026; search there for the task by name. Older tasks are kept in the practice library, but a few that need a running server may be gone."
+
+[[stages]]
+title = "Single files"
+text = "What is this file really, and what does it carry along? Read <a ref=\"#carving\">#lesson-carving</a> first."
+items = ["pfo-look", "pfo-nested", "pfo-documents", "pfo-repair", "pfo-git", "pfo-sidechannel"]
+
+[[stages]]
+title = "Disks"
+text = "From a partition table to deleted files and encrypted volumes. Read <a ref=\"#disk-images\">#lesson-disk-images</a> first."
+items = ["pfo-disks", "pfo-timeline", "pfo-disk-secrets", "pfo-bitlocker", "pfo-unforgotten"]
+
+[[stages]]
+title = "Logs"
+text = "One task, and a good first look at Windows event logs. Read <a ref=\"#windows-traces\">#lesson-windows-traces</a> first."
+items = ["pfo-events"]
+
+[[stages]]
+title = "Captures"
+text = "Small captures with one idea each. Read <a ref=\"#pcap-forensics\">#lesson-pcap-forensics</a> first."
+items = ["pfo-pcap-start", "pfo-pcap-odd", "pfo-pcap-keys"]
+
+[[stages]]
+title = "Hidden data"
+text = "Pictures, sounds and blank space that say more than they show. Read <a ref=\"#hidden-data\">#lesson-hidden-data</a> first."
+items = ["pfo-pixels", "pfo-signals", "pfo-encoders"]

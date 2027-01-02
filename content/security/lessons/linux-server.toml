@@ -1,0 +1,86 @@
+title = "What a server is made of"
+summary = "Run a tiny web server the way real ones run, then read it the way an attacker or a fixer would."
+topic = "Networks / Servers"
+next = ["nt-linux-upskill", "nt-sad-saint-john", "nt-sad-command-line-murders", "pc-talking-web-36-challenges"]
+html = '''
+<p>A "server" is not a special kind of computer. It is an ordinary program that waits on a port, started by the system, running as some user, reading settings from a file and writing what happens to a log. When you attack a server, defend one or reverse the program behind it, you are looking at those five pieces. This page builds all five around the small Python web server from <a ref="#packets">#lesson-packets</a>, on a Linux machine of your own.</p>
+<p>Use a virtual machine or a cheap cloud server, not your main computer: you will change system settings and open ports. On Windows, a Linux VM or WSL works; on a Mac, a Linux VM in UTM or VirtualBox.</p>
+<h2>1. A program listening on a port</h2>
+<p>Start with the program alone:</p>
+<pre>mkdir -p ~/files &amp;&amp; cd ~/files &amp;&amp; echo hello &gt; index.html
+python3 -m http.server 8000 --bind 127.0.0.1</pre>
+<p>Under the hood it calls <code>socket</code>, <code>bind</code> to claim port 8000 on address <code>127.0.0.1</code>, and <code>listen</code>, then waits in <code>accept</code> for a connection. The address matters. <code>127.0.0.1</code> means only this machine can connect; <code>0.0.0.0</code> means any network card, so anyone who can reach the machine can connect. Many leaks start with a service that listens on <code>0.0.0.0</code> when its author meant <code>127.0.0.1</code>.</p>
+<p>In a second terminal, ask the system what is listening:</p>
+<pre>ss -tlnp</pre>
+<p><code>-t</code> for TCP, <code>-l</code> for listening sockets, <code>-n</code> for numbers instead of names, <code>-p</code> for the owning program (you need <code>sudo</code> to see other users' programs). You should see <code>127.0.0.1:8000</code> owned by <code>python3</code>. This one command is the first thing to run on any server you are handed.</p>
+<h2>2. Started by the system: systemd</h2>
+<p>A program you start in a terminal dies when you close it. Real servers are <strong>services</strong>: the system starts them at boot, restarts them when they crash and runs them as a chosen user. On most Linux systems that job belongs to <strong>systemd</strong>, and each service is described by a small unit file. Save this as <code>/etc/systemd/system/files.service</code>, with your own user name and path:</p>
+<pre>[Unit]
+Description=Tiny file server
+After=network.target
+
+[Service]
+User=alice
+WorkingDirectory=/home/alice/files
+ExecStart=/usr/bin/python3 -m http.server 8000 --bind 127.0.0.1
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target</pre>
+<p>Then load it, start it now and at every boot, and check on it:</p>
+<pre>sudo systemctl daemon-reload
+sudo systemctl enable --now files
+systemctl status files</pre>
+<p>The <code>User=</code> line decides how much damage a bug in this program can do. A web server running as <code>root</code> hands its attacker the whole machine; one running as an ordinary user hands over only what that user can touch. When you look at a server, check which user every listening program runs as.</p>
+<h2>3. Writing down what happens: logs</h2>
+<p>systemd keeps what each service prints in its <strong>journal</strong>:</p>
+<pre>journalctl -u files -n 20      # the last 20 lines
+journalctl -u files -f         # follow new lines as they come</pre>
+<p>Make a request with <code>curl http://127.0.0.1:8000/</code> and watch a line appear, with the client's address, the request and the status code. Older programs write to files under <code>/var/log</code> instead. On Debian and Ubuntu, <code>/var/log/auth.log</code> records every login attempt, and on a server open to the internet it fills with strangers guessing passwords within hours.</p>
+<p>Logs are the first place a defender looks and the first thing a careful attacker cleans. When a server misbehaves, read the log before changing anything: the error is usually written there.</p>
+<h2>4. Getting in: SSH</h2>
+<p>You reach a remote server with <strong>SSH</strong>, on port 22. Passwords can be guessed, so use a key pair instead. On your own computer:</p>
+<pre>ssh-keygen -t ed25519
+ssh-copy-id alice@your-server
+ssh alice@your-server</pre>
+<p><code>ssh-keygen</code> makes a private key, which never leaves your computer, and a public one. <code>ssh-copy-id</code> appends the public key to <code>~/.ssh/authorized_keys</code> on the server. Once the key works, set <code>PasswordAuthentication no</code> in <code>/etc/ssh/sshd_config</code> and restart the SSH service, whose name is <code>ssh</code> on Debian and Ubuntu and <code>sshd</code> on most other systems. Keep your current session open while you test a new one, so a mistake cannot lock you out.</p>
+<h2>5. The front door: nginx</h2>
+<p>Programs like the Python server are rarely put on the internet directly. A <strong>reverse proxy</strong> such as nginx takes the public port, handles TLS and logging, and passes requests to the program behind it. On Debian or Ubuntu, after <code>sudo apt install nginx</code>, save this as <code>/etc/nginx/sites-available/files</code>:</p>
+<pre>server {
+    listen 80;
+    server_name _;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+    }
+}</pre>
+<p>Then switch it on, check the syntax and reload:</p>
+<pre>sudo ln -s /etc/nginx/sites-available/files /etc/nginx/sites-enabled/
+sudo rm /etc/nginx/sites-enabled/default
+sudo nginx -t
+sudo systemctl reload nginx</pre>
+<p>Now <code>curl http://&lt;server address&gt;/</code> reaches the Python program through nginx, while port 8000 stays closed to the outside because the program listens on <code>127.0.0.1</code> only. nginx writes each request to <code>/var/log/nginx/access.log</code>, one line each, in a shape like this:</p>
+<pre>203.0.113.7 - - [02/Jan/2027:09:14:02 +0000] "GET / HTTP/1.1" 200 6 "-" "curl/8.5.0"</pre>
+<p>The client's address, the time, the request line, the status, the size of the answer, the referring page and the client's own name for itself. Every web attack you try in the web track leaves lines like this on the other side.</p>
+<h2>Read it like an attacker</h2>
+<p>Put the five pieces together and each one is a question. What listens, and on which address (<code>ss -tlnp</code>)? Which user runs it (<code>systemctl status</code>, <code>ps -o user= -p &lt;pid&gt;</code>)? Where is its configuration, and can you read it (<code>/etc</code>, the unit file, files next to the program)? What does the log reveal, and who can read it? Which way in is open (SSH with passwords, a forgotten debug port)? The firewall is the last layer: on Ubuntu, <code>sudo ufw allow 22</code>, <code>sudo ufw allow 80</code> and <code>sudo ufw enable</code> close every other port from outside.</p>
+<h2>Practice</h2>
+<p><a ref="nt-linux-upskill">nt-linux-upskill</a> builds all of this over a few weeks, one small task a day. SadServers then hands you broken servers to fix against the clock: start with <a ref="nt-sad-command-line-murders">nt-sad-command-line-murders</a> and <a ref="nt-sad-saint-john">nt-sad-saint-john</a>. To speak HTTP to servers by hand, do <a ref="pc-talking-web-36-challenges">pc-talking-web-36-challenges</a>.</p>
+<h2>Check yourself</h2>
+<ol><li>A database on your server listens on <code>0.0.0.0:5432</code>. Why is that worse than <code>127.0.0.1:5432</code>, if the web application on the same machine is its only user?</li></ol>
+<details><summary>Show the answer</summary>
+<p><code>0.0.0.0</code> accepts connections on every network card, so anyone who can reach the machine can try to log in to the database or attack it. The web application would work just as well through <code>127.0.0.1</code>, which no other machine can reach. Only the firewall stands between the database and the world, and one mistake there opens it.</p>
+</details>
+<ol><li>The service will not start, and <code>systemctl status files</code> only says it failed. What do you run next, and what are you looking for?</li></ol>
+<details><summary>Show the answer</summary>
+<p><code>journalctl -u files -n 50</code>, to read what the program printed before it died: a missing file, a permission denied on the working directory, or "address already in use" because something else holds port 8000 (<code>ss -tlnp</code> then shows what).</p>
+</details>
+<ol><li>Why put nginx in front of a program that can already answer HTTP itself?</li></ol>
+<details><summary>Show the answer</summary>
+<p>nginx takes the public port and handles TLS, logging, limits and slow or broken clients, which small programs often do badly. The program can then listen on <code>127.0.0.1</code> only and run as an ordinary user, so a bug in it is harder to reach and does less damage.</p>
+</details>
+<ol><li>You set <code>PasswordAuthentication no</code> and restarted SSH while logged in with a password. What did you risk?</li></ol>
+<details><summary>Show the answer</summary>
+<p>If your key was not set up correctly, the next login fails and you are locked out of a remote machine. Test a new key login in a second session before you close the first one.</p>
+</details>
+'''

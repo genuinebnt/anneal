@@ -512,6 +512,7 @@ feel = "Steady"
 platform = "kern"
 format = "Service"
 kind = "CTF"
+lessons = ["kernel-linux"]
 links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/misc/corny-kernel"]]
 done_when = "Solved without a writeup, and you can say what it taught you."
 language = "C"

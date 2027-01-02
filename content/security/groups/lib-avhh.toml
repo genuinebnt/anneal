@@ -1,0 +1,116 @@
+id = "lib-avhh"
+kind = "library"
+name = "The Antivirus Hacker's Handbook, chapter by chapter"
+summary = "Joxean Koret and Elias Bachaalany (Wiley, 2015, paid). Understand how AV works from the inside. Every reproduce-exercise targets open-source AV (ClamAV) and your own signatures, never a live shipping product. Genuine named this one."
+
+[[steps]]
+id = "avhh-ch2"
+title = "2. Reverse-engineering the core"
+new = "Map ClamAV's scan flow."
+topic = 8
+subtopic = "Detection rules"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Antivirus+Hacker%27s+Handbook-p-9781119028758"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "avhh-ch3"
+title = "3. The plug-ins system"
+new = "Inspect ClamAV's plugin and database layout."
+topic = 8
+subtopic = "Detection rules"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Antivirus+Hacker%27s+Handbook-p-9781119028758"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "avhh-ch4"
+title = "4. Understanding antivirus signatures"
+new = "Write a ClamAV signature and test it on a benign file."
+topic = 8
+subtopic = "Detection rules"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Antivirus+Hacker%27s+Handbook-p-9781119028758"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "avhh-ch7"
+title = "7. Evading signatures"
+new = "Tweak a benign file until your own signature stops matching."
+topic = 8
+subtopic = "Evasion and sandbox checks"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Antivirus+Hacker%27s+Handbook-p-9781119028758"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "avhh-ch10"
+title = "10. Identifying the attack surface"
+new = "Enumerate an open-source AV's attack surface."
+topic = 8
+subtopic = "Detection rules"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Antivirus+Hacker%27s+Handbook-p-9781119028758"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "avhh-ch12"
+title = "12. Static analysis"
+new = "Static-analyse an AV component."
+topic = 8
+subtopic = "Detection rules"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Antivirus+Hacker%27s+Handbook-p-9781119028758"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "avhh-ch13"
+title = "13. Dynamic analysis"
+new = "Dynamic-analyse an AV component."
+topic = 8
+subtopic = "Detection rules"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "linux"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Antivirus+Hacker%27s+Handbook-p-9781119028758"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

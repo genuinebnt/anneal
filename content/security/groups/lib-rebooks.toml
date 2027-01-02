@@ -16,6 +16,7 @@ feel = "Easy"
 platform = "winold"
 format = "PE"
 kind = "Course"
+lessons = ["x86-32"]
 links = [["Open", "https://chennaihackers.blogspot.com/2013/06/reverse-engineering-video-tutorial.html"]]
 tasks = ["Do all 6, in this order: 1 patching a basic reverseme, 2 key files, 3 nag removal and header problems, 4 basic and cosmetic patching, 5 conditional jumps and breakpoints, 6 searching for text."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."

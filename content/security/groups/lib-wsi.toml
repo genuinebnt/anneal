@@ -1,0 +1,116 @@
+id = "lib-wsi"
+kind = "library"
+name = "Windows Security Internals, chapter by chapter"
+summary = "James Forshaw (No Starch, 2024, paid). The Windows security model, hands-on in PowerShell: tokens, security descriptors, access checks, Active Directory ACLs and Kerberos. Chapter 5 is free; code at github.com/tyranid/windows-security-internals."
+
+[[steps]]
+id = "wsi-ch1"
+title = "1. Setting up a PowerShell testing environment"
+new = "Stand up the PowerShell lab."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/windows-security-internals"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wsi-ch4"
+title = "4. Security access tokens"
+new = "Inspect a process token."
+topic = 6
+subtopic = "Windows exploitation"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/windows-security-internals"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wsi-ch5"
+title = "5. Security descriptors (free)"
+new = "Read a security descriptor and its SDDL."
+topic = 6
+subtopic = "Windows exploitation"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/windows-security-internals"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wsi-ch6"
+title = "6. Reading and assigning security descriptors"
+new = "Set a security descriptor."
+topic = 6
+subtopic = "Windows exploitation"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/windows-security-internals"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wsi-ch7"
+title = "7. The access check process"
+new = "Run an access check."
+topic = 6
+subtopic = "Windows exploitation"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/windows-security-internals"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wsi-ch11"
+title = "11. Active Directory"
+new = "Map an AD's ACLs."
+topic = 10
+subtopic = "Active Directory"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/windows-security-internals"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wsi-ch14"
+title = "14. Kerberos"
+new = "Inspect a Kerberos ticket."
+topic = 10
+subtopic = "Active Directory"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/windows-security-internals"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

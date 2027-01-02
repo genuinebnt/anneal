@@ -1,0 +1,287 @@
+id = "lib-hackropole"
+kind = "library"
+name = "Hackropole forensics, all 103 challenges"
+summary = "Every forensics challenge from France's national cyber contest (FCSC), 2019 to 2026, kept online by the agency that runs it. Each page checks your flag."
+
+[[steps]]
+id = "hkr-disk"
+title = "Hackropole: small disk images"
+new = "Recover deleted files, find partitions and open hidden volumes."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "Image"
+kind = "CTF"
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 8, in this order: Not so FAT (intro), Rituel du boutisme (intro), Rituel en chaine (intro), 103_spx (1 star), Disque nuagique 1/2 (1 star), Find Me (1 star), Disque nuagique 2/2 (2 stars), PizzaJukebox (2 stars)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "hkr-echec"
+title = "Hackropole: Échec OP"
+new = "Unlock a server's encrypted disk, then learn about its owner from it."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "Image"
+kind = "CTF"
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 4, in this order: Échec OP 0/3 (intro), Échec OP 1/3 (1 star), Échec OP 2/3 (1 star), Échec OP 3/3 (2 stars)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "hkr-layers"
+title = "Hackropole: Layer Cake"
+new = "Find what each layer of a container image still remembers."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "Image"
+kind = "CTF"
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 3, in this order: Layer Cake 1/3 (intro), Layer Cake 2/3 (intro), Layer Cake 3/3 (intro)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "hkr-pslogs"
+title = "Hackropole: PowerShell logs"
+new = "Rebuild what a script sent out from Windows's own PowerShell log."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "win"
+kind = "CTF"
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 2, in this order: La gazette de Windows (intro), Weird Shell (1 star)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "hkr-horreur"
+title = "Hackropole: Horreur, malheur"
+new = "Follow an intrusion on a VPN appliance, from the way in to two hidden ways back in."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+kind = "CTF"
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 5, in this order: Horreur, malheur 1/5 - Archive chiffrée (2 stars), Horreur, malheur 2/5 - Accès initial (2 stars), Horreur, malheur 3/5 - Simple persistance (2 stars), Horreur, malheur 4/5 - Pas si simple persistance (2 stars), Horreur, malheur 5/5 - Un peu de CTI (1 star)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "hkr-socsim"
+title = "Hackropole: SOC Simulator"
+new = "Search a company's logs for the first break-in, the spread and the theft."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+kind = "CTF"
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 5, in this order: SOC Simulator 1/5 - Vecteur initial (2 stars), SOC Simulator 2/5 - Vol de secret 1 (1 star), SOC Simulator 3/5 - Exfiltration (2 stars), SOC Simulator 4/5 - Latéralisation (1 star), SOC Simulator 5/5 - Vol de secret 2 (2 stars)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "hkr-socrate"
+title = "Hackropole: SOCrate"
+new = "Trace one attacker through mixed Windows and Linux logs."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 6, in this order: SOCrate 1/6 - Technologie (intro), SOCrate 2/6 - Reverse shell (2 stars), SOCrate 3/6 - Outil téléchargé (2 stars), SOCrate 4/6 - Latéralisation (2 stars), SOCrate 5/6 - Vol de clés (2 stars), SOCrate 6/6 - Outil utilisé (1 star)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "hkr-keys"
+title = "Hackropole: keystrokes and endless logs"
+new = "Turn recorded keyboard events back into text, then find the attack in a long log."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+kind = "CTF"
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 5, in this order: Histoire sans fin 1/2 (1 star), Histoire sans fin 2/2 (1 star), Petite frappe 1/3 (intro), Petite frappe 2/3 (1 star), Petite frappe 3/3 (2 stars)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "hkr-logs26"
+title = "Hackropole: the 2026 log cases"
+new = "Find the one attack that worked in web, audit and Zeek logs, then what was stolen."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 5, in this order: Forenzeek - Compromission initiale (1 star), Forenzeek - Latéralisation (2 stars), Grhelp - Connect back (1 star), Grhelp - Exfiltration (1 star), Web Logs (1 star)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "hkr-net"
+title = "Hackropole: captures"
+new = "Take files, notes and stolen passwords out of a capture."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Capture"
+kind = "CTF"
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 8, in this order: Cap ou Pcap (intro), Petites Notes (intro), À l'ancienne (1 star), C-3PO (1 star), Baleine sous graviers (2 stars), Chapardeur de mots de passe (2 stars), Exfiltration (2 stars), Take It Down (2 stars)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "hkr-net2"
+title = "Hackropole: captures that need a second source"
+new = "Combine a capture with a memory image or a disk."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Capture"
+kind = "CTF"
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 3, in this order: Antarctic Vault 1/2 (2 stars), sadmind (2 stars), Antarctic Vault 2/2 (3 stars)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "hkr-mem25"
+title = "Hackropole: Analyse mémoire"
+new = "Two warm-ups and five tasks on one Windows memory image."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+format = "RAM"
+kind = "CTF"
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 7, in this order: Analyse mémoire - Pour commencer (1/2) (intro), Analyse mémoire - Pour commencer (2/2) (intro), Analyse mémoire 1/5 - Exfiltration (1 star), Analyse mémoire 2/5 - Origine de la menace (1 star), Analyse mémoire 3/5 - Où est le pansement ? (3 stars), Analyse mémoire 4/5 - Un échelon de plus dans la chaîne (3 stars), Analyse mémoire 5/5 - Le commencement (3 stars)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "hkr-memransom"
+title = "Hackropole: ransomware in memory"
+new = "Recover keys and the story of an attack from the memory of locked machines."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+format = "RAM"
+kind = "CTF"
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 9, in this order: 3615 Incident 1/3 (1 star), 3615 Incident 2/3 (2 stars), 3615 Incident 3/3 (2 stars), CryptoLocker v1 (1 star), CryptoLocker v2 (2 stars), Ransomémoire 0/3 - Pour commencer (1 star), Ransomémoire 1/3 - Mon précieux (2 stars), Ransomémoire 2/3 - Début d'investigation (2 stars), Ransomémoire 3/3 - Doppelgänger (3 stars)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "hkr-memlinux"
+title = "Hackropole: Linux memory"
+new = "Build the right symbols for a Linux kernel, then investigate its memory."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "RAM"
+kind = "CTF"
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 11, in this order: Académie de l'investigation - C'est la rentrée (1 star), Académie de l'investigation - Porte dérobée (1 star), Académie de l'investigation - Premiers artéfacts (1 star), Académie de l'investigation - Administration (2 stars), Académie de l'investigation - Partage (2 stars), Académie de l'investigation - Rédaction (2 stars), Académie de l'investigation - Dans les nuages (3 stars), Adresses du noyau - Pour commencer (intro), Adresses du noyau - Un peu d'aléa (1 star), Adresses du noyau - Sans symboles (2 stars), Malware 1/3 (2 stars)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "hkr-iforensics"
+title = "Hackropole: iForensics"
+new = "Work a suspect iPhone from its crash reports and backup to the server it reports to."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Image"
+kind = "CTF"
+lessons = ["phones"]
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 9, in this order: iForensics - iCrash (intro), iForensics - iDevice (1 star), iForensics - iTreasure (1 star), iForensics - iWiFi (1 star), iForensics - iBackdoor 1/2 (2 stars), iForensics - iBackdoor 2/2 (2 stars), iForensics - iNvisible (2 stars), iForensics - iC2 (3 stars), iForensics - iCompromise (3 stars)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "hkr-android"
+title = "Hackropole: Android cases"
+new = "Read an Android disk and an Android memory image."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Image"
+kind = "CTF"
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 6, in this order: Ordiphone 0 (2 stars), Ordiphone 1 (2 stars), Ordiphone 2 (3 stars), R2-D2 (2 stars), R5-D4 (3 stars), Silence (2 stars)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "hkr-misc"
+title = "Hackropole: everything else in the category"
+new = "A broken Word file, damaged keys, an electronic badge and a Wi-Fi chip."
+topic = 13
+subtopic = "Files, metadata and carving"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://hackropole.fr/en/forensics/"]]
+tasks = ["Do all 7, in this order: ASCII Badge (intro), Dérèglement (intro), I've lost my comment (intro), StegCryptoDIY - PNG (intro), Crypto DIY (1 star), Maintenant, l'ESP ! (1 star), Habemus Clavem Corrumpere (2 stars)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."

@@ -1,0 +1,241 @@
+id = "lib-w3challs"
+kind = "library"
+name = "W3Challs, every challenge"
+summary = "All 97 tasks on real machines, with no guessing. The ten kernel tasks and the Linux ladders are rare to find free."
+
+[[steps]]
+id = "w3c-basic-exploitation"
+title = "W3Challs: Basic exploitation"
+new = "Start with ten small Linux programs for beginners, one of them to reverse first."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://w3challs.com/challenges/list/pwn"]]
+tasks = ["Do all 10, in this order: securecat (5), basic2 (6), notesreader (6), Shellcode4js (7), Crackme (8), basic8 (8), basic9 (9), basic10 (10), Signature (11), PassTest (11)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-logic"]
+
+[[steps]]
+id = "w3c-linux-x86"
+title = "W3Challs: Linux x86"
+new = "Work through eleven 32-bit programs that get steadily harder."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://w3challs.com/challenges/list/pwn"]]
+tasks = ["Do all 11, in this order: mystrncpy (12), serialize (13), canary (15), safels (16), server (17), convert (18), ropbaby (19), comparator (21), xbase64 (22), The Fridge (23), mymalloc (25)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-stack"]
+
+[[steps]]
+id = "w3c-shellcoding"
+title = "W3Challs: Shellcoding"
+new = "Write machine code for a restricted place, twice, and for a third odd case."
+topic = 6
+subtopic = "Shellcode"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://w3challs.com/challenges/list/pwn"]]
+tasks = ["Do all 3, in this order: bubbleshell (21), inception (22), lost (23)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "w3c-linux-x64"
+title = "W3Challs: Linux x64"
+new = "Work through ten 64-bit programs, up to an XML parser and a calculator."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://w3challs.com/challenges/list/pwn"]]
+tasks = ["Do all 10, in this order: tinypwn (21), littlefinger (23), heap_guard (23), echo (24), netchecker (25), arena51 (25), bmp_editor (26), notebad (26), ezxml (27), w3calc (28)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-rop"]
+
+[[steps]]
+id = "w3c-linux-kernel"
+title = "W3Challs: Linux kernel"
+new = "Exploit ten kernel tasks in order, three of them on ARM and one on MIPS."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 5
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://w3challs.com/challenges/list/pwn"]]
+tasks = ["Do all 10, in this order: knoob (19), ranchar (21), sekured (24), RISCypass (25), kstore (26), ervis (26), jinshanling (27), segmap (27), kpass (27), cong0miner (29)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "w3c-reversing-all-nine"
+title = "W3Challs: Reversing, all nine"
+new = "Start on Windows, move to Linux, and finish with a MIPS program and a hard one."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://w3challs.com/challenges/list/reversing"]]
+tasks = ["Do all 9, in this order: First steps on Windows (3), My Little Pony CEH (6), ProtectionSystem I (9), First steps on Linux (10), Striptease (11), ProtectionSystem II (14), Debug me (18), shambles (20), dafuq (22)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["antidebug"]
+
+[[steps]]
+id = "w3c-crypto-2-to-16"
+title = "W3Challs: Crypto, 2 to 16"
+new = "Break first ciphers, RSA and a cookie."
+topic = 5
+subtopic = "RSA"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://w3challs.com/challenges/list/crypto"]]
+tasks = ["Do all 8, in this order: Shadow (2), RSA (8), Decryption function (9), Diffie-Hellman (12), RSA Server (13), Asymmetric encryption (14), Bitmaison (14), CookieCrypt (15)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-classic"]
+
+[[steps]]
+id = "w3c-crypto-17-to-20"
+title = "W3Challs: Crypto, 17 to 20"
+new = "Attack two better cookies, a hash, random RSA keys and a curve."
+topic = 5
+subtopic = "Block ciphers and modes"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://w3challs.com/challenges/list/crypto"]]
+tasks = ["Do all 5, in this order: RandomRSA (17), ThunderHash (18), CurveFair (18), CookieCrypt II (19), CookieCrypt III (20)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-ecc", "cr-hash"]
+
+[[steps]]
+id = "w3c-crypto-23-and-up"
+title = "W3Challs: Crypto, 23 and up"
+new = "Solve a matrix cipher, leaking AES and a cipher you must reverse first."
+topic = 5
+subtopic = "Elliptic curves"
+difficulty = 5
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://w3challs.com/challenges/list/crypto"]]
+tasks = ["Do all 6, in this order: Hill CPTA (23), TES (23), aes leakage (24), Singularity (25), Singularity II (25), cryptor (26)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-blockhard"]
+
+[[steps]]
+id = "w3c-web-1-to-12"
+title = "W3Challs: Web, 1 to 12"
+new = "Change your browser, read a server file and get into a first database."
+topic = 12
+subtopic = "How sites work"
+difficulty = 1
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://w3challs.com/challenges/list/web"]]
+tasks = ["Do all 7, in this order: Change your browser (1), Mobile-Downloads (5), .htaccess (7), Databasic (8), Authentication (9), An image gallery (10), Temporal attack (12)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-sql"]
+
+[[steps]]
+id = "w3c-web-15-and-up"
+title = "W3Challs: Web, 15 and up"
+new = "Take on harder sites, mostly PHP, with one in Python and one in Java."
+topic = 12
+subtopic = "Chained web bugs"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://w3challs.com/challenges/list/web"]]
+tasks = ["Do all 9, in this order: WebCompany (15), Vip Web Army (16), Temporary attack (16), W3News (17), FACEPALM (18), TiviWiki (19), Beat them all (20), VIP Web Army II (22), JohnDog (25)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-sql"]
+
+[[steps]]
+id = "w3c-forensics"
+title = "W3Challs: Forensics"
+new = "Examine a Linux file, a Windows system and an Android infection."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://w3challs.com/challenges/list/forensics"]]
+tasks = ["Do all 3, in this order: Almost packed (12), Alzheimer (16), Android Persistent Threat (18)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["mal-triage"]
+
+[[steps]]
+id = "w3c-miscellaneous"
+title = "W3Challs: Miscellaneous"
+new = "Read a wireless capture, then leave three kinds of sandbox."
+topic = 11
+subtopic = "Shell, editor and other jails"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://w3challs.com/challenges/list/misc"]]
+tasks = ["Do all 6, in this order: Wi-Fail (12), Reverse captcha (19), pyEvaluator (19), rbashed (21), privescalator (22), W3-BoT (23)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-pyjail"]

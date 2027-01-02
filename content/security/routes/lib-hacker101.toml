@@ -1,0 +1,7 @@
+title = "In order"
+note = "The level list needs an account, so these fourteen names come from players' write-ups. The site has more."
+
+[[stages]]
+title = "Easiest first"
+text = "Look for every flag in a level before you leave it."
+items = ["hkr-first-levels", "hkr-middle-levels", "hkr-graphql-mobile-and-a-binary", "hkr-the-levels-not-named-here"]

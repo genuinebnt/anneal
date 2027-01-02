@@ -1,0 +1,132 @@
+id = "lib-apt"
+kind = "library"
+name = "Windows APT Warfare, chapter by chapter"
+summary = "Sheng-Hao Ma (Packt, 2023, paid). The \"understand loaders by writing your own\" book: PE parser, hollowing on your own benign EXE, API-by-hash, a minimal loader, relocations, PE-to-shellcode, a packer, Authenticode. The UAC-bypass chapter stays reading."
+
+[[steps]]
+id = "apt-ch2"
+title = "2. Process memory, PE parser and hollowing"
+new = "Build a PE parser and understand process hollowing on your own benign EXE."
+topic = 8
+subtopic = "Loaders and injection"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.packtpub.com/product/windows-apt-warfare/9781804618110"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "apt-ch3"
+title = "3. Dynamic API calling"
+new = "Resolve APIs by hash."
+topic = 8
+subtopic = "Loaders and injection"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.packtpub.com/product/windows-apt-warfare/9781804618110"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "apt-ch4"
+title = "4. Shellcode export parsing"
+new = "Parse exports from shellcode."
+topic = 8
+subtopic = "Loaders and injection"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.packtpub.com/product/windows-apt-warfare/9781804618110"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "apt-ch5"
+title = "5. Application loader design"
+new = "Build a minimal PE loader."
+topic = 8
+subtopic = "Loaders and injection"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.packtpub.com/product/windows-apt-warfare/9781804618110"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "apt-ch6"
+title = "6. PE module relocation"
+new = "Apply relocations by hand."
+topic = 8
+subtopic = "Loaders and injection"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.packtpub.com/product/windows-apt-warfare/9781804618110"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "apt-ch7"
+title = "7. PE to shellcode"
+new = "Convert your own PE to shellcode."
+topic = 8
+subtopic = "Loaders and injection"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.packtpub.com/product/windows-apt-warfare/9781804618110"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "apt-ch8"
+title = "8. Software packer design"
+new = "Pack your own EXE."
+topic = 4
+subtopic = "Identifying packers"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.packtpub.com/product/windows-apt-warfare/9781804618110"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "apt-ch9"
+title = "9. Digital signature and Authenticode"
+new = "Verify a file's signature."
+topic = 0
+subtopic = "Files and formats"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.packtpub.com/product/windows-apt-warfare/9781804618110"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

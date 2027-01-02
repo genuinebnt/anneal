@@ -1,0 +1,27 @@
+title = "In order"
+note = "Every exercise is on a benign or provided sample in your analysis VM. Chapter 13 (evading network/endpoint defences) stays reading - it would only be a weapon."
+
+[[stages]]
+title = "Part I. Foundations and triage"
+text = "Set the ground and learn to triage."
+items = ["evm-ch2", "evm-ch3"]
+
+[[stages]]
+title = "Part II. Environment detection"
+text = "How malware spots the analyst."
+items = ["evm-ch4", "evm-ch5", "evm-ch6", "evm-ch7", "evm-ch8"]
+
+[[stages]]
+title = "Part III. Anti-analysis"
+text = "Anti-disassembly, anti-debugging."
+items = ["evm-ch9", "evm-ch10"]
+
+[[stages]]
+title = "Part IV. Injection and defence evasion"
+text = "Detect, don't weaponise."
+items = ["evm-ch12"]
+
+[[stages]]
+title = "Part V. Encoding, packing, the lab"
+text = "Crypto, unpacking, the bench."
+items = ["evm-ch16", "evm-ch17", "evm-ch18", "evm-appa"]

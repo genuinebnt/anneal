@@ -1,0 +1,61 @@
+title = "Solvers: Z3 and angr"
+summary = "Let a solver find the input instead of reversing the check, by hand with Z3 or automatically with angr."
+topic = "Tools / Solvers"
+next = ["pc-program-security-39-challenges", "xuiuctf-2025-flag-checker", "xgoogle-ctf-2021-atheris"]
+html = '''
+<p>Some crackmes do not want to be read. The check is a wall of arithmetic, a loop that mixes every byte of the input together, or a virtual machine running its own bytecode. You could trace it by hand, or you could describe what a correct input must satisfy and let a solver search for one. That is what <strong>Z3</strong> and <strong>angr</strong> do. Z3 solves equations you write out; angr explores the program itself and writes the equations for you. The Z3 example here was run and checked.</p>
+<h2>The idea: constraints, not steps</h2>
+<p>A normal program runs forwards: given an input, it produces an answer. A solver runs the relationship backwards: given the answer you want, it finds an input that produces it. You do not tell it how; you tell it what must be true, as a set of constraints, and it searches for values that make all of them hold at once. For a password check, the constraint is "the check returns true", expressed in terms of the unknown input bytes.</p>
+<p>This only helps when the check is something a solver can reason about: arithmetic, bit operations, comparisons, array lookups. Most crackme checks are exactly that, even when they look impenetrable.</p>
+<h2>Z3 by hand</h2>
+<p>Suppose you have reversed a checker to this much: it takes four characters, and for each position <code>i</code> it requires <code>(input[i] ^ 0x42) + i == target[i]</code>, where the target bytes are <code>33 30 2d 37</code>. Rather than invert that by hand for every byte, describe it to Z3:</p>
+<pre>from z3 import *
+
+target = [0x33, 0x30, 0x2d, 0x37]
+c = [BitVec(f'c{i}', 8) for i in range(4)]   # four unknown 8-bit values
+s = Solver()
+for i in range(4):
+    s.add(((c[i] ^ 0x42) + i) % 256 == target[i])
+    s.add(c[i] &gt;= 0x20, c[i] &lt;= 0x7e)        # keep it printable
+print(s.check())                              # sat
+m = s.model()
+print(''.join(chr(m[c[i]].as_long()) for i in range(4)))   # qmiv</pre>
+<p>It prints <code>sat</code> and then <code>qmiv</code>, the password. The important choices: <code>BitVec</code> models an 8-bit value with real wraparound, which is how C bytes behave, so <code>^</code>, <code>+</code> and overflow all work the way the program does. <code>sat</code> means a solution exists; <code>unsat</code> would mean no input can satisfy the check, which is itself an answer. Adding the printable-range constraints stops the solver handing you a valid but untypable byte.</p>
+<p>The whole skill is translating the checked condition into <code>s.add(...)</code> lines faithfully. Get the types right (use <code>BitVec</code>, not <code>Int</code>, for anything that can overflow or is used bitwise), add every constraint the real check imposes, and the solver does the rest. This scales to checks with dozens of interlocking bytes that would take hours to invert by hand.</p>
+<h2>angr, when you would rather not read it at all</h2>
+<p>Writing the constraints means reverse-engineering the check first. <strong>angr</strong> removes even that step for many binaries. It loads the program, runs it symbolically (every input byte is an unknown, and angr tracks the constraints on it as execution branches), and you simply tell it which outcome you want:</p>
+<pre>import angr, claripy
+
+proj = angr.Project('./crackme', auto_load_libs=False)
+flag = claripy.BVS('flag', 8 * 20)          # 20 unknown bytes
+state = proj.factory.full_init_state(stdin=flag)
+simgr = proj.factory.simulation_manager(state)
+
+simgr.explore(find=lambda s: b"Correct" in s.posix.dumps(1),
+              avoid=lambda s: b"Wrong"   in s.posix.dumps(1))
+
+print(simgr.found[0].posix.dumps(0))        # the input that prints "Correct"</pre>
+<p>You gave it a goal ("the output contains <code>Correct</code>") and something to steer away from, and angr found a path there and the input that takes it. Under the hood it built the same kind of constraints you would have written for Z3, which is in fact the engine it uses, but from the binary directly.</p>
+<p>angr is powerful and slow, and it struggles with <strong>path explosion</strong>: a program with many branches or a big loop has astronomically many paths, and exploring them all exhausts memory. The art is narrowing its job: start it just before the check instead of at <code>main</code>, replace expensive library calls with <code>hooks</code>, and give it tight <code>find</code>/<code>avoid</code> conditions. When angr stalls, that is usually the fix, not a faster machine.</p>
+<h2>Which to reach for</h2>
+<p>If you have already understood the check, Z3 is quicker and gives you exact control: you write precisely the constraints that matter and nothing else. If the check is opaque and the program is small and self-contained, try angr first; it may hand you the answer before you have read a line. Many challenges want both: angr to get through an outer layer, Z3 to solve the core equation you extract. Neither replaces understanding, and on a heavily obfuscated or virtualised target both can choke, which is when hand analysis comes back.</p>
+<h2>Practice</h2>
+<p><a ref="xuiuctf-2025-flag-checker">xuiuctf-2025-flag-checker</a> is a byte-by-byte check made for Z3. <a ref="xgoogle-ctf-2021-atheris">xgoogle-ctf-2021-atheris</a> rewards a symbolic approach. pwn.college's <a ref="pc-program-security-39-challenges">pc-program-security-39-challenges</a> includes tasks where automation saves real time. Install with <code>pip install z3-solver</code> and <code>pip install angr</code> in a virtual environment, and solve the four-byte example above yourself before pointing either tool at a challenge.</p>
+<h2>Check yourself</h2>
+<ol><li>Why model an input byte as <code>BitVec(8)</code> rather than an integer in Z3?</li></ol>
+<details><summary>Show the answer</summary>
+<p>A <code>BitVec(8)</code> behaves exactly like a C <code>unsigned char</code>: 8 bits wide, with wraparound on overflow and proper bitwise operations like <code>^</code> and <code>&gt;&gt;</code>. A plain integer has no width and no overflow, so arithmetic that wraps in the program would be modelled wrongly and the solver could return a byte the real check rejects.</p>
+</details>
+<ol><li>The solver returns <code>unsat</code>. What does that tell you?</li></ol>
+<details><summary>Show the answer</summary>
+<p>No input satisfies the constraints as you wrote them. Either the check genuinely accepts nothing (unlikely for a crackme), or, far more often, you translated a constraint incorrectly, missed one, or used the wrong type. <code>unsat</code> is a signal to re-check your model against the real code.</p>
+</details>
+<ol><li>angr runs for a long time and runs out of memory on a small-looking program. What is the likely cause and the first thing to try?</li></ol>
+<details><summary>Show the answer</summary>
+<p>Path explosion: branches or loops multiply the number of execution paths angr tracks. Narrow its work, start the symbolic run just before the check rather than at program entry, hook or stub out expensive functions, and tighten the <code>find</code>/<code>avoid</code> conditions so it prunes paths early.</p>
+</details>
+<ol><li>You have fully reversed a 16-byte check by hand. Is angr or Z3 the better tool to get the input, and why?</li></ol>
+<details><summary>Show the answer</summary>
+<p>Z3. You already know the exact conditions, so writing them as constraints is direct and fast, and you avoid angr's overhead and path-explosion risk. angr earns its cost when you do not yet understand the check.</p>
+</details>
+'''

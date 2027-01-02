@@ -1,0 +1,390 @@
+id = "lib-pcaps"
+kind = "library"
+name = "Network cases: captures to investigate"
+summary = "Every exercise on Malware-Traffic-Analysis.net (127 of them, 2014 to 2026), the nine Ann's-story puzzles from the Network Forensics contest, and the university classic Nitroba."
+
+[[steps]]
+id = "pca-nitroba"
+title = "Nitroba University harassment case"
+new = "Tie an anonymous e-mail to one student, and back it up with more than one trace."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Capture"
+kind = "Mission"
+lessons = ["pcap-forensics"]
+links = [["Open", "https://digitalcorpora.org/corpora/scenarios/nitroba-university-harassment-scenario/"]]
+tasks = ["Write one page that names the sender and lists each piece of evidence with its packet number."]
+done_when = "Your page would convince somebody who wasn't there, and it says what you can't prove."
+
+[[steps]]
+id = "pca-lmg1"
+title = "Puzzle 1: Ann's Bad AIM"
+new = "Rebuild a chat and the secret document sent with it."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+lessons = ["pcap-forensics"]
+links = [["Open", "https://forensicscontest.com/2009/09/25/puzzle-1-anns-bad-aim"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pca-lmg2"
+title = "Puzzle 2: Ann Skips Bail"
+new = "Pull an e-mail, its password and its attachment out of a capture."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://forensicscontest.com/2009/10/10/puzzle-2-ann-skips-bail"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pca-lmg3"
+title = "Puzzle 3: Ann's AppleTV"
+new = "Learn what somebody searched for and watched from their device's web requests."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://forensicscontest.com/2009/12/28/anns-appletv"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pca-lmg4"
+title = "Puzzle 4: The Curious Mr. X"
+new = "Tell the kinds of port scan apart and name the scanner."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://forensicscontest.com/2010/02/03/puzzle-4-the-curious-mr-x"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pca-lmg5"
+title = "Puzzle 5: Ms. Moneymany's Mysterious Malware"
+new = "Carve the malware out of a browser infection."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://forensicscontest.com/2010/04/01/ms-moneymanys-mysterious-malware"]]
+tasks = ["The capture holds real malware: work in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pca-lmg6"
+title = "Puzzle 6: Ann's Aurora"
+new = "Follow a targeted browser attack from the page to the remote shell."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://forensicscontest.com/2010/05/21/puzzle-6-anns-aurora"]]
+tasks = ["The capture holds a real exploit: work in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pca-lmg7"
+title = "Puzzle 7: Ann's Dark Tangent"
+new = "Work the 2010 DEF CON round, with several captures and hidden clues."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://forensicscontest.com/2011/07/31/puzzle-7-anns-dark-tangent-defcon-2010"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pca-lmg8"
+title = "Puzzle 8: HackMe, Inc."
+new = "Read a wireless capture and find who took over the access point."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://forensicscontest.com/2011/04/27/puzzle-8"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pca-lmg9"
+title = "Puzzle 9: Ann's Deception"
+new = "Work the 2011 DEF CON round, the longest of the nine."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://forensicscontest.com/2011/08/16/puzzle-9-anns-deception-defcon-2011"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pca-mta-2026"
+title = "Malware-Traffic-Analysis 2026"
+new = "Name the infected machine, its user and the malware in current traffic."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://www.malware-traffic-analysis.net/training-exercises.html"]]
+tasks = ["Do all 6, in this order: The Lucky Turkey (2026-11-10), Natureforce (2026-10-01), Kongtuke rebuke! (2026-09-11), First to Last (2026-08-09), Easy as 123 (2026-02-28), Lumma in the Room-ah! (2026-01-31).", "Write a short incident report for each: time, machine, user, what happened and the addresses to block."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pca-mta-2025"
+title = "Malware-Traffic-Analysis 2025"
+new = "Spot a fake download site and the infection behind it."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://www.malware-traffic-analysis.net/training-exercises.html"]]
+tasks = ["Do all 2, in this order: It's a trap! (2025-06-13), Download from fake software site (2025-01-22).", "Write a short incident report for each: time, machine, user, what happened and the addresses to block."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pca-mta-2024"
+title = "Malware-Traffic-Analysis 2024"
+new = "Work from the alerts to the infected machine."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://www.malware-traffic-analysis.net/training-exercises.html"]]
+tasks = ["Do all 4, in this order: Nemotodes (2024-11-26), Big Fish in a Little Pond (2024-09-04), WarmCookie (2024-08-15), You dirty rat! (2024-07-30).", "Write a short incident report for each: time, machine, user, what happened and the addresses to block."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pca-mta-2023"
+title = "Malware-Traffic-Analysis 2023"
+new = "Five short quizzes from Unit 42, each on one malware family."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://www.malware-traffic-analysis.net/training-exercises.html"]]
+tasks = ["Do all 5, in this order: Crossing the Line: Unit 42 Wireshark Quiz for RedLine Stealer (2023-07), Cold as Ice: Unit 42 Wireshark Quiz for IcedID (2023-04), Finding Gozi: Unit 42 Wireshark Quiz, March 2023 (2023-03), Unit 42 Wireshark Quiz, February 2023 (2023-02), Unit 42 Wireshark Quiz, January 2023 (2023-01).", "Write a short incident report for each: time, machine, user, what happened and the addresses to block."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pca-mta-2022"
+title = "Malware-Traffic-Analysis 2022"
+new = "Three infections, each inside a small company network."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://www.malware-traffic-analysis.net/training-exercises.html"]]
+tasks = ["Do all 3, in this order: Burnincandle (2022-03-21), Sunnystation (2022-02-23), Spoonwatch (2022-01-07).", "Write a short incident report for each: time, machine, user, what happened and the addresses to block."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pca-mta-2021"
+title = "Malware-Traffic-Analysis 2021"
+new = "Write the incident report as well as the answers."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://www.malware-traffic-analysis.net/training-exercises.html"]]
+tasks = ["Do all 10, in this order: December 2021 ISC Forensic Contest (2021-12-08), October 2021 ISC Forensic Contest (2021-10-22), Angry Poutine (2021-09-10), Funkylizards (2021-08-19), Dualrunning (2021-07-14), June 2021 ISC Forensic Contest (2021-06-16), May 2021 ISC Forensic Contest (2021-05-05), April 2021 ISC Forensic Quiz (2021-04-01), AscoLimited (2021-02-08), WokeMountain (2021-01-21).", "Write a short incident report for each: time, machine, user, what happened and the addresses to block."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pca-mta-2020"
+title = "Malware-Traffic-Analysis 2020"
+new = "The busiest modern year, with several short quizzes between the longer cases."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://www.malware-traffic-analysis.net/training-exercises.html"]]
+tasks = ["Do all 16, in this order: Traffic analysis quiz - Pcap and answers for an ISC diary (2020-12-31), Traffic analysis quiz - Pcap and info for an ISC diary (2020-12-03), Quiethub (2020-11-13), Traffic analysis quiz - Pcap and info for an ISC diary (2020-11-10), Omegacast (2020-10-22), Trouble Alert (2020-09-25), Traffic analysis quiz - Pcap and info for an ISC diary (2020-09-14), Pizza-Bender (2020-08-21), Traffic analysis quiz - Pcap and info for an ISC diary (2020-08-04), Tecsolutions (2020-07-31), Frank-N-Ted (What's Going On?) (2020-06-12), Catbomber (2020-05-28), Steelcoffee (2020-04-24), Mondogreek (2020-03-14), One-Hot-Mess (2020-02-21), Sol-Lightnet (2020-01-30).", "Write a short incident report for each: time, machine, user, what happened and the addresses to block."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pca-mta-2019"
+title = "Malware-Traffic-Analysis 2019"
+new = "Compare how each family asks for its next stage."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://www.malware-traffic-analysis.net/training-exercises.html"]]
+tasks = ["Do all 12, in this order: It happened on Christmas day (2019-12-25), Icemaiden (2019-12-03), Okay-Boomer (2019-11-12), Tinsolutions (2019-10-05), Badbundt (2019-08-20), So hot right now (2019-07-19), Phenomenoc (2019-06-22), BeguileSoft (2019-05-02), StingrayAhoy (2019-04-15), LittleTigers (2019-03-19), StormTheory (2019-02-23), TimberShade (2019-01-28).", "Write a short incident report for each: time, machine, user, what happened and the addresses to block."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pca-mta-2018"
+title = "Malware-Traffic-Analysis 2018"
+new = "Sort real alerts from noise before you open the capture."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://www.malware-traffic-analysis.net/training-exercises.html"]]
+tasks = ["Do all 14, in this order: Eggnog Soup (2018-12-18), Two pcaps I provided for UA-CTF (2018-11-13), Turkey and Defence (2018-11-07), Happy Halloween! (2018-10-31), Two pcaps I provided for UISGCON CTF (2018-10-01), Blank Clipboard (2018-09-27), Sputnik House (2018-08-12), Oh noes! Torrentz on our network! (2018-07-15), Sorting through the alerts (2018-06-30), Night Dew (2018-05-11), Dynaccountic (2018-04-11), Max Headroom (2018-03-10), Office work (2018-02-13), \"Mars Smart\" (2018-01-16).", "Write a short incident report for each: time, machine, user, what happened and the addresses to block."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pca-mta-2017"
+title = "Malware-Traffic-Analysis 2017"
+new = "Match e-mails to captures to find the message that started it."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://www.malware-traffic-analysis.net/training-exercises.html"]]
+tasks = ["Do all 14, in this order: Carlforce! (2017-12-23), Two pcaps, two emails, two mysteries! (2017-12-15), Juggling act: Find out what happened in 6 different pcaps (2017-11-21), Doc Brown and Marty McFly: Back to the Present (2017-10-21), Mission possible (2017-09-19), Traffic analysis pop quiz (2017-08-29), Mix and Match (2017-08-24), Where dreams are made (2017-07-22), Infection at the Japan field office (2017-06-28), Fancy that (2017-05-18), Double Trouble (2017-04-21), Coworker suffers March madness (2017-03-25), A very special one (2017-02-11), Thanks, Brian (2017-01-28).", "Write a short incident report for each: time, machine, user, what happened and the addresses to block."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pca-mta-2016"
+title = "Malware-Traffic-Analysis 2016"
+new = "Read exploit-kit traffic, which infected people through a web page alone."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://www.malware-traffic-analysis.net/training-exercises.html"]]
+tasks = ["Do all 13, in this order: Your holiday present (2016-12-17), A luminous future (2016-11-19), Crybaby businessman (2016-10-15), Halloween Super Costume Store! (2016-09-20), Plain brown wrapper (2016-08-20), Email roulette (2016-07-07), Granny Hightower at Bob's Donut Shack (2016-06-03), No decent memes for security analysts (2016-05-13), Playing detective (2016-04-16), March madness (2016-03-30), Ideal versus reality (2016-02-28), Network alerts at Cupid's Arrow Online (2016-02-06), Alerts on 3 different hosts (2016-01-07).", "Write a short incident report for each: time, machine, user, what happened and the addresses to block."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pca-mta-2015"
+title = "Malware-Traffic-Analysis 2015"
+new = "The longest run of exploit-kit cases; stop when they feel routine."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://www.malware-traffic-analysis.net/training-exercises.html"]]
+tasks = ["Do all 22, in this order: Goofus and Gallant (2015-11-24), Email Roulette (2015-11-06), Midge Figgins infected her computer (2015-10-28), Halloween-themed host names (2015-10-13), Finding the root cause (2015-09-23), A Bridge Too Far Enterprises (2015-09-11), What's the EK? - What's the payload? (2015-08-31), Someone was fooled by a malicious email (2015-08-07), Where'd the CryptoWall come from? (2015-07-24), An incident at Pyndrine Industries (2015-07-11), Identifying the EK and infection chain (2015-06-30), No answers, only hints for the incident report (2015-05-29), You have the pcap.  Now tell us what's going on (2015-05-08), Identify the activity (2015-03-31), Answer questions about this EK activity (2015-03-24), Answer questions about this EK activity (2015-03-09), You see alerts for Angler EK.  Now write a summary (2015-03-03), Helping out an inexperienced analyst (2015-02-24), Documenting a Nuclear EK infection (2015-02-15), Mike's computer is \"acting weird.\" (2015-02-08), Answering questions about EK traffic (2015-01-18), Windows user views a website and gets EK traffic (2015-01-09).", "Write a short incident report for each: time, machine, user, what happened and the addresses to block."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pca-mta-2014"
+title = "Malware-Traffic-Analysis 2014"
+new = "The first six, kept for completeness."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://www.malware-traffic-analysis.net/training-exercises.html"]]
+tasks = ["Do all 6, in this order: 1 pcap, 3 Windows hosts, and 1 EK (2014-12-15), Questions about EK traffic (2014-12-08), Questions about EK traffic (2014-12-04), Questions about EK traffic (2014-11-23), Questions about EK traffic (2014-11-16), Questions involving EK activity (2014-11-08).", "Write a short incident report for each: time, machine, user, what happened and the addresses to block."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."

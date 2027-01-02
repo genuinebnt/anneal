@@ -16,6 +16,7 @@ feel = "Steady"
 platform = "lin64"
 format = "ELF"
 kind = "Lab"
+lessons = ["rop"]
 links = [["Open", "https://ropemporium.com"]]
 done_when = "The flag prints, and you can say where each argument came from."
 tags = ["rop", "plt", "arguments"]

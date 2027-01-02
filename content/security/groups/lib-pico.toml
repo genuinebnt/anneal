@@ -25,8 +25,8 @@ writeups = [["PicoGym Reverse Engineering (djm89uk)", "https://djm89uk.github.io
 
 [[steps]]
 id = "pico-armsm"
-title = "picoCTF: ARMssembly 2 and 4 (2021)"
-new = "Work out what ARM64 listings return for given arguments, by hand or in an emulator."
+title = "picoCTF: ARMssembly 0 to 4 (2021)"
+new = "All five ARMssembly challenges, on ARM64, in order."
 topic = 0
 subtopic = "ARM and ARM64"
 difficulty = 3
@@ -36,8 +36,10 @@ feel = "Steady"
 platform = "arm64"
 format = "Source"
 kind = "CTF"
-links = [["Find it on the advanced reversing list", "https://picoctfsolutions.com/paths/reverse-engineering-advanced"]]
-done_when = "Solved, with a three-line note on the trick."
+links = [["Play on picoGym", "https://play.picoctf.org/practice"]]
+tasks = ["Do 0, 1, 2, 3 and 4 in order; 0 and 1 are the gentlest, so don't skip them."]
+done_when = "All five solved, with a three-line note on each trick."
+hint = "The <a href=\"https://picoctfsolutions.com/paths/reverse-engineering-advanced\">community solutions index</a> lists all five; read a solution only after you try."
 language = "Assembly"
 tags = ["aarch64 listing", "hand tracing", "branches"]
 also = ["asm-read"]

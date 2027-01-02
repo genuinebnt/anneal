@@ -1,0 +1,51 @@
+title = "Files without names: metadata and carving"
+summary = "Identify a file by its bytes, read what it says about itself, and pull files out of raw data."
+topic = "Forensics / Files"
+next = ["pfo-look", "pfo-nested", "pfo-repair", "pc-intro-to-forensics-17-challenges", "dfc-carving"]
+html = '''
+<p>A file's name is a label that somebody typed. The bytes are what it is. This lesson uses one made-up file, <code>holiday.dat</code>, with a photo that carries more than a picture.</p>
+<h2>What is it?</h2>
+<pre>$ file holiday.dat
+holiday.dat: JPEG image data, JFIF standard 1.01, ... model=Canon EOS R6, ... comment: "copy 2 of 3", baseline, precision 8, 320x200, components 3</pre>
+<p><code>file</code> ignores the name and looks at the first bytes, the <strong>signature</strong>. Learn these, because you'll see them in every hex dump:</p>
+<table><thead><tr><th>Bytes</th><th>As text</th><th>File</th></tr></thead><tbody><tr><td><code>FF D8 FF</code></td><td></td><td>JPEG, ends with <code>FF D9</code></td></tr><tr><td><code>89 50 4E 47 0D 0A 1A 0A</code></td><td><code>.PNG....</code></td><td>PNG, ends with <code>IEND</code> and a checksum</td></tr><tr><td><code>50 4B 03 04</code></td><td><code>PK..</code></td><td>ZIP, and so DOCX, XLSX, JAR and APK</td></tr><tr><td><code>25 50 44 46</code></td><td><code>%PDF</code></td><td>PDF</td></tr><tr><td><code>1F 8B</code></td><td></td><td>gzip</td></tr><tr><td><code>4D 5A</code></td><td><code>MZ</code></td><td>Windows program</td></tr><tr><td><code>7F 45 4C 46</code></td><td><code>.ELF</code></td><td>Linux program</td></tr><tr><td><code>53 51 4C 69 74 65</code></td><td><code>SQLite</code></td><td>database, used by phones and browsers</td></tr></tbody></table>
+<h2>What does it say about itself?</h2>
+<pre>$ exiftool -Model -DateTimeOriginal -Comment -GPSPosition holiday.dat
+Camera Model Name               : Canon EOS R6
+Date/Time Original              : 2026:05:14 18:02:11
+Comment                         : copy 2 of 3
+GPS Position                    : 48 deg 51' 30.24" N, 2 deg 17' 40.20" E</pre>
+<p>That is a place, a time, a device and a comment that hints at two more copies. Metadata is easy to change, so treat it as a claim. The camera's clock has no time zone here either.</p>
+<h2>Is there more inside?</h2>
+<pre>$ binwalk holiday.dat
+
+DECIMAL       HEXADECIMAL     DESCRIPTION
+--------------------------------------------------------------------------------
+0             0x0             JPEG image data, JFIF standard 1.01
+30            0x1E            TIFF image data, big-endian, offset of first image directory: 8
+3373          0xD2D           Zip archive data, at least v2.0 to extract, compressed size: 32, uncompressed size: 30, name: note.txt
+3497          0xDA9           End of Zip archive, footer length: 22</pre>
+<p>The TIFF at 30 is normal, because that is how JPEG stores its metadata. The ZIP at 3373 is not: the picture ended at byte 3372, and viewers ignore everything after the end. Cut it out by hand once, so that you know what the tools do:</p>
+<pre>$ dd if=holiday.dat of=tail.zip bs=1 skip=3373
+$ unzip -p tail.zip
+meet at the north gate, 21:30</pre>
+<h2>Carving: files from raw bytes</h2>
+<p>When a file is deleted, its name may go but its bytes often stay. Carving ignores the file system and searches the whole disk for signatures. Here <code>foremost</code> runs on a USB image whose photo was deleted:</p>
+<pre>$ foremost -i usb.dd -o fm
+Num      Name (bs=512)         Size      File Offset     Comment
+0:      00002232.jpg           3 KB         1142784
+$ sha256sum fm/jpg/00002232.jpg beach.jpg
+2c08f9fe37880ef0d7200382f74e7de26ce873a40b8c18a03b87d661d763b557  fm/jpg/00002232.jpg
+2c08f9fe37880ef0d7200382f74e7de26ce873a40b8c18a03b87d661d763b557  beach.jpg</pre>
+<p>It recovered every byte, but look at what was lost: the name, the folder and the dates. The new name is only the sector number, and 2232 times 512 is 1142784.</p>
+<p>The same run missed the deleted text file. Plain text has no signature, so no carver can recognise it. Two more limits matter:</p>
+<ul><li><strong>Pieces.</strong> If a file was stored in parts, a simple carver joins the first part to whatever lies next to it. <a ref="dfc-carving">dfc-carving</a> lets you watch this happen.</li><li><strong>SSDs.</strong> They clear deleted blocks by themselves, often within minutes, so there may be nothing left to carve.</li></ul>
+<table><thead><tr><th>Tool</th><th>Good at</th></tr></thead><tbody><tr><td><a href="https://manpages.debian.org/testing/foremost/foremost.8.en.html">foremost</a></td><td>a quick first pass over common types</td></tr><tr><td><a href="https://www.cgsecurity.org/wiki/PhotoRec">PhotoRec</a></td><td>hundreds of types, and some files in pieces</td></tr><tr><td><a href="https://downloads.digitalcorpora.org/downloads/bulk_extractor/BEUsersManual.pdf">bulk_extractor</a></td><td>addresses, links, card numbers and phone numbers instead of files, even inside compressed data</td></tr><tr><td><code>binwalk</code></td><td>files packed inside one file, such as firmware</td></tr></tbody></table>
+<h2>Repairing</h2>
+<p>Challenges like to break a header. Put the format's specification beside a hex editor and go field by field: signature, sizes, then checksums. For PNG, <code>pngcheck</code> names the first broken part. Fix one field, test, and go on.</p>
+<h2>Practice</h2>
+<ol><li><a ref="pfo-look">pfo-look</a>, then <a ref="pfo-nested">pfo-nested</a>. Use <code>file</code> and <code>exiftool</code> on every file first, out of habit.</li><li><a ref="pfo-repair">pfo-repair</a> with a hex editor and the format's specification.</li><li><a ref="pc-intro-to-forensics-17-challenges">pc-intro-to-forensics-17-challenges</a> for the same ideas in a guided shell.</li></ol>
+<h2>Check yourself</h2>
+<details><summary>A DOCX file starts with PK. Is somebody hiding an archive?</summary>No. A DOCX is a ZIP with XML files inside. Unpack it and look for parts that Word would not have put there.</details>
+<details><summary>Why did binwalk report a TIFF inside a normal photo?</summary>Exif metadata is stored in TIFF's format, so every photo with metadata gives that hit. Know what normal looks like before you call something odd.</details>
+'''

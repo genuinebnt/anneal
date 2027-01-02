@@ -1,5 +1,5 @@
 title = "In order"
-note = "Points in brackets. The site doesn't print topic names beside its tasks, so the grouping is ours."
+note = "Points in brackets. Checked name by name against the site's own list on 2027-01-02. Nine of the 452 are switched off on the site at the moment; the steps that hold them say which."
 
 [[stages]]
 title = "1. Reversing"
@@ -17,6 +17,11 @@ text = "Captures, documents and one disk-wrecking program."
 items = ["rz-traffic-captures", "rz-infected-documents-and-hosts"]
 
 [[stages]]
+title = "3b. Forensics and hidden data"
+text = "Disks, documents and captures, then pictures and sound. Open downloads in your isolated lab."
+items = ["rz-forensics-1-to-3-points", "rz-forensics-4-points-and-up", "rz-forensics-captures", "rz-steganography-1-to-2-points", "rz-steganography-3-points-and-up"]
+
+[[stages]]
 title = "4. Code, crypto and scripts"
 text = "Fast, small, and good between two long steps."
 items = ["rz-javascript", "rz-programming-against-the-clock", "rz-crypto-1-to-4-points", "rz-crypto-5-points-and-up"]
@@ -24,4 +29,14 @@ items = ["rz-javascript", "rz-programming-against-the-clock", "rz-crypto-1-to-4-
 [[stages]]
 title = "5. Servers and the web"
 text = "Administration first, then attacks."
-items = ["rz-sysadmin-linux-parts-1-to-8", "rz-sql-injection-and-logins", "rz-web-1-to-2-points", "rz-web-3-to-5-points", "rz-web-6-points-and-up", "rz-everything-else"]
+items = ["rz-sysadmin-linux-parts-1-to-8", "rz-sql-injection-and-logins", "rz-sql-injection-1-to-4-points", "rz-sql-injection-5-points-and-up", "rz-web-1-to-2-points", "rz-web-3-to-5-points", "rz-web-6-points-and-up"]
+
+[[stages]]
+title = "6. Radio and a mainframe"
+text = "Two subjects that hardly any other site teaches."
+items = ["rz-software-defined-radio", "rz-the-nc8-mainframe"]
+
+[[stages]]
+title = "7. NorthSec, year by year"
+text = "Stories from a yearly contest in Montréal. The parts of a story build on each other, so do them in order. Few people have solved the newer ones."
+items = ["rz-everything-else", "rz-northsec-2023-ask-g-o-d", "rz-northsec-2023-the-other-nine", "rz-northsec-2024", "rz-northsec-2025-controllers-and-cameras", "rz-northsec-2025-the-office", "rz-northsec-2026-monsatan", "rz-northsec-2026-power-and-mobility"]

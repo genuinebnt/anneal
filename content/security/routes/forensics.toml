@@ -1,0 +1,52 @@
+title = "In order"
+note = "You need three things: a Linux machine or VM for The Sleuth Kit, tshark and Volatility, a Windows VM for Autopsy and the registry tools, and about 100 GB of free space for evidence. Use the lab from <a ref=\"m-lab\">m-lab</a> for anything that holds real malware."
+
+[[stages]]
+title = "1. Method"
+text = "Ask a question, protect the evidence, build a timeline. Read <a ref=\"#investigation\">#lesson-investigation</a>."
+items = ["shl-thm-start", "pfo-timeline"]
+
+[[stages]]
+title = "2. Files and carving"
+text = "Know a file by its bytes and pull files out of raw data. Read <a ref=\"#carving\">#lesson-carving</a>."
+items = ["pfo-look", "pfo-nested", "pfo-repair", "pfo-git", "pc-intro-to-forensics-17-challenges", "rz-forensics-1-to-3-points", "for-bulk", "dfc-carving"]
+
+[[stages]]
+title = "3. Hidden data"
+text = "A short detour. Skip it if contests aren't your thing. Read <a ref=\"#hidden-data\">#lesson-hidden-data</a>."
+items = ["xgoogle-ctf-2018-beginners-floppy", "pfo-pixels", "pfo-signals", "rmx-steganography-23-tasks"]
+
+[[stages]]
+title = "4. Disks"
+text = "Partitions, file systems and deleted files. Read <a ref=\"#disk-images\">#lesson-disk-images</a>."
+items = ["pfo-disks", "shl-thm-autopsy", "cdl-insider", "dfc-m57jean", "xgoogle-ctf-2021-raid", "dfc-hacking", "cdl-africanfalls", "pfo-bitlocker"]
+
+[[stages]]
+title = "5. Captures"
+text = "From thousands of packets to one story. Read <a ref=\"#packets\">#lesson-packets</a> first if you are new to networks, then <a ref=\"#pcap-forensics\">#lesson-pcap-forensics</a>."
+items = ["n-wireshark", "pfo-pcap-start", "pca-lmg1", "cdl-tomcat-takeover", "cdl-psexec-hunt", "cdl-packetmaze", "pca-nitroba", "pca-mta-2026"]
+
+[[stages]]
+title = "6. Windows traces"
+text = "Registry, event logs, shortcuts and the file table. Read <a ref=\"#windows-traces\">#lesson-windows-traces</a>."
+items = ["pfo-events", "shl-logjammer", "shl-bft", "dfc-evtx", "cdl-hireme", "cdl-phishy", "dfc-leakage"]
+
+[[stages]]
+title = "7. Logs and Linux hosts"
+text = "Count first, then read forward from the break-in. Read <a ref=\"#log-forensics\">#lesson-log-forensics</a>."
+items = ["shl-brutus", "cdl-hammered", "shl-unit42", "hkr-pslogs", "cdl-hacked", "dfc-kestrel", "dfc-hadi-linux", "dfc-bots"]
+
+[[stages]]
+title = "8. Memory"
+text = "What was running at that moment. Read <a ref=\"#volatility\">#lesson-volatility</a>. The Art of Memory Forensics chapters, from <a ref=\"amf-ch5\">amf-ch5</a> on, go further."
+items = ["shl-thm-memory", "cdl-ramnit", "cdl-redline", "cdl-reveal", "gf-memlabs", "rmx-forensics-one-memory-dump-five-questions", "hkr-mem25", "cdl-seized"]
+
+[[stages]]
+title = "9. Phones and other devices"
+text = "Databases, clocks and cloud exports. Read <a ref=\"#phones\">#lesson-phones</a>."
+items = ["cdl-the-crime", "cdl-lgdroid", "cdl-jailbroken", "pho-hickman", "rmx-forensics-phones", "hkr-iforensics", "cdl-eli", "cdl-spotlight"]
+
+[[stages]]
+title = "10. Whole investigations"
+text = "Every kind of evidence at once, and a report at the end."
+items = ["cdl-injector", "cdl-szechuan-sauce", "dfc-lonewolf", "pho-weekly", "shl-tinsel", "dfc-m57patents"]

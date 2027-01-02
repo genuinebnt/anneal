@@ -1,0 +1,164 @@
+id = "lib-ctf-lowlevel"
+kind = "library"
+name = "CTF tasks for the low-level topics"
+summary = "Playable and archived CTF tasks so the new book topics - game hacking, evasion, rootkits, Windows kernel - are not reading-only. The Flare-On tasks these topics touch are already in the Flare-On archive; find them there by topic. These are the genuinely new ones."
+
+[[steps]]
+id = "ll-htb-gamepwn"
+title = "HTB gamepwn category"
+new = "STANDING - the game-hacking playground on Hack The Box (free tier; some Academy content paid)."
+topic = 9
+subtopic = "Changing a game"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "CTF"
+links = [["Open", "https://www.hackthebox.com"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ll-godot"
+title = "Godot reversing tasks"
+new = "Block CTF \"Red Flags\" and UMASS 2025 \"Bullet Dodge\" - reverse Godot-engine games (ARCHIVE, write-ups online)."
+topic = 9
+subtopic = "Game engines"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "CTF"
+links = [["Open", "https://ctftime.org"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ll-thm-thegame"
+title = "TryHackMe: The Game"
+new = "STANDING, free - a guided game-hacking room."
+topic = 9
+subtopic = "Game memory"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "CTF"
+links = [["Open", "https://tryhackme.com"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ll-mt-shellcode"
+title = "MalwareTech shellcode labs"
+new = "STANDING, free - shellcode1, shellcode2, shellcode3."
+topic = 8
+subtopic = "Evasion and sandbox checks"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "CTF"
+links = [["Open", "https://malwaretech.com/challenges"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ll-getdents"
+title = "Insomni'hack Teaser 2020: Getdents"
+new = "ARCHIVE - a Linux rootkit that hooks the dirent syscall; reverse the hiding."
+topic = 8
+subtopic = "Rootkits"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "linux"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://ctftime.org"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ll-drivers-shadow"
+title = "HTB Business CTF 2025: drivers-shadow"
+new = "Malicious-driver forensics - find what the driver hid."
+topic = 8
+subtopic = "Rootkits"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "CTF"
+links = [["Open", "https://www.hackthebox.com"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ll-pwncollege-win"
+title = "pwn.college: Windows Warzone"
+new = "STANDING, free - the Windows crash course plus injection and hijacking dojo (the Windows counterpart to the Linux kernel dojo you already have)."
+topic = 7
+subtopic = "Windows kernel exploitation"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "CTF"
+links = [["Open", "https://pwn.college"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ll-j00ru"
+title = "j00ru/ctf-tasks"
+new = "STANDING, self-hostable - BabyKernel (Dragon CTF 2019), BitmapManager (Dragon CTF 2020) and other Windows x64 kernel tasks, with exploit code."
+topic = 7
+subtopic = "Windows kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "CTF"
+links = [["Open", "https://github.com/j00ru/ctf-tasks"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ll-steam-driver"
+title = "HTB: Steam Driver"
+new = "A game-themed Windows kernel-driver pwn that bridges game hacking and kernel exploitation."
+topic = 7
+subtopic = "Windows kernel exploitation"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "CTF"
+links = [["Open", "https://www.hackthebox.com"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ll-kernel-shield"
+title = "HTB Business: Kernel Shield"
+new = "A Windows kernel-driver pwn."
+topic = 7
+subtopic = "Windows kernel exploitation"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "CTF"
+links = [["Open", "https://www.hackthebox.com"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

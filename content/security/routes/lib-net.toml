@@ -1,0 +1,17 @@
+title = "In order"
+note = "Pages read 2027-01-02: wizardzines tcpdump zine, implement-dns.wizardzines.com (intro and parts), messwithdns (Julia Evans's post), saminiir.com part 1 only (the series index would not load), nmap.org/book toc, linuxupskillchallenge.org (index, how this works, day 0), sadservers.com/scenarios."
+
+[[stages]]
+title = "Watch and scan"
+text = "Read packets the way tcpdump and Wireshark print them, then ask a machine which doors are open. Scan only machines you own."
+items = ["n-wireshark", "nt-nmap-first-scan", "pc-intercepting-communication-29-challenges"]
+
+[[stages]]
+title = "Build a protocol yourself"
+text = "Writing the bytes of a real protocol by hand is the fastest way to read one later."
+items = ["nt-mess-with-dns", "nt-implement-dns", "pc-talking-web-36-challenges", "nt-tcp-stack"]
+
+[[stages]]
+title = "Run and fix a Linux server"
+text = "Set up services, SSH, logs and a firewall yourself, then fix servers someone else broke."
+items = ["nt-linux-upskill", "nt-sad-command-line-murders", "nt-sad-saint-john", "nt-sad-saskatoon", "nt-sad-easy"]

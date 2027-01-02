@@ -1,0 +1,7 @@
+title = "In order"
+note = "The archive has no licence of its own, and the rights to each task, exploit and write-up stay with the original CTF authors, so nothing is copied here: each step links the archive's per-task directory, and the archive keeps the write-ups. Run everything only inside the provided QEMU/initramfs lab, as the archive's disclaimer warns. The archive's contents were read 2027-01-02; its per-task difficulties drive the placement below."
+
+[[stages]]
+title = "A few not already in the guide"
+text = "These fill gaps the rest of the kernel track leaves; the archive holds many more."
+items = ["kd-defcon-2020-ooofs", "kd-corctf-2021-salvation", "kd-corctf-2022-castaways", "kd-d3ctf-2023-d3kcache"]

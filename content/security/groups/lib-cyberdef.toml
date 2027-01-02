@@ -1,0 +1,1129 @@
+id = "lib-cyberdef"
+kind = "library"
+name = "CyberDefenders, every free lab"
+summary = "Graded investigations with real evidence files. All 200 labs on the site were read on 2027-01-02: every free one has its own step, and the paid ones are named at the end."
+
+[[steps]]
+id = "cdl-web-investigation"
+title = "CyberDefenders: Web Investigation"
+new = "Spot SQL injection in web traffic, then find the login it stole and the file it uploaded."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 1
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/web-investigation/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-tomcat-takeover"
+title = "CyberDefenders: Tomcat Takeover"
+new = "Use Wireshark's statistics and custom columns to see who got into a web server's admin page."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 1
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+lessons = ["pcap-forensics"]
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/tomcat-takeover/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-psexec-hunt"
+title = "CyberDefenders: PsExec Hunt"
+new = "Follow one attacker from machine to machine through Windows file-sharing traffic."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+lessons = ["pcap-forensics"]
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/psexec-hunt/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-danabot"
+title = "CyberDefenders: DanaBot"
+new = "Go from the first web request to the script it fetched and the program that script started."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/danabot/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-xlmrat"
+title = "CyberDefenders: XLMRat"
+new = "Carve a script out of a capture and decode the two programs hidden inside it."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/xlmrat/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-packetmaze"
+title = "CyberDefenders: PacketMaze"
+new = "Answer questions across many protocols in one capture, from DNS and FTP to the TLS handshake."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/packetmaze/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-wiredive"
+title = "CyberDefenders: WireDive"
+new = "Work through a set of small captures, one protocol each, and decrypt HTTPS with the key you are given."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/wiredive/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-acoustic"
+title = "CyberDefenders: Acoustic"
+new = "Read phone calls out of SIP and RTP traffic."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/acoustic/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-hawkeye"
+title = "CyberDefenders: HawkEye"
+new = "Find what a keylogger sent out by e-mail and decode the stolen logins."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/hawkeye/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-honeybot"
+title = "CyberDefenders: HoneyBOT"
+new = "Take an old Windows break-in apart, from the exploit packet to the shellcode."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/honeybot/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-openwire"
+title = "CyberDefenders: OpenWire"
+new = "Recognise an exploit for a message broker by the class it makes the server load."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/openwire/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-bluesky-ransomware"
+title = "CyberDefenders: BlueSky Ransomware"
+new = "Rebuild a ransomware break-in from a capture and decoded PowerShell."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/bluesky-ransomware/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-lockdown"
+title = "CyberDefenders: Lockdown"
+new = "Tie a capture, a memory image and a malware sample into one story."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/lockdown/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-escaperoom"
+title = "CyberDefenders: EscapeRoom"
+new = "Crack a stolen password and reverse the malware that a capture carried."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/escaperoom/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-insider"
+title = "CyberDefenders: Insider"
+new = "Read a Linux user's logs and shell history out of a disk image to see what they were up to."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 1
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "Image"
+kind = "Lab"
+lessons = ["disk-images", "investigation"]
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/insider/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-africanfalls"
+title = "CyberDefenders: AfricanFalls"
+new = "Recover deleted files, browser history and passwords from a suspect's Windows disk."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/africanfalls/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-hunter"
+title = "CyberDefenders: Hunter"
+new = "Prove a port scan was run, and show what the user meant to do, from a Windows disk."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/hunter/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-hireme"
+title = "CyberDefenders: HireMe"
+new = "Answer questions from the registry, the event logs and the mailbox of one laptop."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/hireme/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-krakenkeylogger"
+title = "CyberDefenders: KrakenKeylogger"
+new = "Use the Windows notification database and shortcut files, two traces that few people check."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/krakenkeylogger/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-phishy"
+title = "CyberDefenders: Phishy"
+new = "Follow a phishing message from the first click to the document and the program it ran."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Image"
+kind = "Lab"
+lessons = ["windows-traces"]
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/phishy/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-silent-breach"
+title = "CyberDefenders: Silent Breach"
+new = "Find the malware in a disk image, then read its script to decrypt the files it locked."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/silent-breach/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-sysinternals"
+title = "CyberDefenders: Sysinternals"
+new = "Show how a fake system tool got onto a machine and what it changed."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/sysinternals/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-mrgamer"
+title = "CyberDefenders: MrGamer"
+new = "Piece together how one person used a broken-into machine, one scattered trace at a time."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/mrgamer/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-corporatesecrets"
+title = "CyberDefenders: CorporateSecrets"
+new = "Match registry, event logs, browser data and the file table to prove that data left the company."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/corporatesecrets/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-hammered"
+title = "CyberDefenders: Hammered"
+new = "Find a break-in and everything done afterwards using only grep, awk and server logs."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+kind = "Lab"
+lessons = ["log-forensics"]
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/hammered/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-hacked"
+title = "CyberDefenders: Hacked"
+new = "Examine the disk of a broken-into web server and find the way in and the way back."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "Image"
+kind = "Lab"
+lessons = ["log-forensics"]
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/hacked/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-ulysses"
+title = "CyberDefenders: Ulysses"
+new = "Use a mail server's logs, disk and memory together to explain one exploit."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/ulysses/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-azurepot"
+title = "CyberDefenders: AzurePot"
+new = "Sort out a cloud honeypot that was broken into through a known Apache bug."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/azurepot/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-ramnit"
+title = "CyberDefenders: Ramnit"
+new = "Find one bad process in memory and the address it talked to."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "mal"
+format = "RAM"
+kind = "Lab"
+lessons = ["volatility"]
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/ramnit/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-redline"
+title = "CyberDefenders: RedLine"
+new = "Spot injected code by its memory permissions, then link it to a connection."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "mal"
+format = "RAM"
+kind = "Lab"
+lessons = ["volatility"]
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/redline/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-reveal"
+title = "CyberDefenders: Reveal"
+new = "Use the process tree and command lines to rebuild an attack in stages."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "mal"
+format = "RAM"
+kind = "Lab"
+lessons = ["volatility"]
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/reveal/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-brave"
+title = "CyberDefenders: Brave"
+new = "Answer questions about one user: times, connections, files and what they typed."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/brave/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-dumpme"
+title = "CyberDefenders: DumpMe"
+new = "Recognise a Meterpreter session in a memory image."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "mal"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/dumpme/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-blackenergy"
+title = "CyberDefenders: BlackEnergy"
+new = "Find a library hidden inside a system process by comparing the loader's lists."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "mal"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/blackenergy/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-l337-s4uc3"
+title = "CyberDefenders: l337 S4uc3"
+new = "Confirm a banking trojan twice: once in the capture and once in memory."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "mal"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/l337-s4uc3/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-mrrobot"
+title = "CyberDefenders: MrRobot"
+new = "Trace one attacker across the memory of several machines."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "mal"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/mrrobot/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-seized"
+title = "CyberDefenders: Seized"
+new = "Find a kernel rootkit in the memory of a Linux server."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/seized/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-the-crime"
+title = "CyberDefenders: The Crime"
+new = "Use ALEAPP on an Android image to learn where a person went and who they owed."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 1
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+format = "Image"
+kind = "Lab"
+lessons = ["phones"]
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/the-crime/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-lgdroid"
+title = "CyberDefenders: LGDroid"
+new = "Query an Android phone's databases yourself, with SQL and a few lines of Python."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Lab"
+lessons = ["phones"]
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/lgdroid/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-jailbroken"
+title = "CyberDefenders: Jailbroken"
+new = "Find installed apps and activity in the property lists and databases of an iOS device."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Lab"
+lessons = ["phones"]
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/jailbroken/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-eli"
+title = "CyberDefenders: Eli"
+new = "Work from a Chromebook and a Google Takeout archive."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/eli/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-spotlight"
+title = "CyberDefenders: Spotlight"
+new = "Examine a Mac's disk, including data hidden inside ordinary files."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "macho"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/spotlight/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-injector"
+title = "CyberDefenders: Injector"
+new = "Use disk and memory together to explain how a web server was taken over."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/injector/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-szechuan-sauce"
+title = "CyberDefenders: Szechuan Sauce"
+new = "Work a whole break-in from two disks, two memory images, a capture and the logs."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "mal"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/szechuan-sauce/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-xlm-macros"
+title = "CyberDefenders: XLM Macros"
+new = "Undo Excel 4.0 macros, the older macro language that hides in sheet cells."
+topic = 8
+subtopic = "Script malware"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "mal"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/xlm-macros/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-emprisa-maldoc"
+title = "CyberDefenders: Emprisa Maldoc"
+new = "Pull broken-up shellcode out of an RTF document and run it in an emulator."
+topic = 8
+subtopic = "Script malware"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "mal"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/emprisa-maldoc/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-getpdf"
+title = "CyberDefenders: GetPDF"
+new = "Go from a capture to a PDF, its JavaScript and the shellcode inside."
+topic = 8
+subtopic = "Script malware"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "mal"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/getpdf/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-fakegpt"
+title = "CyberDefenders: FakeGPT"
+new = "Read the source of a browser extension that steals logins."
+topic = 8
+subtopic = "Script malware"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "mal"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/fakegpt/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-re101"
+title = "CyberDefenders: RE101"
+new = "Work through a mixed bag: programs, hidden scripts and a broken archive."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "mal"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/re101/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-xworm"
+title = "CyberDefenders: XWorm"
+new = "Pull the settings out of a remote-access trojan."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "mal"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/xworm/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-oski"
+title = "CyberDefenders: Oski"
+new = "Read a sandbox report and turn it into a list of behaviours."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/oski/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-yellow-rat"
+title = "CyberDefenders: Yellow RAT"
+new = "Start from one file hash and find the servers behind it."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/yellow-rat/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-icedid"
+title = "CyberDefenders: IcedID"
+new = "Link a sample to the group that uses it."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/icedid/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-red-stealer"
+title = "CyberDefenders: Red Stealer"
+new = "Combine two sample databases to describe one stealer."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/red-stealer/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-tusk-infostealer"
+title = "CyberDefenders: Tusk Infostealer"
+new = "Follow a theft campaign through its settings and its money."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/tusk-infostealer/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-3cx-supply-chain"
+title = "CyberDefenders: 3CX Supply Chain"
+new = "Explain how a signed installer from a trusted company came to carry malware."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/3cx-supply-chain/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-grabthephisher"
+title = "CyberDefenders: GrabThePhisher"
+new = "Read a phishing kit's code to learn where it sends what it steals."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/grabthephisher/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-phishstrike"
+title = "CyberDefenders: PhishStrike"
+new = "Trace a phishing e-mail from its headers to the malware's servers."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/phishstrike/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-brabbit"
+title = "CyberDefenders: BRabbit"
+new = "Describe a ransomware attack that rewrites the boot sector."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "mal"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/brabbit/"]]
+tasks = ["The files hold real malware: unpack them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-lespion"
+title = "CyberDefenders: Lespion"
+new = "Connect one person's accounts and place a photo on the map."
+topic = 11
+subtopic = "Open-source research"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/lespion/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-intel101"
+title = "CyberDefenders: Intel101"
+new = "Practise public records, old web pages and reverse image search."
+topic = 11
+subtopic = "Open-source research"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/intel101/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cdl-pro-network-captures"
+title = "CyberDefenders PRO: network captures"
+new = "More captures, from web break-ins to six of the Malware Traffic Analysis exercises with graded answers."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/"]]
+tasks = ["Do all 20, in this order: GlassHeap - PHP2Shell 1, RediShell - Kinsing, Openfire, JetBrains, XXE Infiltration, RetailBreach, WebStrike, PoisonedCredentials, T1595, PacketDetective, MiniFast - UNC1549, CallMeOnTheChain - EtherRAT, RCEMiner, Trident, Malware Traffic Analysis 6, Malware Traffic Analysis 5, Malware Traffic Analysis 4, Malware Traffic Analysis 3, Malware Traffic Analysis 2, Malware Traffic Analysis 1.", "Paid: needs a CyberDefenders PRO subscription. Skip it unless you already have one."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "cdl-pro-endpoints"
+title = "CyberDefenders PRO: endpoints"
+new = "More machines to investigate, most of them from real intrusions."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/"]]
+tasks = ["Do all 51, in this order: The Last One In - NemesIIS, Cache This - ClickFix, ContainerBreak - Rootkit Trail, Maranhao, RevengeHotels APT, Volatility Traces, T1598.002 - Dragonfly, GhostTunnel, Velociraptor Hunt - Rewind, BPFDoor - StraitsTelecom, CodeFreeze 2, Crossed Signals, Penumbra, Tax Day - BYOVD, CodeFreeze, Rhadamanthys, KioskExpo7, Famous Chollima, BYOD Breach, Job Trap - OilRig, ResourcePacks, WorkFromHome, NetX-Support - TA569, Fog Ransomware - Fluttering Scorpius, VaultBreak, MinerHunt, MacLock, Beta Gamer, ELPACO-team, DarkCrystal, Andromeda Bot - UNC4210, XMRig, AndroidBreach, LummaStealer - Angry Likho, MeteorHit - Indra, Akira - Storm-1567, Stealthy Ascent, Trigona Ransomware - Water Ungaw, IcedID 2 - GOLD CABIN, Malicious PyPi, ConfluenceRCE, TheTruth, QBot, LockBit, EcomBreach, Amadey - APT-C-36, DetectLog4j, WebLogic, Exfiltrated, Nexara - ExtensionImplant, GlassHeap - PHP2Shell 2.", "Paid: needs a CyberDefenders PRO subscription. Skip it unless you already have one."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "cdl-pro-threat-hunting"
+title = "CyberDefenders PRO: threat hunting"
+new = "Search the logs of a whole company instead of one machine."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/"]]
+tasks = ["Do all 28, in this order: GhostConnect - TA583, NerisBot, REvil - GOLD SOUTHFIELD, T1110-003, ActiveMQ - LockBit Ransomware, Maromalix Nightmare, ClickFix - VodkaStealer, Poisoned PyTorch, Stolen Time - HiddenTear, Perfect Survey, Nitrogen - Blackcat Ransomware, StarkTech Incident - APT41, CredSnare - Angry Likho APT, NetSupport RAT - TA569, Rhysida - Vice Society, Black Basta, LNKTrap, BumbleBee - GOLD CABIN, GoldenSpray, ShadowRoast, Kerberoasted, T1197, FalconEye, ElasticCase, Qradar101, GitTheGate, Boss Of The SOC v1, GhostHeir.", "Paid: needs a CyberDefenders PRO subscription. Skip it unless you already have one."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "cdl-pro-cloud"
+title = "CyberDefenders PRO: cloud"
+new = "Read the audit logs of AWS, Azure and Google Cloud."
+topic = 11
+subtopic = "Cloud, containers and ops"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/"]]
+tasks = ["Do all 12, in this order: DynamicEscalate, AbuSESer - Trufflenet, Rogue Azure, AWSWatcher, AzureHunt, AWSRaid, Shadow Token Symphony - APT29, ConsentStorm, AzureSpray, IMDSv1, GoogleCloudHunt, S3CredentialsHunt.", "Paid: needs a CyberDefenders PRO subscription. Skip it unless you already have one."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "cdl-pro-detection-rules"
+title = "CyberDefenders PRO: detection rules"
+new = "Write Sigma and YARA rules that are checked for you."
+topic = 8
+subtopic = "Detection rules"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/"]]
+tasks = ["Do all 5, in this order: Sigma Hunt01, SigmaPredator, Yara Wizards, Sigma 101, Yara101.", "Paid: needs a CyberDefenders PRO subscription. Skip it unless you already have one."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "cdl-pro-malware-analysis"
+title = "CyberDefenders PRO: malware analysis"
+new = "More samples with graded questions."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/"]]
+tasks = ["Do all 11, in this order: Phantom Installer, Operation QUICSILVER, MalaCrypt, AgentTesla, ATMii, AsyncRAT, MSI, RARCVE, TeleStealer, APT35, T1547.", "Paid: needs a CyberDefenders PRO subscription. Skip it unless you already have one."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "cdl-pro-threat-intelligence"
+title = "CyberDefenders PRO: threat intelligence"
+new = "More practice at linking samples to groups."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/"]]
+tasks = ["Do all 7, in this order: Operation Cronos - Lockbit, OpenCTI 101 - APT29, T1584.004, T1583.002, RaaS Unfold - RansomHub, MBuchus, Trickbot - WIZARD SPIDER.", "Paid: needs a CyberDefenders PRO subscription. Skip it unless you already have one."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "cdl-pro-mixed-evidence"
+title = "CyberDefenders PRO: mixed evidence"
+new = "Three newer labs that cross two topics."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/"]]
+tasks = ["Do all 3, in this order: CursorJack, Fork Bomb - TeamPCP, DeadDrop - Hollow.", "Paid: needs a CyberDefenders PRO subscription. Skip it unless you already have one."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."

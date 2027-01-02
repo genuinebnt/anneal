@@ -1,0 +1,73 @@
+id = "lib-microcorruption"
+kind = "library"
+name = "Microcorruption, lock by lock"
+summary = "A browser debugger, one small processor and a row of electronic locks. Each lock fixes the bug you used on the one before."
+
+[[steps]]
+id = "mcc-first-overflows"
+title = "Microcorruption: First overflows"
+new = "Open a door by writing past a password, then by choosing where the program goes next."
+topic = 6
+subtopic = "Exploits on other processors"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://microcorruption.com"]]
+tasks = ["Do all 5, in this order: Sydney (15), Hanoi (20), Cusco (25), Johannesburg (20), Reykjavik (35)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["odd-arch"]
+
+[[steps]]
+id = "mcc-locks-that-check-your-input"
+title = "Microcorruption: Locks that check your input"
+new = "Write your own code for the lock, then work around length checks and string copies."
+topic = 6
+subtopic = "Exploits on other processors"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://microcorruption.com"]]
+tasks = ["Do all 6, in this order: Whitehorse (50), Montevideo (50), Santa Cruz (50), Jakarta (40), Addis Ababa (50), Novosibirsk (40)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-shellcode", "pwn-fmt"]
+
+[[steps]]
+id = "mcc-locks-with-real-defences"
+title = "Microcorruption: Locks with real defences"
+new = "Beat a heap, random addresses and memory that refuses to run."
+topic = 6
+subtopic = "Exploits on other processors"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://microcorruption.com"]]
+tasks = ["Do all 4, in this order: Algiers (100), Vladivostok (100), Bangalore (100), Lagos (150)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-heap", "pwn-rop"]
+
+[[steps]]
+id = "mcc-the-newer-locks"
+title = "Microcorruption: The newer locks"
+new = "Warm up on one more lock, then attack the code that loads new firmware."
+topic = 7
+subtopic = "Boot code and firmware"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://microcorruption.com"]]
+tasks = ["Do all 4, in this order: Vancouver, Cold Lake, Churchill, Baku."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+gap = "These four come from the 2022 announcement, and the site may hold more."
+also = ["pwn-arch"]

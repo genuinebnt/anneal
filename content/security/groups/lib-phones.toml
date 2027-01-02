@@ -1,0 +1,139 @@
+id = "lib-phones"
+kind = "library"
+name = "Phones, accounts and small devices"
+summary = "Full phone images and the contests built on them. The images are large, so start with the small graded labs."
+
+[[steps]]
+id = "pho-hickman"
+title = "Josh Hickman's public images"
+new = "Look up where each app keeps its data on phones whose use was written down minute by minute."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Lab"
+lessons = ["phones"]
+links = [["Open", "https://thebinaryhick.blog/public_images/"]]
+tasks = ["Do all 13, in this order: Android 7, Android 8, Android 9, Android 10, Android 11, Android 12, Android 13, Android 14, iOS 13, iOS 14, iOS 15, iOS 16, iOS 17.", "Pick one Android and one iOS image. Run ALEAPP or iLEAPP, then find the same facts by hand in the databases."]
+done_when = "For five events in the image's diary you can name the file, the table and the row that prove them."
+
+[[steps]]
+id = "pho-weekly"
+title = "Magnet Weekly CTF 2020"
+new = "Answer one set of questions a week on Android, a Linux cluster and Windows memory."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://www.magnetforensics.com/blog/magnet-weekly-ctf-2020-images-and-questions/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pho-magnet-old"
+title = "Magnet CTF 2018 to 2022"
+new = "Use write-ups to check yourself, since many exist for these years."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://theevidencelocker.github.io/"]]
+tasks = ["Do all 5, in this order: 2018 Windows and memory, 2019 Windows, Android and Takeout, 2020 Windows, memory, Android, iOS and Takeout, 2021 iOS, macOS, Chromebook and Takeout, 2022 Windows, Linux, Android, iOS and Takeout."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pho-magnet-new"
+title = "Magnet Virtual Summit 2023 to 2026"
+new = "Newer systems, and accounts downloaded from the cloud beside the devices."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://theevidencelocker.github.io/"]]
+tasks = ["Do all 4, in this order: 2023 Windows 11, server, iOS and Android, 2024 iOS, Android, Discord and Facebook, 2025 Windows, Android, iOS, ChromeOS and Takeout, 2026 macOS, iOS, Android and Takeout."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pho-cellebrite"
+title = "Cellebrite CTF, 2021 to 2026"
+new = "Connect several people through their phones."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://theevidencelocker.github.io/"]]
+tasks = ["Do all 5, in this order: 2021, 2023: Abe, Felix, Russell and Sharon, 2024: Otto, Felix, Russell and Sharon, 2025: Anne Lockwood, Kevin Mallory and Dexter King, 2026."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pho-msab"
+title = "MSAB: The Stockholm Stealers and the 2026 contest"
+new = "One case with an iPhone and an Android phone for each year."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://theevidencelocker.github.io/"]]
+tasks = ["Do all 2, in this order: 2024 The Stockholm Stealers, 2026 Mobile Forensics CTF."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pho-sysdiagnose"
+title = "iPhone system reports from the EU's response team"
+new = "Read an iPhone's own diagnostic report with an open tool."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://github.com/EC-DIGIT-CSIRC/sysdiagnose-testdata"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pho-mvt"
+title = "Check your own phone with MVT"
+new = "Make a backup of your own phone and check it against published spyware indicators."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Mission"
+links = [["Open", "https://docs.mvt.re/en/latest/"]]
+tasks = ["Only on a phone that is yours. Follow the guide for iOS backups or for Android, and keep the backup encrypted."]
+done_when = "You have a clean report, and you can say what a finding would and would not prove."

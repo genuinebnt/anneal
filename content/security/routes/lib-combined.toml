@@ -1,0 +1,32 @@
+title = "In order"
+note = "Written solutions are kept behind each step's hint. Where a task's files are not public, the step says so and stays optional. The Flare-On set's last three tasks of every year also mix unpacking, crypto and reversing, if you want a long practice pool."
+
+[[stages]]
+title = "4.1 Two skills: unpack, then reverse"
+text = "Get a packed program open, then read what it checks. The last step is the hardest of the pair: get a packed Linux file open, then trace the small virtual machine inside it."
+items = ["xdownunderctf-2025-rocky", "xgoogle-ctf-2018-beginners-js-safe-1", "xsekaictf-2023-defcon-invitation", "cx-patriotctf-2024-packed-full-of-surprises", "rkr-simplevm-240"]
+
+[[stages]]
+title = "4.2 Three skills: unpack, reverse, break the crypto"
+text = "The cipher is the way in: unpack the program, find the encryption, and use its weakness to get the data back. The last step puts hidden data, packing, API hashing, hooks and exception handlers in one program."
+items = ["fl-chat-client", "xuiuctf-2024-goose-chase", "fl-mugatuware", "xhitcon-ctf-2025-sharing-is-caring", "xgoogle-ctf-2025-fluffy", "xgoogle-ctf-2022-whitecube", "xgoogle-ctf-2024-x86perm", "xdownunderctf-2025-fishy-website", "mbcrackme3"]
+
+[[stages]]
+title = "4.3 Crypto and exploitation"
+text = "A weak generator or a leaked key turns into a memory bug, or a memory bug leaks the key. The last step predicts the random number generator that moves the program in memory, then times a stack smash."
+items = ["xb01lers-ctf-2025-losecash", "xla-ctf-2026-this-is-how-you-pwn-the-time-war", "xla-ctf-2026-scrabasm", "xdicectf-2025-r2uwu2s-resort", "xdownunderctf-2024-poly1305-otm", "xdownunderctf-2025-cheap-logs", "xsekaictf-2024-speedpwn", "xcsaw-quals-2023-super-secure-heap", "xdef-con-quals-2023-ifuckup"]
+
+[[stages]]
+title = "4.4 Reverse a machine, then attack it"
+text = "The bug is in an interpreter or emulator you first have to understand. Reverse each machine, then exploit the same one. The last step is the level 6 boss: a machine with encrypted registers and signed bytecode that you make run your own code."
+items = ["xdicectf-2023-disc-rev", "xdicectf-2023-disc-pwn", "xgoogle-ctf-2025-multiarch-1", "xgoogle-ctf-2025-multiarch-2", "xgoogle-ctf-2020-exceptional", "xgoogle-ctf-2024-unicornel", "xdicectf-2026-garden", "xcrackmes-one-ctf-2026-flipvm"]
+
+[[stages]]
+title = "4.5 Reverse, then exploit, in a kernel"
+text = "Reverse a game and the driver it brings, or a driver's request interface, then abuse what you found. The last step is the level 7 boss: a one-byte overflow in a patched kernel turned into root, with no hints."
+items = ["xdicectf-2026-explorer", "xhitcon-ctf-2023-crazyarcade", "xsekaictf-2024-process-flipper", "xdicectf-2025-oboe"]
+
+[[stages]]
+title = "4.6 Everything at once: network, crypto, reversing, exploitation"
+text = "Rebuild a protocol just to talk to the server, break its crypto, then exploit it. The last step is the level 8 boss: walker plus a written report. No single existing task has all five parts the capstone asked for (a Rust client, its own virtual machine, broken crypto, a practice server and a report); walker plus the report is the nearest, rest-and-attest covers Rust, and stage 4.4 covers virtual machines."
+items = ["xdef-con-quals-2024-npc-ua", "xhitcon-ctf-2024-gleamering-star", "xdef-con-quals-2023-chattge", "xdef-con-quals-2023-rest-and-attest", "xdef-con-quals-2024-task-1f30c", "xdicectf-2022-breach", "xgoogle-ctf-2017-finals-vectoring", "g-pwn3", "capstone"]

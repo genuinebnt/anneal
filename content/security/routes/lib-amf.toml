@@ -1,0 +1,22 @@
+title = "In order"
+note = "Acquire and analyse only images you made or the MemLabs practice images. Chapter 13 detects the DKOM-hidden process and SSDT hook you built in the Rootkit Arsenal - offence meets defence."
+
+[[stages]]
+title = "Part I. Introduction"
+text = "What a memory image is and how to get one."
+items = ["amf-ch3", "amf-ch4"]
+
+[[stages]]
+title = "Part II. Windows memory forensics"
+text = "The core Volatility workflow."
+items = ["amf-ch5", "amf-ch6", "amf-ch8", "amf-ch9", "amf-ch10", "amf-ch11", "amf-ch13", "amf-ch17", "amf-ch18"]
+
+[[stages]]
+title = "Part III. Linux memory forensics"
+text = "The same hunt on Linux."
+items = ["amf-ch19", "amf-ch21", "amf-ch25", "amf-ch26"]
+
+[[stages]]
+title = "Part IV. Mac memory forensics"
+text = "The Mac image."
+items = ["amf-ch28"]

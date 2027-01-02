@@ -1,0 +1,22 @@
+title = "In order"
+note = "All free. Download links change from year to year; the <a href=\"https://theevidencelocker.github.io/\">Evidence Locker</a> lists the current one for each image, with its hash and password."
+
+[[stages]]
+title = "Start small"
+text = "Read <a ref=\"#phones\">#lesson-phones</a> first, then do two graded labs."
+items = ["cdl-the-crime", "cdl-lgdroid", "cdl-jailbroken", "pho-hickman"]
+
+[[stages]]
+title = "Magnet's yearly contests"
+text = "Each year has questions on a phone and on a few other devices of the same people."
+items = ["pho-weekly", "pho-magnet-old", "pho-magnet-new"]
+
+[[stages]]
+title = "Other phone contests"
+text = "Several phones per case, whose owners know each other."
+items = ["pho-cellebrite", "pho-msab"]
+
+[[stages]]
+title = "Spyware and system reports"
+text = "What to look for when a phone itself is the victim."
+items = ["pho-sysdiagnose", "pho-mvt"]

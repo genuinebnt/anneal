@@ -1,0 +1,148 @@
+id = "lib-cano"
+kind = "library"
+name = "Game Hacking (Nick Cano), chapter by chapter"
+summary = "Nick Cano's Game Hacking: Developing Autonomous Bots for Online Games (No Starch, 2016, paid). The one book that maps straight onto this track. Every chapter runs on the book's own example game or an offline test game, never a live one. Chapter 9 is free; examples at github.com/GameHackingBook/GameHackingExamples."
+
+[[steps]]
+id = "cano-ch1"
+title = "1. Scanning memory with Cheat Engine"
+new = "Scan the example game for a value, the way stage 1 does."
+topic = 9
+subtopic = "Game memory"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/gamehacking"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cano-ch2"
+title = "2. Debugging with OllyDbg"
+new = "Debug the example game (x64dbg in 32-bit form works the same)."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/gamehacking"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cano-ch3"
+title = "3. Recon with Process Monitor and Explorer"
+new = "Map what the game touches on disk and in the registry."
+topic = 1
+subtopic = "Tracing and instrumentation"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/gamehacking"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cano-ch5"
+title = "5. Advanced memory forensics"
+new = "Find the game's structures, not just single values."
+topic = 9
+subtopic = "Game memory"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/gamehacking"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cano-ch6"
+title = "6. Reading and writing game memory"
+new = "Build a memory reader and writer (your Peek/trainer, here in the book's C++)."
+topic = 9
+subtopic = "Changing a game"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/gamehacking"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cano-ch7"
+title = "7. Code injection"
+new = "Inject your code into the example game, offline."
+topic = 9
+subtopic = "Changing a game"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/gamehacking"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cano-ch8"
+title = "8. Manipulating control flow"
+new = "NOP or redirect a check in the running game."
+topic = 9
+subtopic = "Changing a game"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/gamehacking"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cano-ch9"
+title = "9. ESP and fog of war (free)"
+new = "Draw an ESP overlay over the example game."
+topic = 9
+subtopic = "Changing a game"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/gamehacking"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cano-ch11"
+title = "11. Writing autonomous bots"
+new = "Build a bot that plays the example game for you."
+topic = 9
+subtopic = "Changing a game"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/gamehacking"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

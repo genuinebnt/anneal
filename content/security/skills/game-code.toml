@@ -5,5 +5,5 @@ level = 4
 goal = "patch or hook your way through a game"
 intro = "Starts with a changed byte, then a patched branch, then whole game logic rebuilt."
 needs = ["game-memory"]
-learn = [["Memory, pointers and structures in a running program", "#memory"], ["C++ classes without their names", "#classes"], ["How Detours intercepts a function (Microsoft)", "https://github.com/microsoft/Detours/wiki/Overview"]]
-steps = ["xdicectf-2024-dicedicegoose", "fl-wednesday", "rkr-direct3d-fps-140", "g-guest", "lo-pwn-adventure-3-until-the-cows-come-home-cow-king", "lo-pwn-adventure-3-unbearable-revenge", "lo-pwn-adventure-3-egg-hunter", "speedrun", "xgoogle-ctf-2024-h8-teaser", "rmx-wasm-find-the-npc", "fl-aardvark", "xgoogle-ctf-2025-asteroids-redux", "rkr-adventure-250"]
+learn = [["Memory, pointers and structures in a running program", "#memory"], ["C++ classes without their names", "#classes"], ["How Detours intercepts a function (Microsoft)", "https://github.com/microsoft/Detours/wiki/Overview"], ["10. Responsive hacks", "https://nostarch.com/gamehacking"]]
+steps = ["xdicectf-2024-dicedicegoose", "fl-wednesday", "rkr-direct3d-fps-140", "g-guest", "lo-pwn-adventure-3-until-the-cows-come-home-cow-king", "lo-pwn-adventure-3-unbearable-revenge", "lo-pwn-adventure-3-egg-hunter", "speedrun", "cano-ch6", "cano-ch8", "ll-htb-gamepwn", "xgoogle-ctf-2024-h8-teaser", "rmx-wasm-find-the-npc", "fl-aardvark", "xgoogle-ctf-2025-asteroids-redux", "rkr-adventure-250", "cano-ch7", "cano-ch9", "cano-ch11"]

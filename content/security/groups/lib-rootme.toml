@@ -1,7 +1,7 @@
 id = "lib-rootme"
 kind = "library"
-name = "Root-Me, cracking and exploitation"
-summary = "Every cracking and application-system task, in the site's order from easiest to hardest, and the other nine categories as one step each. You need a free account."
+name = "Root-Me, every category"
+summary = "All eleven challenge categories, 608 tasks, each one named, and the practice machines. Cracking and exploitation have a step per task; the other categories are grouped by what they teach. You need a free account."
 
 [[steps]]
 id = "rmx-elf-x86-basic"
@@ -614,6 +614,285 @@ also = ["cr-block"]
 related = ["whitebox", "kr-deadpool"]
 
 [[steps]]
+id = "rmx-basic-crackme"
+title = "Root-Me: Basic crackme"
+new = "Warm up again on a short check before the harder formats below."
+topic = 2
+subtopic = "Direct checks"
+difficulty = 1
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rmx-apk-introduction"
+title = "Root-Me: APK - Introduction"
+new = "Open an Android app and find where its check lives."
+topic = 3
+subtopic = "Android and Java apps"
+difficulty = 1
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+format = "APK"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rmx-pyc-snakeygen"
+title = "Root-Me: PYC - Snakeygen"
+new = "Write a key generator for a check you only have as Python bytecode."
+topic = 3
+subtopic = "Python bytecode"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "py"
+format = "PYC"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["rmx-pyc-bytecode"]
+
+[[steps]]
+id = "rmx-elf-x64-rust-crackme"
+title = "Root-Me: ELF x64 - Rust Crackme"
+new = "Find the check among the code that Rust adds around it."
+topic = 3
+subtopic = "Rust"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["rustyrev"]
+
+[[steps]]
+id = "rmx-hackerman"
+title = "Root-Me: HackerMan"
+new = "Start from a name that tells you nothing: identify the file first, then look for its check."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rmx-insomni-droid"
+title = "Root-Me: Insomni'Droid"
+new = "Take apart an Android app that first appeared at a contest."
+topic = 3
+subtopic = "Android and Java apps"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "APK"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["rmx-apk-anti-debug"]
+
+[[steps]]
+id = "rmx-root-my-droid"
+title = "Root-Me: Root My Droid"
+new = "Work out what an Android app does to the phone it runs on."
+topic = 3
+subtopic = "Android and Java apps"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "APK"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["rmx-apk-anti-debug"]
+
+[[steps]]
+id = "rmx-apk-flutter-debug"
+title = "Root-Me: APK - Flutter Debug"
+new = "Read an app whose logic is in Dart, not in the Java code."
+topic = 3
+subtopic = "Android and Java apps"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "APK"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rmx-evm-bytecode"
+title = "Root-Me: EVM - Bytecode"
+new = "Read the stack machine code of an Ethereum contract."
+topic = 11
+subtopic = "Blockchains"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "EVM"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rmx-pe-dotnet-memory-protect"
+title = "Root-Me: PE DotNet - Memory Protect"
+new = "Recover managed code that is only readable in memory."
+topic = 3
+subtopic = ".NET"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["dotnet1"]
+
+[[steps]]
+id = "rmx-pyc-self-modifying-byte-code"
+title = "Root-Me: PYC - Self Modifying Byte Code"
+new = "Follow Python bytecode that rewrites itself as it runs."
+topic = 4
+subtopic = "Self-modifying code"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "py"
+format = "PYC"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["rmx-pyc-bytecode"]
+
+[[steps]]
+id = "rmx-elf-x64-rust-backdoor"
+title = "Root-Me: ELF x64 - Rust backdoor"
+new = "Find the part of a Rust program that shouldn't be there."
+topic = 3
+subtopic = "Rust"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["m-rust"]
+
+[[steps]]
+id = "rmx-pe-x64-tables-in-shambles"
+title = "Root-Me: PE x64 - Tables in shambles"
+new = "Repair the tables a Windows program needs before you can read it."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rmx-nro-arm-switch-homebrew"
+title = "Root-Me: NRO ARM - Switch homebrew"
+new = "Load a Nintendo Switch program into your disassembler."
+topic = 9
+subtopic = "Consoles and old machines"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "NRO"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["gameboy"]
+
+[[steps]]
+id = "rmx-voracious-nanomites"
+title = "Root-Me: Voracious Nanomites"
+new = "Meet the parent-and-child trap again, in a greedier form."
+topic = 4
+subtopic = "Anti-debugging"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["nanomites"]
+
+[[steps]]
+id = "rmx-pe-x64-uefi-secure-boot"
+title = "Root-Me: PE x64 - UEFI Secure Boot"
+new = "Reverse a program that runs before Windows does."
+topic = 7
+subtopic = "Boot code and firmware"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
 id = "rmx-elf-x86-stack-buffer-overflow-basic-1"
 title = "Root-Me: ELF x86 - Stack buffer overflow basic 1"
 new = "Overwrite the variable beside a buffer."
@@ -681,6 +960,7 @@ feel = "Easy"
 platform = "lin32"
 format = "ELF"
 kind = "Wargame"
+lessons = ["format-strings"]
 links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
 done_when = "Solved without a writeup, and you can say what it taught you."
 tags = ["format string", "stack leak"]
@@ -689,7 +969,7 @@ related = ["xcsaw-quals-2024-mini-golfing", "lo-protostar-format0"]
 [[steps]]
 id = "rmx-elf-x64-stack-buffer-overflow-basic"
 title = "Root-Me: ELF x64 - Stack buffer overflow basic"
-new = "Overwrite a 64-bit return address to reach a function you choose."
+new = "Overwrite a 64-bit return address."
 topic = 6
 subtopic = "Stack overflows"
 difficulty = 2
@@ -1226,7 +1506,7 @@ related = ["rmx-elf-x86-out-of-bounds-attack-french-paradox", "rmx-elf-x86-bug-h
 [[steps]]
 id = "rmx-elf-arm-race-condition"
 title = "Root-Me: ELF ARM - Race condition"
-new = "Win a race between a check and its use on ARM."
+new = "Win a race on ARM."
 topic = 6
 subtopic = "Logic bugs and races in programs"
 difficulty = 3
@@ -1695,7 +1975,7 @@ related = ["xgoogle-ctf-2025-playbook"]
 [[steps]]
 id = "rmx-elf-x86-hardened-binary-5"
 title = "Root-Me: ELF x86 - Hardened binary 5"
-new = "Put the tricks from the first four hardened binaries together."
+new = "Put the earlier four together."
 topic = 6
 subtopic = "Wargames, in the site's own order"
 difficulty = 5
@@ -1792,7 +2072,7 @@ related = ["tw-criticalheap-plus", "xhitcon-ctf-2024-halloween"]
 [[steps]]
 id = "rmx-elf-x86-hardened-binary-6-and-7"
 title = "Root-Me: ELF x86 - Hardened binary 6 and 7"
-new = "Finish the hardened series with every protection switched on."
+new = "Finish the hardened series."
 topic = 6
 subtopic = "Wargames, in the site's own order"
 difficulty = 5
@@ -1888,7 +2168,7 @@ related = ["xhitcon-ctf-2025-calc", "xhitcon-ctf-2025-secret-notes"]
 [[steps]]
 id = "rmx-elf-arm-heap-overflow"
 title = "Root-Me: ELF ARM - Heap Overflow"
-new = "Corrupt heap metadata on ARM to gain a write."
+new = "Corrupt the heap on ARM."
 topic = 6
 subtopic = "Heap basics"
 difficulty = 5
@@ -2075,176 +2355,1314 @@ tags = ["js engine", "bitstring", "full chain"]
 related = ["pc-browser-exploitation-study-path-47-challenges", "xgoogle-ctf-2025-internship"]
 
 [[steps]]
-id = "rmx-app-script-28-tasks"
-title = "Root-Me: App-Script, 28 tasks"
-new = "Escape restricted shells and abuse misconfigured scripts."
-topic = 11
-subtopic = "Shell, editor and other jails"
+id = "rmx-elf-x64-basic-heap-overflow"
+title = "Root-Me: ELF x64 - Basic heap overflow"
+new = "Write past one heap block into the next."
+topic = 6
+subtopic = "Heap basics"
 difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rmx-elf-x64-stack-buffer-overflow-stack-pivot"
+title = "Root-Me: ELF x64 - Stack buffer overflow - Stack pivot"
+new = "Move the stack to memory you control when your overflow is too short."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rmx-elf-x64-syscall-chaining"
+title = "Root-Me: ELF x64 - Syscall chaining"
+new = "Build a chain out of system calls alone."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rmx-elf-x64-buggy-vm"
+title = "Root-Me: ELF x64 - Buggy VM"
+new = "Find the bug in a small virtual machine, then escape from it."
+topic = 6
+subtopic = "Interpreters, JITs and browsers"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rmx-elf-x64-heap-hop"
+title = "Root-Me: ELF x64 - Heap Hop"
+new = "Exploit a heap bug by hopping from one block to another."
+topic = 6
+subtopic = "Modern heap and file structs"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rmx-elf-x64-blind-srop"
+title = "Root-Me: ELF x64 - Blind SROP"
+new = "Forge a signal frame for a program you never receive."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["rmx-elf-x64-sigreturn-oriented-programming", "rmx-elf-x64-blind-rop"]
+
+[[steps]]
+id = "rmx-elf-x64-advanced-blind-format-string-exploitation"
+title = "Root-Me: ELF x64 - Advanced blind format string exploitation"
+new = "Map a hidden program through its format string, then take it over."
+topic = 6
+subtopic = "Format strings"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["rmx-elf-x86-blind-remote-format-string-bug"]
+
+[[steps]]
+id = "rmx-elf-arm64-multithreading"
+title = "Root-Me: ELF ARM64 - Multithreading"
+new = "Exploit a program whose threads share memory on ARM64."
+topic = 6
+subtopic = "Exploits on other processors"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "arm64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rmx-elf-arm64-heap-underflow"
+title = "Root-Me: ELF ARM64 - Heap Underflow"
+new = "Write before a heap block instead of after it."
+topic = 6
+subtopic = "Exploits on other processors"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "arm64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rmx-elf-risc-v-intro-let-s-do-the-rop"
+title = "Root-Me: ELF RISC-V - Intro - let's do the ROP"
+new = "Chain borrowed code on RISC-V for the first time."
+topic = 6
+subtopic = "Exploits on other processors"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "multi"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["ropemp"]
+
+[[steps]]
+id = "rmx-web-server-74-tasks"
+title = "Root-Me: Web-Server, read the page and its headers"
+new = "Find what a server gives away before you attack anything."
+topic = 12
+subtopic = "How sites work"
+difficulty = 1
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Server/"]]
+tasks = ["Do all 15, in this order: HTML - Source code, HTTP - IP restriction bypass, HTTP - Open redirect, HTTP - User-agent, Weak password, Backup file, HTTP - Directory indexing, HTTP - Headers, HTTP - POST, HTTP - Improper redirect, HTTP - Verb tampering, Install files, CRLF, HTTP - Cookies, Insecure Code Management."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rz-web-1-to-2-points", "otw-natas-every-level"]
+
+[[steps]]
+id = "rmx-web-server-files-and-paths"
+title = "Root-Me: Web-Server, files and paths"
+new = "Make a page open a file it was never meant to, through a path, a wrapper or a proxy rule."
+topic = 12
+subtopic = "Files and paths"
+difficulty = 3
+estimated = true
 priority = "practice"
 relevance = "separate"
 feel = "Steady"
 platform = "any"
-format = "Service"
 kind = "Wargame"
-links = [["Open", "https://www.root-me.org/en/Challenges/"]]
-done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The 28 tasks are not named here."
-tags = ["restricted shell", "sudo", "scripts"]
-also = ["tool-shell"]
-related = ["ee-levels-05-to-09", "rz-escape-the-jail"]
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Server/"]]
+tasks = ["Do all 10, in this order: Directory traversal, PHP - Filters, Local File Inclusion, Local File Inclusion - Double encoding, Remote File Inclusion, PHP - Path Truncation, Local File Inclusion - Wrappers, Nginx - Alias Misconfiguration, Nginx - Root Location Misconfiguration, Nginx - SSRF Misconfiguration."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-path-traversal"]
+
+[[steps]]
+id = "rmx-web-server-uploads"
+title = "Root-Me: Web-Server, uploads"
+new = "Get past five different checks on what you may upload."
+topic = 12
+subtopic = "Files and paths"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Server/"]]
+tasks = ["Do all 5, in this order: File upload - Double extensions, File upload - MIME type, File upload - Null byte, File upload - ZIP, File upload - Polyglot."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-file-upload"]
+
+[[steps]]
+id = "rmx-web-server-sql-injection"
+title = "Root-Me: Web-Server, SQL injection"
+new = "Ask a database for more than the page shows, then do it with no output and through a filter."
+topic = 12
+subtopic = "Database injection"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Server/"]]
+tasks = ["Do all 14, in this order: SQL injection - Authentication, SQL injection - Authentication - GBK, SQL injection - String, SQL injection - Numeric, SQL Injection - Routed, SQL Truncation, SQL injection - Error, SQL injection - Insert, SQL injection - File reading, SQL injection - Time based, SQL injection - Blind, SQL injection - Filter bypass, SQL Injection - Second Order, Ruby on Rails - ransack."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-sql-injection"]
+
+[[steps]]
+id = "rmx-web-server-ldap-xpath-and-nosql"
+title = "Root-Me: Web-Server, LDAP, XPath and NoSQL"
+new = "Use the same idea where the database speaks another language."
+topic = 12
+subtopic = "Database injection"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Server/"]]
+tasks = ["Do all 7, in this order: LDAP injection - Authentication, NoSQL injection - Authentication, XPath injection - Authentication, XPath injection - String, NoSQL injection - Blind, LDAP injection - Blind, XPath injection - Blind."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-nosql-injection"]
+
+[[steps]]
+id = "rmx-web-server-tokens-and-sessions"
+title = "Root-Me: Web-Server, tokens and sessions"
+new = "Forge a login by attacking how the token is signed or stored."
+topic = 12
+subtopic = "Tokens and web crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Server/"]]
+tasks = ["Do all 8, in this order: JSON Web Token (JWT) - Introduction, JSON Web Token (JWT) - Weak secret, JWT - Revoked token, JSON Web Token (JWT) - Public key, JWT - Header Injection, JWT - Unsecure File Signature, JWT - Unsecure Key Handling, Flask - Unsecure session."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-jwt", "chk-json-web-tokens"]
+
+[[steps]]
+id = "rmx-web-server-apis-and-graphql"
+title = "Root-Me: Web-Server, APIs and GraphQL"
+new = "Call what the page never calls, and read what it never shows."
+topic = 12
+subtopic = "Logins and access control"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Server/"]]
+tasks = ["Do all 7, in this order: API - Broken Access, API - Broken Access 2, API - Mass Assignment, GraphQL - Introspection, GraphQL, GraphQL - Injection, GraphQL - Backend injection."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-api-testing", "ps-graphql"]
+
+[[steps]]
+id = "rmx-web-server-commands-and-code"
+title = "Root-Me: Web-Server, commands and code"
+new = "Turn an input, a debug page or a configuration file into code that runs."
+topic = 12
+subtopic = "Injection into code and templates"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Server/"]]
+tasks = ["Do all 12, in this order: PHP - Command injection, PHP - assert(), PHP - Remote Xdebug, PHP - preg_replace(), Command injection - Filter bypass, XSLT - Code execution, PHP - Eval, PHP - Apache configuration, Flask - Development server, Python - dotenv, Java - Spring Boot, PHP - Eval - Advanced filters bypass."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-os-command-injection"]
+
+[[steps]]
+id = "rmx-web-server-templates"
+title = "Root-Me: Web-Server, templates"
+new = "Write in the page's own template language, in Python, Java and Elixir."
+topic = 12
+subtopic = "Injection into code and templates"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Server/"]]
+tasks = ["Do all 4, in this order: Python - Server-side Template Injection Introduction, Java - Server-side Template Injection, Elixir - EEx, Python - Blind SSTI Filters Bypass."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-server-side-template-injection"]
+
+[[steps]]
+id = "rmx-web-server-deserialisation"
+title = "Root-Me: Web-Server, deserialisation"
+new = "Send an object that acts when it is opened, in four languages."
+topic = 12
+subtopic = "Deserialisation and library gadgets"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Server/"]]
+tasks = ["Do all 6, in this order: PHP - Serialization, Yaml - Deserialization, Node - Serialize, PHP - Unserialize overflow, PHP - Unserialize Pop Chain, Java - Custom gadget deserialization."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-insecure-deserialization"]
+
+[[steps]]
+id = "rmx-web-server-php-s-odd-comparisons"
+title = "Root-Me: Web-Server, PHP's odd comparisons"
+new = "Pass a check because PHP converts types before it compares."
+topic = 12
+subtopic = "Shop logic and races on the web"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Server/"]]
+tasks = ["Do all 3, in this order: PHP - register globals, PHP - Loose Comparison, PHP - type juggling."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rz-web-3-to-5-points"]
+
+[[steps]]
+id = "rmx-web-server-node-js"
+title = "Root-Me: Web-Server, Node.js"
+new = "Reach server code through eval, a polluted prototype and a leaky sandbox."
+topic = 12
+subtopic = "JavaScript servers, prototype and class pollution"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Server/"]]
+tasks = ["Do all 3, in this order: Node - Eval, NodeJS - Prototype Pollution Bypass, NodeJS - vm escape."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-prototype-pollution"]
+
+[[steps]]
+id = "rmx-web-server-make-the-server-fetch-it"
+title = "Root-Me: Web-Server, make the server fetch it"
+new = "Use the server's own requests to read what only it can reach."
+topic = 12
+subtopic = "Server-side requests"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Server/"]]
+tasks = ["Do all 3, in this order: XML External Entity, XSS - Server Side, Server Side Request Forgery."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-server-side-request-forgery", "ps-xxe-injection"]
+
+[[steps]]
+id = "rmx-web-client-33-tasks"
+title = "Root-Me: Web-Client, read the JavaScript"
+new = "Find the check in a page's own script, as scripts get harder to read."
+topic = 3
+subtopic = "JavaScript and WebAssembly"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Client/"]]
+tasks = ["Do all 10, in this order: HTML - disabled buttons, Javascript - Authentication, Javascript - Source, Javascript - Authentication 2, Javascript - Obfuscation 1, Javascript - Obfuscation 2, Javascript - Native code, Javascript - Webpack, Javascript - Obfuscation 3, Flash - Authentication."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rz-javascript"]
+
+[[steps]]
+id = "rmx-web-client-scrambled-javascript"
+title = "Root-Me: Web-Client, scrambled JavaScript"
+new = "Write a small tool that rewrites scrambled code, instead of reading it by eye."
+topic = 3
+subtopic = "JavaScript and WebAssembly"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Client/"]]
+tasks = ["Do all 4, in this order: Javascript - Obfuscation 4, Javascript - Obfuscation 5, Javascript - Obfuscation 6, AST - Deobfuscation."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["fl-beelogin"]
+
+[[steps]]
+id = "rmx-web-client-cross-site-scripting"
+title = "Root-Me: Web-Client, cross-site scripting"
+new = "Run your script in a visitor's page, stored, reflected and through the page's own code."
+topic = 12
+subtopic = "Cross-site scripting"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Client/"]]
+tasks = ["Do all 9, in this order: XSS - Stored 1, XSS DOM Based - Introduction, XSS DOM Based - AngularJS, XSS DOM Based - Eval, XSS - Reflected, XSS - Stored 2, XSS DOM Based - Filters Bypass, XSS - Stored - filter bypass, XSS - DOM Based."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-cross-site-scripting-apprentice", "ps-cross-site-scripting-practitioner"]
+
+[[steps]]
+id = "rmx-web-client-content-security-policies"
+title = "Root-Me: Web-Client, content security policies"
+new = "Get data out of a page that lists what may run."
+topic = 12
+subtopic = "Content policies and sanitisers"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Client/"]]
+tasks = ["Do all 6, in this order: CSP Bypass - Inline code, CSP Bypass - Dangling markup, CSP Bypass - JSONP, CSP Bypass - Dangling markup 2, CSP Bypass - Nonce, CSP Bypass - Nonce 2."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-cross-site-scripting-expert"]
+
+[[steps]]
+id = "rmx-web-client-browser-boundaries"
+title = "Root-Me: Web-Client, browser boundaries"
+new = "Abuse what a browser does for you: cookies, caches, relative paths and window names."
+topic = 12
+subtopic = "Browser boundaries"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Client/"]]
+tasks = ["Do all 11, in this order: CSRF - 0 protection, Web Socket - 0 protection, CSRF - token bypass, HTTP Response Splitting, Relative Path Overwrite, DOM Clobbering, Self XSS - DOM Secrets, Self XSS - Race Condition, Browser - bfcache / disk cache, CSPT - The Ruler, Same Origin Method Execution."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-csrf", "ps-websockets", "ps-dom-based-flaws"]
+
+[[steps]]
+id = "rmx-web-client-leaks-without-a-script"
+title = "Root-Me: Web-Client, leaks without a script"
+new = "Read a secret through style sheets and side effects."
+topic = 12
+subtopic = "Side-channel leaks"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Web-Client/"]]
+tasks = ["Do all 2, in this order: CSS - Exfiltration, XS Leaks."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "rmx-app-script-28-tasks"
+title = "Root-Me: App-Script, from one user to another"
+new = "Use a careless script, a scheduled job or a library path to become somebody else."
+topic = 10
+subtopic = "Linux privilege escalation"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-Script/"]]
+tasks = ["Do all 11, in this order: Bash - System 1, sudo - weak configuration, Bash - System 2, Perl - Command injection, Bash - cron, Python - input(), Bash - unquoted expression injection, Bash - quoted expression injection, Bash - race condition, Shared Objects hijacking, SSH - Agent Hijacking."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rz-sysadmin-linux-parts-1-to-8", "ee-levels-05-to-09"]
+
+[[steps]]
+id = "rmx-app-script-input-that-becomes-code"
+title = "Root-Me: App-Script, input that becomes code"
+new = "Make LaTeX, PowerShell, Python, R and a saved model run your command."
+topic = 11
+subtopic = "Shell, editor and other jails"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-Script/"]]
+tasks = ["Do all 9, in this order: LaTeX - Input, Powershell - Command Injection, Powershell - SecureString, LaTeX - Command execution, Python - pickle, Python - format string, Python - Eval Is Evil, R - Code Execution, Deep learning - Malicious model."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rmx-web-server-commands-and-code"]
+
+[[steps]]
+id = "rmx-app-script-jails"
+title = "Root-Me: App-Script, jails"
+new = "Get out of a shell or interpreter that forbids nearly everything."
+topic = 11
+subtopic = "Shell, editor and other jails"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-Script/"]]
+tasks = ["Do all 8, in this order: Powershell - Basic jail, Python - PyJail 1, Python - PyJail 2, PHP - Jail, Python - Jail - Exec, Javascript - Jail, Python - Jail - Garbage collector, Bash - Restricted shells."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-pyjail"]
+related = ["rz-escape-the-jail"]
+
+[[steps]]
+id = "rmx-app-script-containers-and-apparmor"
+title = "Root-Me: App-Script, containers and AppArmor"
+new = "Leave a container through what it was allowed to touch."
+topic = 11
+subtopic = "Cloud, containers and ops"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-Script/"]]
+tasks = ["Do all 5, in this order: Docker - I am groot, Docker - Sys-Admin's Docker, Docker - Talk through me, AppArmor - Jail Introduction, AppArmor - Jail Medium."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-jail"]
 
 [[steps]]
 id = "rmx-cryptanalysis-60-tasks"
-title = "Root-Me: Cryptanalysis, 60 tasks"
-new = "Break ciphers from Caesar to RSA with real mistakes in them."
-topic = 11
-subtopic = "Whole sites and contests"
-difficulty = 3
-priority = "optional"
-relevance = "separate"
-feel = "Steady"
+title = "Root-Me: Cryptanalysis, encodings and old ciphers"
+new = "Recognise an encoding or a classical cipher from its output alone."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
 platform = "any"
 kind = "Wargame"
-links = [["Open", "https://www.root-me.org/en/Challenges/"]]
-done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The 60 tasks are not named here."
-tags = ["classical ciphers", "rsa", "hash cracking"]
-also = ["cr-rsa", "cr-block"]
-related = ["ch-xor"]
+links = [["Open", "https://www.root-me.org/en/Challenges/Cryptanalysis/"]]
+tasks = ["Do all 16, in this order: Encoding - ASCII, Encoding - UU, Encoding - Codebook, Shift cipher, Monoalphabetic substitution - Caesar, Monoalphabetic substitution - Polybe, Polyalphabetic substitution - Vigenère, Transposition - Rail Fence, Known plaintext - XOR, Pixel Madness, Circular Bit Shift, Hill Cipher, Twisted secret, GEDEFU, Polyalphabetic substitution - One Time Pad, Enigma Machine."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["chk-encoding", "otw-krypton-every-level"]
 
 [[steps]]
-id = "rmx-forensics-28-tasks"
-title = "Root-Me: Forensics, 28 tasks"
-new = "Answer questions from disk images, memory dumps and logs."
-topic = 11
-subtopic = "Forensics"
-difficulty = 3
-priority = "optional"
-relevance = "separate"
-feel = "Steady"
+id = "rmx-cryptanalysis-password-hashes"
+title = "Root-Me: Cryptanalysis, password hashes"
+new = "Name a hash from its shape, crack it, then extend one without the secret."
+topic = 5
+subtopic = "Hashes and MACs"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
 platform = "any"
-format = "Image"
 kind = "Wargame"
-links = [["Open", "https://www.root-me.org/en/Challenges/"]]
-done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The 28 tasks are not named here."
-tags = ["disk image", "memory dump", "logs"]
-related = ["pc-intro-to-forensics-17-challenges"]
+links = [["Open", "https://www.root-me.org/en/Challenges/Cryptanalysis/"]]
+tasks = ["Do all 10, in this order: Hash - Message Digest 5, Hash - SHA-2, Hash - LM, Hash - NT, Hash - DCC, Hash - DCC2, CISCO - Salted Password, System - Android lock pattern, Hash - SHA-3, Service - Hash length extension attack."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["chk-length-extension"]
 
 [[steps]]
-id = "rmx-network-26-tasks"
-title = "Root-Me: Network, 26 tasks"
-new = "Read captures from FTP to Bluetooth."
-topic = 10
-subtopic = "Reading traffic"
+id = "rmx-cryptanalysis-weak-randomness-and-weak-storage"
+title = "Root-Me: Cryptanalysis, weak randomness and weak storage"
+new = "Predict a key made from a clock, a process number or a shift register."
+topic = 5
+subtopic = "Randomness and stream ciphers"
 difficulty = 3
+estimated = true
 priority = "practice"
 relevance = "support"
 feel = "Steady"
 platform = "any"
-format = "Capture"
 kind = "Wargame"
-links = [["Open", "https://www.root-me.org/en/Challenges/"]]
-done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The 26 tasks are not named here."
-tags = ["pcap", "wireshark", "protocols"]
-related = ["n-wireshark"]
+links = [["Open", "https://www.root-me.org/en/Challenges/Cryptanalysis/"]]
+tasks = ["Do all 8, in this order: ELF64 - PID encryption, File - PKZIP, File - PKZIP 2, Code - Pseudo Random Number Generator, File - Insecure storage 1, LFSR - Known plaintext, OTP - Implementation error, PHP - mt_rand."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["chk-random-number-generators", "chk-shift-registers"]
+
+[[steps]]
+id = "rmx-cryptanalysis-aes-modes"
+title = "Root-Me: Cryptanalysis, AES modes"
+new = "Change, replay or read AES messages without the key."
+topic = 5
+subtopic = "Block ciphers and modes"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cryptanalysis/"]]
+tasks = ["Do all 6, in this order: AES - ECB, AES - ECB - Copy Paste, AES - CBC - Bit-Flipping Attack, Initialisation Vector, AES128 - CTR, Service - CBC Padding."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["chk-block-cipher-modes", "pals-set-2-block-crypto"]
+
+[[steps]]
+id = "rmx-cryptanalysis-inside-the-cipher"
+title = "Root-Me: Cryptanalysis, inside the cipher"
+new = "Recover a key from faults, power traces, timing and missing rounds."
+topic = 5
+subtopic = "Cryptanalysis and side channels"
+difficulty = 5
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cryptanalysis/"]]
+tasks = ["Do all 10, in this order: Service - Timing attack, AES - 4 Rounds, AES - Weaker variant, AES - Fault attack #1, AES - Fault attack #2, AES-PMAC, White-Box Cryptography, FEAL - Differential Cryptanalysis, Side Channel - AES: first round, Side Channel - AES: CPA."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rmx-white-box-cryptography-2", "chk-linear-cryptanalysis"]
+
+[[steps]]
+id = "rmx-cryptanalysis-rsa"
+title = "Root-Me: Cryptanalysis, RSA"
+new = "Break RSA through its primes, its exponent, its padding and a damaged key file."
+topic = 5
+subtopic = "RSA"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cryptanalysis/"]]
+tasks = ["Do all 12, in this order: RSA - Factorisation, RSA - Decipher Oracle, RSA - Common modulus, RSA - Continued fractions, RSA - Multiple recipients, RSA - Corrupted key 1, RSA - Corrupted key 2, RSA - Corrupted key 3, RSA - Padding, RSA - Signature, RSA - Lee cooper, RSA - H-rabin."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["chk-weak-primes-part-1", "chk-bad-public-exponents"]
+
+[[steps]]
+id = "rmx-cryptanalysis-discrete-logs-and-signatures"
+title = "Root-Me: Cryptanalysis, discrete logs and signatures"
+new = "Recover a signing key from a bad random number or a single fault."
+topic = 5
+subtopic = "Signatures"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cryptanalysis/"]]
+tasks = ["Do all 6, in this order: Discrete logarithm problem, ECDHE, ECDSA - Introduction, ECDSA - Implementation error, DSA - Implementation error, ElGamal - Fault attack - Introduction."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["chk-curve-signatures"]
+
+[[steps]]
+id = "rmx-cryptanalysis-secret-sharing"
+title = "Root-Me: Cryptanalysis, secret sharing"
+new = "Rebuild a shared secret, then catch the person who lied about their share."
+topic = 5
+subtopic = "Secret sharing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cryptanalysis/"]]
+tasks = ["Do all 4, in this order: Shamir Secret Sharing - Introduction, Shamir Secret Sharing - Reduction, Shamir Secret Sharing - Irreducible, Shamir Secret Sharing - Traitor."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["gf-timisoara-ctf-2018-sss-part-1"]
+
+[[steps]]
+id = "rmx-cryptanalysis-lattices"
+title = "Root-Me: Cryptanalysis, lattices"
+new = "Break two lattice schemes whose parameters were too small."
+topic = 5
+subtopic = "Lattices"
+difficulty = 5
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cryptanalysis/"]]
+tasks = ["Do all 3, in this order: Goldreich-Goldwasser-Halevi - Weak Parameter, NTRU - Weak Parameter, NTRU - Multiple Transmission."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["chk-lattice-attacks", "chk-falcon"]
+
+[[steps]]
+id = "rmx-forensics-28-tasks"
+title = "Root-Me: Forensics, cases to work through"
+new = "Rebuild what happened from whatever was left behind. The names don't say which kind of evidence you get."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Forensic/"]]
+tasks = ["Do all 16, in this order: Deleted file, Find the cat, Capture this, Job interview, Second job interview, Try again, Try again 2, Find me, Find me again, Find me back, Oh My Grub, Trusted, Remote Support, Invocation, The Artist, Heist of the century."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["pc-intro-to-forensics-17-challenges", "rz-forensics-1-to-3-points"]
+
+[[steps]]
+id = "rmx-forensics-one-memory-dump-five-questions"
+title = "Root-Me: Forensics, one memory dump, five questions"
+new = "Follow one intrusion through a single memory image, from the host name to the malware."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 3
+estimated = true
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Forensic/"]]
+tasks = ["Do all 5, in this order: Command &amp; Control - level 2, Command &amp; Control - level 3, Command &amp; Control - level 4, Command &amp; Control - level 5, Command &amp; Control - level 6."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["gf-memlabs"]
+
+[[steps]]
+id = "rmx-forensics-phones"
+title = "Root-Me: Forensics, phones"
+new = "Find a person's trail in an Android or iOS image."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Forensic/"]]
+tasks = ["Do all 5, in this order: iOS - Introduction, Ransomware Android, Multi-devices, Find me on Android, The Lost Case - Mobile Investigation."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["lang-jvm"]
+
+[[steps]]
+id = "rmx-forensics-data-leaving-the-network"
+title = "Root-Me: Forensics, data leaving the network"
+new = "Spot stolen data hidden in names, pings and web logs."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Forensic/"]]
+tasks = ["Do all 5, in this order: Logs analysis - web attack, DNS exfiltration, ICMP exfiltration, Air gap exfiltration, C2 - Mythic."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["net-read", "mal-c2"]
+related = ["rz-forensics-captures"]
+
+[[steps]]
+id = "rmx-forensics-windows-domains"
+title = "Root-Me: Forensics, Windows domains"
+new = "Pull password material out of a domain's own files and traffic."
+topic = 10
+subtopic = "Active Directory"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Forensic/"]]
+tasks = ["Do all 4, in this order: Active Directory - GPO, Windows - LDAP User ASRepRoastable, Windows - LDAP User KerbeRoastable, Windows - NTDS Secret extraction."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["for-win"]
+related = ["ad-goad-light"]
+
+[[steps]]
+id = "rmx-forensics-malware-left-behind"
+title = "Root-Me: Forensics, malware left behind"
+new = "Work out what a document, a device or a rootkit did to its host."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Forensic/"]]
+tasks = ["Do all 5, in this order: Ugly Duckling, Homemade keylogger, Malicious Word macro, Rootkit - Cold case, Zeus Bot."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["for-case"]
+related = ["rz-infected-documents-and-hosts"]
+
+[[steps]]
+id = "rmx-forensics-images-and-packages"
+title = "Root-Me: Forensics, images and packages"
+new = "Take a container or a package apart layer by layer and find what was slipped in."
+topic = 11
+subtopic = "Cloud, containers and ops"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Forensic/"]]
+tasks = ["Do all 3, in this order: Docker layers, Supply chain attack - Docker, Supply chain attack - Python."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["for-disk"]
+
+[[steps]]
+id = "rmx-forensics-vaults-and-wallets"
+title = "Root-Me: Forensics, vaults and wallets"
+new = "Open a key store from the traces its owner left."
+topic = 13
+subtopic = "Files, metadata and carving"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Forensic/"]]
+tasks = ["Do all 5, in this order: macOS - Keychain, MasterKee, Open My Vault, Web3 - Put on your mask - Step 1, Web3 - Put on your mask - Step 2."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-hash"]
+
+[[steps]]
+id = "rmx-network-26-tasks"
+title = "Root-Me: Network, logins in plain sight"
+new = "Pull names, passwords and files out of old protocols."
+topic = 10
+subtopic = "Reading traffic"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Network/"]]
+tasks = ["Do all 17, in this order: FTP - authentication, TELNET - authentication, ETHERNET - frame, Twitter authentication, Bluetooth - Unknown file, CISCO - password, DNS - zone transfert, IP - Time To Live, LDAP - null bind, POP - APOP, SIP - authentication, ETHERNET - Patched transmission, SSL - HTTP exchange, SNMP - Authentification, ICMP payload, XMPP - authentication, Data extraction."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["n-wireshark", "rz-traffic-captures"]
+
+[[steps]]
+id = "rmx-network-routing-and-filtering"
+title = "Root-Me: Network, routing and filtering"
+new = "Sit between two machines, or talk a router and a firewall into helping you."
+topic = 10
+subtopic = "Clients and unknown protocols"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Network/"]]
+tasks = ["Do all 6, in this order: ARP Spoofing - Active listening, ARP Spoofing - The man in the middle, Netfilter - common mistakes, HTTP - DNS Rebinding, RIPv1 - no authentication, OSPF - Authentication."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["n-proto"]
+
+[[steps]]
+id = "rmx-network-wi-fi"
+title = "Root-Me: Network, Wi-Fi"
+new = "Recover a key from WEP, then see what WPA2 and WPA3 changed."
+topic = 10
+subtopic = "TLS and secure channels"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Network/"]]
+tasks = ["Do all 3, in this order: Wired Equivalent Privacy, WPA2 - Entreprise, WPA3 - SAE."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "rmx-network-windows-logins"
+title = "Root-Me: Network, Windows logins"
+new = "Read the two Windows login protocols from a capture and crack what they leak."
+topic = 10
+subtopic = "Active Directory"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Network/"]]
+tasks = ["Do all 2, in this order: NTLM - Authentication, Kerberos - Authentication."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ad-goad-minilab"]
+
+[[steps]]
+id = "rmx-network-radio"
+title = "Root-Me: Network, radio"
+new = "Turn a recorded signal back into sound, a picture or a key."
+topic = 7
+subtopic = "Captures, buses and radio"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Network/"]]
+tasks = ["Do all 7, in this order: RF - AM Transmission, RF - FM Transmission, RF - Key Fixed Code, Global System Traffic for Mobile communication, RF - Satellite transmission, RF - L Band, Analog video."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rz-software-defined-radio"]
 
 [[steps]]
 id = "rmx-programming-18-tasks"
-title = "Root-Me: Programming, 18 tasks"
-new = "Answer a server faster than a person could."
+title = "Root-Me: Programming, answer the server"
+new = "Parse, compute and reply faster than a person could."
 topic = 11
 subtopic = "Programming puzzles"
 difficulty = 2
-priority = "optional"
-relevance = "separate"
+estimated = true
+priority = "practice"
+relevance = "core"
 feel = "Easy"
-platform = "any"
-format = "Service"
+platform = "py"
 kind = "Wargame"
-links = [["Open", "https://www.root-me.org/en/Challenges/"]]
-done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The 18 tasks are not named here."
-tags = ["timed server", "scripting"]
-also = ["tool-script"]
+links = [["Open", "https://www.root-me.org/en/Challenges/Programming/"]]
+tasks = ["Do all 10, in this order: TCP - Back to school, TCP - Encoded string, TCP - The Roman's wheel, TCP - Uncompress Me, Arithmetic progression, Second degree polynomial solver, Various encodings, Quick Response Code, CAPTCHA me if you can, Apprentice Scraper."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+alternative = "The four TCP tasks are the old IRC ones moved to a plain socket, so older write-ups call them IRC."
 related = ["rz-programming-against-the-clock"]
 
 [[steps]]
-id = "rmx-realist-44-tasks"
-title = "Root-Me: Realist, 44 tasks"
-new = "Chain several small flaws into one complete attack on a practice site."
-topic = 12
-subtopic = "Chained web bugs"
+id = "rmx-programming-shellcode"
+title = "Root-Me: Programming, shellcode"
+new = "Write machine code under a new rule each time, on x86, x64, ARM and in the Windows kernel."
+topic = 6
+subtopic = "Shellcode"
 difficulty = 4
+estimated = true
 priority = "practice"
-relevance = "separate"
+relevance = "core"
 feel = "Stretch"
-platform = "web"
-format = "Service"
+platform = "any"
 kind = "Wargame"
-links = [["Open", "https://www.root-me.org/en/Challenges/"]]
-done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The 44 tasks are not named here."
-tags = ["realistic", "chained flaws"]
-also = ["misc-chain"]
-related = ["w-ctf", "ps-essential-skills", "rz-web-6-points-and-up"]
+links = [["Open", "https://www.root-me.org/en/Challenges/Programming/"]]
+tasks = ["Do all 6, in this order: ELF x64 - Shellcoding - Sheep warmup, ELF x64 - Shellcoding - Polymorphism, ARM - Shellcoding - Egg hunter, ELF x86 - Shellcoding - Alphanumeric, ELF x64 - Sandbox shellcoding, WinKern x64 - shellcoding : token stealing."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rz-shellcode-levels-1-to-7", "rmx-elf-arm-alphanumeric-shellcode"]
+
+[[steps]]
+id = "rmx-programming-smart-contracts"
+title = "Root-Me: Programming, smart contracts"
+new = "Take money out of a contract through nine classic mistakes."
+topic = 11
+subtopic = "Blockchains"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Programming/"]]
+tasks = ["Do all 9, in this order: Ethereum - Tutoreum, Ethereum - Takeover, Ethereum - NotSoPriv8, Ethereum - tx.origin, Ethereum - Reentrancy, Ethereum - BadStack, Ethereum - King of the EVM, Ethereum - Bunker, Ethereum - Architect."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rmx-evm-bytecode"]
+
+[[steps]]
+id = "rmx-programming-neural-networks"
+title = "Root-Me: Programming, neural networks"
+new = "Train a small network, then fool one."
+topic = 11
+subtopic = "AI systems"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Programming/"]]
+tasks = ["Do all 4, in this order: Deep Learning - Introduction, Deep Learning - Captcha, Adversarial Attack - Prison Break, Adversarial Attack - GAN."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 
 [[steps]]
 id = "rmx-steganography-23-tasks"
-title = "Root-Me: Steganography, 23 tasks"
-new = "Find data hidden in pictures and sound."
-topic = 11
+title = "Root-Me: Steganography, look closely"
+new = "Find the message with your eyes, your ears and a metadata viewer."
+topic = 13
 subtopic = "Hidden data"
 difficulty = 2
+estimated = true
 priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Wargame"
+lessons = ["hidden-data"]
+links = [["Open", "https://www.root-me.org/en/Challenges/Steganography/"]]
+tasks = ["Do all 18, in this order: EXIF - Metadata, Gunnm, Squared, Dot and next line, Steganomobile, Twitter Secret Messages, Some noise, George and Alfred, Poem from Space, Yellow dots, Audio stegano, Mimic - Dummy sight, We need to go deeper, Base Jumper, Hide and seek, Kitty spy, Crypt-art, Genius ID."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+alternative = "The site counts 24 tasks in this category and our two sources name 26 between them, so up to two of the older names here may be gone or renamed."
+related = ["rz-steganography-1-to-2-points"]
+
+[[steps]]
+id = "rmx-steganography-inside-the-format"
+title = "Root-Me: Steganography, inside the format"
+new = "Pull hidden bits out of pixels, PDF objects and a file that is two things at once."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Steganography/"]]
+tasks = ["Do all 8, in this order: LSB - Uncle Scrooge, APNG - Just A PNG, PDF Object, ELF x64 - Duality, Angecryption, PNG - EMD, Pixel Indicator Technique, Pixel Value Differencing."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["format-odd"]
+
+[[steps]]
+id = "rmx-realist-44-tasks"
+title = "Root-Me: Realist, first whole sites"
+new = "Chain small web flaws into control of a practice site."
+topic = 12
+subtopic = "Chained web bugs"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Realist/"]]
+tasks = ["Do all 13, in this order: It happens, sometimes, P0wn3d, The h@ckers l4b, Neonazi inside, PyRat Auction, Root-We, Starbug Bounty, Ultra Upload, Marabout, MALab, Web TV, SamCMS, Crypto Secure."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["w-ctf", "ps-essential-skills"]
+
+[[steps]]
+id = "rmx-realist-bigger-applications"
+title = "Root-Me: Realist, bigger applications"
+new = "Go from a page to the server behind it, through frameworks and published bugs."
+topic = 12
+subtopic = "Chained web bugs"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Realist/"]]
+tasks = ["Do all 17, in this order: Well-known, Breaking Root-Me like it's 2020, A bittersweet shellfony, Imagick, Django unchained, DjangocatZ, BBQ Factory - First Flirt, BBQ Factory - Back To The Grill, Texode, Texode Back, Bozobe Hospital, Red Pills, Nodeful, Highway to shell, VPN Provider, Extractor, reQUACKier."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rz-web-6-points-and-up"]
+
+[[steps]]
+id = "rmx-realist-machines-to-root"
+title = "Root-Me: Realist, machines to root"
+new = "Get in, look around, and climb to root on a whole machine."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Realist/"]]
+tasks = ["Do all 15, in this order: Bash/Awk - netstat parsing, Root them, Bash - System Disaster, SSHocker, SamBox v2, SamBox v1, SamBox v3, SamBox v4, Getting root Over it!, IPBX - call me maybe, In Your Kubernetass, ARM FTP Box, DasBox1 - Rififi in the lizardmen, Matrix terminal, Root-Me, for real."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["net-privesc"]
+
+[[steps]]
+id = "rmx-realist-windows-networks"
+title = "Root-Me: Realist, Windows networks"
+new = "Take over a domain with six well-known attacks, then whole company networks."
+topic = 10
+subtopic = "Active Directory"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Realist/"]]
+tasks = ["Do all 10, in this order: Windows - Group Policy Preferences Passwords, Windows - ASRepRoast, Windows - KerbeRoast, Windows - sAMAccountName spoofing, Windows - ZeroLogon, Windows - krbtgt history, Bluebox - Pentest, Bluebox 2 - Pentest, SAP Pentest 000, SAP Pentest 007."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ad-goad-light", "ad-goad"]
+
+[[steps]]
+id = "rmx-realist-phone-apps"
+title = "Root-Me: Realist, phone apps"
+new = "Attack a service through the Android app that talks to it."
+topic = 3
+subtopic = "Android and Java apps"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Realist/"]]
+tasks = ["Do all 2, in this order: Android - Shady VPN, End Droid."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-chain"]
+
+[[steps]]
+id = "rmx-realist-mixed-targets"
+title = "Root-Me: Realist, mixed targets"
+new = "Take a target whose name gives nothing away, and work out which skills it needs."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/Realist/"]]
+tasks = ["Do all 5, in this order: Bohemian RhapC2, C for C-cure, ComCyber Challenge, I'm a Bl4ck H4t, Mersenne with 2."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "rmx-machines-start-here"
+title = "Root-Me: Machines, start here"
+new = "Scan, get a first shell, and become root on forgiving machines."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 2
+estimated = true
+priority = "practice"
 relevance = "separate"
 feel = "Easy"
 platform = "any"
 kind = "Wargame"
-links = [["Open", "https://www.root-me.org/en/Challenges/"]]
-done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The 23 tasks are not named here."
-tags = ["image stego", "audio stego"]
-related = ["xb01lers-ctf-2024-basketball-scholar", "rz-everything-else"]
+links = [["Open", "https://www.root-me.org/en/Capture-The-Flag/CTF-all-the-day/"]]
+tasks = ["Do all 26, in this order: Metasploitable, Metasploitable 2, Kioptrix level 2, Kioptrix level 3, Kioptrix level 4, Basic Pentesting 1, Lazysysadmin, Lampiao, DC-1, DC-4, DC-6, DC-7, DC-9, Quaoar, Sedna, FristiLeaks 1.3, Mr. Robot 1, SickOs 1.1, NullByte, Bob v1.0.1, covfefe, zico2, Droopy v0.2, Born2Root, Born2Root v2, HackDay Albania."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+alternative = "Most of these are free to download from <a href=\"https://www.vulnhub.com/\">VulnHub</a>. Run them on a host-only network."
+also = ["net-privesc"]
 
 [[steps]]
-id = "rmx-web-client-33-tasks"
-title = "Root-Me: Web-Client, 33 tasks"
-new = "Read and abuse JavaScript in the browser."
-topic = 12
-subtopic = "Cross-site scripting"
-difficulty = 2
-priority = "practice"
-relevance = "separate"
-feel = "Easy"
-platform = "web"
-format = "Service"
-kind = "Wargame"
-links = [["Open", "https://www.root-me.org/en/Challenges/"]]
-done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The 33 tasks are not named here."
-tags = ["javascript", "xss", "csrf"]
-also = ["lang-js"]
-related = ["ps-cross-site-scripting-apprentice", "ps-cross-site-scripting-practitioner"]
-
-[[steps]]
-id = "rmx-web-server-74-tasks"
-title = "Root-Me: Web-Server, 74 tasks"
-new = "Attack every common server mistake in order."
+id = "rmx-machines-middle"
+title = "Root-Me: Machines, middle"
+new = "Chain two or three weaknesses, with false trails on the way."
 topic = 11
 subtopic = "Whole sites and contests"
 difficulty = 3
-priority = "optional"
+estimated = true
+priority = "practice"
 relevance = "separate"
 feel = "Steady"
-platform = "web"
-format = "Service"
+platform = "any"
 kind = "Wargame"
-links = [["Open", "https://www.root-me.org/en/Challenges/"]]
-done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The 74 tasks are not named here."
-tags = ["php", "injection", "lfi"]
-also = ["web-sql", "web-path"]
-related = ["ps-sql-injection"]
+links = [["Open", "https://www.root-me.org/en/Capture-The-Flag/CTF-all-the-day/"]]
+tasks = ["Do all 55, in this order: SkyTower, Vulnix, Holynix v1, pWnOS, Hackademic RTB1, Lord of the Root, Flick 1, Flick 2, Acid Server, Acid Reloaded, Raven 2, bulldog, Bulldog 2, Typhoon v1, theEther 1, JIS-CTF VulnUpload CTF01, g0rmint, Billu b0x, billu b0x2, BSides Vancouver 2018 Workshop, CH4INRULZ v1.0.1, Node, IMF, Orcus, Analougepond, Gittysburg, Kuya, Homeless, Moonraker, Gemini Pentest v1, Gemini Pentest v2, LoBOTomy, lin.security v1.0, bravery, devt, DerpNStink, BLACKLIGHT, BlackMarket, DonkeyDocker v1, Minotaur, Fuku, dev-random Pipe, dev-random Sleepy, dev-random Relativity, The Purge, No Exploiting Me, Murdering Dexter, RA1NXing Bots, 6Days Lab v1.0.1, Basilic, DepthB2R, Bash considered harmful, Escalate me, BSCorp Unix, Challenge SecuriTech."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+alternative = "Most of these are free to download from <a href=\"https://www.vulnhub.com/\">VulnHub</a>. Run them on a host-only network."
+also = ["net-privesc"]
+
+[[steps]]
+id = "rmx-machines-hard"
+title = "Root-Me: Machines, hard"
+new = "Find your own way in with few hints and custom services."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Capture-The-Flag/CTF-all-the-day/"]]
+tasks = ["Do all 10, in this order: Hell, Infernal Hades, Xerxes, Xerxes 2.0.1, OwlNest v1.0.2, 64Base, D0Not5top v1.2, dc416 dick_dastardly, dc416 basement, dc416 baffle."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+alternative = "Most of these are free to download from <a href=\"https://www.vulnhub.com/\">VulnHub</a>. Run them on a host-only network."
+also = ["net-privesc"]
+
+[[steps]]
+id = "rmx-machines-web-applications-on-purpose"
+title = "Root-Me: Machines, web applications on purpose"
+new = "Practise on applications built to be broken."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Capture-The-Flag/CTF-all-the-day/"]]
+tasks = ["Do all 14, in this order: LAMP security CTF4, LAMP security CTF5, LAMP security CTF6, LAMP security CTF7, LAMP security CTF8, Ultimate LAMP, Exploit KB Vulnerable Web App, Moth, bee-box v1, Kevgir VM, CsharpVulnJson, CsharpVulnSoap, Command Injection OS, root-me spip."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+alternative = "Most of these are free to download from <a href=\"https://www.vulnhub.com/\">VulnHub</a>. Run them on a host-only network."
+
+[[steps]]
+id = "rmx-machines-buffer-overflows-inside"
+title = "Root-Me: Machines, buffer overflows inside"
+new = "Write the exploit for the service that guards the machine."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Capture-The-Flag/CTF-all-the-day/"]]
+tasks = ["Do all 5, in this order: brainpan 1, brainpan 2, brainpan 3, ROP Primer 0.2, The Pentesters 64-Bit AppSec Primer."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+alternative = "Most of these are free to download from <a href=\"https://www.vulnhub.com/\">VulnHub</a>. Run them on a host-only network."
+
+[[steps]]
+id = "rmx-machines-phones-vpns-and-old-windows"
+title = "Root-Me: Machines, phones, VPNs and old Windows"
+new = "Attack services that most practice machines leave out."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Capture-The-Flag/CTF-all-the-day/"]]
+tasks = ["Do all 4, in this order: VulnVoIP, VulnVPN, Windows XP pro 01, Ubuntu 8.04 weak."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+alternative = "Most of these are free to download from <a href=\"https://www.vulnhub.com/\">VulnHub</a>. Run them on a host-only network."

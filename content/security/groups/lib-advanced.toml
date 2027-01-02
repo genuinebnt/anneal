@@ -1,0 +1,380 @@
+id = "lib-advanced"
+kind = "library"
+name = "Advanced topics: filling the thin skills"
+summary = "Graded, free exercises added where an advanced skill had too few, or none: writing a kernel module, macOS kernel, anti-analysis, angr and Triton, scripting a disassembler, router firmware, detection rules, cloud, and a CVE capstone. Each also appears under its skill on the Skills map. Do anything that runs real malware or firmware in a throwaway VM, never your own machine."
+
+[[steps]]
+id = "adv-lkt-kernel-modules"
+title = "Linux Kernel Teaching: kernel modules lab"
+new = "Build, load and debug small modules in a ready-made VM, with graded exercises."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+format = "Source"
+kind = "Lab"
+links = [["Open", "https://linux-kernel-labs.github.io/refs/heads/master/labs/kernel_modules.html"]]
+tasks = ["Set the VM up from the site's own Virtual Machine Setup page, then do every exercise, writing each module yourself."]
+done_when = "You can build, load, unload and debug a module of your own, and read its messages in the kernel log."
+
+[[steps]]
+id = "adv-rwth-first-modules"
+title = "RWTH Linux Kernel Programming, Lab 3: my first modules"
+new = "A second set of module exercises."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+format = "Source"
+kind = "Lab"
+links = [["Open", "https://teaching.os.rwth-aachen.de/LKP/Labs/03_first-modules.html"]]
+tasks = ["The recordings and marking are for RWTH's own students, so just work through the exercises."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "adv-kmdf-hello-world"
+title = "Microsoft: write a Hello World Windows driver (KMDF)"
+new = "The same first step on Windows."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "winkern"
+format = "Source"
+kind = "Lab"
+links = [["Open", "https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/writing-a-very-small-kmdf--driver"]]
+tasks = ["Build and load it on a test VM with test signing turned on, never your own machine."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "adv-0ctf-2023-babykitdriver"
+title = "0CTF/TCTF 2023 BabyKitDriver"
+new = "Exploit a macOS kernel extension."
+topic = 7
+subtopic = "macOS kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "macho"
+format = "Mach-O"
+kind = "Lab"
+links = [["Open", "https://ctftime.org/writeup/38335"]]
+tasks = ["The challenge zip is linked from that write-up page; take the files and try it before reading the solution."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Full solutions: <a href=\"https://chovid99.github.io/posts/0ctf-tctf-2023\">Chovid99</a> and <a href=\"https://ctftime.org/writeup/38335\">CTFtime 38335</a>. Background reading: <a href=\"https://www.usenix.org/system/files/conference/woot17/woot17-paper-xu.pdf\">Uninitialized Uses on macOS Sierra</a> (WOOT 2017) and <a href=\"https://www.usenix.org/conference/usenixsecurity23/presentation/yin\">KextFuzz</a> (USENIX 2023)."
+gap = "graded free macOS kext challenges are scarce"
+
+[[steps]]
+id = "adv-crackmes-toomanychecks"
+title = "crackmes.one: TooManyChecks"
+new = "A Windows x64 crackme built around debugger, static, dynamic, VM and sandbox checks."
+topic = 8
+subtopic = "Evasion and sandbox checks"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://crackmes.one/crackme/69761202511e37b6d1f8ed43"]]
+tasks = ["Beat each check one at a time."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "The page's comments hold flag answers, so stay out of them until you are done."
+
+[[steps]]
+id = "adv-pafish-harden"
+title = "Harden your VM against pafish"
+new = "Run a detection tool in your analysis VM and close the gaps it finds."
+topic = 8
+subtopic = "Evasion and sandbox checks"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://github.com/govolution/pafish"]]
+tasks = ["Run <a href=\"https://github.com/govolution/pafish\">pafish</a> in your own analysis VM, then harden the VM until it passes, following VMRay's <a href=\"https://www.vmray.com/a-pafish-primer/\">Passing the Pafish Test</a>."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "adv-hacktivity-anti-sre"
+title = "Hacktivity anti-SRE lab sheet"
+new = "A free university lab sheet on anti-analysis."
+topic = 8
+subtopic = "Evasion and sandbox checks"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://cliffe.github.io/HacktivityLabSheets/labs/software_and_malware_analysis/10-anti-sre"]]
+tasks = ["Its 13 challenge programs ship only with the platform, so from the sheet alone you can do the packing exercise; use the rest as a checklist of tricks."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "adv-tryhackme-anti-re"
+title = "TryHackMe: Anti-Reverse-Engineering (paid)"
+new = "Debugger, VM and packer checks, one at a time. Needs TryHackMe Premium after the first task."
+topic = 8
+subtopic = "Evasion and sandbox checks"
+difficulty = 2
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://tryhackme.com/room/antireverseengineering"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "adv-angr-ctf"
+title = "angr_ctf"
+new = "The original teaching set: a script builds your own binaries, solved in order with angr."
+topic = 1
+subtopic = "Solvers and symbolic execution"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://github.com/jakespringer/angr_ctf"]]
+tasks = ["Work the challenges in the repo's order, from the simplest. The fork <a href=\"https://github.com/giladreich/angr_ctf\">giladreich/angr_ctf</a> has the same set if the original is down."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "It comes from the paper <a href=\"https://www.usenix.org/conference/ase18/presentation/springer\">Teaching with angr</a> (ASE 2018)."
+
+[[steps]]
+id = "adv-angr-examples"
+title = "angr CTF challenge examples"
+new = "More worked targets from angr's own docs."
+topic = 1
+subtopic = "Solvers and symbolic execution"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://docs.angr.io/en/latest/appendix/more-examples.html"]]
+tasks = ["The binaries live in the angr-examples repo, not on that page."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "adv-triton-mba"
+title = "Triton on an MBA expression"
+new = "No graded Triton challenge exists, so use it on a task you already have."
+topic = 1
+subtopic = "Solvers and symbolic execution"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://triton-library.github.io/"]]
+tasks = ["Read the <a href=\"https://triton-library.github.io/files/sthack2016-rthomas-jsalwan.pdf\">StHack 2016 talk</a>, then use Triton to simplify the expressions in <a ref=\"mba\">mba</a>."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "no free graded Triton exercise found"
+
+[[steps]]
+id = "adv-hackaday-ghidra"
+title = "Hackaday U: Intro to Reverse Engineering with Ghidra"
+new = "Four free videos with exercises: learn Ghidra's scripting API as you go."
+topic = 1
+subtopic = "Scripting"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://hackaday.io/course/172292-introduction-to-reverse-engineering-with-ghidra"]]
+tasks = ["Do sessions one to four with the exercises in <a href=\"https://github.com/wrongbaud/hackaday-u\">wrongbaud/hackaday-u</a>. The course page asks for sign-up only to comment."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "adv-idapython"
+title = "IDAPython, getting started"
+new = "Learn IDA's Python API, then script against a real target."
+topic = 1
+subtopic = "Scripting"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://docs.hex-rays.com/developer-guide/idapython/idapython-getting-started"]]
+tasks = ["Read the <a href=\"https://docs.hex-rays.com/developer-guide/idapython/idapython-getting-started\">getting-started</a> and <a href=\"https://docs.hex-rays.com/developer-guide/idapython/idapython-examples\">examples</a> pages, then write one script against <a ref=\"fl-fleggo\">fl-fleggo</a>."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "adv-dvrf"
+title = "Damn Vulnerable Router Firmware (DVRF)"
+new = "A MIPS router image built to be exploited."
+topic = 7
+subtopic = "Boot code and firmware"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "fw"
+format = "Firmware"
+kind = "Lab"
+links = [["Open", "https://github.com/praetorian-inc/DVRF"]]
+tasks = ["Follow the free <a href=\"https://praetorian.com/blog/getting-started-with-damn-vulnerable-router-firmware-dvrf-v01\">getting-started post</a> (Linksys E1550 image), then move on to <a ref=\"pc-linux-firmware-rehosting-13-challenges\">pc-linux-firmware-rehosting-13-challenges</a>."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "adv-iotgoat"
+title = "OWASP IoTGoat"
+new = "A deliberately insecure IoT firmware with ten challenge categories."
+topic = 7
+subtopic = "Boot code and firmware"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "fw"
+format = "Firmware"
+kind = "Lab"
+links = [["Open", "https://github.com/OWASP/IoTGoat"]]
+tasks = ["Work the <a href=\"https://github.com/OWASP/IoTGoat/wiki/IoTGoat-challenges\">challenge list</a>; the hardware category is unfinished."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "adv-cyberdefenders-sigma-101"
+title = "CyberDefenders: Sigma 101"
+new = "Write Sigma rules and have them graded; free account, files after sign-in."
+topic = 8
+subtopic = "Detection rules"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/sigma-101/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "adv-letsdefend-yara"
+title = "LetsDefend: YARA Rule"
+new = "Write a YARA rule against a sample. The brief shows without a login, but the files are on its lab desktop, so an account is needed."
+topic = 8
+subtopic = "Detection rules"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://app.letsdefend.io/challenge/yara-rule"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "adv-rules-per-pma"
+title = "A rule for every Practical Malware Analysis sample"
+new = "Turn the samples you analyse into rules."
+topic = 8
+subtopic = "Detection rules"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://github.com/mikesiko/PracticalMalwareAnalysis-Labs"]]
+tasks = ["For each Practical Malware Analysis sample you finish, write one YARA rule, using <a ref=\"pmat-rules-and-reports\">pmat-rules-and-reports</a> as the format."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "adv-tryhackme-sigma"
+title = "TryHackMe: Sigma (paid)"
+new = "A guided Sigma room; Premium after the first task."
+topic = 8
+subtopic = "Detection rules"
+difficulty = 2
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://tryhackme.com/room/sigma"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "adv-flaws-cloud"
+title = "flaws.cloud and flaws2.cloud"
+new = "A gentle, graded tour of common AWS mistakes."
+topic = 11
+subtopic = "Cloud, containers and ops"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+kind = "Lab"
+links = [["Open", "http://flaws.cloud/"]]
+tasks = ["Do flaws.cloud, then flaws2.cloud. Level 2 needs your own free AWS account."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Its address comes from a walkthrough; find the start page yourself rather than reading the walkthrough."
+
+[[steps]]
+id = "adv-big-iam-challenge"
+title = "Wiz: The Big IAM Challenge"
+new = "Graded IAM puzzles, open to everyone, only the built-in AWS CLI needed."
+topic = 11
+subtopic = "Cloud, containers and ops"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+kind = "Lab"
+links = [["Open", "https://bigiamchallenge.com/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "adv-cloudgoat"
+title = "CloudGoat"
+new = "Build and attack real AWS scenarios in your own account."
+topic = 11
+subtopic = "Cloud, containers and ops"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+kind = "Lab"
+links = [["Open", "https://github.com/RhinoSecurityLabs/cloudgoat"]]
+tasks = ["It creates real resources in your own AWS account and can cost money, so tear each scenario down as soon as you finish it."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "adv-reproduce-cve"
+title = "Reproduce CVE-2018-1160 end to end"
+new = "Take a CVE you have diffed and build a working trigger from the patch."
+topic = 4
+subtopic = "Patches and diffing"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://nvd.nist.gov/vuln/detail/CVE-2018-1160"]]
+tasks = ["After the patch-diffing in <a ref=\"patchtue\">patchtue</a>, reproduce the bug and write the trigger, then check yourself against <a ref=\"tw-cve-2018-1160\">tw-cve-2018-1160</a>."]
+done_when = "Solved without a writeup, and you can say what it taught you."

@@ -1,0 +1,41 @@
+title = "Linux privilege escalation"
+summary = "Go from a normal shell to root on a Linux box you are allowed to test, by finding what the system trusts wrongly."
+topic = "Networks / Servers"
+next = ["px-pwncollege-program-misuse", "px-thm-linux-privesc", "px-linsecurity", "px-pwncollege-privesc"]
+html = '''
+<p>Practise this only on machines you own or are given to attack: your own virtual machines, the vulnerable VMs below, and lab or CTF boxes. The commands here read a system and abuse its own mistakes; pointed at a system you do not control, that is an intrusion.</p>
+<p>You have a shell as some low-privileged user (see <a ref="#shells">#lesson-shells</a>). Privilege escalation is turning that into root. You do not do it by brute force; you do it by enumerating what runs as root and finding the one thing that trusts your input, your file, your PATH or your timing.</p>
+<h2>Enumerate first</h2>
+<p>Spend your first minutes answering: who am I, what can I already do as root, and what runs as root that I can influence?</p>
+<pre>id; sudo -l                       # my ids and groups; what I may run as root
+uname -a; cat /etc/os-release     # kernel and distro (for kernel exploits)
+find / -perm -4000 -type f 2&gt;/dev/null   # SUID binaries (run as their owner)
+find / -perm -2000 -type f 2&gt;/dev/null   # SGID binaries
+getcap -r / 2&gt;/dev/null           # file capabilities
+cat /etc/crontab; ls -la /etc/cron.*     # scheduled jobs and their scripts
+find / -writable -type d 2&gt;/dev/null | grep -vE '^/proc|^/sys'   # writable places
+ps aux --forest                   # what runs, and as whom</pre>
+<p>On a box you own, an automated script (LinPEAS, or linux-smart-enumeration) prints all of this and flags the interesting lines. Run it to learn the checklist, then learn to read the output by hand.</p>
+<h2>The GTFOBins reflex</h2>
+<p><a href="https://gtfobins.github.io/">GTFOBins</a> is the single most useful page for Linux privesc. It lists ordinary Unix binaries and the exact trick to break out of each one: read a root file, get a shell, keep a SUID bit. The reflex is: whenever <code>sudo -l</code> lets you run a binary as root, or a binary is SUID, look it up there.</p>
+<p>Two it is worth knowing cold:</p>
+<pre># allowed `sudo find` (or SUID find): -exec runs your shell as root
+sudo find . -exec /bin/sh \; -quit
+# allowed `sudo vim`: drop to a shell from inside the editor
+sudo vim -c ':!/bin/sh'</pre>
+<h2>The five classic mistakes</h2>
+<p><strong>1. SUID/SGID binaries.</strong> A SUID binary runs as its owner (often root) whoever starts it. If it is a shell-friendly binary from GTFOBins, or a custom program that calls another command unsafely, it is your way up. For a SUID shell, pass <code>-p</code> so it keeps the raised euid: <code>find . -exec /bin/sh -p \; -quit</code>.</p>
+<p><strong>2. sudo misconfiguration.</strong> <code>sudo -l</code> is the first thing to read. Look for <code>NOPASSWD</code> entries, a binary you can abuse via GTFOBins, <code>env_keep</code> that passes <code>LD_PRELOAD</code> or <code>LD_LIBRARY_PATH</code> through to a root program, or an old sudo with a known bug (Baron Samedit, CVE-2021-3156, is a heap overflow in sudo itself).</p>
+<p><strong>3. Capabilities.</strong> File capabilities hand a slice of root to a single binary. <code>cap_setuid</code> is game over:</p>
+<pre>getcap -r / 2&gt;/dev/null          # e.g. /usr/bin/python3.8 = cap_setuid+ep
+/usr/bin/python3.8 -c 'import os; os.setuid(0); os.system("/bin/sh")'</pre>
+<p><strong>4. Cron jobs.</strong> A root cron job that runs a script you can write, or a <code>tar</code>/<code>*</code> wildcard you can poison, runs your code as root. Find the job, check who owns the script and who can write it, then replace or append to it and wait for the next tick:</p>
+<pre>echo 'cp /bin/bash /tmp/rootbash; chmod +s /tmp/rootbash' &gt;&gt; /path/to/writable/cronned.sh
+# after it runs:
+/tmp/rootbash -p</pre>
+<p><strong>5. A weak PATH.</strong> If a root SUID program or cron job calls a command by its bare name (<code>service</code>, not <code>/usr/sbin/service</code>), and you control a directory earlier in its PATH, plant your own binary with that name.</p>
+<h2>Kernel exploits</h2>
+<p>When the userland is clean, the kernel itself may be vulnerable: DirtyCow (CVE-2016-5195), DirtyPipe (CVE-2022-0847), OverlayFS bugs, and PwnKit (CVE-2021-4034, in polkit's <code>pkexec</code>, a one-file local root on almost every distro for a decade). On a lab box, match the kernel and distro from <code>uname -a</code> to a public exploit, read it, then run it. Doing this properly, and writing such exploits, is the Linux kernel exploitation skill; start from <a ref="#kernel-linux">#lesson-kernel-linux</a> rather than copying a binary you do not understand.</p>
+<h2>Where to practise</h2>
+<ul><li><a ref="px-pwncollege-program-misuse">px-pwncollege-program-misuse</a> is dozens of SUID binaries to break, one primitive at a time: the fastest way to build the reflex.</li><li><a ref="px-thm-linux-privesc">px-thm-linux-privesc</a> and the classic SUID/PATH/cron levels of <a ref="ee-levels-00-to-04">ee-levels-00-to-04</a> (exploit.education Nebula) drill each mistake in isolation.</li><li><a href="https://gtfobins.github.io/">px-gtfobins</a> is the reference to keep open the whole time.</li><li><a ref="px-linsecurity">px-linsecurity</a> is a whole VM built around these mistakes: get a shell, then climb to root using what you found.</li></ul>
+'''

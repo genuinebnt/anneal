@@ -1,0 +1,22 @@
+title = "In order"
+note = "Points in brackets. Names and points come from the site's own list on 2027-01-02. Many easy tasks repeat an exercise you have met on another site, so this whole set is extra practice, except the reversing and binary steps."
+
+[[stages]]
+title = "1. Reversing and binaries"
+text = "The best part of the site for this guide."
+items = ["cfl-reversing-up-to-30-points", "cfl-reversing-40-to-50-points", "cfl-reversing-60-to-70-points", "cfl-reversing-80-points-and-up", "cfl-binaries-up-to-30-points", "cfl-binaries-40-to-60-points", "cfl-binaries-70-points-and-up"]
+
+[[stages]]
+title = "2. Cryptography and programming"
+text = "Quick tasks to keep your Python warm."
+items = ["cfl-cryptography-up-to-40-points", "cfl-cryptography-50-to-80-points", "cfl-cryptography-90-points-and-up", "cfl-programming-up-to-50-points", "cfl-programming-60-points-and-up"]
+
+[[stages]]
+title = "3. Forensics"
+text = "More than fifty small files with something in them."
+items = ["cfl-forensics-up-to-20-points", "cfl-forensics-30-to-40-points", "cfl-forensics-50-to-60-points", "cfl-forensics-70-points-and-up"]
+
+[[stages]]
+title = "4. Web and the rest"
+text = "A short web ladder and a mixed bag."
+items = ["cfl-web", "cfl-miscellaneous-up-to-50-points", "cfl-miscellaneous-60-points-and-up"]

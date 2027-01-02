@@ -1,0 +1,116 @@
+id = "lib-wininternals"
+kind = "library"
+name = "Windows Internals 7e, chapter by chapter"
+summary = "Russinovich, Yosifovich, Ionescu, Solomon (Part 1) and Allievi et al. (Part 2), Microsoft Press (paid). The reference text for how Windows really works - the ground the kernel, anti-cheat and rootkit work stands on. Reference-heavy, so each concrete chapter pairs with a Sysinternals look on your own machine."
+
+[[steps]]
+id = "wi-ch1"
+title = "1. Concepts and tools"
+new = "Run Process Explorer and WinObj on a live process and name what each column shows."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://learn.microsoft.com/en-us/sysinternals/resources/windows-internals"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wi-ch3"
+title = "3. Processes and jobs"
+new = "Inspect a process's handle table and its job in Process Explorer."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://learn.microsoft.com/en-us/sysinternals/resources/windows-internals"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wi-ch5"
+title = "5. Memory management"
+new = "VMMap a test process and tell working set from committed memory."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://learn.microsoft.com/en-us/sysinternals/resources/windows-internals"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wi-ch7"
+title = "7. Security"
+new = "Read a process token and an ACL with AccessChk."
+topic = 7
+subtopic = "Windows kernel exploitation"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://learn.microsoft.com/en-us/sysinternals/resources/windows-internals"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wi-ch9"
+title = "9. Virtualization technologies"
+new = "Check VBS and HVCI state with msinfo32 and Get-ComputerInfo."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://learn.microsoft.com/en-us/sysinternals/resources/windows-internals"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wi-ch10"
+title = "10. Management, diagnostics, tracing"
+new = "Capture and open one ETW trace."
+topic = 1
+subtopic = "Tracing and instrumentation"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://learn.microsoft.com/en-us/sysinternals/resources/windows-internals"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wi-ch12"
+title = "12. Startup and shutdown"
+new = "Run bcdedit /enum and draw the UEFI -> Secure Boot -> kernel chain."
+topic = 7
+subtopic = "Boot code and firmware"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://learn.microsoft.com/en-us/sysinternals/resources/windows-internals"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

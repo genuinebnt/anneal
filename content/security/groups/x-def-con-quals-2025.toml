@@ -147,7 +147,7 @@ writeups = [["Organisers' solution", "https://github.com/Nautilus-Institute/qual
 [[steps]]
 id = "xdef-con-quals-2025-memorybank"
 title = "memorybank"
-new = "Make a Node.js bank forget its manager by forcing the engine to collect garbage at the right moment."
+new = "Get a Node.js bank to treat you as its manager."
 topic = 6
 subtopic = "Logic bugs and races in programs"
 difficulty = 2
@@ -208,7 +208,7 @@ writeups = [["Organisers' solution", "https://github.com/Nautilus-Institute/qual
 [[steps]]
 id = "xdef-con-quals-2025-petshop-gate"
 title = "petshop_gate"
-new = "Notice a line the gate's proof-of-work script overwrites on screen, then read a value out of Redis."
+new = "Get past a proof-of-work gate, then find what its database holds."
 topic = 12
 subtopic = "Database injection"
 difficulty = 2

@@ -1,0 +1,7 @@
+title = "In order"
+note = "Reuse your PMA lab. Chapters 4 and 5 cross-reference the assembly and IDA work you have already done; the Volatility chapters (10-11) are the reason to own this book."
+
+[[stages]]
+title = "Chapter by chapter"
+text = "Triage through memory forensics."
+items = ["lma-ch2", "lma-ch3", "lma-ch6", "lma-ch7", "lma-ch8", "lma-ch9", "lma-ch10", "lma-ch11"]

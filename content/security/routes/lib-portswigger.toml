@@ -1,5 +1,5 @@
 title = "In order"
-note = "The site builds its lab list in the browser, so the names come from players' lists. They match the counts those players give, 274 labs in all, except for the MCP topic, whose labs we couldn't read."
+note = "All 279 labs, checked against the site's own sitemap on 2027-01-02, when we took out two that the site has retired and added the eleven labs that were missing: one on request smuggling, four on AI agents and six on MCP servers. Those eleven have no letter in front, because we couldn't read their level."
 
 [[stages]]
 title = "1. Server side"

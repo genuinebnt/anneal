@@ -1,0 +1,9 @@
+name = "Disks and file systems"
+kind = "main"
+topic = 13
+level = 3
+goal = "walk a disk image from its partitions to a deleted file"
+intro = "Starts with small images and The Sleuth Kit by hand, then Autopsy on a full laptop, then damaged arrays, encrypted disks and cases where somebody tried to hide their traces."
+needs = ["misc-forensics"]
+learn = [["Inside a disk image", "#disk-images"], ["The Sleuth Kit documents", "https://sleuthkit.org/sleuthkit/docs.php"], ["Autopsy user guide", "https://sleuthkit.org/autopsy/docs/user-docs/latest/"], ["ext4 data structures and algorithms (Linux kernel docs)", "https://docs.kernel.org/6.15/filesystems/ext4/index.html"], ["TestDisk, step by step", "https://www.cgsecurity.org/wiki/TestDisk_Step_By_Step"]]
+steps = ["cdl-insider", "shl-thm-start", "xgoogle-ctf-2019-beginners-family-computer", "xdownunderctf-2025-for-golf-beginner", "pfo-disks", "pfo-timeline", "hkr-layers", "shl-thm-autopsy", "shl-thm-case", "dfc-deleted", "dfc-m57jean", "xgoogle-ctf-2021-raid", "xla-ctf-2023-hackers-notes", "fl-flare-linux-vm", "xdownunderctf-2024-mkductfiso", "cdl-africanfalls", "cdl-mrgamer", "pfo-disk-secrets", "pfo-bitlocker", "hkr-disk", "hkr-echec", "dfc-hacking", "dfc-rhino", "dfc-cfreds-small", "dfc-hadi-ntfs", "dfc-nps", "dfc-circl", "xdownunderctf-2025-for-golf-hard", "pfo-unforgotten"]

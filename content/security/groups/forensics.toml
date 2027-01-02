@@ -1,0 +1,21 @@
+id = "forensics"
+kind = "track"
+name = "Forensics, step by step"
+summary = "Find out what happened on a machine, a phone or a network from what was left behind. Ten stages, easy to hard: each has a short lesson, a few guided challenges and a real case. Long lists from each site are in the Library."
+
+[[steps]]
+id = "for-bulk"
+title = "bulk_extractor: one pass over a whole disk"
+new = "Pull every address, link and phone number out of a disk image without opening a single file."
+topic = 13
+subtopic = "Files, metadata and carving"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+format = "Image"
+kind = "Tool"
+links = [["Open", "https://downloads.digitalcorpora.org/downloads/bulk_extractor/BEUsersManual.pdf"]]
+tasks = ["Install bulk_extractor (Kali has it) and run <code>bulk_extractor -o out image.E01</code> on the M57-Jean image from <a ref=\"dfc-m57jean\">dfc-m57jean</a>.", "Read <code>email_histogram.txt</code> and <code>url_histogram.txt</code> first. They rank what appears most often."]
+done_when = "From the histograms alone you can name the computer's main user and the people they wrote to."

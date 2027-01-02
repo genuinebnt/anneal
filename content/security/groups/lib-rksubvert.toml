@@ -1,0 +1,20 @@
+id = "lib-rksubvert"
+kind = "library"
+name = "Rootkits: Subverting the Windows Kernel, chapter by chapter"
+summary = "Greg Hoglund and James Butler, Addison-Wesley, 2005 (out of print). The genealogy of modern Windows rootkits - XP-era, so it's the historical reading companion. Its techniques are exercised through The Rootkit Arsenal and The Art of Memory Forensics, not duplicated here; only the detection chapter is hands-on."
+
+[[steps]]
+id = "rks-ch10"
+title = "10. Rootkit detection"
+new = "Run a rootkit detector and cross-reference the memory-forensics rootkit hunt."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.informit.com/store/rootkits-subverting-the-windows-kernel-9780321294319"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

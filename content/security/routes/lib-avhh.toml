@@ -1,0 +1,17 @@
+title = "In order"
+note = "Reproduce every technique against open-source AV (ClamAV) and signatures you wrote yourself. Live-product evasion and local/remote exploitation stay reading."
+
+[[stages]]
+title = "Part I. AV basics"
+text = "How an antivirus is built."
+items = ["avhh-ch2", "avhh-ch3", "avhh-ch4"]
+
+[[stages]]
+title = "Part II. Antivirus evasion"
+text = "How detection is brittle."
+items = ["avhh-ch7"]
+
+[[stages]]
+title = "Part III. Analysis and defence"
+text = "The AV's own attack surface."
+items = ["avhh-ch10", "avhh-ch12", "avhh-ch13"]

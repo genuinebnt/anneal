@@ -3,9 +3,9 @@ kind = "level"
 number = 3
 name = "Shapes in memory"
 summary = "Structs, objects and ARM. You learn to see data structures, and you take control of a return address."
-read = "OST2 Architecture 1002 (ARM) and Reverse Engineering 3011 (C++). <a href=\"https://github.com/RPISEC/MBE\">RPISEC MBE</a> slides on shellcode. Practical Reverse Engineering, chapters 1 and 2. Corelan's <a href=\"https://www.corelan.be/index.php/2026/04/02/exploit-writing-tutorial-part-1-the-video/\">Part 1 video</a>."
+read = "OST2 Architecture 1002 (ARM), and <a ref=\"reb-reverse-engineering-2001-and-later\">reb-reverse-engineering-2001-and-later</a> for C++. <a href=\"https://github.com/RPISEC/MBE\">RPISEC MBE</a>, its labs <a ref=\"rpi-lab-1-reverse-engineering\">rpi-lab-1-reverse-engineering</a> to <a ref=\"rpi-lab-3-shellcoding\">rpi-lab-3-shellcoding</a>. <a ref=\"reb-1-x86-and-x64\">reb-1-x86-and-x64</a> and <a ref=\"reb-2-arm\">reb-2-arm</a>. Corelan's <a href=\"https://www.corelan.be/index.php/2026/04/02/exploit-writing-tutorial-part-1-the-video/\">Part 1 video</a>."
 extra = "picoCTF \"ARMssembly 2\" and \"4\", scifi's easy_one (Mach-O), pwnable.kr \"leg\""
-path = ["fl-minesweeper-championship-registration", "t-frida", "rm-cpp", "fl-credchecker", "ps-cross-site-scripting-apprentice", "pwnarm", "fl-checksum", "chk-modular-arithmetic", "g-apis", "dotnet1", "xla-ctf-2023-chinese-lazy-theorem-2", "xdownunderctf-2024-jmp-flag", "rkr-music-player-150", "k-stream", "t-solve", "fl-project-chimera", "chk-how-aes-works", "xla-ctf-2023-universal", "xgoogle-ctf-2018-beginners-js-safe-1", "xdicectf-2021-babymix", "g-ce", "xcsaw-quals-2024-magic-tricks", "m-lab", "xgoogle-ctf-2020-beginner", "xdownunderctf-2024-rusty-vault", "g-assault", "ps-path-traversal", "xdownunderctf-2025-swiftpasswordmanager-clickme", "g-mono", "xgoogle-ctf-2017-mindreader", "xla-ctf-2026-the-fish", "xcsaw-quals-2023-impossibrawler", "ps-file-upload", "xla-ctf-2026-tic-tac-no", "fl-wednesday", "ps-access-control", "pc-intro-to-forensics-17-challenges", "gm-sc-kernel", "xcsaw-quals-2023-philanthropy", "pmat-basic-static-analysis", "k-modes", "w-client", "pmat-basic-dynamic-analysis", "k-aes", "m-ps", "k-rsa", "pmat-gone-phishing-documents", "chk-weak-primes-part-1"]
+path = ["fl-minesweeper-championship-registration", "t-frida", "rm-cpp", "fl-credchecker", "ps-cross-site-scripting-apprentice", "pwnarm", "fl-checksum", "chk-modular-arithmetic", "g-apis", "dotnet1", "xla-ctf-2023-chinese-lazy-theorem-2", "xdownunderctf-2024-jmp-flag", "rkr-music-player-150", "k-stream", "t-solve", "fl-project-chimera", "chk-how-aes-works", "xla-ctf-2023-universal", "xgoogle-ctf-2018-beginners-js-safe-1", "xdicectf-2021-babymix", "g-ce", "xcsaw-quals-2024-magic-tricks", "m-lab", "xgoogle-ctf-2020-beginner", "xdownunderctf-2024-rusty-vault", "g-assault", "ps-path-traversal", "xdownunderctf-2025-swiftpasswordmanager-clickme", "g-mono", "xgoogle-ctf-2017-mindreader", "xla-ctf-2026-the-fish", "xcsaw-quals-2023-impossibrawler", "ps-file-upload", "xla-ctf-2026-tic-tac-no", "fl-wednesday", "ps-access-control", "pc-intro-to-forensics-17-challenges", "gm-sc-kernel", "xcsaw-quals-2023-philanthropy", "pmat-basic-static-analysis", "k-modes", "w-client", "pmat-basic-dynamic-analysis", "k-aes", "m-ps", "k-rsa", "pmat-gone-phishing-documents", "chk-weak-primes-part-1", "px-thm-linux-privesc", "pfo-disks", "px-thm-windows-privesc", "px-thm-windows-arena", "dfc-hacking"]
 
 [[steps]]
 id = "pwnarm"
@@ -110,7 +110,7 @@ feel = "Stretch"
 platform = "lin64"
 format = "ELF"
 kind = "Wargame"
-lessons = ["bugs", "defences", "lectures"]
+lessons = ["bugs", "defences", "lectures", "rop"]
 links = [["Get the Phoenix VM", "https://exploit.education/downloads"]]
 tasks = ["Redirect to a function that is never called, then to your own shellcode."]
 done_when = "Stack Five gives you a shell from a script, not by hand."
@@ -181,7 +181,7 @@ format = "Mach-O"
 kind = "Crackme"
 lessons = ["setup-mac"]
 links = [["Follow the tutorial", "https://clive819.github.io/posts/reverse-engineering-macos-app-101/"]]
-tasks = ["Compile the small app yourself, then attack it with LLDB and <code>otool</code>.", "Patch it and sign it again."]
+tasks = ["Compile the small app yourself, then attack it with LLDB and <code>otool</code>.", "Patch it and sign it again.", "The offsets and bytes in the tutorial are from the author's own build; find your own in your binary and don't copy the numbers."]
 done_when = "The patched app runs on your Mac."
 language = "Swift"
 tags = ["lldb", "codesign", "binary patching"]

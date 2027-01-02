@@ -119,7 +119,7 @@ relevance = "support"
 feel = "Steady"
 platform = "py"
 kind = "Lecture"
-tasks = ["Do CryptoHack's Modular Arithmetic course, then the RSA part of Public-Key Cryptography.", "The same flaw waits inside <a ref=\"lockmaster\">lockmaster</a>."]
+tasks = ["Do CryptoHack's Modular Arithmetic course, then the RSA part of Public-Key Cryptography.", "Signed code comes back in <a ref=\"lockmaster\">lockmaster</a>, the level 6 boss."]
 done_when = "You can recover a message from a badly chosen RSA key."
 language = "Python"
 tags = ["euler phi", "fast exponentiation", "factoring"]

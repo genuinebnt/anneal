@@ -1,0 +1,12 @@
+title = "In order"
+note = "Free, no account. The Malware-Traffic-Analysis captures hold traffic, and sometimes files, from real infections: open them in the isolated lab from <a ref=\"m-lab\">m-lab</a> or at least not on Windows. The archive password is explained on that site's About page."
+
+[[stages]]
+title = "One person, one network"
+text = "Captures with a story and a fixed set of questions. Read <a ref=\"#pcap-forensics\">#lesson-pcap-forensics</a> first."
+items = ["pca-nitroba", "pca-lmg1", "pca-lmg2", "pca-lmg3", "pca-lmg4", "pca-lmg5", "pca-lmg6", "pca-lmg7", "pca-lmg8", "pca-lmg9"]
+
+[[stages]]
+title = "Real infections, newest first"
+text = "Which machine, which user, what happened, and what to block. The site's author says to start with the newest."
+items = ["pca-mta-2026", "pca-mta-2025", "pca-mta-2024", "pca-mta-2023", "pca-mta-2022", "pca-mta-2021", "pca-mta-2020", "pca-mta-2019", "pca-mta-2018", "pca-mta-2017", "pca-mta-2016", "pca-mta-2015", "pca-mta-2014"]

@@ -1,0 +1,43 @@
+title = "Phones are databases"
+summary = "Find messages, places and habits in SQLite files, read the clocks, and don't miss what was deleted."
+topic = "Forensics / Phones"
+next = ["cdl-the-crime", "cdl-lgdroid", "cdl-jailbroken", "hkr-iforensics", "pho-hickman"]
+html = '''
+<p>Nearly every app on Android and iOS keeps its data in SQLite databases. If you can find the file, read its tables and convert its clock, you can examine an app that no tool supports.</p>
+<h2>How the data gets to you</h2>
+<table><thead><tr><th>Kind of copy</th><th>What you get</th></tr></thead><tbody><tr><td>Backup or logical copy</td><td>what the phone agrees to hand over; some apps opt out</td></tr><tr><td>Full file system</td><td>every app's private folder; needs an unlocked phone and more effort</td></tr><tr><td>Physical copy</td><td>every bit; rare today, because storage is encrypted</td></tr><tr><td>Cloud export, such as Google Takeout</td><td>what the company holds, often more than the phone</td></tr></tbody></table>
+<p>Say in your report which one you had. "No messages found" means little if the app wasn't in the backup.</p>
+<h2>Where to look</h2>
+<table><thead><tr><th></th><th>Android</th><th>iOS</th></tr></thead><tbody><tr><td>Apps</td><td><code>/data/data/&lt;package&gt;/databases</code></td><td><code>/private/var/mobile/Containers/Data/Application/&lt;id&gt;</code></td></tr><tr><td>Messages</td><td><code>com.android.providers.telephony</code>, <code>mmssms.db</code></td><td><code>sms.db</code></td></tr><tr><td>Calls</td><td><code>calllog.db</code></td><td><code>CallHistory.storedata</code></td></tr><tr><td>Settings</td><td>XML files in <code>shared_prefs</code></td><td>property lists (<code>.plist</code>)</td></tr><tr><td>Use of the phone</td><td><code>usagestats</code>, <code>dumpsys</code> output</td><td><code>knowledgeC.db</code>, Biome</td></tr></tbody></table>
+<p><a href="https://github.com/abrignoni/ALEAPP">ALEAPP</a> for Android and <a href="https://github.com/abrignoni/iLEAPP">iLEAPP</a> for iOS read hundreds of these and write a web report. They're free. Use them for the overview, then check each important line in the database itself.</p>
+<h2>A database by hand</h2>
+<pre>$ sqlite3 -header -column sms.db "select _id, address, datetime(date/1000,'unixepoch') as utc, type, body from sms"
+_id  address           utc                  type  body
+---  ----------------  -------------------  ----  --------------------------
+1    +44 20 7946 0101  2026-05-20 08:31:07  1     Are you bringing the list?
+3    +44 20 7946 0188  2026-05-20 09:02:15  1     Your parcel is on its way</pre>
+<p>Row 2 is missing. The numbers only count up, so something was deleted. Now look at the files beside the database:</p>
+<pre>sms.db       8192 bytes
+sms.db-wal   4152 bytes</pre>
+<p>SQLite writes changes to the <strong>write-ahead log</strong> (<code>-wal</code>) first and moves them into the database later. Here the deletion is still in the log. Open a copy of the database without its log and you see the state before:</p>
+<pre>$ cp sms.db only.db
+$ sqlite3 only.db 'select _id, body from sms'
+1|Are you bringing the list?
+2|Yes. Delete this after.
+3|Your parcel is on its way</pre>
+<p>So always copy the <code>-wal</code> and <code>-shm</code> files too, and look at the data both with and without them. Work on copies, because opening a database can merge the log and destroy the difference. Deleted rows can also stay in the free space inside the main file, where <code>strings</code> may find them.</p>
+<h2>Five clocks</h2>
+<p>The same moment, 2026-05-20 08:31:07 UTC, as different systems store it:</p>
+<table><thead><tr><th>Value</th><th>Clock</th><th>Found in</th></tr></thead><tbody><tr><td><code>1779265867</code></td><td>seconds since 1970</td><td>Linux, many apps</td></tr><tr><td><code>1779265867000</code></td><td>thousandths since 1970</td><td>Android</td></tr><tr><td><code>800958667</code></td><td>seconds since 2001</td><td>iOS and macOS</td></tr><tr><td><code>13423739467000000</code></td><td>millionths since 1601</td><td>Chrome's history</td></tr><tr><td><code>134237394670000000</code></td><td>tenths of a millionth since 1601</td><td>Windows</td></tr></tbody></table>
+<p>Count the digits first. If your result lands in 1995 or 2057, you picked the wrong clock. New iOS versions count some of these in billionths of a second since 2001, which adds nine digits.</p>
+<h2>What a phone can't prove</h2>
+<p>A phone shows what an account or a device did, not whose thumb did it. A place may come from Wi-Fi or a mast and be wrong by kilometres. A message may come from a linked computer. Look for a second trace, as always.</p>
+<h2>Is the phone itself the victim?</h2>
+<p>Amnesty's <a href="https://docs.mvt.re/en/latest/">MVT</a> checks a backup or a full copy against published signs of spyware. A clean result means that no known sign was found. Only examine a phone that is yours or that you have written permission for.</p>
+<h2>Practice</h2>
+<ol><li><a ref="cdl-the-crime">cdl-the-crime</a> with ALEAPP.</li><li><a ref="cdl-lgdroid">cdl-lgdroid</a> without it: SQL only.</li><li><a ref="pho-hickman">pho-hickman</a>, where you know what the user did and can test your reading of each clock.</li></ol>
+<h2>Check yourself</h2>
+<details><summary>An app's database has times like 800958667. Which system is this?</summary>Seconds since 2001, so iOS or macOS. Add 978307200 to get seconds since 1970.</details>
+<details><summary>Why examine the phone when you have the cloud export?</summary>Each holds things the other lost. Deleted messages may remain on the phone, and an account's old places may remain only in the cloud.</details>
+<p>Further reading: NIST's <a href="https://csrc.nist.gov/pubs/sp/800/101/r1/final">guidelines on mobile device forensics</a>, free.</p>
+'''

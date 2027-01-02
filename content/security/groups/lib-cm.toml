@@ -301,7 +301,7 @@ reads = [["Pafish, a collection of environment checks with source (a0rtega)", "h
 [[steps]]
 id = "cm-tigress"
 title = "Tigress VM-0 to VM-6"
-new = "Recover the original code of seven programs turned into virtual machines, each harder than the last."
+new = "Seven challenges from a research obfuscator, five programs each, each harder than the last."
 topic = 4
 subtopic = "Hard virtual machines"
 difficulty = 5
@@ -311,7 +311,7 @@ feel = "Stretch"
 platform = "lin64"
 format = "ELF"
 kind = "Crackme"
-links = [["Open the challenges", "https://github.com/JonathanSalwan/Tigress_protection"]]
+links = [["Open the challenges", "https://tigress.cs.arizona.edu/challenges.html"]]
 done_when = "VM-0 to VM-2 solved. The rest are research-level."
 language = "C"
 tags = ["tigress", "devirtualisation", "triton", "hash function"]

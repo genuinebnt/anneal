@@ -1,0 +1,180 @@
+id = "lib-wkp"
+kind = "library"
+name = "Windows Kernel Programming 2e, chapter by chapter"
+summary = "Pavel Yosifovich, Leanpub (pay-what-you-want). The best \"build a driver that does X\" source. You write real drivers in a VM - the benign root of the observation techniques anti-cheats and rootkits use. Everything runs in the kernel-dev VM, never on a machine you rely on."
+
+[[steps]]
+id = "wkp-ch2"
+title = "2. Getting started"
+new = "Set up the kernel-dev and WinDbg VM."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://leanpub.com/windowskernelprogrammingsecondedition"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wkp-ch3"
+title = "3. Kernel programming basics"
+new = "Build the driver skeleton."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://leanpub.com/windowskernelprogrammingsecondedition"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wkp-ch4"
+title = "4. Driver from start to finish"
+new = "A complete driver plus its user-mode client."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://leanpub.com/windowskernelprogrammingsecondedition"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wkp-ch5"
+title = "5. Debugging and tracing"
+new = "Kernel-debug your own driver in WinDbg."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://leanpub.com/windowskernelprogrammingsecondedition"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wkp-ch7"
+title = "7. The I/O request packet"
+new = "Handle read and write IRPs."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://leanpub.com/windowskernelprogrammingsecondedition"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wkp-ch8"
+title = "8. Advanced techniques, part 1"
+new = "DPCs and work items."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://leanpub.com/windowskernelprogrammingsecondedition"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wkp-ch9"
+title = "9. Process and thread notifications"
+new = "Register a process-creation callback and log every new process - the benign root of anti-cheat/rootkit observation."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://leanpub.com/windowskernelprogrammingsecondedition"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wkp-ch10"
+title = "10. Object and registry notifications"
+new = "A registry-callback logger."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://leanpub.com/windowskernelprogrammingsecondedition"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wkp-ch12"
+title = "12. File system minifilters"
+new = "A minifilter that logs file opens."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://leanpub.com/windowskernelprogrammingsecondedition"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wkp-ch13"
+title = "13. The Windows Filtering Platform"
+new = "A WFP callout that logs connections."
+topic = 7
+subtopic = "Windows kernel exploitation"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://leanpub.com/windowskernelprogrammingsecondedition"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "wkp-ch14"
+title = "14. KMDF"
+new = "Rewrite the driver in KMDF."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://leanpub.com/windowskernelprogrammingsecondedition"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

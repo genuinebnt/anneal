@@ -1,0 +1,168 @@
+id = "lib-kernel"
+kind = "library"
+name = "Kernel exploitation"
+summary = "Go from loading a module to reproducing a public kernel bug against current mitigations: Linux first, then Windows, then Mac and Android, with hypervisors last. Genuine's expert exit goal. Learn user-mode stack, ROP and heap exploitation first. Everything runs in a QEMU or VM lab, never on the host."
+
+[[steps]]
+id = "kx-lkmidas-learning-linux-kernel-exploitation-parts-1-3"
+title = "lkmidas: Learning Linux Kernel Exploitation, parts 1-3"
+new = "Work the classic ladder through every mitigation on hxp CTF 2020 \"kernel-rop\"."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "kern"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://lkmidas.github.io/posts/20210123-linux-kernel-pwn-part-1/"], ["Parts 2 and 3", "https://lkmidas.github.io/posts/20210128-linux-kernel-pwn-part-2/"]]
+tasks = ["Do the hxp CTF 2020 \"kernel-rop\" task yourself first, then follow the three parts to fill the gaps."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Part 3 (final): https://lkmidas.github.io/posts/20210205-linux-kernel-pwn-part-3/"
+
+[[steps]]
+id = "kx-pawnyable-lk02"
+title = "PAWNYABLE LK02 Angus: NULL pointer dereference"
+new = "Map a NULL dereference in a driver to a controllable function pointer."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://pawnyable.cafe/linux-kernel/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "kx-pawnyable-lk03"
+title = "PAWNYABLE LK03 Dexter: double fetch"
+new = "Win the race between a check and a use on a value copied twice from user space."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://pawnyable.cafe/linux-kernel/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "kx-pawnyable-lk04"
+title = "PAWNYABLE LK04 Fleckvieh: userfaultfd and FUSE"
+new = "Hold the kernel mid-copy with userfaultfd, then do the same with FUSE, to widen a tiny window."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 5
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://pawnyable.cafe/linux-kernel/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "kx-pawnyable-lk05"
+title = "PAWNYABLE LK05 Highland: vulnerable mmap"
+new = "Exploit a driver's own mmap handler to map kernel memory into your process."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://pawnyable.cafe/linux-kernel/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The site chapter is still being written; the Highland module is in the repo."
+
+[[steps]]
+id = "kx-pawnyable-lk06"
+title = "PAWNYABLE LK06 Brahman: eBPF and the JIT"
+new = "Turn an eBPF verifier or JIT bug into a kernel read and write."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 5
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://pawnyable.cafe/linux-kernel/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "kx-hevd-early"
+title = "HEVD, part 1: early bugs"
+new = "Write NULL, Double Fetch, Buffer Overflow (Stack and Stack GS), Null Pointer Dereference, and Uninitialized Memory (Stack), each as the README names it."
+topic = 7
+subtopic = "Windows kernel exploitation"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "winkern"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://github.com/hacksysteam/HackSysExtremeVulnerableDriver"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "kx-hevd-pool"
+title = "HEVD, part 2: the pool"
+new = "Buffer Overflow (NonPagedPool, NonPagedPoolNx, PagedPoolSession), Use After Free (NonPagedPool, NonPagedPoolNx), Memory Disclosure (NonPagedPool, NonPagedPoolNx), and Uninitialized Memory (NonPagedPool)."
+topic = 7
+subtopic = "Windows kernel exploitation"
+difficulty = 5
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "winkern"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://github.com/hacksysteam/HackSysExtremeVulnerableDriver"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "kx-hevd-writes"
+title = "HEVD, part 3: write primitives and the rest"
+new = "Arbitrary Increment, Arbitrary Overwrite, Type Confusion, Integer Overflow (Arithmetic Overflow), and Insecure Kernel Resource Access."
+topic = 7
+subtopic = "Windows kernel exploitation"
+difficulty = 5
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "winkern"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://github.com/hacksysteam/HackSysExtremeVulnerableDriver"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "The exact list and source are in the project README and releases: https://github.com/hacksysteam/HackSysExtremeVulnerableDriver/releases ; the design is in the Black Hat Asia 2016 paper: https://www.blackhat.com/docs/asia-16/materials/arsenal/asia-16-Ansari-HackSys-Extreme-Vulnerable-Driver-wp.pdf"
+
+[[steps]]
+id = "kx-android-lab"
+title = "android-kernel-exploitation-lab"
+new = "A newer hands-on lab that follows the same workshop."
+topic = 7
+subtopic = "macOS kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://github.com/0xbinder/android-kernel-exploitation-lab"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

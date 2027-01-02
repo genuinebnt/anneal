@@ -1,0 +1,84 @@
+id = "lib-rkarsenal"
+kind = "library"
+name = "The Rootkit Arsenal 2e, chapter by chapter"
+summary = "Bill Blunden, Jones &amp; Bartlett (paid). Offensive kernel techniques, each reproduced on your OWN test driver in a VM and paired with its detection. The anti-forensics-against-a-responder chapters stay reading - they would only be a live weapon."
+
+[[steps]]
+id = "rka-ch5"
+title = "5. Tools of the trade"
+new = "Set up the kernel lab."
+topic = 8
+subtopic = "Rootkits"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.jblearning.com/catalog/productdetails/9781449626365"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rka-ch10"
+title = "10. Building shellcode in C"
+new = "Write position-independent C and understand it on your own target."
+topic = 8
+subtopic = "Loaders and injection"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.jblearning.com/catalog/productdetails/9781449626365"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rka-ch11"
+title = "11. Modifying call tables"
+new = "An SSDT / call-table hook on your own test driver that just logs a call."
+topic = 7
+subtopic = "Windows kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.jblearning.com/catalog/productdetails/9781449626365"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rka-ch12"
+title = "12. Modifying code"
+new = "Inline-patch your own kernel function."
+topic = 7
+subtopic = "Windows kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.jblearning.com/catalog/productdetails/9781449626365"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "rka-ch13"
+title = "13. Modifying kernel objects"
+new = "DKOM: hide your own test process by unlinking its EPROCESS in a VM, then detect it."
+topic = 8
+subtopic = "Rootkits"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.jblearning.com/catalog/productdetails/9781449626365"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

@@ -38,6 +38,7 @@ Rules that protect saved progress:
 1. Step and lesson ids never change and are never reused. The import stops if one disappears (`content/security/retired.txt` lists
    those that are meant to).
 2. Topics keep their order and new ones go at the end, 16 at most: a topic's position is the first digit of its byte.
+   A new one needs a colour too: `--tp<position>` in `web/src/styles/security.css`.
 
 To take in a new version of the guide, one command, as often as you like. It checks the content at the end, and with the same guide
 it changes nothing:
@@ -54,6 +55,7 @@ How a challenge is placed:
 - Skills may be renamed, split or moved by the guide, so nothing is ever saved against a skill id.
 - `tags` and `writeups` give the answer away: the app shows them only when asked or once the step is solved.
 - What the guide hides (surveys, files of other tasks, plain articles) is left out. It may come back later under its old id.
+  A group that holds nothing else is left out too, and a text that points at a hidden article links straight to the article.
 - `path.toml` names steps to redo: they have to be met at the level the check goes back to, and `anneal validate` says when a new
   version of the guide has moved one.
 

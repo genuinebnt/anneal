@@ -1,9 +1,9 @@
 name = "Memory forensics"
 kind = "main"
-topic = 8
+topic = 13
 level = 5
 goal = "search a memory image or a crash file for what ran"
 intro = "Starts with one crash file, then whole images of Windows and Linux machines, and ends with an intrusion told by a memory dump and a traffic capture together."
 needs = ["mal-triage", "misc-forensics"]
-learn = [["Windows Tutorial (Volatility 3 documentation)", "https://volatility3.readthedocs.io/en/latest/getting-started-windows-tutorial.html"], ["Linux tutorial (Volatility 3 docs)", "https://volatility3.readthedocs.io/en/stable/getting-started-linux-tutorial.html"], ["Memory forensics: The path forward (Case and Richard, paper)", "https://cct.lsu.edu/~golden/Papers/CaseRichard-memory-forensics-path.pdf"]]
-steps = ["xdownunderctf-2024-lostinmemory", "fl-sshd", "xsekaictf-2023-dumpster-dive", "fl-help"]
+learn = [["Reading memory with Volatility 3", "#volatility"], ["Windows Tutorial (Volatility 3 documentation)", "https://volatility3.readthedocs.io/en/latest/getting-started-windows-tutorial.html"], ["Linux tutorial (Volatility 3 docs)", "https://volatility3.readthedocs.io/en/stable/getting-started-linux-tutorial.html"], ["Memory forensics: The path forward (Case and Richard, paper)", "https://cct.lsu.edu/~golden/Papers/CaseRichard-memory-forensics-path.pdf"], ["1. Systems overview", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+steps = ["cdl-ramnit", "amf-ch3", "cdl-redline", "cdl-reveal", "cdl-brave", "shl-thm-memory", "xdownunderctf-2024-lostinmemory", "fl-sshd", "rmx-forensics-one-memory-dump-five-questions", "htb-memory-and-rootkits", "gf-memlabs", "amf-ch4", "amf-ch5", "amf-ch6", "amf-ch9", "amf-ch10", "amf-ch11", "amf-ch19", "amf-ch21", "cdl-dumpme", "cdl-blackenergy", "cdl-l337-s4uc3", "shl-mem", "dfc-hadi-ransom", "xsekaictf-2023-dumpster-dive", "rks-ch10", "amf-ch8", "amf-ch17", "amf-ch18", "amf-ch25", "amf-ch26", "amf-ch28", "lma-ch10", "cdl-mrrobot", "cdl-seized", "hkr-mem25", "hkr-memransom", "hkr-memlinux", "dfc-dfrws-memory", "dfc-hn3", "fl-help", "amf-ch13", "lma-ch11", "dfc-dfrws-gpu"]

@@ -132,16 +132,17 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 [[steps]]
 id = "df-hitb-2021-deobfuscation-workshop"
 title = "HITB 2021 deobfuscation workshop"
-new = "Blazytko and Ogilvie's free workshop: samples and solutions for opaque predicates, MBA and VM handlers."
+new = "Tim Blazytko's free workshop: samples and solutions for opaque predicates and MBA."
 topic = 4
 subtopic = "Hidden arithmetic and false branches"
 difficulty = 4
 priority = "must"
 relevance = "core"
 feel = "Stretch"
-platform = "any"
+platform = "mal"
 kind = "Lab"
 links = [["Open", "https://github.com/mrphrazer/hitb2021ams_deobfuscation"]]
+tasks = ["Real malware: open it only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off.", "Some samples are real malware families (X-Tunnel, FinSpy)."]
 done_when = "Solved without a writeup, and you can say what it taught you."
 
 [[steps]]
@@ -163,7 +164,7 @@ hint = "Paper: https://arxiv.org/pdf/2209.06335"
 [[steps]]
 id = "df-uva-cs4630-obfuscate"
 title = "UVA CS4630 OBFUSCATE"
-new = "Obfuscate a program yourself, then attack a classmate's; learning the attack by building the defence."
+new = "Switch off the password check in three versions of a small game, each hidden in a different way."
 topic = 4
 subtopic = "Scrambled code and flattening"
 difficulty = 4

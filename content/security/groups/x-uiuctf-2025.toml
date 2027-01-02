@@ -501,6 +501,7 @@ feel = "Steady"
 platform = "lin64"
 format = "ELF"
 kind = "CTF"
+lessons = ["solvers"]
 links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/rev/flag_checker"]]
 done_when = "Solved without a writeup, and you can say what it taught you."
 language = "C"

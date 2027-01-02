@@ -1,0 +1,7 @@
+title = "In order"
+note = "Work each chapter on the book's example game or an offline test game only - the track's boundary. Chapter 12 is read as \"how anti-cheat detection works\", not as a bypass recipe."
+
+[[stages]]
+title = "Chapter by chapter"
+text = "From scanning memory to an autonomous bot, on the example game."
+items = ["cano-ch1", "cano-ch2", "cano-ch3", "cano-ch5", "cano-ch6", "cano-ch7", "cano-ch8", "cano-ch9", "cano-ch11"]

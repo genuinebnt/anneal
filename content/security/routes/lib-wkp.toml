@@ -1,0 +1,7 @@
+title = "In order"
+note = "Build and test every driver in an isolated kernel-debugging VM with WinDbg attached. Companion code is in the author's GitHub (github.com/zodiacon); confirm the exact repo before relying on a link."
+
+[[stages]]
+title = "Chapter by chapter"
+text = "From a driver skeleton to callbacks, minifilters and WFP."
+items = ["wkp-ch2", "wkp-ch3", "wkp-ch4", "wkp-ch5", "wkp-ch7", "wkp-ch8", "wkp-ch9", "wkp-ch10", "wkp-ch12", "wkp-ch13", "wkp-ch14"]
