@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""A stand-in for VMware's vmrun, for the tests. Linux guests are folders, Windows guests are Wine prefixes, and the lab's own
+scripts really run in them. It keeps to what vmrun prints and returns, as far as lab.ps1 relies on it."""
+import hashlib, json, os, pathlib, shutil, subprocess, sys
+
+BASE = pathlib.Path(os.environ["FAKE_VMWARE"])
+args = sys.argv[1:]
+user = password = None
+while args and args[0] in ("-T", "-gu", "-gp"):
+    if args[0] == "-gu": user = args[1]
+    if args[0] == "-gp": password = args[1]
+    args = args[2:]
+with open(BASE / "calls.log", "a") as log: log.write(json.dumps({"user": user, "args": args}) + "\n")
+state_file = BASE / "state.json"
+state = json.loads(state_file.read_text()) if state_file.exists() else {"running": [], "snapshots": {}}
+command, rest = args[0], args[1:]
+
+
+def fail(text):
+    print("Error: " + text)
+    sys.exit(255)
+
+
+def settings(vmx):
+    return dict(line.rstrip().split(" = ", 1) for line in open(vmx) if " = " in line)
+
+
+if command == "list":
+    print(f"Total running VMs: {len(state['running'])}")
+    for path in state["running"]: print(path)
+    sys.exit()
+vmx, rest = rest[0], rest[1:]
+if not os.path.exists(vmx): fail("Cannot open VM: " + vmx)
+guest = BASE / "guests" / pathlib.Path(vmx).stem
+windows = "windows" in settings(vmx).get("guestOS", "").lower() or "win" in settings(vmx).get("guestOS", "").lower()
+
+
+def inside(path):
+    if windows:
+        here = guest / "drive_c"
+        for part in path[3:].split("\\"):  # Windows does not care about upper and lower case
+            here = next((f for f in here.iterdir() if f.name.lower() == part.lower()), here / part) if here.is_dir() else here / part
+        return here
+    return guest / path.lstrip("/")
+
+
+if command == "start": state["running"].append(vmx)
+elif command == "stop": state["running"].remove(vmx)
+elif command == "snapshot": state["snapshots"].setdefault(vmx, {})[rest[0]] = open(vmx).read()
+elif command == "listSnapshots":
+    names = list(state["snapshots"].get(vmx, {}))
+    print(f"Total snapshots: {len(names)}"); print("\n".join(names))
+elif command == "revertToSnapshot":
+    open(vmx, "w").write(state["snapshots"][vmx][rest[0]])
+    state["running"] = [p for p in state["running"] if p != vmx]
+elif command == "getGuestIPAddress": print("192.168.77.5")
+else:
+    if vmx not in state["running"]: fail("The virtual machine is not powered on: " + vmx)
+    if not guest.exists(): fail("The VMware Tools are not running in the virtual machine: " + vmx)
+    if password == "wrong": fail("Invalid user name or password for the guest OS")
+    if command == "fileExistsInGuest":
+        ok = inside(rest[0]).is_file(); print("The file exists." if ok else "The file does not exist."); sys.exit(0 if ok else 1)
+    elif command == "directoryExistsInGuest":
+        ok = inside(rest[0]).is_dir(); print("The directory exists." if ok else "The directory does not exist."); sys.exit(0 if ok else 1)
+    elif command == "createDirectoryInGuest": inside(rest[0]).mkdir()
+    elif command == "copyFileFromHostToGuest":
+        if not inside(rest[1]).parent.is_dir(): fail("A file was not found")
+        shutil.copyfile(rest[0], inside(rest[1]))
+    elif command == "copyFileFromGuestToHost":
+        if not inside(rest[0]).is_file(): fail("A file was not found")
+        shutil.copyfile(inside(rest[0]), rest[1])
+    elif command == "runProgramInGuest":
+        rest = [a for a in rest if a not in ("-noWait", "-activeWindow", "-interactive")]
+        if windows:
+            # Wine 9 crashes when it is handed a very large environment, so it gets a small one.
+            env = {"PATH": "/usr/bin:/bin", "HOME": str(BASE), "WINEPREFIX": str(guest), "WINEDEBUG": "-all"}
+            if rest[0].lower().endswith("powershell.exe") and "windows-tools.ps1" in rest[-1]:  # Wine has no PowerShell
+                (guest / "drive_c/lab/tools.status").write_text("".join(f"ok {p}\n" for p in (guest / "drive_c/lab/request.txt").read_text().split()))
+                (guest / "drive_c/lab/tools.done").write_text("0 failed\n")
+                sys.exit()
+            done = subprocess.run(["wine", *rest], env=env, cwd=guest / "drive_c", stdin=subprocess.DEVNULL, capture_output=True)
+        else:
+            mounts = "".join(f"mount --bind {guest}{d} {d} && " for d in ("/etc", "/usr/local/bin", "/home", "/tmp")
+                             if (guest / d[1:] / ("passwd" if d == "/etc" else "")).exists())
+            done = subprocess.run(["unshare", "-m", "sh", "-c", mounts + 'exec "$@"', "sh", *rest], stdin=subprocess.DEVNULL, capture_output=True)
+        (BASE / "last-output").write_bytes(done.stdout + done.stderr)
+        if done.returncode:
+            print(f"Guest program exited with non-zero exit code: {done.returncode}"); sys.exit(1)
+    else: fail("Unknown command " + command)
+state_file.write_text(json.dumps(state))

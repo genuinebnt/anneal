@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stand-in for VMware's import tool: makes the folder and settings file it would make.
+name=${2#--name=}; mkdir -p "$4/$name"
+printf 'displayName = "%s"\nguestOS = "ubuntu-64"\nethernet0.present = "TRUE"\nethernet0.connectionType = "bridged"\n' "$name" > "$4/$name/$name.vmx"
