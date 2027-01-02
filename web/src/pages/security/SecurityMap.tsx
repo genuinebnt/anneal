@@ -198,7 +198,7 @@ function Dump({ m }: { m: Model }) {
                     }}>
                         <div className="hx-seg top">
                             <div className="hx-key2">
-                                {(["done:solved", ":to do", "opt:optional", "next:next for you"] as const).map((k) => <span key={k}><i className={`hx-b ${k.split(":")[0]}`} style={tone(0)}>01</i>{k.split(":")[1]}</span>)}
+                                {(["done:solved", ":to do", "opt:optional", "next:next"] as const).map((k) => <span key={k}><i className={`hx-b ${k.split(":")[0]}`} style={tone(0)}>01</i>{k.split(":")[1]}</span>)}
                             </div>
                             <div className="hx-segm" role="group" aria-label="Show">
                                 <button type="button" aria-pressed={!names} onClick={() => show(false)}>Digits</button>

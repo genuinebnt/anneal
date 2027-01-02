@@ -79,6 +79,12 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                     <div className="hx-sum">
                         <ul className="hx-facts"><li className={`hx-pr ${s.priority}`}>{PRIORITY[s.priority]}</li>{[m.topics[s.topic]!, DIFFICULTY[s.difficulty]!, ...notesOf(m, s), ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
                     </div>
+                    {before.length > 0 && (
+                        <p className="hx-rf"><strong>Solve first</strong>{before.map((x) => <StepLink key={x.id} id={x.id} within=".hx-rf" className={m.solved.has(x.id) ? "ok" : undefined}>{m.solved.has(x.id) && <TickMark />}{x.title}</StepLink>)}</p>
+                    )}
+                    {lessons.length > 0 && (
+                        <p className="hx-rf"><strong>Read first</strong>{lessons.map((l) => <Link key={l.id} to="/security/lessons/$id" params={{ id: l.id }} className={m.read.has(l.id) ? "ok" : undefined}>{m.read.has(l.id) && <TickMark />}{l.title}</Link>)}</p>
+                    )}
                     {same && <p className="hx-gp">This repeats <StepLink id={same.id} within=".hx-gp" className="hx-x">{same.title}</StepLink>. Do that one. This entry stays because its own list has it too.</p>}
                     {full.server && <p className="hx-gp">It needs the contest's server, which may be gone. If it is, work from the files and check yourself with a write-up.</p>}
                     {full.local && <p className="hx-gp">It is a service, and you don't need the contest's server for it: the challenge folder has what it takes to start one on your own machine.</p>}
@@ -98,18 +104,13 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                     )}
                     {both && <p className="hx-gp">That page shows the solution too. Take the file from it, and read no further until you are done.</p>}
                     {!open.length && solutions.length > 0 && !s.own && <p className="hx-gp">The only source we know is a walkthrough, and it gives the answer away. It is under <b>Show write-ups</b>, further down.</p>}
-                    {lessons.length > 0 && (
-                        <p className="hx-rf"><strong>Read first</strong>{lessons.map((l) => <Link key={l.id} to="/security/lessons/$id" params={{ id: l.id }} className={m.read.has(l.id) ? "ok" : undefined}>{m.read.has(l.id) && <TickMark />}{l.title}</Link>)}</p>
-                    )}
-                    {before.length > 0 && (
-                        <p className="hx-rf"><strong>Solve first</strong>{before.map((x) => <StepLink key={x.id} id={x.id} within=".hx-rf" className={m.solved.has(x.id) ? "ok" : undefined}>{m.solved.has(x.id) && <TickMark />}{x.title}</StepLink>)}</p>
-                    )}
                     {full.gap && <Gap m={m} gap={full.gap} rest={full.rest} />}
                     {!s.own && (
                         <>
                             {full.tasks.length > 0 && <h2 className="hx-h2" style={{ marginTop: 30 }}>Do this</h2>}
                             {full.tasks.map((t, i) => (
-                                <div key={i} className="hx-task">
+                                // the words tick it as well, but a link in them opens and text that is being selected stays
+                                <div key={i} className="hx-task" onClick={(e) => !(e.target as Element).closest("a,button") && !getSelection()?.toString() && task(i)}>
                                     <button type="button" className="hx-ck" aria-pressed={tasks[i]} aria-label={`Task ${i + 1} done`} onClick={() => task(i)}><TickMark /></button>
                                     <div><Rich html={t} /></div>
                                 </div>

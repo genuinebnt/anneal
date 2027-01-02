@@ -157,7 +157,7 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
                     setRun({ password, ...went, of: bytes });
                     if (real) onOpen?.();
                     // on a phone the letters go away, and what it printed comes up over the dock
-                    if (matchMedia("(pointer:coarse)").matches) (document.activeElement as HTMLElement | null)?.blur();
+                    if (matchMedia("(pointer:coarse)").matches && document.activeElement instanceof HTMLInputElement) out.current?.focus({ preventScroll: true });
                     requestAnimationFrame(() => {
                         const [top, low] = sight();
                         const r = out.current!.getBoundingClientRect();
@@ -167,7 +167,7 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
                     <label>Password to try<input className="hx-in2" id="pw" value={password} maxLength={32} autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={(e) => setPassword(e.target.value)} /></label>
                     <button className="hx-btn" type="submit">Run lock</button>
                 </form>
-                <div className={`hx-out${old ? " old" : ""}`} aria-live="polite" ref={out}>
+                <div className={`hx-out${old ? " old" : ""}`} aria-live="polite" ref={out} tabIndex={-1}>
                     {run ? (
                         <>
                             <span>$ ./lock {run.password}<br /><b className={run.ok ? "g" : undefined}>{[...run.prints].map((c) => shown(c.charCodeAt(0))).join("") || "(an empty line)"}</b></span>

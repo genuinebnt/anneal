@@ -1416,7 +1416,7 @@ test("without a connection nothing looks solved, read or ticked that is not", as
     await context.setOffline(true);
     await solve.click();
     await expect(page.getByText("GDB: watch it run was not saved")).toBeVisible();
-    await expect(page.getByText("It is back to how it was. Try again in a moment.")).toBeVisible();
+    await expect(page.getByText("It is back to how it was.").first()).toBeVisible();
     await expect(solve).toBeVisible();
     await expect(page.locator(".hx-opc.done")).toHaveCount(0);
     await task.click();
@@ -2786,4 +2786,80 @@ test("an error from Compiler Explorer isn't taken for a new version of Anneal", 
     await page.waitForTimeout(1200);
     await expect(page.getByRole("heading", { name: "Annealing a new version." })).toHaveCount(0);
     await expect(bench).toBeVisible();
+});
+
+test("the skills open to you stand where all skills stand", async ({ page }) => {
+    for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const at = async (path: string) => {
+            await page.goto(path);
+            const row = page.locator(".hx-skr").first();
+            if (path === "/security/skills" && width < 720 && !(await row.isVisible())) await page.locator(".hx-sks h2 button").first().click();
+            await expect(row).toBeVisible();
+            return Math.round((await row.boundingBox())!.x);
+        };
+        expect(await at("/security/skills?now=true")).toBe(await at("/security/skills"));
+    }
+});
+
+test("what comes first stands before the task", async ({ page }) => {
+    for (const id of ["threechips", "phx345", "roster", "xdownunderctf-2024-co2"]) {
+        await page.goto(`/security/c/${id}`);
+        const first = page.locator(".hx-rf").first();
+        await expect(first).toBeVisible();
+        const y = (await first.boundingBox())!.y;
+        for (const later of await page.locator(".hx-bench, .hx-alt, .hx-links, .hx-task").all()) expect((await later.boundingBox())!.y).toBeGreaterThan(y);
+    }
+});
+
+test("a solve that was not saved can be tried again from its message, and nobody says that nothing is lost", async ({ page }) => {
+    await clear(page, "t-gdb");
+    let down = true;
+    await page.goto("/security/c/t-gdb");
+    await page.locator(".hx-act").getByRole("button", { name: "Mark solved" }).waitFor();
+    await page.route("**/api/**", (r) => (down ? r.abort() : r.fallback()));
+    await page.locator(".hx-act").getByRole("button", { name: "Mark solved" }).click();
+    const lost = page.locator(".k-tt").filter({ hasText: "GDB: watch it run was not saved" });
+    await expect(lost).toBeVisible();
+    await expect(page.locator(".cn-bar")).toContainText("Your last change was not saved");
+    await expect(page.locator(".cn-bar")).not.toContainText("not lost");
+    down = false;
+    await page.waitForTimeout(600);
+    await lost.getByRole("button", { name: "Try again" }).click();
+    await expect(page.locator(".k-tt").last()).toContainText("GDB: watch it run solved");
+    await expect(page.locator(".cn-bar")).toHaveCount(0);
+    await expect.poll(async () => !!(await guide(page)).progress.solved["t-gdb"]).toBe(true);
+    await clear(page, "t-gdb");
+});
+
+test("the words of a task tick it, and a link in them does not", async ({ page }) => {
+    await clear(page, "t-hex");
+    await page.goto("/security/c/t-hex");
+    const box = page.getByRole("button", { name: "Task 1 done" });
+    await expect(box).toBeVisible();
+    const on = (await box.getAttribute("aria-pressed")) === "true";
+    const words = page.locator(".hx-task").first().locator("div");
+    await words.click({ position: { x: 20, y: 10 } });
+    await expect(box).toHaveAttribute("aria-pressed", String(!on));
+    await page.waitForTimeout(100);
+    await words.click({ position: { x: 20, y: 10 } });
+    await expect(box).toHaveAttribute("aria-pressed", String(on));
+});
+
+test("on a touch screen running lock keeps the keyboard's place, and the map's key is one line", async ({ browser }) => {
+    const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
+    await page.goto("/security/c/t-hex");
+    const run = page.getByRole("button", { name: "Run lock" });
+    await run.focus();
+    await run.press("Enter");
+    await expect(page.locator(".hx-out")).toContainText("$ ./lock");
+    await expect(run).toBeFocused();
+    await page.locator("#pw").fill("x");
+    await page.locator("#pw").press("Enter");
+    await expect(page.locator(".hx-out")).toBeFocused();
+    await page.goto("/security");
+    const words = page.locator(".hx-key2 > span");
+    await expect(words).toHaveCount(4);
+    for (const h of await words.evaluateAll((l) => l.map((e) => e.getBoundingClientRect().height))) expect(h).toBeLessThan(40);
+    await page.close();
 });

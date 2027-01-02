@@ -5,6 +5,7 @@ import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-quer
 import { Link } from "@tanstack/react-router";
 import { ApiError, api, type SecOverview, type SecStepView } from "../api";
 import { dismissToast, toast } from "../components/toasts";
+import { markUndone } from "../connection";
 import { byteOf, guideOf, learned, levelOf, mastered, named, tone, type Guide, type Model, type Step } from "./model";
 import { dropDraft, withDraft } from "./drafts";
 import { Digits } from "./digits";
@@ -128,16 +129,17 @@ const toggled = <T,>(list: T[], item: T, on: boolean) => (on ? [...new Set([...l
 export function useProgress() {
     const qc = useQueryClient();
     return useMemo(() => {
-        const failed = (key: string, what: string, ids: string[] = []) => {
+        const failed = (key: string, what: string, again: () => void, ids: string[] = []) => {
             saved(key);
-            unsaved.set(key, toast("er", `${what} was not saved`, "It is back to how it was. Try again in a moment."));
+            markUndone();
+            unsaved.set(key, toast("er", `${what} was not saved`, "It is back to how it was.", { label: "Try again", run: again }));
             void qc.invalidateQueries({ queryKey: KEY });
             void qc.invalidateQueries({ queryKey: COUNT });
             for (const id of ids) void qc.invalidateQueries({ queryKey: stepKey(id) });
         };
         const titled = (id: string) => qc.getQueryData<SecStepView>(stepKey(id))?.step.title ?? (qc.getQueryData<SecOverview>(KEY)?.groups.flatMap((g) => g.steps).find((s) => s.id === id)?.title || "That");
         /** Shows the change at once. Resolves to whether the server took it. */
-        const mark = async (id: string, on: boolean): Promise<boolean> => {
+        const mark = async (id: string, on: boolean, again: () => void = () => void mark(id, on)): Promise<boolean> => {
             const key = `step ${id}`;
             const was = qc.getQueryData<SecOverview>(KEY)?.progress.solved[id] ?? null;
             const show = (at: string | null) => {
@@ -153,10 +155,10 @@ export function useProgress() {
             if (ok) {
                 saved(key);
                 void qc.invalidateQueries({ queryKey: COUNT });
-            } else failed(key, titled(id), [id]);
+            } else failed(key, titled(id), again, [id]);
             return ok;
         };
-        return {
+        const act = {
             /** Marks a step solved or not. Once it is saved, a message says so, with an Undo. There is one such message at a time, for the newest.
              *  The second press of a double click does nothing. A later one counts, also while the first is still being saved: then only
              *  the last is spoken of. */
@@ -165,7 +167,7 @@ export function useProgress() {
                 if (last && Date.now() - last.at < 500) return;
                 const mine = { at: Date.now(), times: (last?.times ?? 0) + 1 };
                 pressed.set(s.id, mine);
-                const ok = await mark(s.id, on);
+                const ok = await mark(s.id, on, () => void act.solve(s, on));
                 // after a failed save the next press is a new try, however soon it comes
                 if (!ok && pressed.get(s.id) === mine) pressed.delete(s.id);
                 if (!ok || pressed.get(s.id) !== mine) return;
@@ -195,17 +197,17 @@ export function useProgress() {
             },
             read(id: string, on: boolean) {
                 const key = `lesson ${id}`;
-                void change(key, key, qc.getQueryData<SecOverview>(KEY)?.progress.read.includes(id) ?? !on, on, (v) => patch(qc, (p) => ({ ...p, read: toggled(p.read, id, v) })), () => api.saveSecurityLesson(id, on)).then((ok) => ok ? saved(key) : failed(key, qc.getQueryData<SecOverview>(KEY)?.lessons.find((l) => l.id === id)?.title ?? "That"));
+                void change(key, key, qc.getQueryData<SecOverview>(KEY)?.progress.read.includes(id) ?? !on, on, (v) => patch(qc, (p) => ({ ...p, read: toggled(p.read, id, v) })), () => api.saveSecurityLesson(id, on)).then((ok) => ok ? saved(key) : failed(key, qc.getQueryData<SecOverview>(KEY)?.lessons.find((l) => l.id === id)?.title ?? "That", () => act.read(id, on)));
             },
             pass(level: number, on: boolean) {
                 const key = `check ${level}`;
-                void change(key, key, qc.getQueryData<SecOverview>(KEY)?.progress.passed.includes(level) ?? !on, on, (v) => patch(qc, (p) => ({ ...p, passed: toggled(p.passed, level, v) })), () => api.saveSecurityCheck(level, on)).then((ok) => ok ? saved(key) : failed(key, `The check before level ${level}`));
+                void change(key, key, qc.getQueryData<SecOverview>(KEY)?.progress.passed.includes(level) ?? !on, on, (v) => patch(qc, (p) => ({ ...p, passed: toggled(p.passed, level, v) })), () => api.saveSecurityCheck(level, on)).then((ok) => ok ? saved(key) : failed(key, `The check before level ${level}`, () => act.pass(level, on)));
             },
             /** Ticks one task. `tasks` is how all of them look afterwards. */
             task(id: string, at: number, tasks: boolean[]) {
                 const key = `task ${at} ${id}`;
                 const show = (on: boolean) => qc.setQueryData<SecStepView>(stepKey(id), (v) => v && { ...v, state: { ...v.state, tasks: tasks.map((t, i) => (i === at ? on : (v.state.tasks[i] ?? t))) } });
-                void change(key, `step ${id}`, !tasks[at], tasks[at]!, show, () => api.saveSecurityStep(id, { task: { at, done: tasks[at]! } })).then((ok) => ok ? saved(key) : failed(key, `Task ${at + 1}`, [id]));
+                void change(key, `step ${id}`, !tasks[at], tasks[at]!, show, () => api.saveSecurityStep(id, { task: { at, done: tasks[at]! } })).then((ok) => ok ? saved(key) : failed(key, `Task ${at + 1}`, () => act.task(id, at, tasks), [id]));
             },
             /** Saves a note that was written from `from`. Resolves to the note the server has now, or to nothing when it was not saved; the
              *  text stays on the page either way. When another tab or device changed it meanwhile, both texts are kept. */
@@ -232,5 +234,6 @@ export function useProgress() {
                 }
             },
         };
+        return act;
     }, [qc]);
 }

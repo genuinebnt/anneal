@@ -140,6 +140,7 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - An answer without a sentence of ours (a proxy's 502) is put in words, never shown.
 - "Annealing a new version" is only for a 502, 503 or 504 that isn't JSON. The app's own 502, for Compiler Explorer, stays in the bench.
 - The Undo of a message takes back all that the message counts.
+- What could not be saved is put back and its message has "Try again". The bar on top then doesn't say that nothing is lost (`markUndone`).
 - A job card whose next step is not of the job's main topic names the first step that is (`aimOf`).
 - `level 3`, `must learn`, `solved` and `unsolved` are one term each in a search and join other words (`PHRASES`, `STATES` in `model.ts`).
 - A page shows its name and what it is for at once, and the shape of its own content until that comes (`Intro`, `GHOSTS` in `bits.tsx`).

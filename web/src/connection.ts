@@ -13,7 +13,16 @@ const set = (v: boolean) => {
 export const isNetworkError = (e: unknown) => e instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(String((e as Error)?.message ?? ""));
 
 export const markDown = () => set(true);
+/** A change was put back because it could not be saved: the bar may not say that nothing is lost. */
+let undone = false;
+export const markUndone = () => {
+    if (undone || !down) return;
+    undone = true;
+    listeners.forEach((l) => l());
+};
+export const useUndone = () => useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), () => undone);
 export const markUp = () => {
+    undone = false;
     set(false);
     setUpdating(false);
 };
