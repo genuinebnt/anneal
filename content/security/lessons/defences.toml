@@ -1,0 +1,48 @@
+title = "The defences built into every program"
+summary = "Canaries, no-execute memory, randomised addresses and the rest, and how to see which ones are on."
+topic = "Exploitation / Defences"
+next = ["phx345", "ropemp", "armrop", "rm-elf0"]
+html = '''
+<p>Compilers and operating systems assume that bugs will remain, so they add defences that make a bug harder to use. Before any exploitation challenge, list which are on. The list tells you what the author wants you to learn, and in real software it tells you how serious a bug is.</p>
+<h2>What each one does</h2>
+<table><thead><tr><th>Defence</th><th>What it stops</th><th>How you see it</th></tr></thead><tbody><tr><td>Stack canary</td><td>A return after the stack was overwritten</td><td>A secret value checked before <code>ret</code>, and a call to <code>__stack_chk_fail</code></td></tr><tr><td>NX, or DEP on Windows</td><td>Running data as code</td><td><code>GNU_STACK</code> is <code>RW</code> and not <code>RWE</code></td></tr><tr><td>ASLR with PIE</td><td>Knowing addresses in advance</td><td>The file type is <code>DYN</code> and not <code>EXEC</code></td></tr><tr><td>RELRO</td><td>Overwriting the table of imported functions</td><td><code>GNU_RELRO</code>, and full protection when <code>BIND_NOW</code> is set</td></tr><tr><td>Fortify</td><td>Copies whose size the compiler can work out</td><td>Calls such as <code>__strcpy_chk</code></td></tr><tr><td>CET and CFG</td><td>Jumping or returning to unexpected places</td><td><code>endbr64</code> at the start of functions on Linux, <code>Guard CF</code> in a Windows header</td></tr></tbody></table>
+<p>On Windows, a PE viewer shows the same facts as flags in the header: <code>DYNAMIC_BASE</code>, <code>NX_COMPAT</code> and <code>GUARD_CF</code>.</p>
+<h2>A canary in assembly</h2>
+<pre>label:
+    mov    rax, QWORD PTR fs:0x28      ; fetch the secret
+    mov    QWORD PTR [rsp+0x18], rax   ; store it above the buffer
+    ...
+    mov    rax, QWORD PTR [rsp+0x18]
+    sub    rax, QWORD PTR fs:0x28      ; still the same?
+    jne    fail
+    ...
+    ret
+fail:
+    call   __stack_chk_fail@plt</pre>
+<p><strong>The shape:</strong> a load from <code>fs:0x28</code> at the start, and the same address again just before the return. Once you know it, you can skip over it in every function.</p>
+<h2>Reading the list yourself</h2>
+<p>I built one small program twice, once with the usual settings and once with the defences switched off.</p>
+<pre>$ readelf -hW label | grep Type
+  Type:  DYN (Position-Independent Executable file)
+$ readelf -lW label | grep -E 'GNU_STACK|GNU_RELRO'
+  GNU_STACK   ...  RW   0x10
+  GNU_RELRO   ...  R    0x1
+$ readelf -dW label | grep FLAGS
+  (FLAGS)     BIND_NOW
+  (FLAGS_1)   Flags: NOW PIE
+
+$ readelf -hW label_off | grep Type
+  Type:  EXEC (Executable file)
+$ readelf -lW label_off | grep -E 'GNU_STACK|GNU_RELRO'
+  GNU_STACK   ...  RWE  0x10</pre>
+<p>The <code>checksec</code> tool prints all of this in one line. Do it by hand once, so that you know where the answers come from.</p>
+<h2>What they don't do</h2>
+<p>None of these removes a bug. A canary notices damage only when the function returns. Randomised addresses help only while they stay secret. This is why challenges so often have two parts, one that reveals something and one that uses it, and why memory-safe languages are the longer-term answer.</p>
+<h2>Kernel versions of the same ideas</h2>
+<table><thead><tr><th>In a program</th><th>In the kernel</th></tr></thead><tbody><tr><td>ASLR</td><td>KASLR</td></tr><tr><td>NX</td><td>SMEP, which stops the kernel running a program's memory</td></tr><tr><td></td><td>SMAP, which stops it reading that memory by accident</td></tr><tr><td>CFG</td><td>kCFI on Linux, kCFG on Windows</td></tr></tbody></table>
+<h2>Check yourself</h2>
+<p>A challenge has <code>EXEC</code>, <code>RW</code> and no call to <code>__stack_chk_fail</code>. Which defences are on?</p>
+<details><summary>Show the answer</summary>
+<p>Only no-execute memory. Its own code sits at fixed addresses and there is no canary. That usually means the author wants you to reuse code that is already in the program, which is the subject of <a ref="ropemp">ropemp</a>.</p>
+</details>
+'''

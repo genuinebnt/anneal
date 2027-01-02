@@ -1,0 +1,693 @@
+id = "lib-expedu"
+kind = "library"
+name = "exploit.education, all four machines"
+summary = "Phoenix teaches memory bugs, Nebula teaches Linux privilege mistakes, Fusion adds modern defences and Main Sequence is four whole networks to break into. Each is a virtual machine you run yourself."
+
+[[steps]]
+id = "ee-levels-00-to-04"
+title = "Nebula: Levels 00 to 04"
+new = "Find programs that run with someone else's rights, and make them run your command."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/nebula/"]]
+tasks = ["Do all 5, in this order: 00 find the SUID program, 01 a command looked up through PATH, 02 a command built from an environment variable, 03 a script another user runs on a timer, 04 a file name filter."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["setuid", "path hijack", "env"]
+also = ["tool-shell"]
+needs = ["otw-levels-18-to-21"]
+related = ["pc-program-misuse-51-challenges", "otw-levels-22-to-26", "pc-access-control-19-challenges"]
+
+[[steps]]
+id = "ee-levels-05-to-09"
+title = "Nebula: Levels 05 to 09"
+new = "Read what was left lying around: loose permissions, old password files and unsafe scripts."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/nebula/"]]
+tasks = ["Do all 5, in this order: 05 weak directory permissions, 06 credentials from an old Unix system, 07 a command hidden in a web ping page, 08 a capture file anyone can read, 09 a PHP replace that runs code."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["permissions", "ssh keys", "php"]
+also = ["tool-shell"]
+needs = ["ee-levels-00-to-04"]
+related = ["rmx-app-script-28-tasks"]
+
+[[steps]]
+id = "ee-levels-10-to-14"
+title = "Nebula: Levels 10 to 14"
+new = "Win a race between a check and its use, and undo small home-made ciphers."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/nebula/"]]
+tasks = ["Do all 5, in this order: 10 the gap between access and open, 11 XOR and temporary files, 12 a Lua backdoor, 13 a user id check, 14 decrypt a token."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["toctou", "custom cipher", "ld preload"]
+also = ["cr-classic"]
+needs = ["ee-levels-05-to-09"]
+related = ["xgoogle-ctf-2018-beginners-poetry", "pc-race-conditions-22-challenges"]
+
+[[steps]]
+id = "ee-levels-15-to-19"
+title = "Nebula: Levels 15 to 19"
+new = "Load your own library, abuse Python's pickle and fool a check on the parent process."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/nebula/"]]
+tasks = ["Do all 5, in this order: 15 a library loaded from the wrong place, 16 a login built on egrep, 17 pickle, 18 a format string in a debug log, 19 the owner of a parent process."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["rpath", "pickle", "ppid"]
+also = ["web-deser"]
+needs = ["ee-levels-10-to-14"]
+related = ["xuiuctf-2023-zapping-setuid-1"]
+
+[[steps]]
+id = "ee-stack-six"
+title = "Phoenix: Stack Six"
+new = "Overflow by a single careless copy, where the answer depends on the processor."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/phoenix/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["off by one", "frame pointer"]
+related = ["xdicectf-2025-r2uwu2s-resort", "rmx-pe32-advanced-stack-buffer-overflow"]
+
+[[steps]]
+id = "ee-format-two"
+title = "Phoenix: Format Two"
+new = "Write to a global variable through a format string."
+topic = 6
+subtopic = "Format strings"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/phoenix/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["format string", "global write"]
+related = ["lo-protostar-format2", "rpi-lab-4-format-strings", "rmx-elf-x86-format-string-bug-basic-3"]
+
+[[steps]]
+id = "ee-format-three"
+title = "Phoenix: Format Three"
+new = "Write one exact value, in pieces."
+topic = 6
+subtopic = "Format strings"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/phoenix/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["format string", "exact write", "short writes"]
+related = ["xla-ctf-2023-rut-roh-relro", "rmx-pe32-format-string-bug"]
+
+[[steps]]
+id = "ee-format-four"
+title = "Phoenix: Format Four"
+new = "Redirect the program through a format string."
+topic = 6
+subtopic = "Format strings"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/phoenix/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["format string", "got overwrite"]
+related = ["lo-protostar-format4", "xla-ctf-2024-pizza", "lo-protostar-final1"]
+
+[[steps]]
+id = "ee-heap-two"
+title = "Phoenix: Heap Two"
+new = "Use a pointer after the thing it pointed to is gone."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/phoenix/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["use after free"]
+related = ["lo-protostar-heap2", "pc-dynamic-allocator-misuse-40-challenges", "rmx-elf-x64-double-free"]
+
+[[steps]]
+id = "ee-heap-three"
+title = "Phoenix: Heap Three"
+new = "Trick the classic allocator into writing where you choose."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/phoenix/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["dlmalloc", "unlink"]
+related = ["rpi-lab-7-heap", "rmx-elf-x64-heap-safe-linking-bypass"]
+
+[[steps]]
+id = "ee-net-zero-one-and-two"
+title = "Phoenix: Net Zero, One and Two"
+new = "Answer a server in raw bytes, in text and with a checksum."
+topic = 10
+subtopic = "Clients and unknown protocols"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/phoenix/"]]
+tasks = ["Do all 3, in this order: Net Zero: a number in the processor's own byte order, Net One: a number turned into text, Net Two: a sum over several words."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["byte order", "checksum", "sockets"]
+also = ["tool-script"]
+related = ["lo-protostar-net2", "lo-protostar-net0", "ee-final-zero"]
+
+[[steps]]
+id = "ee-final-zero"
+title = "Phoenix: Final Zero"
+new = "Exploit a stack overflow in a service you can only reach over the network."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/phoenix/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["remote", "stack overflow"]
+also = ["net-proto"]
+related = ["lo-protostar-final0", "ee-final-one", "ee-net-zero-one-and-two"]
+
+[[steps]]
+id = "ee-final-one"
+title = "Phoenix: Final One"
+new = "Exploit a format string in a network service you reach over a socket."
+topic = 6
+subtopic = "Format strings"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/phoenix/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["remote", "format string"]
+also = ["net-proto"]
+related = ["lo-protostar-final1", "ee-final-two", "ee-final-zero"]
+
+[[steps]]
+id = "ee-final-two"
+title = "Phoenix: Final Two"
+new = "Exploit the heap over the network."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/phoenix/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["remote", "heap", "unlink"]
+also = ["net-proto"]
+related = ["ee-level-00", "ee-final-one"]
+
+[[steps]]
+id = "ee-level-00"
+title = "Fusion: Level 00"
+new = "Overflow a small web server with nothing in your way."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/fusion/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["http server", "no mitigations"]
+also = ["pwn-shellcode"]
+related = ["ee-level-01", "ee-final-two"]
+
+[[steps]]
+id = "ee-level-01"
+title = "Fusion: Level 01"
+new = "Do it again with addresses randomised and no leak to help."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/fusion/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["aslr", "jmp esp"]
+also = ["pwn-shellcode"]
+related = ["ee-level-02", "ee-level-00"]
+
+[[steps]]
+id = "ee-level-02"
+title = "Fusion: Level 02"
+new = "Add a stack that can't run code, so you need ROP."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/fusion/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["nx", "rop", "xor cipher"]
+also = ["cr-classic"]
+related = ["ee-level-03", "ee-level-01"]
+
+[[steps]]
+id = "ee-level-03"
+title = "Fusion: Level 03"
+new = "Get past a signed token before you reach the bug."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/fusion/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["hmac", "json", "rop"]
+also = ["cr-hash"]
+related = ["ee-level-04", "ee-level-02"]
+
+[[steps]]
+id = "ee-level-04"
+title = "Fusion: Level 04"
+new = "Use a timing leak against a password, then a program loaded anywhere."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/fusion/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["timing leak", "canary bruteforce", "pie"]
+also = ["pwn-logic"]
+related = ["ee-level-05", "ee-level-03"]
+
+[[steps]]
+id = "ee-level-05"
+title = "Fusion: Level 05"
+new = "Leak and overwrite inside an event-driven server."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/fusion/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["libevent", "info leak"]
+also = ["net-proto"]
+related = ["ee-level-06", "ee-level-04"]
+
+[[steps]]
+id = "ee-level-06"
+title = "Fusion: Level 06"
+new = "Exploit data shared unsafely between threads."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/fusion/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["threads", "race"]
+also = ["pwn-heap"]
+related = ["ee-level-07", "ee-level-05"]
+
+[[steps]]
+id = "ee-level-07"
+title = "Fusion: Level 07"
+new = "Reverse a file format and reuse the program's own library against it."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/fusion/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["file format", "library reuse"]
+also = ["format-odd"]
+related = ["ee-level-08", "ee-level-06"]
+
+[[steps]]
+id = "ee-level-08"
+title = "Fusion: Level 08"
+new = "Leave a restricted folder through an encrypted command server."
+topic = 6
+subtopic = "Sandboxes and escapes"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/fusion/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["chroot", "encrypted protocol"]
+also = ["cr-block"]
+related = ["ee-level-09", "ee-level-07"]
+
+[[steps]]
+id = "ee-level-09"
+title = "Fusion: Level 09"
+new = "Leave the restricted folder with no source to read."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/fusion/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["ee-level-10", "ee-level-08"]
+
+[[steps]]
+id = "ee-level-10"
+title = "Fusion: Level 10"
+new = "Use a format string against a hardened build."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/fusion/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["ee-level-11", "ee-level-09"]
+
+[[steps]]
+id = "ee-level-11"
+title = "Fusion: Level 11"
+new = "Write to a global in a hardened build."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/fusion/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["ee-level-12", "ee-level-10"]
+
+[[steps]]
+id = "ee-level-12"
+title = "Fusion: Level 12"
+new = "Replace an entry in the table of borrowed functions."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/fusion/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+also = ["pwn-rop"]
+related = ["ee-level-13", "ee-level-11"]
+
+[[steps]]
+id = "ee-level-13"
+title = "Fusion: Level 13"
+new = "Solve a format string with no source and no description."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/fusion/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["ee-level-14", "ee-level-12"]
+
+[[steps]]
+id = "ee-level-14"
+title = "Fusion: Level 14"
+new = "Solve a heap level with no source and no description."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/fusion/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["htb-pwn-first-half", "ee-level-13"]
+
+[[steps]]
+id = "ee-irate-manticore"
+title = "Main Sequence: Irate Manticore"
+new = "Move from an old Windows browser through a second machine."
+topic = 6
+subtopic = "Mixed exploitation"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Image"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/main-sequence/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["pivot", "old windows", "browser"]
+also = ["web-browser"]
+related = ["pc-integrated-security-13-challenges"]
+
+[[steps]]
+id = "ee-touchy-owl"
+title = "Main Sequence: Touchy Owl"
+new = "Chain a database flaw, cracked passwords and a local privilege mistake."
+topic = 12
+subtopic = "Chained web bugs"
+difficulty = 3
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/main-sequence/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["sql injection", "password cracking", "privesc"]
+also = ["web-sql"]
+related = ["ps-sql-injection"]
+
+[[steps]]
+id = "ee-wild-amphibian"
+title = "Main Sequence: Wild Amphibian"
+new = "Analyse the two binaries that are left of this set."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 3
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/main-sequence/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ee-storming-bear"
+title = "Main Sequence: Storming Bear"
+new = "Find the way in from a packet capture."
+topic = 10
+subtopic = "Reading traffic"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Capture"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/main-sequence/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["pcap", "initial access"]
+related = ["rz-traffic-captures"]
+
+[[steps]]
+id = "ee-screaming-jesus"
+title = "Main Sequence: Screaming Jesus"
+new = "Break a cipher from somebody's notes."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/main-sequence/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["custom cipher", "notes"]
+related = ["k-start"]
+
+[[steps]]
+id = "ee-fabled-scorpion"
+title = "Main Sequence: Fabled Scorpion"
+new = "Learn who uses a machine from one old network service."
+topic = 1
+subtopic = "The Linux command line"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+format = "Image"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/main-sequence/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["legacy service", "enumeration"]
+related = ["rz-sysadmin-linux-parts-1-to-8"]
+
+[[steps]]
+id = "ee-selfish-dragonfly-and-wild-jellyfish"
+title = "Main Sequence: Selfish Dragonfly and Wild Jellyfish"
+new = "Answer a strange web protocol, then guess a password by timing."
+topic = 12
+subtopic = "JavaScript servers, prototype and class pollution"
+difficulty = 3
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/main-sequence/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["odd protocol", "timing attack"]
+also = ["web-logic"]
+related = ["ps-authentication"]
+
+[[steps]]
+id = "ee-vicious-platypus"
+title = "Main Sequence: Vicious Platypus"
+new = "Break a site through its forgotten pages and its password reset."
+topic = 12
+subtopic = "Shop logic and races on the web"
+difficulty = 3
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+format = "Image"
+kind = "Wargame"
+links = [["Open", "https://exploit.education/main-sequence/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["forgotten pages", "password reset"]
+also = ["web-access"]
+related = ["ps-authentication"]

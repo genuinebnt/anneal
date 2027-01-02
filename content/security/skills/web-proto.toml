@@ -1,0 +1,9 @@
+name = "JavaScript servers, prototype and class pollution"
+kind = "main"
+topic = 12
+level = 5
+goal = "abuse Node and its objects"
+intro = "Starts with a careless merge of two objects, in JavaScript and then Python, moves to finding gadgets, and ends with escaping a Node sandbox."
+needs = ["web-rce"]
+learn = [["What is prototype pollution? PortSwigger", "https://portswigger.net/web-security/prototype-pollution"], ["JavaScript prototype pollution, MDN", "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/Prototype_pollution"], ["Silent Spring: prototype pollution leads to RCE in Node.js (paper), USENIX 2023", "https://www.usenix.org/conference/usenixsecurity23/presentation/shcherbakov"], ["Python Class Pollution", "https://class-pollution.github.io/"]]
+steps = ["xutctf-2024-mergers", "xdownunderctf-2024-co2", "xdownunderctf-2024-co2v2", "xb01lers-ctf-2025-no-code", "ee-selfish-dragonfly-and-wild-jellyfish", "ps-prototype-pollution", "xdicectf-2022-vm-calc", "xdownunderctf-2024-prisoner-processor", "xgoogle-ctf-2025-mythos-perl", "xsekaictf-2025-vite", "xdicectf-2023-jwtjail"]

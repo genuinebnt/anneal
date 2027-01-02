@@ -1,0 +1,52 @@
+title = "Wireshark and reversing a protocol"
+summary = "Capture a tiny client and server, read the bytes, and write down the message format."
+topic = "Networks / Protocols"
+next = ["n-wireshark", "n-proto", "g-packet", "n-mta"]
+html = '''
+<p>A program's network traffic is its behaviour with the labels removed. You have two views of it, the bytes on the wire and the code that made them, and each one fills gaps in the other.</p>
+<h2>Run the example</h2>
+<p>The server listens on your own machine only. Save both files, start the server, then the client in a second terminal.</p>
+<pre># score_server.py
+import socket, struct
+
+def read_exact(conn, n):
+    data = b""
+    while len(data) &lt; n:
+        part = conn.recv(n - len(data))
+        if not part:
+            raise EOFError
+        data += part
+    return data
+
+with socket.create_server(("127.0.0.1", 9000)) as server:
+    conn, _ = server.accept()
+    with conn:
+        size, kind = struct.unpack("&gt;HB", read_exact(conn, 3))
+        body = bytes(b ^ 0x5C for b in read_exact(conn, size))
+        score, name = struct.unpack("&gt;I", body[:4])[0], body[4:].decode()
+        print("type", kind, "name", name, "score", score)
+        conn.sendall(struct.pack("&gt;HB", 2, 0x81) + b"OK")</pre>
+<pre># score_client.py
+import socket, struct
+
+body = struct.pack("&gt;I", 1200) + b"Ada"
+hidden = bytes(b ^ 0x5C for b in body)
+with socket.create_connection(("127.0.0.1", 9000)) as conn:
+    conn.sendall(struct.pack("&gt;HB", len(hidden), 1) + hidden)
+    print(conn.recv(64))</pre>
+<h2>Capture it</h2>
+<ol><li>In Wireshark, choose the loopback interface. It is called <code>lo</code> on Linux and <code>lo0</code> on the Mac. On Windows it needs Npcap's loopback support.</li><li>Type <code>tcp.port == 9000</code> in the filter bar and start the capture.</li><li>Run the client, right-click a packet and choose Follow, then TCP Stream. Show it as a hex dump.</li></ol>
+<p>The client sends ten bytes:</p>
+<pre>00 07 01 5c 5c 58 ec 1d 38 3d</pre>
+<h2>Work out the format</h2>
+<ol><li><strong>Look for a length.</strong> The first two bytes say 7, and seven bytes follow the third one. That is a length, with the large end first, as most network formats have it.</li><li><strong>Look for a type.</strong> The reply carries <code>81</code> in the same place where the request has <code>01</code>. That is a message type, and the high bit marks a reply.</li><li><strong>Look for zeros.</strong> A small number should contain zero bytes. Here we see <code>5c 5c</code> instead, so somebody XORed the body with <code>5c</code>.</li><li><strong>Undo it.</strong> The body becomes <code>00 00 04 b0 41 64 61</code>. That is 1200, followed by <code>Ada</code>.</li></ol>
+<p>Change one thing at a time and compare captures. Send a longer name, and only the length and the end change.</p>
+<h2>Write it down</h2>
+<table><thead><tr><th>Offset</th><th>Size</th><th>Meaning</th></tr></thead><tbody><tr><td>0</td><td>2</td><td>Body length, big-endian</td></tr><tr><td>2</td><td>1</td><td>Type: <code>01</code> for a score, <code>81</code> for its reply</td></tr><tr><td>3</td><td>4</td><td>Score, XORed with <code>5c</code></td></tr><tr><td>7</td><td>rest</td><td>Name, XORed with <code>5c</code></td></tr></tbody></table>
+<h2>Think like the server</h2>
+<p>What does this server trust? It believes the score, because nothing proves who sent it. A game with this design can be cheated by anyone who reads the format. The fix belongs on the server: check what is possible, and sign or calculate what matters.</p>
+<h2>When it is encrypted</h2>
+<p>TLS hides the content from Wireshark. In your own browser, set the <code>SSLKEYLOGFILE</code> variable to a file name, and give that file to Wireshark under the TLS protocol settings. For a program you are reversing, look at the data just before it goes into the encryption function.</p>
+<h2>Practice</h2>
+<p>Add a checksum byte to the protocol in both files. Then give the client to yourself a week later and work the format out again.</p>
+'''

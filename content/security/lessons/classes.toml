@@ -1,0 +1,37 @@
+title = "C++ classes without their names"
+summary = "Virtual tables, constructors and the type names compilers leave behind."
+topic = "Reading code / C++"
+next = ["rm-cpp", "zoo", "g-assault", "pico-b1ll"]
+html = '''
+<p>C++ looks hard in a disassembler because one line of source becomes several loads. There are only three patterns to learn: the object, its table, and the hidden first argument.</p>
+<h2>The object and its table</h2>
+<pre>struct Shape { virtual ~Shape() {} virtual double area() const = 0; };
+struct Circle : Shape {
+  double r;
+  Circle(double r) : r(r) {}
+  double area() const override { return 3.14159 * r * r; }
+};</pre>
+<p>An object with virtual methods starts with a pointer to its class's table. This is the table for <code>Circle</code> in a real GCC build, 40 bytes long:</p>
+<pre>403d68 00000000 00000000 c83d4000 00000000
+403d78 24124000 00000000 2a124000 00000000
+403d88 f6114000 00000000</pre>
+<table><thead><tr><th>Entry</th><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td>1</td><td><code>0</code></td><td>Distance to the top of the object</td></tr><tr><td>2</td><td><code>0x403dc8</code></td><td>Type information</td></tr><tr><td>3 and 4</td><td><code>0x401224</code>, <code>0x40122a</code></td><td>Two versions of the destructor</td></tr><tr><td>5</td><td><code>0x4011f6</code></td><td><code>Circle::area</code></td></tr></tbody></table>
+<p>The pointer in the object points at entry 3, where the methods begin. A virtual call then reads the object, reads the table, and jumps.</p>
+<h2>Names that survive</h2>
+<p>I removed every symbol from that program, and this was still inside:</p>
+<pre>5Shape
+6Circle
+6Square</pre>
+<p>These come from run-time type information, or RTTI. GCC and Clang store the length and then the name. Microsoft's compiler writes them like <code>.?AVCircle@@</code> instead. Searching for either pattern is often the fastest way to get a list of classes, and plugins for IDA and Ghidra will rebuild the family tree from it. Programs can be built without RTTI, so finding nothing proves nothing.</p>
+<h2>The hidden first argument</h2>
+<p>Methods receive the object as a first argument, called <code>this</code>.</p>
+<table><thead><tr><th>Platform</th><th>Where <code>this</code> arrives</th></tr></thead><tbody><tr><td>x64 Linux and Mac</td><td><code>rdi</code></td></tr><tr><td>x64 Windows</td><td><code>rcx</code></td></tr><tr><td>x86 Windows</td><td><code>ecx</code>, with the other arguments on the stack</td></tr><tr><td>ARM64</td><td><code>x0</code></td></tr></tbody></table>
+<p>If a 32-bit Windows function uses <code>ecx</code> before setting it, you are almost certainly in a method.</p>
+<h2>A routine</h2>
+<ol><li>Find constructors. They write a table's address into the start of a new object.</li><li>Name the class after its RTTI, or after what it seems to do.</li><li>Create a structure in your tool and give it a first field for the table.</li><li>Give the table its own structure, one function pointer for each entry.</li><li>Set the type of <code>this</code> in each method. Unreadable offsets turn into field names everywhere at once.</li></ol>
+<h2>Check yourself</h2>
+<p>An object's first bytes change while it is being built, from one table to another. Why?</p>
+<details><summary>Show the answer</summary>
+<p>The base class's constructor runs first and stores its own table. The derived class's constructor then replaces it. The order shows you who inherits from whom. An optimising compiler may remove the first write.</p>
+</details>
+'''

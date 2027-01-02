@@ -1,0 +1,16 @@
+title = "In order"
+
+[[stages]]
+title = "Part 1. Rootkits"
+text = "How they hid inside a running Windows."
+items = ["rkb-1-tdl3-a-rootkit-case-study", "rkb-2-festi-the-spam-bot", "rkb-3-observing-rootkit-infections"]
+
+[[stages]]
+title = "Part 2. Bootkits"
+text = "Code that runs before Windows does."
+items = ["rkb-4-bootkit-background-and-history", "rkb-5-operating-system-boot-process", "rkb-6-boot-process-security", "rkb-7-bootkit-infection-techniques", "rkb-8-static-analysis-of-a-bootkit-using-ida-pro", "rkb-9-dynamic-analysis-with-emulators", "rkb-10-olmasco", "rkb-11-rovnix-and-carberp", "rkb-12-gapz", "rkb-13-the-rise-of-mbr-ransomware", "rkb-14-uefi-boot-against-mbr-boot", "rkb-15-contemporary-uefi-bootkits", "rkb-16-uefi-firmware-vulnerabilities"]
+
+[[stages]]
+title = "Part 3. Defence and forensics"
+text = "Finding what hides this low."
+items = ["rkb-17-how-secure-boot-works", "rkb-18-analyzing-the-hidden-file-system", "rkb-19-chipsec"]

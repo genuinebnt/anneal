@@ -253,6 +253,13 @@ jobs:
       - name: API log on failure
         if: failure()
         run: cat api.log
+      # what the screenshot tests saw, beside what they expected
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results-${{ matrix.shard }}
+          path: web/test-results
+          retention-days: 7
 
   # The CLI for other computers (docs/CLI_INSTALL.md): built on master and served by the app at /downloads, installed by /install.sh.
   cli:

@@ -1,0 +1,32 @@
+title = "Recognising Go, Rust, .NET and Visual Basic"
+summary = "Which language made this file, and what to do differently once you know."
+topic = "Languages / Recognition"
+next = ["gopher1", "ferris", "dotnet1", "vb1", "pico-gogo", "rustyrev"]
+html = '''
+<p>Find out the language before you read any code. It decides which tool you open and which functions you can ignore.</p>
+<table><thead><tr><th>Language</th><th>How to tell</th><th>First move</th></tr></thead><tbody><tr><td>C and C++</td><td>Small file, familiar imports</td><td>Any decompiler</td></tr><tr><td>Go</td><td>Very large, no imports to speak of, text such as <code>go1.27.5</code></td><td>Recover function names, then read only <code>main.</code></td></tr><tr><td>Rust</td><td>Large, with source paths containing <code>library/std</code></td><td>Ignore the library code and follow your input</td></tr><tr><td>.NET</td><td>Import of <code>mscoree.dll</code>, or a CLR header</td><td>ILSpy or dnSpy, not a disassembler</td></tr><tr><td>Visual Basic 6</td><td>Import of <code>MSVBVM60.DLL</code></td><td>Find the form's event handlers. Check whether it is native code or P-code</td></tr><tr><td>Python, packed</td><td>Text mentioning <code>_MEIPASS</code> or <code>PYZ</code></td><td>Unpack the archive and decompile the scripts</td></tr><tr><td>Unity</td><td><code>Assembly-CSharp.dll</code>, or <code>GameAssembly.dll</code> with <code>global-metadata.dat</code></td><td>The first is .NET. The second needs an IL2CPP tool</td></tr></tbody></table>
+<h2>The same check in Go and Rust</h2>
+<p>Both programs read a word and compare it with <code>letmein!</code>. I built them without symbols on Linux. A tiny C program was 14 KB, the Rust one 345 KB and the Go one 1.6 MB, because the last two carry their libraries with them.</p>
+<p>Go:</p>
+<pre>main.check:
+    MOVQ AX, 0x8(SP)
+    CMPQ BX, $0x8                  ; the length first
+    JNE  not_equal
+    MOVQ $0x216e69656d74656c, CX   ; "letmein!" as one number
+    CMPQ 0(AX), CX
+    SETE AL</pre>
+<p>Rust:</p>
+<pre>    movabs rdx, 0x216e69656d74656c
+    xor    esi, esi
+    cmp    QWORD PTR [rax+rcx], rdx</pre>
+<p><strong>The shape in both:</strong> strings are a pointer and a length, with no zero byte at the end. Short comparisons become one large number. If a search for text finds nothing, search for the number, and read it backwards, because the lowest byte comes first.</p>
+<h2>Go in particular</h2>
+<ul><li>Names usually survive. In the program above, with symbols removed, <code>main.main</code> and <code>main.check</code> were still in the file, because Go needs them at run time.</li><li><code>go version -m program</code> prints the compiler version and often the modules used.</li><li>Arguments arrive in <code>AX</code>, <code>BX</code>, <code>CX</code> and so on, not in the usual C registers.</li><li>Many string constants sit in one long run of text. The length tells you where each one ends.</li></ul>
+<h2>Rust in particular</h2>
+<ul><li>Names are often removed, but source paths in panic messages remain. They tell you which libraries were used.</li><li>Small functions are merged into their callers, so one function can hold most of the program.</li><li>Error handling creates many branches that go nowhere interesting. Find where your input is read and follow only that.</li></ul>
+<h2>Check yourself</h2>
+<p>What text is <code>0x6f6c6c6568</code>?</p>
+<details><summary>Show the answer</summary>
+<p>Read the bytes from the end: 68 65 6c 6c 6f. That spells <code>hello</code>.</p>
+</details>
+'''

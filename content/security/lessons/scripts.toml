@@ -1,0 +1,25 @@
+title = "Reading hidden scripts safely"
+summary = "PowerShell and other script malware, peeled one layer at a time without running it."
+topic = "Malware / Scripts"
+next = ["m-ps", "m-paper", "m-btl"]
+html = '''
+<p>Script malware arrives as text, so you can read all of it. Its author hides the meaning under layers of encoding, and your job is to remove them one at a time. The rule is simple: decode the layers yourself, and never let the script do it for you on a normal computer.</p>
+<h2>The layers you will meet</h2>
+<table><thead><tr><th>Layer</th><th>How it looks</th><th>How to remove it</th></tr></thead><tbody><tr><td>Base64</td><td>Long text with letters, digits, + and /, often ending in =</td><td>Decode it. PowerShell's own is UTF-16, so every second byte is zero</td></tr><tr><td>Joined strings</td><td>Many short pieces with + between them</td><td>Join them</td></tr><tr><td>Reordered pieces</td><td>Numbers in curly brackets followed by a list</td><td>Put the list in the numbered order</td></tr><tr><td>Character codes</td><td>Long lists of numbers from 32 to 126</td><td>Turn each into a character</td></tr><tr><td>Compression</td><td>Base64 that begins with <code>H4sI</code></td><td>Decode, then use gzip</td></tr><tr><td>Single-byte XOR</td><td>A loop with <code>-bxor</code></td><td>Repeat the same XOR in Python</td></tr><tr><td>Noise</td><td>Backticks, random capitals, unused variables</td><td>Delete it</td></tr></tbody></table>
+<h2>A harmless example</h2>
+<pre>powershell -enc VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAiAGgAZQBsAGwAbwAgAGYAcgBvAG0AIAB0AGgAZQAgAGwAYQBiACIA</pre>
+<pre>import base64
+text = "VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAiAGgAZQBsAGwAbwAgAGYAcgBvAG0AIAB0AGgAZQAgAGwAYQBiACIA"
+print(base64.b64decode(text).decode("utf-16le"))</pre>
+<pre>Write-Output "hello from the lab"</pre>
+<h2>The routine</h2>
+<ol><li>Save the script with a harmless ending such as <code>.txt</code>, and write down its hash.</li><li>Find the last thing that happens. It is usually a command that runs text as code. That text is the next layer.</li><li>Decode that layer in Python or CyberChef and save the result as a new file.</li><li>Repeat until you can read ordinary commands.</li><li>List what it touches: addresses, files, registry keys, scheduled tasks. Those are your indicators.</li></ol>
+<p>If a layer depends on the computer it runs on, such as its name or domain, write that down. It tells you whom the script was made for.</p>
+<h2>What defenders see</h2>
+<p>Windows can record every PowerShell script block after it has been decoded, in event 4104. Sandboxes and antivirus programs also receive the decoded text through an interface called AMSI. That is why decoding once by hand, and then finding the same text in a log, is such a good exercise.</p>
+<h2>Check yourself</h2>
+<p>A piece of Base64 starts with <code>TVqQ</code>. What is it?</p>
+<details><summary>Show the answer</summary>
+<p>A Windows program. Those four characters decode to <code>4D 5A 90</code>, and <code>4D 5A</code> is the <code>MZ</code> at the start of every PE file.</p>
+</details>
+'''

@@ -1,0 +1,264 @@
+id = "L7"
+kind = "level"
+number = 7
+name = "Kernel"
+summary = "The machine underneath. You write drivers, hunt a toy rootkit and exploit practice modules, all inside virtual machines."
+read = "<a href=\"https://pdos.csail.mit.edu/6.828/2020/schedule.html\">MIT's operating systems videos</a>, lectures 3 to 9 (see <a ref=\"#lectures\">#lectures</a>). OST2 Architecture 2001 and Debuggers 2011. FuzzySecurity kernel parts 10 to 19. Rootkits and Bootkits, part 1."
+extra = "<a href=\"https://github.com/mito753/Kernel-Exploit-Dojo\">Kernel-Exploit-Dojo</a>, UIUCTF 2025 \"Baby Kernel\", j00ru's \"BabyKernel\" (Windows, 2019)"
+path = ["xdownunderctf-2025-fakeobj-py", "xla-ctf-2026-sisyphus", "xdicectf-2022-carrot", "rkbook", "xdicectf-2024-inversion", "pc-sandboxing-18-challenges", "rkb-5-operating-system-boot-process", "pwnkern", "armrop", "m-bochs", "g-howkernel", "ps-essential-skills", "chk-random-number-generators", "g-obcb", "xgoogle-ctf-2021-polymorph", "chk-length-extension", "ml-mb2", "mac-1-10-evilquest-infection-triage-and-deobfuscation", "chk-bad-curve-choices-part-1", "mbcrackme3", "pma-19-shellcode-analysis", "xgoogle-ctf-2021-tiramisu", "fl-leet-editr", "m-anti", "xuiuctf-2025-elf-capsule", "chk-curve-signatures", "fl-mugatuware", "binaryshield", "fl-2016-challenges-6-to-10", "pmat-boss-fight-wannacry", "chk-sigma-protocols", "xutctf-2024-accelerated-hell", "fl-re-crowd", "xcsaw-quals-2024-obfuscation", "xgoogle-ctf-2018-wired-csv", "mac-2-8-endpoint-security", "ps-oauth", "xgoogle-ctf-2024-arcade", "attacklab", "reb-3-the-windows-kernel", "m-kernel", "xsekaictf-2023-frog-waf", "g-acsource", "m-mbr", "xdicectf-2023-insecure-shell", "xdownunderctf-2025-for-golf-hard", "xsekaictf-2024-htmlsandbox", "xdicectf-2025-satisfied", "df-hitb-2021-deobfuscation-workshop"]
+
+[[steps]]
+id = "ring0"
+title = "C28 Hello, ring 0"
+new = "Follow one request from a program into a driver."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "kern"
+format = "ELF"
+kind = "Lab"
+own = true
+builds = "A, B"
+lessons = ["kernel"]
+tasks = ["Load the module in the supplied VM and trace the call with GDB."]
+done_when = "The driver accepts your answer."
+alternative = "Write the smallest Linux module that prints a line, and load it in a QEMU VM."
+language = "C"
+tags = ["kernel module", "ioctl", "qemu gdb"]
+also = ["tool-debug"]
+needs = ["xuiuctf-2023-corny-kernel"]
+related = ["xsekaictf-2023-guardians-of-the-kernel", "rkr-windowskernel-220", "xuiuctf-2023-corny-kernel"]
+
+[[steps]]
+id = "pwnkern"
+title = "pwn.college Kernel Security, the whole module"
+new = "Become root by changing one structure in the kernel."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "Course"
+lessons = ["lectures"]
+links = [["Open the module and its lecture videos", "https://future.pwn.college/dojo/cse466-f2024/module/kernel-security"]]
+tasks = ["Watch each short lecture before its challenges."]
+done_when = "You can explain <code>commit_creds</code> and why a crash here stops the whole machine."
+rest = ["pwnc-kernel", "lib-pwncollege"]
+language = "C"
+tags = ["cred struct", "kernel module", "commit creds"]
+also = ["kern-base"]
+needs = ["xuiuctf-2023-corny-kernel"]
+related = ["xdownunderctf-2025-backdoor", "pwnc-kernel", "cc-xv6", "xnu"]
+
+[[steps]]
+id = "hideseek"
+title = "C29 Hide and seek"
+new = "Detect a toy rootkit that hides one named file."
+topic = 8
+subtopic = "Rootkits"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "kern"
+format = "ELF"
+kind = "Lab"
+own = true
+builds = "A, C"
+tasks = ["Write the detector, not another rootkit."]
+done_when = "Your detector finds it on a build you haven't seen."
+alternative = "Compare the output of two independent ways to list kernel modules on your own VM, and explain any difference."
+language = "C"
+tags = ["getdents hook", "hidden file", "cross view detection"]
+also = ["mal-detect", "kern-base"]
+needs = ["rkbook", "xuiuctf-2023-corny-kernel"]
+related = ["mac-2-5-persistence", "rkb-18-analyzing-the-hidden-file-system", "m-kernel", "m-sector", "xdownunderctf-2025-backdoor"]
+reads = [["Unmasking the unseen: modern Linux rootkits and their detection (VB2025, paper)", "https://www.virusbulletin.com/uploads/pdf/conference/vb2025/papers/Unmasking-the-unseen-a-deep-dive-into-modern-Linux-rootkits-and-their-detection.pdf"]]
+
+[[steps]]
+id = "lk01"
+title = "PAWNYABLE: LK01"
+new = "From a stack overflow to a full kernel exploit, one protection at a time."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "kern"
+format = "ELF"
+kind = "Lab"
+lessons = ["kernel"]
+links = [["Open PAWNYABLE", "https://github.com/ptr-yudai/pawnyable"]]
+tasks = ["Solve it with every protection off, then switch them on one by one."]
+done_when = "You have a working exploit with SMEP, SMAP and KPTI on."
+gap = "PAWNYABLE has six modules (LK01 to LK06); only LK01 is placed here, and the later kernel-exploitation modules are not yet on the path."
+language = "C"
+tags = ["kernel rop", "smep smap", "kaslr", "kpti"]
+also = ["pwn-rop"]
+needs = ["pwnkern"]
+related = ["hevd", "rmx-linkern-x86-basic-rop", "xdownunderctf-2025-backdoor", "rmx-linkern-x86-buffer-overflow-basic-1", "rpi-lab-10-linux-kernel"]
+
+[[steps]]
+id = "hevd"
+title = "HEVD: stack overflow"
+new = "Your first Windows kernel exploit, on a driver made for practice."
+topic = 7
+subtopic = "Windows kernel exploitation"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "winkern"
+format = "PE"
+kind = "Lab"
+lessons = ["crashes"]
+links = [["Get HEVD", "https://github.com/hacksysteam/HackSysExtremeVulnerableDriver"]]
+tasks = ["Use two machines: an x64 Windows VM with the driver, and WinDbg outside it.", "Take a snapshot first. It will blue-screen."]
+done_when = "You get a system shell in the VM, and it survives."
+language = "C"
+tags = ["stack overflow", "token stealing", "windbg", "hevd"]
+also = ["pwn-win", "tool-debug"]
+needs = ["t-windbg"]
+related = ["lk01", "m-kernel", "rmx-linkern-x86-buffer-overflow-basic-1", "xuiuctf-2025-baby-kernel", "g-obcb"]
+
+[[steps]]
+id = "rkbook"
+title = "Rootkits and Bootkits: start the book"
+new = "Read three chapters on how real rootkits hid, and which Windows change ended each trick."
+topic = 8
+subtopic = "Rootkits"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "read"
+format = "Document"
+kind = "Reading"
+with = "Zero2Automated, \"Rootkits and bootkits\"."
+lessons = ["kernel"]
+links = [["See the book", "https://nostarch.com/rootkits"]]
+tasks = ["Draw a timeline of the techniques in the three chapters."]
+done_when = "You can say which Windows protection ended each technique."
+rest = ["lib-rkb"]
+tags = ["ssdt hooking", "tdl3", "driver signing"]
+also = ["mal-boot"]
+related = ["rkb-4-bootkit-background-and-history", "g-club", "g-compare"]
+
+[[steps]]
+id = "slab"
+title = "C30 Slab party"
+new = "A use-after-free in the kernel heap, on two processors."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "kern"
+format = "ELF"
+kind = "Lab"
+own = true
+builds = "A, C, D"
+tasks = ["Exploit it on x64, then port your exploit to ARM64."]
+done_when = "Both versions work eight times out of ten."
+alternative = "UIUCTF 2025 \"Baby Kernel\", from the <a href=\"https://github.com/sigpwny/UIUCTF-2025-Public\">public repository</a>."
+language = "C"
+tags = ["use after free", "slub", "aarch64", "exploit porting"]
+also = ["pwn-arch", "pwn-heap"]
+needs = ["xuiuctf-2025-baby-kernel"]
+related = ["armrop", "rmx-linkern-x64-slub-off-by-one", "xsekaictf-2024-life-simulator-2", "lo-protostar-heap2", "xgoogle-ctf-2021-shellcode"]
+
+[[steps]]
+id = "hollywood"
+title = "Microcorruption: on to Hollywood"
+new = "Return to the locks with everything you now know."
+topic = 6
+subtopic = "Exploits on other processors"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Play"
+platform = "web"
+kind = "CTF"
+links = [["Open Microcorruption", "https://microcorruption.com"]]
+tasks = ["Solve as many as you enjoy. Hollywood is the famous one."]
+done_when = "You beat at least three levels past where you stopped."
+language = "Assembly"
+tags = ["msp430", "buffer overflow", "obfuscated code"]
+also = ["odd-arch", "obfuscation", "pwn-stack"]
+related = ["pc-integrated-security-13-challenges", "attacklab", "xgoogle-ctf-2017-wiki", "xuiuctf-2025-launch-sequence"]
+
+[[steps]]
+id = "rmrace"
+title = "Root-Me: LinKern x64 - Race condition"
+new = "Win a race between two operations in a 64-bit Linux kernel module."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "kern"
+format = "ELF"
+kind = "CTF"
+links = [["Open Root-Me app-system challenges", "https://www.root-me.org/en/Challenges/App-System/"]]
+tasks = ["Widen the race window before you try to win it."]
+done_when = "Your exploit wins within a minute, every time."
+language = "C"
+tags = ["race condition", "double fetch", "race window"]
+also = ["pwn-logic"]
+needs = ["lk01"]
+related = ["xdicectf-2021-hashbrown", "pc-race-conditions-22-challenges", "rmx-linkern-x64-reentrant-code"]
+
+[[steps]]
+id = "xnu"
+title = "pwn.college XNU dojo, the whole module"
+new = "Send your first Mach messages and talk to IOKit, the ways into the Mac's own kernel."
+topic = 7
+subtopic = "macOS kernel exploitation"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+format = "Mach-O"
+kind = "Course"
+links = [["Open the dojo list", "https://pwn.college/dojos"]]
+tasks = ["Start with the Mach IPC tasks, then work through the module in order."]
+done_when = "Every challenge in the module solved, and you can explain what a Mach port is."
+rest = ["lib-pwncollege"]
+language = "C"
+tags = ["mach messages", "iokit", "mach ports"]
+also = ["kern-base", "arm-read"]
+related = ["mac-2-4-network-state-and-statistics", "pwnkern"]
+
+[[steps]]
+id = "drivertest"
+title = "C31 Driver's test"
+new = "Reverse one closed-source driver, find its bug and exploit it with no hints."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 5
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Lab"
+own = true
+builds = "C"
+tasks = ["Reverse the driver, find the bug, write the exploit."]
+done_when = "It works from a clean boot of the VM."
+alternative = "Any \"easy\" entry of <a href=\"https://github.com/mito753/Kernel-Exploit-Dojo\">Kernel-Exploit-Dojo</a> you haven't read about."
+language = "C"
+tags = ["closed source driver", "bug hunting", "privilege escalation"]
+also = ["kern-base", "tool-decomp"]
+needs = ["xuiuctf-2025-baby-kernel"]
+related = ["kdojo", "xuiuctf-2023-am-i-not-root", "rpi-project-1", "xhitcon-ctf-2023-full-chain-the-umi"]

@@ -1,0 +1,9 @@
+name = "Transformed input"
+kind = "main"
+topic = 2
+level = 2
+goal = "undo what the program does to your input before the check"
+intro = "Goes from one XOR and one reordering to chains of small steps that you undo in reverse order. The same idea then returns on ARM, in an iPhone app, in a screensaver and inside a container."
+needs = ["cm-compare"]
+learn = [["Reversing XOR String Encryption (Guided Hacking)", "https://guidedhacking.com/threads/reversing-xor-string-encryption.20488/"], ["Reverse Engineering for Beginners (Dennis Yurichev)", "https://www.beginners.re"], ["Reverse Engineering (pwn.college CSE 466, lectures and labs)", "https://pwn.college/cse466-f2024/advanced-rev/"], ["Integer multiplicative inverse via Newton's method (Marc B. Reynolds)", "https://marc-b-reynolds.github.io/math/2017/09/18/ModInverse.html"]]
+steps = ["xcsaw-quals-2023-whataxor", "rkr-easy-elf-100", "xla-ctf-2025-patricks-paraflag", "xla-ctf-2026-ooo", "xla-ctf-2023-finals-simulator", "cm-nox1", "xutctf-2024-pes128", "bitbox", "xb01lers-ctf-2025-class-struggle", "rkr-x64-lotto-140", "rkr-hateintel-150", "xla-ctf-2025-nine-solves", "xdicectf-2023-time-travel", "fl-darn-mice", "rmx-elf-x86-crackpass", "xcrackmes-one-ctf-2026-flrscrnsvr", "xla-ctf-2023-switcheroo", "xcsaw-quals-2023-rox", "rmx-elf-x86-random-crackme", "xuiuctf-2024-pwnymaps", "xuiuctf-2022-vast-cornfields", "fl-antioch", "xdicectf-2023-parallelism", "xdicectf-2023-not-baby-parallelism", "xgoogle-ctf-2019-dialtone", "fl-2017-challenges-1-to-6", "rkr-metroapp-190"]

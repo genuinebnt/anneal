@@ -1,0 +1,543 @@
+id = "lib-rebooks"
+kind = "library"
+name = "Reverse engineering books and courses"
+summary = "Practical Reverse Engineering, Reverse Engineering for Beginners, Lena151 and OpenSecurityTraining2, in order, with a challenge after each chapter."
+
+[[steps]]
+id = "reb-lessons-1-to-6"
+title = "Lena: Lessons 1 to 6"
+new = "Patch a first program, make a key file, and remove nag screens."
+topic = 2
+subtopic = "Direct checks"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "winold"
+format = "PE"
+kind = "Course"
+links = [["Open", "https://chennaihackers.blogspot.com/2013/06/reverse-engineering-video-tutorial.html"]]
+tasks = ["Do all 6, in this order: 1 patching a basic reverseme, 2 key files, 3 nag removal and header problems, 4 basic and cosmetic patching, 5 conditional jumps and breakpoints, 6 searching for text."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["nag screen", "jump patching", "key file", "pe header"]
+also = ["tool-debug", "formats"]
+needs = ["rm-pe0"]
+related = ["reb-lessons-7-to-12", "reb-lessons-13-to-17"]
+
+[[steps]]
+id = "reb-lessons-7-to-12"
+title = "Lena: Lessons 7 to 12"
+new = "Patch several places that depend on each other, and meet Visual Basic."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "winold"
+format = "PE"
+kind = "Course"
+links = [["Open", "https://chennaihackers.blogspot.com/2013/06/reverse-engineering-video-tutorial.html"]]
+tasks = ["Do all 6, in this order: 7 intermediate patching and finding crypto, 8 addresses and offsets, 9 Visual Basic, 10 Visual Basic decompilers, 11 following the call stack, 12 guiding a program by multiple patching."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["visual basic", "call stack", "multiple patches"]
+also = ["cm-compare", "lang-dotnet"]
+needs = ["t-x64dbg"]
+related = ["vb1", "rkr-music-player-150", "reb-lessons-28-to-30", "reb-lessons-1-to-6", "pico-b1ll"]
+
+[[steps]]
+id = "reb-lessons-13-to-17"
+title = "Lena: Lessons 13 to 17"
+new = "Patch inside a packed program, use its resources, and make a program write its own keys."
+topic = 2
+subtopic = "Keygens"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "winold"
+format = "PE"
+kind = "Course"
+links = [["Open", "https://chennaihackers.blogspot.com/2013/06/reverse-engineering-video-tutorial.html"]]
+tasks = ["Do all 5, in this order: 13 the use of APIs, 14 inline patching, 15 inlining with a pointer, 16 reversing using resources, 17 keygenning."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["inline patching", "resource editing", "self keygen"]
+also = ["tool-debug", "unpack"]
+needs = ["reb-lessons-7-to-12"]
+related = ["reb-lessons-31-to-36", "reb-lessons-1-to-6"]
+
+[[steps]]
+id = "reb-lessons-18-and-19"
+title = "Lena: Lessons 18 and 19"
+new = "Read code that changes itself, and get past debugger checks."
+topic = 4
+subtopic = "Self-modifying code"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "winold"
+format = "PE"
+kind = "Course"
+links = [["Open", "https://chennaihackers.blogspot.com/2013/06/reverse-engineering-video-tutorial.html"]]
+tasks = ["Do all 2, in this order: 18 encryption, self-modifying code and polymorphism, 19 debugger detected."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["polymorphic code", "code decryption", "debugger checks"]
+also = ["antidebug"]
+related = ["reb-lessons-31-to-36", "rm-ptrace", "reb-lessons-20-to-23"]
+
+[[steps]]
+id = "reb-lessons-20-to-23"
+title = "Lena: Lessons 20 to 23"
+new = "Unpack by hand: find the entry point, rebuild the imports and put back stolen code."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "winold"
+format = "PE"
+kind = "Course"
+links = [["Open", "https://chennaihackers.blogspot.com/2013/06/reverse-engineering-video-tutorial.html"]]
+tasks = ["Do all 4, in this order: 20 packers and protectors, 21 imports rebuilding, 22 API redirection, 23 stolen bytes."]
+done_when = "You unpacked each target without an automatic tool."
+language = "Assembly"
+tags = ["import rebuilding", "stolen bytes", "api redirection"]
+also = ["pack-id"]
+needs = ["rkr-easy-unpack-100"]
+related = ["pma-18-packers-and-unpacking", "reb-lessons-18-and-19"]
+
+[[steps]]
+id = "reb-lessons-24-to-27"
+title = "Lena: Lessons 24 to 27"
+new = "Work on real protectors with loaders that patch a program as it runs."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "winold"
+format = "PE"
+kind = "Course"
+links = [["Open", "https://chennaihackers.blogspot.com/2013/06/reverse-engineering-video-tutorial.html"]]
+tasks = ["Do all 4, in this order: 24 patching at run time using loaders, 25 Armadillo, standard protection, 26 machine-specific loaders, 27 tElock."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["armadillo", "telock", "patching loader"]
+also = ["antidebug"]
+related = ["rkr-twist1-190", "speedrun", "cm-tuts"]
+reads = [["Anti-unpacker tricks, part three (Peter Ferrie, Virus Bulletin)", "https://www.virusbulletin.com/virusbulletin/2009/02/anti-unpacker-tricks-part-three/"]]
+
+[[steps]]
+id = "reb-lessons-28-to-30"
+title = "Lena: Lessons 28 to 30"
+new = "Follow checks that ask a server, and trace a program's whole run."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "winold"
+format = "PE"
+kind = "Course"
+links = [["Open", "https://chennaihackers.blogspot.com/2013/06/reverse-engineering-video-tutorial.html"]]
+tasks = ["Do all 3, in this order: 28 server checks, 29 a harder server check, 30 run trace and advanced string searching."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["online check", "run trace", "string search"]
+also = ["cm-compare", "net-read"]
+related = ["reb-lessons-7-to-12"]
+
+[[steps]]
+id = "reb-lessons-31-to-36"
+title = "Lena: Lessons 31 to 36"
+new = "Finish with Delphi, integrity checks, polymorphic code and a last keygen."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "winold"
+format = "PE"
+kind = "Course"
+links = [["Open", "https://chennaihackers.blogspot.com/2013/06/reverse-engineering-video-tutorial.html"]]
+tasks = ["Do all 6, in this order: 31 Delphi, 32 author tricks, 33 the FPU and integrity checks, 34 a loader for ASProtect, 35 inlining inside polymorphic code, 36 keygenning."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["delphi", "asprotect", "integrity checks", "polymorphic code"]
+also = ["cm-keygen", "lang-other"]
+related = ["cm-dosx", "reb-lessons-13-to-17", "rm-pe32kg", "reb-lessons-18-and-19", "xgoogle-ctf-2021-polymorph"]
+
+[[steps]]
+id = "reb-1-x86-and-x64"
+title = "PRE 1. x86 and x64"
+new = "Write C back from assembly until it is automatic."
+topic = 0
+subtopic = "Assembly to C"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://www.oreilly.com/library/view/practical-reverse-engineering/9781118787397/"]]
+tasks = ["Do all the exercises, then time yourself on <a ref=\"mirror\">mirror</a>."]
+done_when = "You can explain the main idea without the book open."
+language = "Assembly"
+tags = ["manual decompilation", "calling conventions", "system instructions"]
+also = ["structs"]
+related = ["reb-2-arm", "challre", "pma-4-a-crash-course-in-x86-disassembly"]
+
+[[steps]]
+id = "reb-2-arm"
+title = "PRE 2. ARM"
+new = "Read ARM and Thumb code, with its conditional instructions, and turn it back into C."
+topic = 0
+subtopic = "ARM and ARM64"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://www.oreilly.com/library/view/practical-reverse-engineering/9781118787397/"]]
+tasks = ["Do the exercises, then solve <a ref=\"rm-arm\">rm-arm</a>."]
+done_when = "You can explain the main idea without the book open."
+language = "Assembly"
+tags = ["thumb", "conditional execution", "load multiple"]
+related = ["reb-1-x86-and-x64", "rm-arm", "reb-code-patterns"]
+
+[[steps]]
+id = "reb-3-the-windows-kernel"
+title = "PRE 3. The Windows kernel"
+new = "Learn lists, interrupts, request packets and how a driver is built."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://www.oreilly.com/library/view/practical-reverse-engineering/9781118787397/"]]
+tasks = ["Do the driver walk-throughs beside <a ref=\"ring0\">ring0</a> and <a ref=\"m-kernel\">m-kernel</a>."]
+done_when = "You can explain the main idea without the book open."
+language = "C"
+tags = ["linked lists", "irp dispatch", "interrupts"]
+also = ["mal-root", "structs"]
+needs = ["reb-architecture-2001-x86-64-os-internals"]
+related = ["rkr-windowskernel-220", "m-kernel", "xsekaictf-2024-secure-computing", "reb-architecture-2001-x86-64-os-internals", "g-howkernel"]
+
+[[steps]]
+id = "reb-4-debugging-and-automation"
+title = "PRE 4. Debugging and automation"
+new = "Script a debugger so that it answers questions for you."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://www.oreilly.com/library/view/practical-reverse-engineering/9781118787397/"]]
+tasks = ["Write one WinDbg script that logs every file a program opens."]
+done_when = "You can explain the main idea without the book open."
+tags = ["windbg", "debugger scripts", "extensions"]
+also = ["tool-script"]
+needs = ["pc-debugging-refresher"]
+related = ["t-script", "rmx-elf-x64-crackme-automating"]
+
+[[steps]]
+id = "reb-5-obfuscation"
+title = "PRE 5. Obfuscation"
+new = "Survey how code is scrambled, then follow a case study that unscrambles it."
+topic = 4
+subtopic = "Scrambled code and flattening"
+difficulty = 5
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://www.oreilly.com/library/view/practical-reverse-engineering/9781118787397/"]]
+tasks = ["Read it before the deobfuscation track, and do its exercises afterwards."]
+done_when = "You can explain the main idea without the book open."
+language = "Assembly"
+tags = ["opaque predicates", "symbolic execution", "code virtualization"]
+also = ["vm-hard", "tool-solve"]
+related = ["cm-tigress", "fog"]
+
+[[steps]]
+id = "reb-code-patterns"
+title = "RE4B: Code patterns"
+new = "See what every C construct becomes on x86, x64, ARM and MIPS."
+topic = 0
+subtopic = "Assembly to C"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://beginners.re"]]
+tasks = ["Cover the C code, read the assembly and guess. Then do ten exercises from <a ref=\"challre\">challre</a>."]
+done_when = "You can explain the main idea without the book open."
+language = "C"
+tags = ["compiler output", "mips", "switch statements"]
+also = ["arm-read", "structs"]
+related = ["reb-2-arm", "mirror", "calling", "pma-6-recognizing-c-code-constructs", "threechips"]
+
+[[steps]]
+id = "reb-fundamentals-and-slightly-more-advanced-examples"
+title = "RE4B: Fundamentals, and slightly more advanced examples"
+new = "Learn signed numbers, division by multiplication, hashes and lookup tables."
+topic = 0
+subtopic = "Optimised code"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://beginners.re"]]
+tasks = ["Work through the division example with your own divisor, then read <a ref=\"#asm\">#lesson-asm</a> again."]
+done_when = "You can explain the main idea without the book open."
+language = "C"
+tags = ["division by multiplication", "signed numbers", "lookup tables"]
+also = ["asm-read", "cr-hash"]
+needs = ["reb-code-patterns"]
+related = ["constants", "pico-asm"]
+
+[[steps]]
+id = "reb-java-and-net-finding-important-things-and-os-specifics"
+title = "RE4B: Java and .NET, finding important things, and OS specifics"
+new = "Learn where to look first in a large program."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://beginners.re"]]
+tasks = ["Use the chapter on finding important code on <a ref=\"t-ghidra\">t-ghidra</a>'s larger targets."]
+done_when = "You can explain the main idea without the book open."
+tags = ["string search", "magic constants", "thread storage"]
+also = ["lang-jvm", "lang-dotnet"]
+related = ["dotnet1", "pma-5-ida-pro"]
+
+[[steps]]
+id = "reb-tools-case-studies-and-proprietary-file-formats"
+title = "RE4B: Tools, case studies and proprietary file formats"
+new = "Follow finished jobs from start to end, and read unknown file formats."
+topic = 0
+subtopic = "Unknown formats and codecs"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://beginners.re"]]
+tasks = ["Repeat one file format study on a save file from a game you own."]
+done_when = "You can explain the main idea without the book open."
+tags = ["save files", "entropy", "hex comparison"]
+also = ["tool-script", "tool-decomp"]
+needs = ["t-ghidra"]
+related = ["pc-reverse-engineering-39-challenges", "xgoogle-ctf-2018-proprietary"]
+
+[[steps]]
+id = "reb-architecture-1001-x86-64-assembly"
+title = "OST2: Architecture 1001: x86-64 assembly"
+new = "Learn the instruction set properly, ending with a binary bomb."
+topic = 0
+subtopic = "Assembly to C"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "read"
+kind = "Course"
+links = [["Open", "https://p.ost2.fyi/courses"]]
+tasks = ["Solve <a ref=\"bomblab\">bomblab</a> when you reach the end."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Assembly"
+tags = ["x64", "binary bomb", "intel manual"]
+also = ["tool-debug"]
+related = ["bomblab", "pwnarm"]
+
+[[steps]]
+id = "reb-debuggers-1011-and-1012-windbg-and-gdb"
+title = "OST2: Debuggers 1011 and 1012: WinDbg and GDB"
+new = "Learn WinDbg and GDB from nothing, side by side."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "read"
+kind = "Course"
+links = [["Open", "https://p.ost2.fyi/courses"]]
+tasks = ["Repeat <a ref=\"t-gdb\">t-gdb</a> and <a ref=\"t-windbg\">t-windbg</a> from memory."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["windbg", "gdb", "breakpoints"]
+related = ["t-gdb", "t-windbg", "reb-debuggers-2011-and-3011-windows-kernel-debugging"]
+
+[[steps]]
+id = "reb-debuggers-1102-ghidra"
+title = "OST2: Debuggers 1102: Ghidra"
+new = "Use Ghidra and a debugger together on the same program."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "read"
+kind = "Course"
+links = [["Open", "https://p.ost2.fyi/courses"]]
+tasks = ["Solve <a ref=\"crackme101\">crackme101</a> with what you learned."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["ghidra", "renaming", "ghidra debugger"]
+also = ["tool-debug"]
+related = ["t-ghidra", "t-gdb"]
+
+[[steps]]
+id = "reb-reverse-engineering-2001-and-later"
+title = "OST2: Reverse Engineering 2001 and later"
+new = "Recover types and structures from how a program uses memory, and go from reading functions to reading whole programs."
+topic = 0
+subtopic = "Structures and classes"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+kind = "Course"
+links = [["Open", "https://p.ost2.fyi/courses"]]
+tasks = ["Solve one difficulty 3 crackme straight after each unit."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["type recovery", "whole program reading", "ghidra"]
+needs = ["t-ghidra"]
+related = ["zoo", "unitysave"]
+
+[[steps]]
+id = "reb-architecture-2001-x86-64-os-internals"
+title = "OST2: Architecture 2001: x86-64 OS internals"
+new = "Learn paging, segments and interrupts, which every kernel step uses."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "read"
+kind = "Course"
+links = [["Open", "https://p.ost2.fyi/courses"]]
+tasks = ["Translate one address by hand in WinDbg, then start <a ref=\"ring0\">ring0</a>."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Assembly"
+tags = ["paging", "segmentation", "interrupt table"]
+also = ["asm-read"]
+related = ["reb-3-the-windows-kernel", "rkb-5-operating-system-boot-process", "xgoogle-ctf-2018-sandbox-compat", "cc-xv6", "xuiuctf-2025-x-ray"]
+
+[[steps]]
+id = "reb-debuggers-2011-and-3011-windows-kernel-debugging"
+title = "OST2: Debuggers 2011 and 3011: Windows kernel debugging"
+new = "Set up two machines and look inside Windows with a kernel debugger."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+kind = "Course"
+links = [["Open", "https://p.ost2.fyi/courses"]]
+tasks = ["Redo <a ref=\"t-windbg\">t-windbg</a> with the course's set-up."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["windbg", "two machine setup", "kernel structures"]
+also = ["kern-win"]
+needs = ["t-windbg"]
+related = ["t-windbg", "reb-debuggers-1011-and-1012-windbg-and-gdb"]
+
+[[steps]]
+id = "reb-architecture-4001-and-4021-x86-firmware-and-uefi"
+title = "OST2: Architecture 4001 and 4021: x86 firmware and UEFI"
+new = "See how firmware protects itself, and how that fails."
+topic = 7
+subtopic = "Boot code and firmware"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "read"
+kind = "Course"
+links = [["Open", "https://p.ost2.fyi/courses"]]
+tasks = ["Solve <a ref=\"gsecure\">gsecure</a> and <a ref=\"m-uefi\">m-uefi</a> afterwards."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["spi flash", "system management mode", "chipset registers"]
+needs = ["reb-architecture-2001-x86-64-os-internals"]
+related = ["rkb-16-uefi-firmware-vulnerabilities", "rkb-19-chipsec"]
+
+[[steps]]
+id = "reb-vulnerabilities-1001-and-1002-c-family-flaws"
+title = "OST2: Vulnerabilities 1001 and 1002: C-family flaws"
+new = "Learn to spot twelve kinds of memory bug by reading source."
+topic = 6
+subtopic = "Finding bugs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "read"
+format = "Source"
+kind = "Course"
+links = [["Open", "https://p.ost2.fyi/courses"]]
+tasks = ["Find the bug in each Phoenix source file before you run it."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["code auditing", "integer overflow", "uninitialised memory", "race conditions"]
+also = ["pwn-index", "pwn-heap"]
+related = ["xdownunderctf-2025-gomail", "xuiuctf-2025-qas", "lo-pwn-adventure-3-fire-and-ice", "rpi-lab-8-misc-and-stack-cookies", "xgoogle-ctf-2024-knife"]
+
+[[steps]]
+id = "reb-malware-dynamic-analysis-exploits-4011-and-the-rest"
+title = "OST2: Malware Dynamic Analysis, Exploits 4011 and the rest"
+new = "Take the remaining courses in the site's own order."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 4
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "read"
+kind = "Course"
+links = [["Open", "https://p.ost2.fyi/courses"]]
+tasks = ["After each course, pick the step in this guide that uses it."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The site's course list is built in the browser, so some courses may be missing here."
+tags = ["course catalogue", "self paced"]
+also = ["mal-triage", "kern-win"]
+related = ["reb-vulnerabilities-1001-and-1002-c-family-flaws"]

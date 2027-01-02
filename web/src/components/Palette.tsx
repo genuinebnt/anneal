@@ -11,6 +11,9 @@ import { useShowIdeas } from "../spoilers";
 import { toast } from "./toasts";
 import { useDialog } from "./useDialog";
 import { plain } from "./InlineMd";
+import { useSecurity } from "../security/data";
+import { DIFFICULTY, byteOf, home } from "../security/model";
+import { dropTrail } from "../security/trail";
 
 /** Something a result can do: the first runs on ↵, the second on ⌘↵, all of them from Tab. */
 type Act = { label: string; run: () => void };
@@ -21,6 +24,8 @@ type Hit = {
     /** The tile's glyph and colour. */
     glyph: string;
     color: string;
+    /** More classes for the tile's row: where the colour comes from, and whether the tile is filled. */
+    cls?: string;
     go: () => void;
     sub?: string;
     rows?: [string, string][];
@@ -32,9 +37,9 @@ type Lens = { type: "about"; kind: "pro" | "tec" | "co"; id: string; title: stri
 type Did = { id: string; title: string; label: string; at: number; undone?: boolean };
 
 /** The order the groups are shown in. */
-const GROUPS = ["Read", "Now", "Did", "Recent", "Alike", "Matching", "Log", "Action", "Page", "Problem", "Concept", "Drill", "Cookbook", "Technique", "Company", "Stage", "Challenge", "Track", "About"];
-const HEADINGS: Record<string, string> = { Cookbook: "COOKBOOK", Read: "READ AS", Alike: "LOOKS LIKE IT", Matching: "MATCHING", Did: "WHAT I DID", Technique: "TECHNIQUES", Company: "COMPANIES", Now: "DO NEXT", Recent: "RECENT", Log: "LOG A PROBLEM", Action: "ACTIONS", Page: "PAGES", Problem: "PROBLEMS", Concept: "SYSTEM DESIGN PAGES", Drill: "SYSTEM DESIGN DRILLS", Stage: "COURSE STAGES", Challenge: "COURSE CHALLENGES", Track: "RUST TRACKS" };
-const KIND_WORD: Record<string, string> = { Cookbook: "page", Problem: "problem", Technique: "technique", Company: "company", Page: "page", Action: "action", Concept: "page", Drill: "drill", Stage: "stage", Challenge: "challenge", Track: "track", Log: "log", Alike: "problem", Matching: "problem", Now: "next", Did: "log", Read: "list", About: "" };
+const GROUPS = ["Read", "Now", "Did", "Recent", "Alike", "Matching", "Log", "Action", "Page", "Problem", "Concept", "Drill", "Cookbook", "Skill", "Security", "Lesson", "Technique", "Company", "Stage", "Challenge", "Track", "About"];
+const HEADINGS: Record<string, string> = { Cookbook: "COOKBOOK", Skill: "SECURITY SKILLS", Security: "SECURITY CHALLENGES", Lesson: "SECURITY LESSONS", Read: "READ AS", Alike: "LOOKS LIKE IT", Matching: "MATCHING", Did: "WHAT I DID", Technique: "TECHNIQUES", Company: "COMPANIES", Now: "DO NEXT", Recent: "RECENT", Log: "LOG A PROBLEM", Action: "ACTIONS", Page: "PAGES", Problem: "PROBLEMS", Concept: "SYSTEM DESIGN PAGES", Drill: "SYSTEM DESIGN DRILLS", Stage: "COURSE STAGES", Challenge: "COURSE CHALLENGES", Track: "RUST TRACKS" };
+const KIND_WORD: Record<string, string> = { Cookbook: "page", Skill: "skill", Security: "challenge", Lesson: "lesson", Problem: "problem", Technique: "technique", Company: "company", Page: "page", Action: "action", Concept: "page", Drill: "drill", Stage: "stage", Challenge: "challenge", Track: "track", Log: "log", Alike: "problem", Matching: "problem", Now: "next", Did: "log", Read: "list", About: "" };
 const DIFF_COL: Record<string, string> = { easy: "var(--grn)", medium: "var(--warn)", hard: "var(--bad)" };
 const OUTCOMES: [Grade, string][] = [["good", "on my own"], ["hard", "with help"], ["again", "attempted"], ["easy", "instant"]];
 const REFRESH = ["dsa", "activity", "tracks", "progress", "stats", "reviews", "dsa-preview", "practice", "dsa-mock"];
@@ -158,6 +163,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
     const course = useQuery({ queryKey: ["course", "bustub"], queryFn: () => api.course("bustub") });
     const sd = useQuery({ queryKey: ["sd"], queryFn: api.sd });
     const cookbook = useQuery({ queryKey: ["cookbook"], queryFn: api.cookbook, staleTime: 5 * 60_000 });
+    const security = useSecurity().model;
     const [q, setQ] = useState("");
     const [sel, setSel] = useState(0);
     const [lens, setLens] = useState<Lens | null>(null);
@@ -279,6 +285,12 @@ export function Palette({ onClose }: { onClose: () => void }) {
             page("p-sd-review", "System design: Review", "/sd/review", sd.data ? `${sd.data.due} due` : undefined, "↺"),
             page("p-cb", "Cookbook", "/cookbook", "reference pages"),
             ...(cookbook.data?.subjects ?? []).map((s) => page(`p-cb-${s.id}`, `Cookbook: ${s.title}`, `/cookbook/${s.id}`, `${s.pages.length} pages`)),
+            page("p-sec", "Security", "/security", "the map"),
+            page("p-sec-path", "Security: Path", "/security/path", "eight levels"),
+            page("p-sec-skills", "Security: Skills", "/security/skills", security ? `${security.skills.length} skills` : undefined),
+            page("p-sec-tracks", "Security: Tracks", "/security/tracks"),
+            page("p-sec-challenges", "Security: Challenges", "/security/challenges", security ? `${security.steps.length.toLocaleString()} challenges` : undefined),
+            page("p-sec-lessons", "Security: Lessons", "/security/lessons", security ? `${security.lessons.length} lessons` : undefined),
             page("p-rust", "Rust tracks", "/rust"),
             page("p-courses", "BusTub course", "/courses"),
             page("p-progress", "Progress", "/progress"),
@@ -357,6 +369,16 @@ export function Palette({ onClose }: { onClose: () => void }) {
             const go = close(() => nav({ to: "/cookbook/p/$id", params: { id: p.id } }), `cb-${p.id}`);
             hits.push({ key: `cb-${p.id}`, label: plain(p.title), kind: "Cookbook", glyph: "≡", color: "var(--mac)", sub: `cookbook · ${p.module} · ${p.chapter}`, rows: [["Chapter", p.chapter]], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/cookbook/p/${p.id}`, "_blank", "noopener") }] });
         }
+        for (const k of security?.skills ?? []) hits.push({ key: `seck-${k.id}`, label: k.name, kind: "Skill", glyph: k.topic.toString(16).toUpperCase(), color: `var(--tp${k.topic})`, cls: " hx-ink", sub: `security · ${security!.topics[k.topic]} · ${k.once.length} challenges`, go: close(() => nav({ to: "/security/skills/$id", params: { id: k.id } }), `seck-${k.id}`) });
+        for (const l of security?.lessons ?? []) hits.push({ key: `secl-${l.id}`, label: l.title, kind: "Lesson", glyph: "◆", color: "var(--lt)", sub: "security · lesson", go: close(() => nav({ to: "/security/lessons/$id", params: { id: l.id } }), `secl-${l.id}`) });
+        for (const s of security?.steps ?? []) {
+            const go = close(() => {
+                dropTrail();
+                void nav({ to: "/security/c/$id", params: { id: s.id } });
+            }, `sec-${s.id}`);
+            const topic = security!.topics[s.topic]!;
+            hits.push({ key: `sec-${s.id}`, label: s.title, kind: "Security", glyph: byteOf(s).toUpperCase(), color: `var(--tp${s.topic})`, cls: ` hx-ink${security!.solved.has(s.id) ? " pk-on" : ""}`, sub: `security · ${topic} · ${home(s)}`, rows: [["Topic", topic], ["Difficulty", DIFFICULTY[s.difficulty]!], ["Solved", security!.solved.has(s.id) ? "yes" : "not yet"]], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/c/${s.id}`, "_blank", "noopener") }] });
+        }
         for (const t of tracks.data ?? []) hits.push({ key: `t-${t.slug}`, label: `${t.code} · ${t.name}`, kind: "Track", glyph: "R", color: "var(--vio)", go: close(() => nav({ to: "/t/$track", params: { track: t.slug } }), `t-${t.slug}`) });
         for (const p of course.data?.projects ?? [])
             for (const m of p.modules)
@@ -364,7 +386,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                     hits.push({ key: `s-${s.id}`, label: `${s.id} · ${s.title}`, kind: s.kind === "challenge" ? "Challenge" : "Stage", glyph: s.kind === "challenge" ? "★" : "§", color: "var(--grn)", go: close(() => nav({ to: "/courses/$course/$stage", params: { course: "bustub", stage: s.id } }), `s-${s.id}`) });
         return hits;
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tracks.data, o, course.data, sd.data, recent, appearance, cookbook.data]);
+    }, [tracks.data, o, course.data, sd.data, recent, appearance, cookbook.data, security]);
 
     const didHits = (rows: Did[]): Hit[] => {
         const latest = new Map<string, number>();
@@ -474,7 +496,11 @@ export function Palette({ onClose }: { onClose: () => void }) {
         const pool = actionsOnly ? all.filter((h) => h.kind === "Page" || h.kind === "Action") : all;
         if (!words.length) return pool.slice(0, 16);
         const asNumber = /^\d+$/.test(text) ? text : null;
+        // scattered letters are for typos and abbreviations: they only count when nothing holds the words as they were typed
+        const whole = (h: Hit) => words.every((w) => `${h.label} ${h.kind}`.toLowerCase().includes(w));
+        const exact = pool.some(whole);
         const scored = pool
+            .filter((h) => !exact || whole(h))
             .map((h) => ({ h, base: score(`${h.label} ${h.kind}`, words) }))
             // the bonuses only rank things that matched; they never make a non-match appear
             .filter((x) => x.base > 0)
@@ -490,7 +516,9 @@ export function Palette({ onClose }: { onClose: () => void }) {
               ]
             : [];
         // grouped, each group keeping the best-first order inside it
-        return [...readHits, ...GROUPS.filter((g) => g !== "Read" && g !== "Matching").flatMap((g) => scored.filter((h) => h.kind === g))];
+        const here = location.pathname.startsWith("/security") ? ["Security", "Skill", "Lesson"] : []; // the section you are in comes first
+        const of = (kinds: string[]) => kinds.filter((g) => g !== "Read" && g !== "Matching").flatMap((g) => scored.filter((h) => h.kind === g));
+        return [...of(here), ...readHits, ...of(GROUPS.filter((g) => !here.includes(g)))];
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [all, raw, recent, o, lensHits, read, meaning.data, meaning.isError, meaningText, tilde, did]);
 
@@ -519,7 +547,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
     ) : raw.startsWith("~") ? (
         tilde ? <>Searching by meaning for <b>“{tilde}”</b>{meaning.data?.phase === "ready" ? <>: vectors from a small local model, every one of {meaning.data.compared.toLocaleString()} problems compared.</> : meaning.isError || meaning.data ? <>: the model isn't loaded, so this ranks by the tags of the best title match.</> : "…"}</> : <>Type what a problem is about: <b>~ two numbers that add up to a target</b></>
     ) : read ? (
-        <>Read as: <b>Problems</b>{read.parts.map(([k, v]) => <span key={k}> · {k} <b>{v}</b></span>)} → {read.match.length} problem{read.match.length === 1 ? "" : "s"}.{read.leftover ? "" : " Press ↵ to open the list with these filters."}</>
+        <>Read as: <b>Problems</b>{read.parts.map(([k, v]) => <span key={k}> · {k} <b>{v}</b></span>)} → {read.match.length} problem{read.match.length === 1 ? "" : "s"}.{read.leftover || shown[0]?.key !== "read-open" ? "" : " Press ↵ to open the list with these filters."}</>
     ) : null;
 
     const onActsKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -593,7 +621,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                                 {(i === 0 || shown[i - 1]!.kind !== h.kind) && h.kind !== "About" && (
                                     <span className="hd-grp">{HEADINGS[h.kind] ?? h.kind.toUpperCase()}<em>{counts.get(h.kind)}</em></span>
                                 )}
-                                <div role="option" aria-selected={i === sel} className={`hd-opt pk-opt${i === sel ? " hd-sel" : ""}`} style={{ "--c": h.color } as CSSProperties} onMouseEnter={() => setSel(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => run(h)}>
+                                <div role="option" aria-selected={i === sel} className={`hd-opt pk-opt${i === sel ? " hd-sel" : ""}${h.cls ?? ""}`} style={{ "--c": h.color } as CSSProperties} onMouseEnter={() => setSel(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => run(h)}>
                                     <span className="pk-ico" aria-hidden="true">{h.glyph}</span>
                                     <span className="pk-txt">
                                         <span className="hd-lab">{marked(h.label, words)}</span>
@@ -611,7 +639,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                         )}
                     </ul>
                     {cur && (
-                        <aside className="hd-prev pk-prev" aria-label="Preview" style={{ "--c": cur.color } as CSSProperties}>
+                        <aside className={`hd-prev pk-prev${cur.cls ?? ""}`} aria-label="Preview" style={{ "--c": cur.color } as CSSProperties}>
                             <span className="pk-pk">{KIND_WORD[cur.kind] || cur.kind.toLowerCase()}</span>
                             <b className="t">{cur.label}</b>
                             {cur.sub && <p className="pk-sub">{cur.sub}</p>}

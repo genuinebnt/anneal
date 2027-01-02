@@ -1,0 +1,9 @@
+name = "Tokens and web crypto"
+kind = "main"
+topic = 12
+level = 4
+goal = "forge a session"
+intro = "Starts with cookies and links made by weak recipes, moves to signed tokens checked badly, and ends with handmade encryption and logins passed between sites."
+needs = ["web-access", "cr-hash"]
+learn = [["Tokens, passwords and sessions", "#tokens"], ["JWT attacks, PortSwigger", "https://portswigger.net/web-security/jwt"], ["Critical vulnerabilities in JSON Web Token libraries, Auth0", "https://auth0.com/blog/critical-vulnerabilities-in-json-web-token-libraries/"], ["RFC 8725, JSON Web Token Best Current Practices", "https://rfc-editor.org/rfc/rfc8725.html"], ["RFC 9700, Best Current Practice for OAuth 2.0 Security", "https://rfc-editor.org/rfc/rfc9700.html"]]
+steps = ["xcsaw-quals-2024-logmein1", "xdicectf-2022-knock-knock", "xla-ctf-2026-clawcha", "w-auth", "chk-json-web-tokens", "ps-jwt", "xdownunderctf-2025-gomail", "xdownunderctf-2024-i-am-confusion", "xcsaw-quals-2024-lost-pyramid", "xb01lers-ctf-2024-imagehost", "xla-ctf-2024-jason-web-token", "xla-ctf-2023-zero-trust", "xla-ctf-2026-single-trust", "xla-ctf-2025-whack-a-mole", "xb01lers-ctf-2025-what-the-crypto", "xuiuctf-2024-fare-evasion", "ps-oauth", "xgoogle-ctf-2018-bookshelf"]

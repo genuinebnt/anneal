@@ -21,7 +21,8 @@
 .pk-txt small{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-kind{font:500 10.5px var(--mono);font-style:normal;color:var(--dim)}
 .hd-pal.pk .pk-opt.hd-sel{background:color-mix(in oklab,var(--acc) 11%,transparent)}
-.hd-pal.pk .pk-opt.hd-sel .pk-ico{background:color-mix(in oklab,var(--c) 24%,var(--bg))}
+.hd-pal.pk .pk-opt.pk-on .pk-ico{background:var(--c);color:var(--bg)}
+.hd-pal.pk .pk-opt.hd-sel:not(.pk-on) .pk-ico{background:color-mix(in oklab,var(--c) 24%,var(--bg))}
 .hd-pal.pk .hd-enter{border:0;background:var(--inset);color:var(--acc);padding:1px 6px}
 .hd-pal.pk .pk-prev{border-left:0;margin:4px 10px 10px 0;border-radius:14px;padding:16px;gap:10px;overflow:auto;background:color-mix(in oklab,var(--bg) 55%,var(--panel))}
 .pk-pk{align-self:start;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--c);padding:3px 8px;border-radius:6px;background:color-mix(in oklab,var(--c) 13%,transparent)}

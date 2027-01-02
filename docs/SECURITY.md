@@ -1,0 +1,146 @@
+# The Security section
+
+Reverse engineering and infosec as a part of anneal: `/security`, in the header as its own area. Eight levels on a main path, side
+tracks, libraries and contest sets (one *step* per challenge), the same challenges again by skill, and lessons beside them. The challenges are mostly on other sites;
+anneal holds the order, the explanation, the progress and the benches.
+
+Design: [the approved mockup](https://claude.ai/artifact/Q2aQB2vgjUVaRLiJPUHqrQ). The real pages have moved on from it since
+(several design review rounds); where the two differ, the app is right. New screens are drawn first, as everywhere in anneal.
+
+## Pages
+
+| Address | What it is |
+| --- | --- |
+| `/security` | The map: a hex dump where each byte is a challenge. First digit topic, second digit difficulty. Solved bytes light up |
+| `/security/path` | The eight levels, each a walk with the topics taking turns and then what else belongs to the level; the readiness checks between them, what to skip if you already know it |
+| `/security/skills`, `/skills/:id` | Every challenge by what it trains: topic, skill, exercises from the easiest up, with what to read and learn first |
+| `/security/tracks`, `/tracks/:id` | Tracks (with stages from `routes/`), libraries, contests |
+| `/security/challenges` | Search and filters. All of it lives in the address |
+| `/security/c/:id` | One challenge: tasks, links, hint, papers, write-ups (shut until asked for or solved), its skill, related challenges, notes, next and previous along the list you came from |
+| `/security/lessons`, `/lessons/:id` | The lessons |
+
+Three benches are built in (`web/src/security/bench`): a CPU stepper (lesson `keygen`), a hex editor (challenge `t-hex`) and the
+compiler bench (lessons `asm` and `defences`, and several challenges). `pages/security/benches.tsx` says which page holds which.
+
+## Content: `content/security`
+
+Loaded and checked by `crates/content/src/security.rs`; `anneal validate` reports what is wrong.
+
+| File | Written by |
+| --- | --- |
+| `index.toml` (topics, order of groups and skills), `groups/`, `skills/`, `lessons/`, `routes/`, `snippets/` | `tools/security/import.py` from the guide's `site_data.json`. Don't edit by hand, the next import writes over it |
+| `path.toml` | By hand: readiness checks, what to skip, which tracks open |
+| `bench/compiled.json`, `bench/compilers.toml` | Recorded GCC, Clang and decompiler output; the compilers that can run live |
+| `challenges/<step id>/`, `files/<step id>/` | Our own challenges, built in `security-challenges/`. Not loaded yet |
+
+Rules that protect saved progress:
+
+1. Step and lesson ids never change and are never reused. The import stops if one disappears (`content/security/retired.txt` lists
+   those that are meant to).
+2. Topics keep their order and new ones go at the end, 16 at most: a topic's position is the first digit of its byte.
+
+To take in a new version of the guide, one command, as often as you like. It checks the content at the end, and with the same guide
+it changes nothing:
+
+```sh
+python3 tools/security/import.py <site_data.json>
+```
+
+How a challenge is placed:
+
+- A step belongs to one group (where it comes from), one skill (what it trains) and at most one level. `path` in `groups/L*.toml` is
+  the level's walk, which borrows steps from any group; the level's own steps follow it. On the map a borrowed step stands on the path,
+  and is left out of its track's or library's row.
+- Skills may be renamed, split or moved by the guide, so nothing is ever saved against a skill id.
+- `tags` and `writeups` give the answer away: the app shows them only when asked or once the step is solved.
+- What the guide hides (surveys, files of other tasks, plain articles) is left out. It may come back later under its old id.
+- `path.toml` names steps to redo: they have to be met at the level the check goes back to, and `anneal validate` says when a new
+  version of the guide has moved one.
+
+## Progress
+
+Four new tables (`migrations/0028_security.sql`): `security_steps` (solved, tasks, note), `security_lessons`, `security_checks` and
+`security_events`, where rows are only added. Marking something unsolved keeps the event, the tasks and the note. All four are in
+the backup file of `/api/export`.
+
+## API
+
+`crates/api/src/security.rs`: `GET /api/security` (everything the lists need, with progress), `/count`, `/bench`,
+`GET` and `PUT /steps/:id` and `/lessons/:id`, `PUT /checks/:level`, `POST /compile`.
+
+`/compile` sends code to [Compiler Explorer](https://godbolt.org), and only when the owner presses Compile. It accepts the compilers in
+`compilers.toml`, limits size and flags, and reads `ANNEAL_COMPILER_EXPLORER` for another address (the tests use a stand-in).
+Dogbolt has no public API and can't be embedded, so the bench links to it.
+
+## Rules the pages share
+
+- A skill starts at the level of the path that first asks for it (its earliest must-learn there); its own `level` counts only when the path
+  never does. Repeats of a task (`repeats`) are listed but not counted, so every count can reach its end.
+- Nothing that was just pressed may move: what appears after solving comes after the button, and the write-ups stay shut.
+- "What is next" in a topic (`nextAbout`) is the first unsolved must-learn on the path, then practice, then optional; the map's panel, its
+  address and "A change of topic" all use it. "Pick one for me" draws from what can be started now (`within`), unless a difficulty is set,
+  and never offers a challenge whose "Solve first" is still open (`free`).
+- A page for reading has two widths: everything that is read (`--read`), and the benches, which take the whole column.
+- A track counts the same on the map as on its own page: with the steps it borrows.
+- The C of the compiler bench stands beside two builds only when its longest line fits there; otherwise it goes above them. Three builds
+  always go below it, and show whole functions.
+- A skill is "open to you now" when it is under way, when the path's next step trains it, or when what it needs is learned.
+- Lists start with the path, as it is walked. Inside a contest the topics follow their digits, inside a library the order of the skills.
+- A line chosen in the compiler bench and what it became are in the window together: the lists and the page scroll only as far as that
+  needs, never pushing the chosen line under the header, and a count says what is still out of sight (`sight.ts`).
+- What an action brought about is said in text beside its button, never on a dimmed button.
+- On a phone, what a press brings about is scrolled into sight when it lands below the fold.
+- Every difficulty has its own row in the map's strips for libraries and contests.
+- The keyboard goes with the page: on a new page it starts at the page's name, and after Back at what was opened (`arrive.ts`).
+- A line of C has one colour per program, whatever it is compared with (`linesOf`, `hues`).
+- Code the owner wrote in a bench is changed only the way typing changes it, so the browser's undo works, and a cleared version is kept
+  until the next edit.
+- "Match the lines" (`covered`) never gives an instruction's line away before it is pressed, and counts what was shown apart.
+- The sentence under two builds (`why`) never names a side after something both share; with the optimisation or the canary changed too,
+  it says "the left build".
+- A page whose own exercise is a bench shows it before the stand-in, and the bench ends with the way on (`Onward`).
+- Colours of the topics work outside the section with the class `hx-ink` (the search bar's tiles).
+- While lines are matched, the strip that says what to find and how the guess went (`.hx-cd.on`) sticks under the header.
+- The page has `scroll-padding` for the header and the dock, so a `scroll-margin-top` here leaves the header's height out.
+- Topics stand in the order of their digits everywhere, the sections of the skills page included.
+- A challenge has one priority everywhere; "Warm-up" and "Repeat" are notes beside it (`notesOf`).
+- What a page shows while it loads has the shape of what comes, so nothing moves when it does.
+- A search (`how`, `inText`) puts a word of its own before the start of a word, that before the inside of one, and a title before the rest.
+  Up to three letters the inside of a word does not count, unless nothing else is found. The words are marked in the rows, and a row that
+  does not show one says which field has it (`because`).
+- Filters stand in the address through `writeFilters`, so a number is not written in quotes; read them with `readFilters`.
+- "Run" in the CPU stepper leaves each sentence its reading time the first time; "Fast" shows only which letter it is at. On a phone its
+  buttons stick above the dock, and everything from the name to the sentence fits over them.
+- When no build compiles, the compiler's message stands once, under the code, and its places lead into the editor.
+- The ring of a link that stretches over a card is drawn around the card.
+- A reload keeps the place (`reload.ts`): the router's own way back runs before the challenges are there. What the address does not say
+  (open levels, rows shown) is kept with it. The stage of a track is in its address, as the level is on the path.
+- In the code editor the coloured code and the field over it are one sheet, and only the box around them scrolls.
+- What a button turned into keeps the keyboard: one button that changes its words, or the focus is handed on.
+- Every list says what to open next (`.hx-way`), chosen as its card on the tracks page or the map chooses it.
+
+## Tests
+
+- `crates/api/tests/security.rs` (progress, backup, compile), `crates/content` (content rules), `web/src/security.test.ts` (search, model).
+- `web/e2e/security.spec.ts`: every page, the benches, failed loads.
+- `web/e2e/security-shots.spec.ts`: screenshots of fourteen views, dark and light on a desktop and dark on a phone. The guide, clock
+  and fonts are fixed (`e2e/fixtures/security.json`, `e2e/fixtures/fonts`), so new challenges don't change them. After a wanted design
+  change, update them and look at each one before you commit:
+
+  ```sh
+  cd web && pnpm exec playwright test security-shots --update-snapshots=all
+  ```
+
+Anneal's stylesheets are global. Classes of this section start with `hx-`; a plain name such as `wrap`, `num` or `m` picks up rules
+from elsewhere.
+
+## Next, agreed with the owner
+
+One pull request each, new screens drawn first:
+
+1. Loader for our own challenges: files, answer checker, three hints one at a time, walkthrough.
+2. Lab setup pages, five-minute drills with spaced return, boss fights, solve journal, browser debugger, same program with many
+   faces, smart next pick.
+3. Linked panes, hover decoder, byte ignition, zoomable call graph, rename as you go, live stack view, focus mode, command palette,
+   level skins.
+4. Patch and diff, malware case files, build it then break it, speedruns, tool twins, research trail, season finale.

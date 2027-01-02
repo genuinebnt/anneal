@@ -1,0 +1,9 @@
+name = "Finding bugs"
+kind = "main"
+topic = 6
+level = 6
+goal = "find a bug yourself by reading source and fuzzing"
+intro = "Ordered by difficulty from the labels alone, with sources alternating, and not reviewed by hand yet."
+needs = ["pwn-index", "tool-script"]
+learn = [["From a crash to its cause", "#crashes"], ["Memory bugs, and how to spot them", "#bugs"]]
+steps = ["pc-fuzz-dojo-80-challenges", "reb-vulnerabilities-1001-and-1002-c-family-flaws", "rmx-elf-x86-bug-hunting-several-issues", "xgoogle-ctf-2021-atheris", "xdef-con-quals-2025-rbm", "tw-cve-2018-1160"]

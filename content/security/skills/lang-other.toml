@@ -1,0 +1,9 @@
+name = "AutoIt, Lua, OCaml and other runtimes"
+kind = "main"
+topic = 3
+level = 5
+goal = "cope with a runtime you have never met"
+intro = "Starts with scripts packed into programs, then bytecode of less common languages, then OCaml and Flutter."
+needs = ["cm-transform"]
+learn = [["programs in other languages", "#languages"], ["Lua 5.3 Bytecode Reference (Ravi docs)", "https://the-ravi-programming-language.readthedocs.io/en/stable/lua_bytecode_reference.html"], ["Memory Representation of Values (OCaml docs)", "https://ocaml.org/docs/memory-representation"], ["B(l)utter: Reversing Flutter Applications (HITB 2023 research talk)", "https://conference.hitb.org/hitbsecconf2023hkt/materials/D2%20COMMSEC%20-%20B(l)utter%20%E2%80%93%20Reversing%20Flutter%20Applications%20by%20using%20Dart%20Runtime%20-%20Worawit%20Wangwarunyoo.pdf"]]
+steps = ["rkr-autohotkey1-130", "rkr-autohotkey2-130", "rmx-wasm-introduction", "rmx-lua-bytecode", "fl-codeit", "fl-my-aquatic-life", "xuiuctf-2023-geoguesser", "xuiuctf-2024-too-fancy", "xuiuctf-2023-pwnykey", "xsekaictf-2025-gondola", "rkr-flash-encrypt-240", "xsekaictf-2023-conquest-of-camelot", "xdef-con-quals-2023-crackme-tscript-dso", "xdef-con-quals-2023-ziggypop", "xgoogle-ctf-2018-finals-elisp", "xgoogle-ctf-2019-finals-elisp2", "xgoogle-ctf-2025-fluffy"]

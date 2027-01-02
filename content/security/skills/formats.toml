@@ -1,0 +1,8 @@
+name = "Files and formats"
+kind = "main"
+topic = 0
+level = 1
+goal = "find your way around ELF, PE and Mach-O files byte by byte"
+intro = "Starts with single bytes in a hex editor, then headers of Windows and Linux programs, then files that two tools read in two different ways."
+learn = [["file formats", "#formats"], ["Peering Inside the PE (Matt Pietrek)", "https://msdn.microsoft.com/en-au/library/ms809762.aspx"], ["PE Format (Microsoft)", "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format"], ["A Whirlwind Tutorial on Creating Really Teensy ELF Executables for Linux", "https://cseweb.ucsd.edu/~ricko/CSE131/teensyELF.htm"], ["My ZIP isn't your ZIP (USENIX Security 2025)", "https://www.usenix.org/conference/usenixsecurity25/presentation/you"]]
+steps = ["t-hex", "t-pe", "fl-unholydragon", "fl-garbage", "xgoogle-ctf-2022-appnote", "xb01lers-ctf-2024-to-link-or-not-to-link", "xhitcon-ctf-2024-flag-reader", "xla-ctf-2024-technically-correct", "xgoogle-ctf-2018-finals-polyglot", "xla-ctf-2025-elfisyou"]

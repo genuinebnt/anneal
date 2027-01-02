@@ -1,0 +1,591 @@
+id = "lib-pwntw"
+kind = "library"
+name = "pwnable.tw, every named task"
+summary = "The step up from pwnable.kr. Real protections, a remote server and no hints."
+
+[[steps]]
+id = "tw-start"
+title = "pwnable.tw: Start"
+new = "Leak a stack address from a program of twenty lines, then run your own code."
+topic = 6
+subtopic = "Shellcode"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["stack leak", "shellcode"]
+also = ["pwn-stack"]
+related = ["tw-calc", "kr-hacker-s-secret-10-tasks"]
+
+[[steps]]
+id = "tw-calc"
+title = "pwnable.tw: calc"
+new = "Turn a calculator's parser into a way to read and write the stack."
+topic = 6
+subtopic = "Bad indexes and integers"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["parser bug", "static binary"]
+also = ["pwn-rop"]
+related = ["tw-3x17", "tw-start"]
+
+[[steps]]
+id = "tw-3x17"
+title = "pwnable.tw: 3x17"
+new = "Redirect a static program through the code it runs as it exits."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["fini array", "static binary"]
+related = ["tw-dubblesort", "tw-calc"]
+
+[[steps]]
+id = "tw-dubblesort"
+title = "pwnable.tw: dubblesort"
+new = "Overflow a stack past its guard by giving a number that isn't one."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["canary skip", "scanf"]
+related = ["tw-hacknote", "tw-3x17"]
+
+[[steps]]
+id = "tw-hacknote"
+title = "pwnable.tw: hacknote"
+new = "Reuse a freed note to choose which function runs."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["use after free", "function pointer"]
+related = ["tw-silver-bullet", "tw-dubblesort"]
+
+[[steps]]
+id = "tw-silver-bullet"
+title = "pwnable.tw: Silver Bullet"
+new = "Use a string function that writes one byte too many."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["strncat", "off by one"]
+related = ["tw-applestore", "tw-hacknote"]
+
+[[steps]]
+id = "tw-applestore"
+title = "pwnable.tw: applestore"
+new = "Put an item from the stack into a linked list on the heap."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["linked list", "stack object"]
+also = ["pwn-index"]
+related = ["tw-re-alloc", "tw-silver-bullet"]
+
+[[steps]]
+id = "tw-re-alloc"
+title = "pwnable.tw: Re-alloc"
+new = "Use the odd corners of `realloc`."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["realloc", "tcache"]
+related = ["tw-tcache-tear", "tw-applestore"]
+
+[[steps]]
+id = "tw-tcache-tear"
+title = "pwnable.tw: Tcache Tear"
+new = "Free a block twice and make the allocator hand out an address you chose."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["tcache", "double free"]
+related = ["tw-seethefile", "tw-re-alloc"]
+
+[[steps]]
+id = "tw-seethefile"
+title = "pwnable.tw: seethefile"
+new = "Replace an open file's table of functions."
+topic = 6
+subtopic = "Modern heap and file structs"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["file struct", "vtable"]
+related = ["tw-death-note", "tw-tcache-tear"]
+
+[[steps]]
+id = "tw-death-note"
+title = "pwnable.tw: Death Note"
+new = "Write printable shellcode through a negative index."
+topic = 6
+subtopic = "Shellcode"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["printable shellcode", "negative index"]
+also = ["pwn-index"]
+related = ["tw-alive-note", "tw-seethefile"]
+
+[[steps]]
+id = "tw-alive-note"
+title = "pwnable.tw: Alive Note"
+new = "Do it again with letters, digits and eight bytes at a time."
+topic = 6
+subtopic = "Shellcode"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["alphanumeric", "short chunks"]
+also = ["pwn-index"]
+related = ["tw-spirited-away", "tw-death-note"]
+
+[[steps]]
+id = "tw-spirited-away"
+title = "pwnable.tw: Spirited Away"
+new = "Use a comment counter that grows by one digit."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["house of spirit", "sprintf"]
+also = ["pwn-stack"]
+related = ["tw-secret-garden", "tw-alive-note"]
+
+[[steps]]
+id = "tw-secret-garden"
+title = "pwnable.tw: Secret Garden"
+new = "Attack an older allocator's list of small blocks."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["fastbin", "double free"]
+related = ["tw-secret-of-my-heart", "tw-spirited-away"]
+
+[[steps]]
+id = "tw-secret-of-my-heart"
+title = "pwnable.tw: Secret Of My Heart"
+new = "Turn one zero byte into two blocks that overlap."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["null byte", "overlapping chunks"]
+related = ["tw-bookwriter", "tw-secret-garden"]
+
+[[steps]]
+id = "tw-bookwriter"
+title = "pwnable.tw: BookWriter"
+new = "Shrink the allocator's last block, then attack a file object."
+topic = 6
+subtopic = "Modern heap and file structs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["house of orange", "file struct"]
+related = ["tw-babystack", "tw-secret-of-my-heart"]
+
+[[steps]]
+id = "tw-heap-paradise"
+title = "pwnable.tw: Heap Paradise"
+new = "Attack a heap that never prints anything."
+topic = 6
+subtopic = "Modern heap and file structs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["no leak", "stdout leak"]
+related = ["xgoogle-ctf-2017-finals-hyperion", "rmx-elf-x64-heap-feng-shui"]
+
+[[steps]]
+id = "tw-babystack"
+title = "pwnable.tw: BabyStack"
+new = "Guess a stack secret byte by byte, then overflow."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["bruteforce", "secret leak"]
+related = ["tw-starbound", "tw-bookwriter"]
+
+[[steps]]
+id = "tw-starbound"
+title = "pwnable.tw: Starbound"
+new = "Find the one bad index in a large game server."
+topic = 6
+subtopic = "Bad indexes and integers"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["oob index", "game server"]
+related = ["tw-unexploitable", "tw-babystack"]
+
+[[steps]]
+id = "tw-criticalheap"
+title = "pwnable.tw: CriticalHeap (format string plus leak)"
+new = "Combine a format string with a leaked environment."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["format string", "environment"]
+also = ["pwn-fmt"]
+related = ["xgoogle-ctf-2017-finals-trash", "rmx-elf-arm-heap-off-by-one"]
+
+[[steps]]
+id = "tw-criticalheap-plus"
+title = "pwnable.tw: CriticalHeap++ (no easy path)"
+new = "Do it again with the easy way removed."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["format string", "hardened"]
+also = ["pwn-fmt"]
+related = ["xgoogle-ctf-2019-finals-solver", "rmx-elf-x64-remote-heap-buffer-overflow-1"]
+
+[[steps]]
+id = "tw-unexploitable"
+title = "pwnable.tw: unexploitable"
+new = "Exploit a program that gives you almost nothing to borrow."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["few gadgets", "no leak"]
+related = ["tw-de-aslr", "tw-starbound"]
+
+[[steps]]
+id = "tw-de-aslr"
+title = "pwnable.tw: De-ASLR"
+new = "Recover a library address without ever printing one."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["aslr", "no output"]
+related = ["tw-kidding", "tw-unexploitable"]
+
+[[steps]]
+id = "tw-kidding"
+title = "pwnable.tw: Kidding"
+new = "Send shellcode back through a closed connection."
+topic = 6
+subtopic = "Shellcode"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["connect back", "closed fds"]
+also = ["net-proto"]
+related = ["tw-mno2", "tw-de-aslr"]
+
+[[steps]]
+id = "tw-mno2"
+title = "pwnable.tw: MnO2"
+new = "Write shellcode from the names of chemical elements."
+topic = 6
+subtopic = "Shellcode"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["restricted charset", "element names"]
+related = ["tw-breakout", "tw-kidding"]
+
+[[steps]]
+id = "tw-breakout"
+title = "pwnable.tw: Breakout"
+new = "Escape a prison simulation through its heap."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["heap", "prison sim"]
+related = ["tw-babyallocator", "tw-mno2"]
+
+[[steps]]
+id = "tw-babyallocator"
+title = "pwnable.tw: BabyAllocator"
+new = "Break an allocator somebody wrote for the task."
+topic = 6
+subtopic = "Modern heap and file structs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["custom allocator"]
+related = ["tw-ghost-party", "tw-breakout"]
+
+[[steps]]
+id = "tw-ghost-party"
+title = "pwnable.tw: Ghost Party"
+new = "Exploit a C++ object that copies itself badly."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["cpp", "copy constructor"]
+also = ["structs"]
+related = ["tw-omegago", "tw-babyallocator"]
+
+[[steps]]
+id = "tw-omegago"
+title = "pwnable.tw: OmegaGo"
+new = "Win at Go by corrupting the board."
+topic = 6
+subtopic = "Bad indexes and integers"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["game", "board corruption"]
+also = ["pwn-heap"]
+related = ["tw-digimon", "tw-ghost-party"]
+
+[[steps]]
+id = "tw-digimon"
+title = "pwnable.tw: Digimon"
+new = "Exploit an unusual target, late in the list."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["tw-caov", "tw-omegago"]
+
+[[steps]]
+id = "tw-caov"
+title = "pwnable.tw: CAOV"
+new = "Use the order in which C++ copies and destroys an object."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["cpp", "object lifetime"]
+also = ["structs"]
+related = ["tw-cve-2018-1160", "tw-digimon"]
+
+[[steps]]
+id = "tw-cve-2018-1160"
+title = "pwnable.tw: CVE-2018-1160"
+new = "Exploit a real file server bug from its published number."
+topic = 6
+subtopic = "Finding bugs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["netatalk", "real cve"]
+also = ["net-proto"]
+related = ["rz-linux-exploitation-ladder", "tw-caov"]

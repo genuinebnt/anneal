@@ -1,0 +1,16 @@
+title = "Command-and-control traffic for analysts"
+summary = "What infected machines say to their operators, and how defenders notice it."
+topic = "Malware / Network"
+next = ["m-btl", "m-rust", "visitor"]
+html = '''
+<p>Most malware needs to ask for orders or send something home. That conversation is called command and control, or C2. It is often the easiest part to detect, because it has to leave the machine.</p>
+<h2>The usual parts</h2>
+<ul><li><strong>Settings:</strong> one or more addresses, a waiting time, a key and a campaign name, usually stored encrypted in the program.</li><li><strong>Check-in:</strong> a regular message that says "I am here" with some details of the machine.</li><li><strong>Orders:</strong> the reply, often empty for days.</li><li><strong>Results:</strong> larger messages going out.</li></ul>
+<h2>What defenders look for</h2>
+<table><thead><tr><th>Sign</th><th>Why it stands out</th></tr></thead><tbody><tr><td>Messages at regular times</td><td>People don't browse every 60 seconds all night, even with some random variation</td></tr><tr><td>Small requests, rare large uploads</td><td>Ordinary browsing is the other way round</td></tr><tr><td>A new domain that only one machine visits</td><td>Popular services are visited by many</td></tr><tr><td>A browser name that doesn't match its behaviour</td><td>The label says Chrome, and the connection details don't</td></tr><tr><td>Long, random-looking DNS names</td><td>Data may be hidden in the lookups</td></tr></tbody></table>
+<h2>Work from the sample</h2>
+<ol><li>Find the settings. Start where the network functions get their arguments and walk backwards.</li><li>Identify the encryption with <a ref="#ciphers">#lesson-ciphers</a>.</li><li>Write an extractor that reads the settings from the file without running it.</li><li>Run it on several versions. What stays the same makes the best detection rule.</li><li>Publish addresses together with the date, because they go stale within days.</li></ol>
+<p>Do this only in the isolated lab from <a ref="#setup-lab">#setup-lab</a>, with a fake network instead of the internet. FakeNet-NG on Windows and INetSim on Linux answer in place of the real server.</p>
+<h2>Practice</h2>
+<p><a ref="visitor">visitor</a> hides its settings in a harmless mock program. <a ref="m-rust">m-rust</a> gives you captured traffic to decrypt.</p>
+'''

@@ -1,0 +1,9 @@
+name = "Logic circuits in code"
+kind = "main"
+topic = 2
+level = 5
+goal = "spot the gates hidden in a program and solve them"
+intro = "Starts with a door wired to logic gates and one large true-or-false function, then finds circuits inside simulated worlds and games. The last two are so large that you must group gates into adders before you solve."
+needs = ["cm-equations"]
+learn = [["Build a Modern Computer from First Principles: From Nand to Tetris (Hebrew University, Coursera)", "https://www.coursera.org/learn/build-a-computer"], ["Tseytin transformation, turning gates into solver input (Wikipedia)", "https://en.wikipedia.org/wiki/Tseytin_transformation"], ["SAT/SMT by Example (Dennis Yurichev)", "https://smt.st/"], ["Highway to HAL: Open-Sourcing the First Extendable Gate-Level Netlist Reverse Engineering Framework (paper)", "https://arxiv.org/pdf/1910.00350"]]
+steps = ["xgoogle-ctf-2020-basics", "lo-pwn-adventure-3-blocky-s-revenge", "xla-ctf-2026-the-three-sat-problem", "lo-google-ctf-2019-qualifier-minetest-circuit-challenge", "xb01lers-ctf-2025-block-cipher", "xgoogle-ctf-2023-mine-the-gap", "xdicectf-2022-cable-management", "xdicectf-2022-dicecraft", "xgoogle-ctf-2024-bomberman", "xgoogle-ctf-2023-flangton", "xgoogle-ctf-2024-ieee", "xdownunderctf-2024-sirkit", "xgoogle-ctf-2021-parking", "xgoogle-ctf-2022-iliketrains", "xsekaictf-2025-what-in-ternation", "xgoogle-ctf-2025-puzzlepuzzle", "xdef-con-quals-2023-opacity"]

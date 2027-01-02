@@ -1,0 +1,271 @@
+id = "lib-mal"
+kind = "library"
+name = "malware and game practice"
+summary = "More analysis practice. Real samples stay in the isolated lab, and game work stays offline."
+
+[[steps]]
+id = "ml-mb2"
+title = "Malwarebytes CrackMe 2"
+new = "Unpack a frozen Python program that hides its later stages behind a login and a picture."
+topic = 2
+subtopic = "Programs that run in stages"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.malwarebytes.com/blog/threat-intel/2021/10/the-return-of-the-malwarebytes-crackme"]]
+done_when = "A short note on what you learned."
+language = "Python"
+tags = ["pyinstaller", "hidden dll", "md5 lookup", "pin brute force"]
+also = ["lang-python", "misc-stego", "mal-load"]
+needs = ["mbcrackme1"]
+related = ["fl-wopr", "fl-flake", "fl-spel"]
+reads = [["PyInstaller Extractor (extremecoders-re)", "https://github.com/extremecoders-re/pyinstxtractor"]]
+writeups = [["Write-up: second Malwarebytes RE crackme (mauronz)", "https://mauronz.github.io/mb-crackme-2"]]
+
+[[steps]]
+id = "ml-rk-all"
+title = "Rootkits and Bootkits: the rest of the book"
+new = "Everything after the opening chapters of Rootkits and Bootkits, from bootkits to firmware and forensics."
+topic = 8
+subtopic = "Bootkits"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["See the book", "https://nostarch.com/rootkits"]]
+tasks = ["Read every chapter in order. Keep one page of notes for each."]
+done_when = "You can explain each chapter's main technique and how a defender finds it."
+rest = ["lib-rkb"]
+tags = ["tdl4", "uefi bootkit", "firmware forensics"]
+also = ["mal-root", "firmware"]
+related = ["rkb-4-bootkit-background-and-history"]
+repeats = "rkb-4-bootkit-background-and-history"
+
+[[steps]]
+id = "ml-pma-all"
+title = "Practical Malware Analysis: every remaining lab"
+new = "The chapters between the labs in the malware track, so that the whole book is covered."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "mal"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://github.com/mikesiko/PracticalMalwareAnalysis-Labs"]]
+password = "malware"
+tasks = ["Read every chapter in order, and do its labs before you go on to the next."]
+done_when = "A short note on what you learned."
+rest = ["lib-pma"]
+language = "C"
+tags = ["book labs", "ida pro", "windbg", "shellcode"]
+also = ["mal-c2", "unpack", "mal-load"]
+related = ["m-triage"]
+repeats = "m-triage"
+
+[[steps]]
+id = "ml-pmat-all"
+title = "PMAT labs: the full set"
+new = "Every sample in the PMAT course, including the challenge binaries at the end."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "mal"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://github.com/HuskyHacks/PMAT-labs"]]
+password = "infected"
+done_when = "A short note on what you learned."
+rest = ["lib-pmat"]
+language = "C"
+tags = ["course labs", "real samples", "wannacry"]
+also = ["mal-load", "lang-go", "mal-script"]
+related = ["pmat-handling-and-safety"]
+repeats = "pmat-handling-and-safety"
+
+[[steps]]
+id = "ml-mta"
+title = "malware-traffic-analysis.net: one exercise a month"
+new = "Keep your traffic skills fresh with one new infection capture each month."
+topic = 10
+subtopic = "Reading traffic"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Play"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://www.malware-traffic-analysis.net"]]
+password = "see the site's about page"
+done_when = "A short note on what you learned."
+tags = ["infection traffic", "monthly practice", "incident report"]
+also = ["mal-c2"]
+needs = ["n-mta"]
+related = ["n-mta"]
+
+[[steps]]
+id = "ml-u42"
+title = "Unit 42 Wireshark tutorials with five captures"
+new = "Practise display filters on five captures of real infection traffic."
+topic = 10
+subtopic = "Reading traffic"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://unit42.paloaltonetworks.com/using-wireshark-display-filter-expressions/"]]
+password = "infected"
+done_when = "A short note on what you learned."
+tags = ["display filters", "wireshark columns", "infection traffic"]
+also = ["mal-c2"]
+needs = ["n-wireshark"]
+related = ["n-mta", "pmat-basic-dynamic-analysis"]
+
+[[steps]]
+id = "ml-huntress"
+title = "Huntress CTF: malware and PowerShell tasks"
+new = "A yearly October contest with many script tasks."
+topic = 8
+subtopic = "Script malware"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Play"
+platform = "any"
+format = "Script"
+kind = "Lab"
+links = [["Open", "https://hackerdna.com/blog/huntress-ctf"]]
+done_when = "A short note on what you learned."
+language = "PowerShell"
+tags = ["script deobfuscation", "yearly contest"]
+also = ["mal-triage", "misc-forensics"]
+related = ["m-btl"]
+writeups = [["Huntress CTF 2023 Malware Challenges (devl00p)", "https://devl00p.github.io/posts/Huntress-CTF-2023-Malware-Challenges"]]
+
+[[steps]]
+id = "gm-ctfgames"
+title = "CTF-Game-Challenges list"
+new = "A collection of game tasks from past CTFs."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 3
+priority = "optional"
+relevance = "separate"
+feel = "Play"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://github.com/mrT4ntr4/CTF-Game-Challenges"]]
+done_when = "A short note on what you learned."
+tags = ["game hacking", "challenge list"]
+also = ["game-code", "game-engine", "game-retro"]
+related = ["htb-gamepwn"]
+
+[[steps]]
+id = "gm-revlist"
+title = "N4NU's Reversing-Challenges-List"
+new = "A long list of reversing tasks by contest."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 3
+priority = "optional"
+relevance = "separate"
+feel = "Play"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://github.com/N4NU/Reversing-Challenges-List"]]
+done_when = "A short note on what you learned."
+tags = ["challenge list", "reference collection"]
+also = ["cm-transform", "cm-staged"]
+related = ["ctfarch"]
+
+[[steps]]
+id = "gm-awesome"
+title = "awesome-game-security"
+new = "A large index of game security research and tools. Read, don't run unknown cheats."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 2
+priority = "optional"
+relevance = "separate"
+feel = "Easy"
+platform = "any"
+format = "Document"
+kind = "Lab"
+links = [["Open", "https://github.com/gmh5225/awesome-game-security"]]
+done_when = "A short note on what you learned."
+tags = ["resource index", "research links"]
+also = ["anticheat", "game-code"]
+related = ["g-howkernel"]
+
+[[steps]]
+id = "gm-bedaisy"
+title = "Read: Reversing BEDaisy.sys (2026)"
+new = "Follow a researcher's static analysis of a commercial anti-cheat's Windows driver."
+topic = 9
+subtopic = "Anti-cheat in depth"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://s4dbrd.github.io/posts/reversing-bedaisy"]]
+done_when = "A short note on what you learned."
+tags = ["battleye", "driver analysis", "static analysis"]
+also = ["kern-base", "obfuscation"]
+needs = ["g-howkernel"]
+related = ["xsekaictf-2024-process-flipper", "rkr-windowskernel-220", "fl-y0da", "xhitcon-ctf-2023-crazyarcade"]
+
+[[steps]]
+id = "gm-sc-kernel"
+title = "Read: Why anti-cheat software uses kernel drivers"
+new = "Read secret.club's plain account of what user-mode anti-cheats cannot see."
+topic = 9
+subtopic = "Anti-cheat, first look"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://secret.club/2020/04/17/kernel-anticheats.html"]]
+done_when = "A short note on what you learned."
+tags = ["kernel drivers", "user mode limits"]
+also = ["kern-base"]
+related = ["g-howkernel", "g-uac", "g-club"]
+
+[[steps]]
+id = "gm-runescape"
+title = "Read: How Runescape catches botters"
+new = "See how one online game detects bots from the mouse data its client sends."
+topic = 9
+subtopic = "Anti-cheat, first look"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://secret.club/2021/04/03/runescape-heuristics.html"]]
+done_when = "A short note on what you learned."
+tags = ["mouse heuristics", "server side detection", "bot detection"]
+related = ["g-bots", "ps-information-disclosure", "g-club"]

@@ -1,0 +1,13 @@
+title = "How to approach an unknown program"
+summary = "A routine that works on a first crackme and on a large program alike."
+topic = "Reading code / Method"
+next = ["t-pe", "rm-elf0"]
+html = '''
+<p>Most people get stuck because they start reading at the top. Start with a question instead, and read only what answers it.</p>
+<h2>The routine</h2>
+<ol><li><strong>Ask one question.</strong> "Where is my password compared?" is a good one. "How does this work?" is too big.</li><li><strong>Identify the file.</strong> Format, processor, compiler, packed or not. This takes two minutes and decides which tools you need.</li><li><strong>Find an anchor.</strong> An anchor is something you can recognise: a message on screen, an imported function, a constant, a file name.</li><li><strong>Follow references from the anchor.</strong> Find the code that uses it, then the decision just before it.</li><li><strong>Guess, then test.</strong> Write down what you think a function does, then prove it in a debugger with one input.</li><li><strong>Name what you proved.</strong> Rename the function and its variables straight away. Good names are your real progress.</li></ol>
+<h2>When you are stuck</h2>
+<table><thead><tr><th>What you see</th><th>Try this</th></tr></thead><tbody><tr><td>Thousands of functions</td><td>You are probably looking at library code. Sort by who calls your anchor, or apply library signatures.</td></tr><tr><td>No useful strings</td><td>They may be built or decoded at run time. Break on the output function and look back up the call stack.</td></tr><tr><td>The decompiler output is nonsense</td><td>Fix the types first. One wrong pointer type spoils everything after it.</td></tr><tr><td>The program behaves differently in the debugger</td><td>It may be checking for one. See <a ref="#protections">#lesson-protections</a>.</td></tr><tr><td>You have been reading for an hour</td><td>Run it. Watching one value change often beats ten pages of listing.</td></tr></tbody></table>
+<h2>Keep notes you can use later</h2>
+<p>Three lines per function are enough: what goes in, what comes out, and how you know. The last one matters most, because it separates what you tested from what you assumed.</p>
+'''

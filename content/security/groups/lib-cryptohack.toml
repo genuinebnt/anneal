@@ -1,0 +1,1223 @@
+id = "lib-cryptohack"
+kind = "library"
+name = "CryptoHack, every challenge"
+summary = "All 324 challenges, grouped the way the site groups them and in its order. Each step is one sitting. Watch the matching Christof Paar lecture first."
+
+[[steps]]
+id = "chk-encoding"
+title = "CryptoHack: Encoding"
+new = "See that a message is only a number written in some alphabet."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 1
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/general/"]]
+tasks = ["Do all 4, in this order: ASCII (5), Hex (5), Base64 (10), Bytes and Big Integers (10)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["base64", "hex", "bytes to long"]
+related = ["constants"]
+repeats = "ch-xor"
+
+[[steps]]
+id = "chk-xor"
+title = "CryptoHack: XOR"
+new = "Undo XOR with known text, with a guessed byte and with a reused key."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 2
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/general/"]]
+tasks = ["Do all 6, in this order: XOR Starter (10), XOR Properties (15), Favourite byte (20), You either know, XOR you don't (30), Lemur XOR (40)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["xor", "known plaintext", "key reuse"]
+related = ["xuiuctf-2023-three-time"]
+repeats = "ch-xor"
+
+[[steps]]
+id = "chk-modular-arithmetic"
+title = "CryptoHack: Modular arithmetic"
+new = "Do sums on a clock face, and find the number that undoes a multiplication."
+topic = 5
+subtopic = "Number theory"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/general/"]]
+tasks = ["Do all 5, in this order: Greatest Common Divisor (15), Extended GCD (20), Modular Arithmetic 1 (20), Modular Arithmetic 2 (20), Modular Inverting (25)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["gcd", "modular inverse", "fermat"]
+related = ["k-start", "rkr-multiplicative-170", "xla-ctf-2023-finals-simulator"]
+reads = [["Christof Paar, lecture 2: Modular arithmetic and historical ciphers", "https://www.youtube.com/watch?v=W1SY6qKZrUk"]]
+
+[[steps]]
+id = "chk-key-files-and-certificates"
+title = "CryptoHack: Key files and certificates"
+new = "Open PEM, DER, SSH and certificate files and read the key inside."
+topic = 5
+subtopic = "Protocols"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/general/"]]
+tasks = ["Do all 4, in this order: Privacy-Enhanced Mail? (25), CERTainly not (30), SSH Keys (35), Transparency (50)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["pem", "der", "x509", "ssh keys"]
+also = ["cr-rsa"]
+needs = ["chk-rsa-starter"]
+related = ["xuiuctf-2022-bro-key-n"]
+reads = [["A Warm Welcome to ASN.1 and DER (Let's Encrypt)", "https://letsencrypt.org/docs/a-warm-welcome-to-asn1-and-der/"]]
+
+[[steps]]
+id = "chk-talking-to-a-server"
+title = "CryptoHack: Talking to a server"
+new = "Script a conversation with a challenge server, as every later attack needs."
+topic = 1
+subtopic = "Scripting"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/general/"]]
+tasks = ["Do all 2, in this order: Network Attacks (5), Encoding Challenge (40)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["pwntools", "json", "socket"]
+also = ["cr-classic"]
+related = ["xla-ctf-2023-hill-easy"]
+
+[[steps]]
+id = "chk-how-aes-works"
+title = "CryptoHack: How AES works"
+new = "Build AES one round step at a time, so that you recognise each step inside a binary."
+topic = 5
+subtopic = "Block ciphers and modes"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/aes/"]]
+tasks = ["Do all 7, in this order: Keyed Permutations (5), Resisting Bruteforce (10), Structure of AES (15), Round Keys (20), Confusion through Substitution (25), Diffusion through Permutation (30), Bringing It All Together (50)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["aes", "round function", "sbox"]
+related = ["constants", "xsekaictf-2025-sekai-craft", "pico-checkpass", "xgoogle-ctf-2024-rustyschool", "xsekaictf-2024-x64-extension"]
+
+[[steps]]
+id = "chk-symmetric-starter"
+title = "CryptoHack: Symmetric starter"
+new = "Learn why a password is a bad key."
+topic = 5
+subtopic = "Block ciphers and modes"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/aes/"]]
+tasks = ["Do all 2, in this order: Modes of Operation Starter (15), Passwords as Keys (50)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["aes", "key derivation", "ecb"]
+related = ["xuiuctf-2022-military-grade-encryption", "m-lost", "xdownunderctf-2025-rocky", "ch-xor"]
+
+[[steps]]
+id = "chk-block-cipher-modes"
+title = "CryptoHack: Block cipher modes"
+new = "Break ECB and CBC without touching the key."
+topic = 5
+subtopic = "Block ciphers and modes"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/aes/"]]
+tasks = ["Do all 5, in this order: ECB CBC WTF (55), ECB Oracle (60), Flipping Cookie (60), Lazy CBC (60), Triple DES (60)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["ecb", "cbc", "bit flipping"]
+needs = ["k-modes"]
+related = ["xb01lers-ctf-2025-what-the-crypto", "xla-ctf-2023-zero-trust", "k-modes", "xla-ctf-2025-whack-a-mole"]
+
+[[steps]]
+id = "chk-stream-ciphers"
+title = "CryptoHack: Stream ciphers"
+new = "See what one reused counter or nonce gives away."
+topic = 5
+subtopic = "Block ciphers and modes"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/aes/"]]
+tasks = ["Do all 7, in this order: Symmetry (50), Bean Counter (60), CTRIME (70), Logon Zero (80), Stream of Consciousness (80), Dancing Queen (120), Oh SNAP (120)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["ctr", "nonce reuse", "keystream"]
+also = ["cr-random"]
+needs = ["k-modes"]
+related = ["k-stream", "xla-ctf-2025-whack-a-mole", "xuiuctf-2023-three-time", "xb01lers-ctf-2024-count-the-counter"]
+reads = [["Zerologon whitepaper (Secura)", "https://www.secura.com/uploads/factsheets/Zerologon.pdf"]]
+
+[[steps]]
+id = "chk-padding-attacks"
+title = "CryptoHack: Padding attacks"
+new = "Decrypt a message by asking only \"was the padding right?\""
+topic = 5
+subtopic = "Block ciphers and modes"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/aes/"]]
+tasks = ["Do all 7, in this order: Pad Thai (80), Rhetorical Oracle (100), The Good, The Pad, The Ugly (100), Oracular Spectacular (150), Rhetorical Oracle 2 (150)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["padding oracle", "cbc", "pkcs7"]
+needs = ["xcsaw-quals-2024-cbc"]
+related = ["xgoogle-ctf-2022-maybe-someday", "pals-set-6-rsa-and-dsa", "xcsaw-quals-2024-cbc", "pals-set-3-block-and-stream-crypto", "xdownunderctf-2024-kyber-decryption-oracle"]
+reads = [["Security Flaws Induced by CBC Padding (Vaudenay)", "https://iacr.org/archive/eurocrypt2002/23320530/cbc02_e02d.pdf"], ["Exploiting CBC Padding Oracles (NCC Group)", "https://nccgroup.com/sg/research-blog/cryptopals-exploiting-cbc-padding-oracles"]]
+
+[[steps]]
+id = "chk-authenticated-encryption"
+title = "CryptoHack: Authenticated encryption"
+new = "Break modes that promise secrecy and integrity when they are used wrongly."
+topic = 5
+subtopic = "Block ciphers and modes"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/aes/"]]
+tasks = ["Do all 4, in this order: Paper Plane (120), Parroted Nonce (125), Unseen Newt (125), Forbidden Fruit (150)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["gcm", "aead", "nonce reuse"]
+needs = ["chk-stream-ciphers"]
+related = ["xla-ctf-2025-good-hash", "xla-ctf-2026-single-trust", "pals-set-8-abstract-algebra", "xla-ctf-2023-zero-trust"]
+reads = [["Nonce-Disrespecting Adversaries: forgery attacks on GCM in TLS (paper)", "https://www.blackhat.com/docs/us-16/materials/us-16-Devlin-Nonce-Disrespecting-Adversaries-Practical-Forgery-Attacks-On-GCM-In-TLS-wp.pdf"]]
+
+[[steps]]
+id = "chk-linear-cryptanalysis"
+title = "CryptoHack: Linear cryptanalysis"
+new = "Recover a key from a cipher whose substitution table is too simple."
+topic = 5
+subtopic = "Cryptanalysis and side channels"
+difficulty = 5
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/aes/"]]
+tasks = ["Do this one: Beatboxer (150)."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["linear cryptanalysis", "sbox", "spn"]
+also = ["cr-block"]
+needs = ["k-aes"]
+related = ["xsekaictf-2023-randsubware", "xcsaw-quals-2024-diffusion-pop-quiz"]
+
+[[steps]]
+id = "chk-modular-maths"
+title = "CryptoHack: Modular maths"
+new = "Take square roots on the clock face and join several clocks into one."
+topic = 5
+subtopic = "Number theory"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/maths/"]]
+tasks = ["Do all 4, in this order: Quadratic Residues (25), Legendre Symbol (35), Modular Square Root (35), Chinese Remainder Theorem (40)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["quadratic residues", "tonelli shanks", "crt"]
+needs = ["chk-modular-arithmetic"]
+related = ["xla-ctf-2023-guess-the-bit", "xla-ctf-2024-holyt"]
+
+[[steps]]
+id = "chk-brainteasers-part-1"
+title = "CryptoHack: Brainteasers, part 1"
+new = "Turn algebra into a broken key."
+topic = 5
+subtopic = "Number theory"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/maths/"]]
+tasks = ["Do all 6, in this order: Successive Powers (60), Common Ground (75), Adrien's Signs (80), Modular Binomials (80), Broken RSA (100), No Way Back Home (100)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["number theory", "modular arithmetic"]
+also = ["cr-rsa"]
+needs = ["chk-modular-maths"]
+related = ["xuiuctf-2024-determined"]
+
+[[steps]]
+id = "chk-brainteasers-part-2"
+title = "CryptoHack: Brainteasers, part 2"
+new = "Spot the structure a designer hoped nobody would see."
+topic = 5
+subtopic = "Number theory"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/maths/"]]
+tasks = ["Do all 5, in this order: Ellipse Curve Cryptography (125), Roll your Own (125), Unencryptable (125), Cofactor Cofantasy (150), Real Eisenstein (150)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["number theory", "modular arithmetic"]
+also = ["cr-rsa"]
+needs = ["chk-brainteasers-part-1"]
+related = ["xdicectf-2022-rejected"]
+
+[[steps]]
+id = "chk-fooling-a-prime-test"
+title = "CryptoHack: Fooling a prime test"
+new = "Build a number that a weak test calls prime."
+topic = 5
+subtopic = "Number theory"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/maths/"]]
+tasks = ["Do this one: Prime and Prejudice (200)."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["miller rabin", "pseudoprime"]
+also = ["cr-rsa"]
+needs = ["xb01lers-ctf-2025-leetprime"]
+related = ["xuiuctf-2022-that-crete-log", "xb01lers-ctf-2025-leetprime", "xuiuctf-2024-groups"]
+reads = [["Prime and Prejudice: Primality Testing Under Adversarial Conditions (paper)", "https://eprint.iacr.org/2018/749"]]
+
+[[steps]]
+id = "chk-rsa-starter"
+title = "CryptoHack: RSA starter"
+new = "Encrypt, decrypt and sign with small numbers, by hand."
+topic = 5
+subtopic = "RSA"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/rsa/"]]
+tasks = ["Do all 6, in this order: Modular Exponentiation (10), Public Keys (15), Euler's Totient (20), Private Keys (20), RSA Decryption (20), RSA Signatures (25)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["rsa", "modular exponentiation", "totient"]
+needs = ["chk-modular-arithmetic"]
+related = ["k-rsa", "pc-cryptography-35-challenges", "xuiuctf-2023-at-home", "xgoogle-ctf-2023-lcg"]
+
+[[steps]]
+id = "chk-weak-primes-part-1"
+title = "CryptoHack: Weak primes, part 1"
+new = "Factor a key that was made from bad primes."
+topic = 5
+subtopic = "RSA"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/rsa/"]]
+tasks = ["Do all 5, in this order: Factoring (15), Inferius Prime (30), Monoprime (30), Square Eyes (35), Manyprime (40)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["factoring", "factordb", "close primes"]
+needs = ["k-rsa"]
+related = ["xla-ctf-2026-smol-cat", "xuiuctf-2025-too-many-primes", "xdownunderctf-2025-speak-friend-and-enter", "xdicectf-2021-quantum-2"]
+
+[[steps]]
+id = "chk-bad-public-exponents"
+title = "CryptoHack: Bad public exponents"
+new = "Recover a message when the exponent is too small, too large or shared."
+topic = 5
+subtopic = "RSA"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/rsa/"]]
+tasks = ["Do all 6, in this order: Salty (20), Modulus Inutilis (50), Everything is Big (70), Crossed Wires (100), Everything is Still Big (100), Endless Emails (150)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["small e", "wiener", "common modulus"]
+needs = ["k-rsa"]
+related = ["fl-over-the-rainbow", "xdicectf-2023-bbbb", "xla-ctf-2025-big-e", "pals-set-5-diffie-hellman-and-friends"]
+
+[[steps]]
+id = "chk-weak-primes-part-2"
+title = "CryptoHack: Weak primes, part 2"
+new = "Break keys whose primes came from a predictable method."
+topic = 5
+subtopic = "RSA"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/rsa/"]]
+tasks = ["Do all 6, in this order: Infinite Descent (50), Marin's Secrets (50), Fast Primes (75), Ron was Wrong, Whit is Right (90), RSA Backdoor Viability (175)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["roca", "shared primes", "prng primes"]
+also = ["cr-random"]
+needs = ["chk-weak-primes-part-1"]
+related = ["xla-ctf-2025-quickprime", "xgoogle-ctf-2019-finals-fractorization"]
+reads = [["The Return of Coppersmith's Attack, ROCA (Masaryk University)", "https://crocs.fi.muni.cz/public/papers/rsa_ccs17"]]
+
+[[steps]]
+id = "chk-padding"
+title = "CryptoHack: Padding"
+new = "See why RSA needs random padding, and what bad padding leaks."
+topic = 5
+subtopic = "RSA"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/rsa/"]]
+tasks = ["Do all 2, in this order: Bespoke Padding (100), Null or Never (100)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["textbook rsa", "oaep", "hastad"]
+needs = ["chk-bad-public-exponents"]
+related = ["pals-set-6-rsa-and-dsa", "xdicectf-2023-provably-secure", "xdicectf-2021-plagiarism"]
+
+[[steps]]
+id = "chk-rsa-signatures"
+title = "CryptoHack: RSA signatures"
+new = "Trick a signer into signing something it never saw."
+topic = 5
+subtopic = "Signatures"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/rsa/"]]
+tasks = ["Do all 5, in this order: Signing Server (60), Let's Decrypt (80), Blinding Light (120), Vote for Pedro (150), Let's Decrypt Again (175)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["rsa signature", "blinding"]
+also = ["cr-rsa"]
+needs = ["k-rsa"]
+related = ["xhitcon-ctf-2023-echo", "xdownunderctf-2025-sh-rsa", "rz-crypto-5-points-and-up"]
+
+[[steps]]
+id = "chk-diffie-hellman-starter"
+title = "CryptoHack: Diffie-Hellman starter"
+new = "Agree on a key step by step, and turn it into an AES key."
+topic = 5
+subtopic = "Diffie-Hellman and discrete logs"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/diffie-hellman/"]]
+tasks = ["Do all 5, in this order: Working with Fields (10), Generators of Groups (20), Computing Public Values (25), Computing Shared Secrets (30), Deriving Symmetric Keys (40)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["diffie hellman", "generators", "aes key"]
+needs = ["chk-modular-arithmetic"]
+related = ["n-tls", "k-dh", "chk-curves-starter"]
+
+[[steps]]
+id = "chk-man-in-the-middle"
+title = "CryptoHack: Man in the middle"
+new = "Sit between two people and choose their parameters for them."
+topic = 5
+subtopic = "Diffie-Hellman and discrete logs"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/diffie-hellman/"]]
+tasks = ["Do all 3, in this order: Parameter Injection (60), Export-grade (100), Static Client (100)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["mitm", "parameter injection"]
+also = ["cr-proto"]
+needs = ["k-dh"]
+related = ["xuiuctf-2022-mom-can-we-have-aes", "xdicectf-2026-good-vibes"]
+reads = [["Christof Paar, lecture 24: Man in the middle, certificates and PKI", "https://www.youtube.com/watch?v=B9UirR9YDnQ"]]
+
+[[steps]]
+id = "chk-group-theory"
+title = "CryptoHack: Group theory"
+new = "Pick a group in which the hard problem is easy."
+topic = 5
+subtopic = "Diffie-Hellman and discrete logs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/diffie-hellman/"]]
+tasks = ["Do all 2, in this order: Additive (70), Static Client 2 (120)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["smooth order", "pohlig hellman", "subgroups"]
+also = ["cr-maths"]
+needs = ["chk-man-in-the-middle"]
+related = ["xuiuctf-2023-group-projection", "pals-set-8-abstract-algebra"]
+
+[[steps]]
+id = "chk-matrices-and-a-script"
+title = "CryptoHack: Matrices and a script"
+new = "Find the same problem hiding in matrices and in a careless script."
+topic = 5
+subtopic = "Diffie-Hellman and discrete logs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/diffie-hellman/"]]
+tasks = ["Do all 4, in this order: Script Kiddie (70), The Matrix (75), The Matrix Reloaded (100), The Matrix Revolutions (125)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["matrix dlog", "additive group"]
+also = ["cr-maths"]
+needs = ["k-dh"]
+related = ["xb01lers-ctf-2024-fetus-rsa"]
+
+[[steps]]
+id = "chk-curves-starter"
+title = "CryptoHack: Curves starter"
+new = "Add points on a curve, then use them to agree on a key."
+topic = 5
+subtopic = "Elliptic curves"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/ecc/"]]
+tasks = ["Do all 6, in this order: Background Reading (5), Point Negation (10), Point Addition (30), Scalar Multiplication (35), Curves and Logs (40), Efficient Exchange (50)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["elliptic curves", "point addition", "ecdh"]
+needs = ["k-dh"]
+related = ["xla-ctf-2026-the-clock", "chk-diffie-hellman-starter", "fl-fullspeed", "xdef-con-quals-2023-ziggypop", "k-ecc"]
+
+[[steps]]
+id = "chk-bad-curve-choices-part-1"
+title = "CryptoHack: Bad curve choices, part 1"
+new = "Solve the \"hard\" problem on curves that were chosen badly."
+topic = 5
+subtopic = "Elliptic curves"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/ecc/"]]
+tasks = ["Do all 5, in this order: Smooth Criminal (60), Exceptional Curves (100), Micro Transmissions (120), Elliptic Nodes (150), Moving Problems (150)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["smart attack", "anomalous curve", "mov"]
+also = ["cr-dlog"]
+needs = ["chk-curves-starter"]
+related = ["xla-ctf-2024-budget-bag", "xuiuctf-2023-crack-the-safe"]
+reads = [["Elliptic Curve Cryptography: breaking security (Andrea Corbellini)", "https://andrea.corbellini.name/2015/06/08/elliptic-curve-cryptography-breaking-security-and-a-comparison-with-rsa/"]]
+
+[[steps]]
+id = "chk-bad-curve-choices-part-2"
+title = "CryptoHack: Bad curve choices, part 2"
+new = "Use twists and missing checks against otherwise good curves."
+topic = 5
+subtopic = "Elliptic curves"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/ecc/"]]
+tasks = ["Do all 5, in this order: A Twisted Mind (80), An Exceptional Twisted Mind (125), Checkpoint (150), An Evil Twisted Mind (175), Real Curve Crypto (200)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["invalid curve", "twist", "singular curve"]
+also = ["cr-dlog"]
+needs = ["chk-bad-curve-choices-part-1"]
+related = ["xgoogle-ctf-2021-tiramisu", "xsekaictf-2025-law-and-order"]
+reads = [["SafeCurves: twist security (Bernstein, Lange)", "https://safecurves.cr.yp.to/twist.html"]]
+
+[[steps]]
+id = "chk-curve-signatures"
+title = "CryptoHack: Curve signatures"
+new = "Recover a signing key from a bad random number."
+topic = 5
+subtopic = "Signatures"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/ecc/"]]
+tasks = ["Do all 5, in this order: Digestive (60), Curveball (100), ProSign 3 (100), No Random, No Bias (120)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["ecdsa", "nonce reuse"]
+also = ["cr-ecc"]
+needs = ["chk-curves-starter"]
+related = ["xgoogle-ctf-2021-h1", "xdef-con-quals-2024-npc-ua", "xgoogle-ctf-2017-finals-ed25519finalchallenge"]
+
+[[steps]]
+id = "chk-edwards-curves-and-side-channels"
+title = "CryptoHack: Edwards curves and side channels"
+new = "Read a key from the curve's shape, and from how long the sums take."
+topic = 5
+subtopic = "Elliptic curves"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/ecc/"]]
+tasks = ["Do all 3, in this order: Edwards Goes Degenerate (100), Montgomery's Ladder (40), Double and Broken (50)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["edwards", "montgomery ladder", "timing"]
+also = ["cpu-side"]
+needs = ["chk-curves-starter"]
+related = ["xdicectf-2022-psych", "pc-microarchitecture-exploitation-13-challenges", "pals-set-4-stream-crypto-and-randomness", "xla-ctf-2026-the-clock"]
+reads = [["Minerva (paper, Masaryk University)", "https://minerva.crocs.fi.muni.cz/assets/Minerva.pdf"]]
+
+[[steps]]
+id = "chk-birthdays"
+title = "CryptoHack: Birthdays"
+new = "Work out how soon two inputs collide."
+topic = 5
+subtopic = "Hashes and MACs"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/hashes/"]]
+tasks = ["Do all 2, in this order: Jack's Birthday Hash (20), Jack's Birthday Confusion (30)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["birthday bound", "collision probability"]
+needs = ["k-hash"]
+related = ["xla-ctf-2025-crypto-civilization", "xuiuctf-2024-slot-machine"]
+reads = [["Birthday attack (Wikipedia)", "https://en.wikipedia.org/wiki/Birthday_attack"]]
+
+[[steps]]
+id = "chk-collisions"
+title = "CryptoHack: Collisions"
+new = "Make two different inputs with the same hash."
+topic = 5
+subtopic = "Hashes and MACs"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/hashes/"]]
+tasks = ["Do all 5, in this order: Collider (50), Hash Stuffing (50), PriMeD5 (100), Twin Keys (100), No Difference (175)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["md5 collision", "chosen prefix"]
+needs = ["chk-birthdays"]
+related = ["lo-pwnable-kr-fd-collision-bof-flag", "xgoogle-ctf-2024-pycalc", "pals-set-7-hashes"]
+
+[[steps]]
+id = "chk-key-derivation"
+title = "CryptoHack: Key derivation"
+new = "See how passwords become keys, and how limits on length go wrong."
+topic = 5
+subtopic = "Hashes and MACs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/hashes/"]]
+tasks = ["Do all 2, in this order: Seventy-Two (50), Long Story Short (60)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["pbkdf2", "kdf", "truncation"]
+needs = ["k-hash"]
+related = ["xdownunderctf-2024-adorable-encrypted-animal", "xdownunderctf-2024-samiam"]
+reads = [["What the Okta bcrypt incident can teach us (n0rdy)", "https://dev.to/_n0rdy_/what-okta-bcrypt-incident-can-teach-us-about-designing-better-apis-216a"]]
+
+[[steps]]
+id = "chk-length-extension"
+title = "CryptoHack: Length extension"
+new = "Add to a signed message without knowing the secret."
+topic = 5
+subtopic = "Hashes and MACs"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/hashes/"]]
+tasks = ["Do all 2, in this order: MD0 (80), MDFlag (125)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["length extension", "sha1", "mac"]
+needs = ["k-hash"]
+related = ["xla-ctf-2026-ttyspin", "xla-ctf-2026-clawcha", "lo-brucon-ctf-2016-breaking-the-crypto", "pals-set-4-stream-crypto-and-randomness", "xdef-con-quals-2023-seedling"]
+reads = [["Hash Length Extension Attacks (SANS ISC)", "https://isc.sans.edu/diary/22792"]]
+
+[[steps]]
+id = "chk-pre-image-attacks"
+title = "CryptoHack: Pre-image attacks"
+new = "Work backwards from a hash that was designed badly."
+topic = 5
+subtopic = "Hashes and MACs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/hashes/"]]
+tasks = ["Do all 2, in this order: Mixed Up (120), Invariant (250)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["preimage", "custom hash"]
+needs = ["k-hash"]
+related = ["lo-nintendo-nintendo-hireme"]
+
+[[steps]]
+id = "chk-hash-based-signatures"
+title = "CryptoHack: Hash-based signatures"
+new = "Sign with nothing but a hash function."
+topic = 5
+subtopic = "Signatures"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/hashes/"]]
+tasks = ["Do all 3, in this order: Merkle Trees (25), WOTS Up (75), WOTS Up 2 (90)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["lamport", "winternitz", "hash signatures"]
+also = ["cr-hash"]
+needs = ["k-hash"]
+related = ["xdicectf-2024-winter", "xgoogle-ctf-2025-merkurated"]
+
+[[steps]]
+id = "chk-json-web-tokens"
+title = "CryptoHack: JSON Web Tokens"
+new = "Forge a login token in five different ways."
+topic = 12
+subtopic = "Tokens and web crypto"
+difficulty = 2
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/web/"]]
+tasks = ["Do all 7, in this order: Token Appreciation (5), JWT Sessions (10), No Way JOSE (20), JWT Secrets (25), RSA or HMAC? (35), JSON in JSON (40), RSA or HMAC? Part 2 (100)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["jwt", "alg none", "key confusion"]
+also = ["cr-hash"]
+related = ["ps-jwt", "w-auth", "xdownunderctf-2025-gomail", "xla-ctf-2024-jason-web-token", "xb01lers-ctf-2024-pwnhub"]
+
+[[steps]]
+id = "chk-tls-step-by-step"
+title = "CryptoHack: TLS, step by step"
+new = "Read a real TLS handshake in Wireshark and decrypt it with the right key."
+topic = 10
+subtopic = "TLS and secure channels"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+format = "Capture"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/web/"]]
+tasks = ["Do all 7, in this order: Secure Protocols (5), Sharks on the Wire (10), TLS Handshake (15), Saying Hello (20), Decrypting TLS 1.2 (30), Decrypting TLS 1.3 (35), Authenticated Handshake (40)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["tls", "wireshark", "handshake"]
+also = ["net-read"]
+needs = ["n-wireshark", "k-dh"]
+related = ["n-tls", "xgoogle-ctf-2023-mytls"]
+reads = [["Christof Paar, lecture 24: Man in the middle, certificates and PKI", "https://www.youtube.com/watch?v=B9UirR9YDnQ"]]
+
+[[steps]]
+id = "chk-attacking-a-cloud-store"
+title = "CryptoHack: Attacking a cloud store"
+new = "Rebuild a published attack on a real encrypted storage service."
+topic = 5
+subtopic = "Protocols"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/web/"]]
+tasks = ["Do all 3, in this order: Megalomaniac 1 (100), Megalomaniac 2 (120), Megalomaniac 3 (120)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["e2e storage", "paper attack"]
+also = ["cr-block"]
+needs = ["chk-rsa-signatures"]
+related = ["xdownunderctf-2024-adorable-encrypted-animal", "xhitcon-ctf-2025-secret-notes"]
+reads = [["MEGA: Malleable Encryption Goes Awry (paper)", "https://eprint.iacr.org/2022/959"]]
+
+[[steps]]
+id = "chk-lattice-starter"
+title = "CryptoHack: Lattice starter"
+new = "Shorten a basis by hand, then let LLL do it."
+topic = 5
+subtopic = "Lattices"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/post-quantum/"]]
+tasks = ["Do all 6, in this order: Vectors (10), Size and Basis (15), Gram Schmidt (30), What's a Lattice? (40), Gaussian Reduction (50), LLL Reduction (60)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["lll", "gram schmidt", "basis reduction"]
+related = ["xuiuctf-2024-naptime"]
+
+[[steps]]
+id = "chk-lattice-attacks"
+title = "CryptoHack: Lattice attacks"
+new = "Turn a broken scheme into a short-vector problem."
+topic = 5
+subtopic = "Lattices"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/post-quantum/"]]
+tasks = ["Do all 3, in this order: Find the Lattice (100), Backpack Cryptography (120), Tipping the Scales (150)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["knapsack", "hidden number", "coppersmith"]
+also = ["cr-rsa"]
+needs = ["xuiuctf-2024-naptime"]
+related = ["xla-ctf-2024-budget-bag", "xsekaictf-2024-hayabusa", "xhitcon-ctf-2024-brokenshare", "chk-archive-2023"]
+reads = [["Lattice-based cryptanalysis toolkit (Joseph Surin)", "https://github.com/josephsurin/lattice-based-cryptanalysis"]]
+
+[[steps]]
+id = "chk-learning-with-errors-part-1"
+title = "CryptoHack: Learning with errors, part 1"
+new = "Hide a message in noise, the idea behind the new standards."
+topic = 5
+subtopic = "Lattices"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/post-quantum/"]]
+tasks = ["Do all 5, in this order: LWE Background (5), LWE Intro (10), LWE High Bits Message (15), LWE Low Bits Message (20), From Private to Public Key LWE (25)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["lwe", "post quantum"]
+also = ["cr-modern"]
+needs = ["chk-lattice-starter"]
+related = ["xgoogle-ctf-2025-filtermaze", "xdownunderctf-2024-kyber-decryption-oracle", "xdicectf-2022-correlated", "xgoogle-ctf-2024-mceliece"]
+reads = [["The Learning with Errors Problem (Oded Regev)", "https://cims.nyu.edu/~regev/papers/lwesurvey.pdf"]]
+
+[[steps]]
+id = "chk-learning-with-errors-part-2"
+title = "CryptoHack: Learning with errors, part 2"
+new = "Remove the noise when it was chosen badly."
+topic = 5
+subtopic = "Lattices"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/post-quantum/"]]
+tasks = ["Do all 6, in this order: Noise Free (40), Bounded Noise (50), Nativity (60), Missing Modulus (80), Noise Cheap (90), Too Many Errors (100)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["lwe", "bad noise"]
+also = ["cr-modern"]
+needs = ["chk-learning-with-errors-part-1"]
+related = ["xdicectf-2023-membrane", "xhitcon-ctf-2025-babylwe", "xdicectf-2022-learning-without-errors"]
+reads = [["New Algorithms for Learning in Presence of Errors (Arora, Ge)", "https://www.cs.duke.edu/~rongge/LPSN.pdf"]]
+
+[[steps]]
+id = "chk-falcon"
+title = "CryptoHack: FALCON"
+new = "Take apart a post-quantum signature scheme."
+topic = 5
+subtopic = "Post-quantum and exotic maths"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/post-quantum/"]]
+tasks = ["Do all 4, in this order: Broken Verifier (35), Negacyclic NTT (70), The NTRU Equation (150), Babai's Parallelepiped (175)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["falcon", "post quantum signature"]
+also = ["cr-sign"]
+needs = ["xsekaictf-2024-hayabusa"]
+related = ["xsekaictf-2024-hayabusa", "xdicectf-2021-signature-sheep-scheming-signature-schemes"]
+reads = [["Falcon: the signature scheme, its site and specification", "https://falcon-sign.info/"]]
+
+[[steps]]
+id = "chk-isogeny-starter"
+title = "CryptoHack: Isogeny starter"
+new = "Learn what a map between two curves is."
+topic = 5
+subtopic = "Post-quantum and exotic maths"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/isogenies/"]]
+tasks = ["Do all 6, in this order: Introduction to Isogenies (10), The j-invariant (20), Where's the Supersingular Curve (25), Image Point Arithmetic (30), Montgomery Curves (30), DLOG on the Surface (40)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["isogeny", "velu"]
+needs = ["chk-curves-starter"]
+related = ["chk-road-to-sidh"]
+
+[[steps]]
+id = "chk-road-to-sidh"
+title = "CryptoHack: Road to SIDH"
+new = "Build the SIDH key exchange step by step, then break it."
+topic = 5
+subtopic = "Post-quantum and exotic maths"
+difficulty = 5
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/isogenies/"]]
+tasks = ["Do all 5, in this order: Two Isogenies (30), Three Isogenies (35), Composite Isogenies (60), SIDH Key Exchange (80), Breaking SIDH (250)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["sidh", "isogeny", "castryck decru"]
+needs = ["chk-isogeny-starter"]
+related = ["xdicectf-2022-psych", "chk-road-to-csidh", "chk-isogeny-starter"]
+reads = [["Implementing the Castryck-Decru attack in SageMath (NCC Group)", "https://nccgroup.com/au/research-blog/implementing-the-castryck-decru-sidh-key-recovery-attack-in-sagemath"]]
+
+[[steps]]
+id = "chk-road-to-csidh"
+title = "CryptoHack: Road to CSIDH"
+new = "Build CSIDH, the isogeny cousin of SIDH that survived the attack."
+topic = 5
+subtopic = "Post-quantum and exotic maths"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/isogenies/"]]
+tasks = ["Do all 5, in this order: Special Isogenies (30), Prime Power Isogenies (50), Secret Exponents (60), Twisted CSIDH Isogenies (70), CSIDH Key Exchange (90)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["csidh", "isogeny", "class group"]
+needs = ["chk-isogeny-starter"]
+related = ["xsekaictf-2024-sqrt163", "xsekaictf-2024-master-spark", "chk-road-to-sidh"]
+
+[[steps]]
+id = "chk-isogeny-challenges"
+title = "CryptoHack: Isogeny challenges"
+new = "Attack isogeny schemes with one bad choice each."
+topic = 5
+subtopic = "Post-quantum and exotic maths"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/isogenies/"]]
+tasks = ["Do all 7, in this order: What's My Kernel (70), André Encoding (80), Better than Linear (85), Abelian SIDH (90), Dual Masters (90), Meet me in the Claw (120), A True Genus (175)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["isogeny", "key recovery"]
+needs = ["chk-road-to-sidh"]
+related = ["xdicectf-2024-pee-side"]
+
+[[steps]]
+id = "chk-sigma-protocols"
+title = "CryptoHack: Sigma protocols"
+new = "Prove knowledge of a secret, then cheat a verifier that is too trusting."
+topic = 5
+subtopic = "Proofs and zero knowledge"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/zkp/"]]
+tasks = ["Do all 11, in this order: ZKP Introduction (5), Proofs of Knowledge (20), Special Soundness (25), Honest Verifier Zero Knowledge (30), Non-Interactive (35), Too Honest (50), OR Proof (75), Hamiltonicity 1 (100), Hamiltonicity 2 (175), Fischlin Transform (180), Ticket Maestro (200)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["sigma protocol", "schnorr", "fiat shamir"]
+needs = ["k-dh"]
+related = ["xb01lers-ctf-2024-schnore", "xdicectf-2025-satisfied"]
+
+[[steps]]
+id = "chk-proof-challenges"
+title = "CryptoHack: Proof challenges"
+new = "Use pairings, and find the gap in a proof system."
+topic = 5
+subtopic = "Proofs and zero knowledge"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/zkp/"]]
+tasks = ["Do all 6, in this order: Pairing-Based Cryptography (50), Mister Saplin's Preview (80), Couples (100), Let's Prove It (120), Mister Saplins The Prover (125), Let's Prove It Again (175)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["pairings", "snark", "soundness"]
+also = ["cr-ecc"]
+needs = ["chk-sigma-protocols"]
+related = ["xla-ctf-2024-prove-it", "xb01lers-ctf-2025-cver1", "chk-archive-2022", "chk-archive-2024-and-2025"]
+reads = [["Zero Knowledge Proofs: An illustrated primer, Part 2 (Matthew Green)", "https://blog.cryptographyengineering.com/2017/01/21/zero-knowledge-proofs-an-illustrated-primer-part-2/"]]
+
+[[steps]]
+id = "chk-one-time-pads-gone-wrong"
+title = "CryptoHack: One-time pads gone wrong"
+new = "Read a perfect cipher that was used imperfectly."
+topic = 5
+subtopic = "Randomness and stream ciphers"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/misc/"]]
+tasks = ["Do all 2, in this order: Gotta Go Fast (40), No Leaks (100)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["otp", "key reuse"]
+also = ["cr-classic"]
+needs = ["k-stream"]
+related = ["xhitcon-ctf-2024-gleamering-star", "xhitcon-ctf-2023-share", "xcsaw-quals-2024-logmein1"]
+
+[[steps]]
+id = "chk-random-number-generators"
+title = "CryptoHack: Random number generators"
+new = "Predict the next number from the last few."
+topic = 5
+subtopic = "Randomness and stream ciphers"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/misc/"]]
+tasks = ["Do all 6, in this order: Lo-Hi Card Game (120), Bad Temper (130), Bad Temper 2 (150), Nothing Up My Sleeve (150), RSA vs RNG (150), Trust Games (150)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["lcg", "mersenne twister", "state recovery"]
+related = ["fl-chat-client", "pals-set-3-block-and-stream-crypto", "lo-rhme2-twistword", "xla-ctf-2025-whats-my-number", "xla-ctf-2023-uuid-hell"]
+reads = [["Cracking Random Number Generators, Part 3 (James Roper)", "https://jazzy.id.au/2010/09/22/cracking_random_number_generators_part_3.html"]]
+
+[[steps]]
+id = "chk-shift-registers"
+title = "CryptoHack: Shift registers"
+new = "Recover the state of an LFSR, the generator inside many old ciphers."
+topic = 5
+subtopic = "Randomness and stream ciphers"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/misc/"]]
+tasks = ["Do all 3, in this order: L-Win (120), Jeff's LFSR (150), LFSR Destroyer (250)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["lfsr", "berlekamp massey"]
+needs = ["xdicectf-2024-rps-casino"]
+related = ["xdicectf-2022-correlated", "xgoogle-ctf-2018-better-zip", "xdicectf-2024-rps-casino"]
+reads = [["Berlekamp-Massey algorithm (Wikipedia)", "https://en.wikipedia.org/wiki/Berlekamp%E2%80%93Massey_algorithm"]]
+
+[[steps]]
+id = "chk-elgamal-secret-sharing-and-passwords"
+title = "CryptoHack: ElGamal, secret sharing and passwords"
+new = "Four small schemes with one flaw each."
+topic = 5
+subtopic = "Secret sharing"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/misc/"]]
+tasks = ["Do all 5, in this order: Bit by Bit (100), Armory (100), Toshi's Treasure (150), Bruce Schneier's Password (100), Bruce Schneier's Password: Part 2 (250)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["elgamal", "shamir", "pake"]
+also = ["cr-sign"]
+needs = ["k-dh"]
+related = ["xuiuctf-2023-morphing", "xhitcon-ctf-2025-sharing-is-caring"]
+reads = [["Christof Paar, lecture 15: Elgamal encryption", "https://www.youtube.com/watch?v=tKNY1zhK3sQ"]]
+
+[[steps]]
+id = "chk-archive-2020"
+title = "CryptoHack: Archive 2020"
+new = "Four contest tasks that show what you can now do unaided."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 3
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/ctf-archive/"]]
+tasks = ["Do all 4, in this order: 1337crypt, 2020, Calm Down, Sign in Please."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["crypto ctf", "mixed"]
+also = ["cr-rsa", "cr-block"]
+related = ["ch-xor"]
+
+[[steps]]
+id = "chk-archive-2021"
+title = "CryptoHack: Archive 2021"
+new = "Random numbers, custom ciphers and signatures from eight contests."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 4
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/ctf-archive/"]]
+tasks = ["Do all 18, in this order: 1337crypt v2, 1n_jection, A Joke Cipher, Chaos, Cipher Mode Picker, Key Backup Service 1, Key Backup Service 2, Oofbleck, Real Mersenne, Sign In Please Again, SpongeBob SquarePants, Sratslla SEA, Substitution Cipher III, Tenet: The Plagarism, Twist and Shout, Unevaluated, Unimplemented, import numpy as MT."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["crypto ctf", "mixed"]
+also = ["cr-random", "cr-sign"]
+needs = ["chk-archive-2020"]
+related = ["chk-random-number-generators"]
+
+[[steps]]
+id = "chk-archive-2022"
+title = "CryptoHack: Archive 2022"
+new = "Weak proofs, key recovery and odd RSA variants."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 4
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/ctf-archive/"]]
+tasks = ["Do all 18, in this order: Authenticator, C0ll1d3r, Dark Arts, FaILProof, FaILProof Revenge, Functional, Key recovery, Lack of Entropy, Maybe Someday (Google CTF), Maybe Someday (its own contest), Probability, RSA Permutation, RSA Secret Sharing, Signature, Unbalanced, diffecient, ed25519 magic, pekobot."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["crypto ctf", "mixed"]
+also = ["cr-zk", "cr-rsa"]
+needs = ["chk-archive-2021"]
+related = ["chk-proof-challenges"]
+
+[[steps]]
+id = "chk-archive-2023"
+title = "CryptoHack: Archive 2023"
+new = "Team-contest tasks with curves, rings and oracles."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 5
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/ctf-archive/"]]
+tasks = ["Do all 16, in this order: Blind, GLP420, Hide and seek, Irish flan, Leet Universe, Put a ring on it, RRSSAA, Share, Sus, Tough decisions, Twist and shout, What a Curve!, broken oracle, d-phi-enc, kaitenzushi, unrandom DSA."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["crypto ctf", "mixed"]
+also = ["cr-ecc", "cr-lattice"]
+needs = ["chk-archive-2022"]
+related = ["chk-lattice-attacks"]
+
+[[steps]]
+id = "chk-archive-2024-and-2025"
+title = "CryptoHack: Archive 2024 and 2025"
+new = "The newest tasks, including proof systems."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 5
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://cryptohack.org/challenges/ctf-archive/"]]
+tasks = ["Do all 20, in this order: Additional problems, ECLCG, Fischlin's Transformation, Greatest Common Multiple, Hamiltonicity, Hamiltonicity 2, Hyper512, OR Proof, OffTopic, One Round Crypto, Quo vadis?, RSATogether, Smithing contest, Ticket Maestro, Authentification 1, Authentification 2, Do you have good eyes?, Origami, U-turn, Verilicious."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["crypto ctf", "mixed"]
+also = ["cr-zk", "cr-modern"]
+needs = ["chk-archive-2023"]
+related = ["chk-proof-challenges"]

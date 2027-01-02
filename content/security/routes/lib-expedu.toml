@@ -1,0 +1,27 @@
+title = "In order"
+note = "Phoenix also comes for ARM64, MIPS and PowerPC, so a level you have solved on x64 is a good first exercise on another processor."
+
+[[stages]]
+title = "1. Nebula"
+text = "Twenty ways a Linux program can trust the wrong thing. No assembly needed, so it fits beside levels 1 and 2."
+items = ["ee-levels-00-to-04", "ee-levels-05-to-09", "ee-levels-10-to-14", "ee-levels-15-to-19"]
+
+[[stages]]
+title = "2. Phoenix, the stack and format strings"
+text = "The levels the main path uses, plus the ones it used to skip."
+items = ["phx012", "phx345", "ee-stack-six", "phxfmt", "ee-format-two", "ee-format-three", "ee-format-four"]
+
+[[stages]]
+title = "3. Phoenix, the heap and the network"
+text = "Old allocators are easier to see into than new ones, so learn the idea here first."
+items = ["phxheap", "ee-heap-two", "ee-heap-three", "ee-net-zero-one-and-two", "ee-final-zero", "ee-final-one", "ee-final-two"]
+
+[[stages]]
+title = "4. Fusion"
+text = "The same bugs in real servers, with each defence switched on in turn. Start after level 6."
+items = ["ee-level-00", "ee-level-01", "ee-level-02", "ee-level-03", "ee-level-04", "ee-level-05", "ee-level-06", "ee-level-07", "ee-level-08", "ee-level-09", "ee-level-10", "ee-level-11", "ee-level-12", "ee-level-13", "ee-level-14"]
+
+[[stages]]
+title = "5. Main Sequence"
+text = "Small networks with a story, closer to a real engagement than a single bug."
+items = ["ee-irate-manticore", "ee-touchy-owl", "ee-wild-amphibian", "ee-storming-bear", "ee-screaming-jesus", "ee-fabled-scorpion", "ee-selfish-dragonfly-and-wild-jellyfish", "ee-vicious-platypus"]

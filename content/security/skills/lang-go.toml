@@ -1,0 +1,9 @@
+name = "Go"
+kind = "main"
+topic = 3
+level = 4
+goal = "find the real code in a Go binary"
+intro = "Starts with a Go program that keeps its names, then finding the author's code among library functions, then stripped files and goroutines."
+needs = ["cm-transform"]
+learn = [["programs in other languages", "#languages"], ["Reverse Engineering Go, Part I (OSIRIS Lab, NYU)", "https://blog.osiris.cyber.nyu.edu/go-deepdive"], ["Reverse Engineering Go Binaries with Ghidra (CUJO AI)", "https://cujo.com/reverse-engineering-go-binaries-with-ghidra/"], ["Golang Internals and Symbol Recovery (Mandiant)", "https://cloud.google.com/blog/topics/threat-intelligence/golang-internals-symbol-recovery/"], ["Go internal ABI specification", "https://tip.golang.org/src/cmd/compile/abi-internal"]]
+steps = ["fl-checksum", "rmx-elf-x64-golang-basic", "gopher1", "xcsaw-quals-2024-magic-tricks", "xdownunderctf-2024-sssshhhh", "pico-gogo", "pmat-analysing-go-malware", "gopher2", "xsekaictf-2023-teyvat-travel-guide", "xdownunderctf-2024-ternary-brained", "fl-wizardcult"]

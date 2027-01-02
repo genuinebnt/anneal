@@ -1,0 +1,8 @@
+name = "One of a kind"
+kind = "side"
+topic = 11
+level = 4
+goal = "handle tasks that fit nowhere else"
+intro = "Tasks that fit nowhere else, from a document template to a silent video and a battle between programs. Take them in any order when you want a change."
+learn = [["Are Text-Only Data Formats Safe? Or, Use This LaTeX Class File to Pwn Your Computer (paper)", "https://www.cs.utexas.edu/~hovav/dist/texhack.pdf"], ["The beginners' guide to Redcode (Ilmari Karonen)", "https://users.obs.carnegiescience.edu/birk/COREWAR/DOCS/guide.html"], ["RFC 7932: Brotli Compressed Data Format", "https://www.rfc-editor.org/info/rfc7932"]]
+steps = ["xb01lers-ctf-2024-texnically", "xdownunderctf-2025-vimfu", "xla-ctf-2026-flag-irl", "xgoogle-ctf-2018-finals-whisperwhileyouwork", "xgoogle-ctf-2017-finals-corewars", "xgoogle-ctf-2019-finals-stuffed-finals", "xhitcon-ctf-2024-waifutwox"]

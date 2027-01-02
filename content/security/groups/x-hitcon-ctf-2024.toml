@@ -1,0 +1,596 @@
+id = "x-hitcon-ctf-2024"
+kind = "contest"
+name = "HITCON CTF 2024"
+summary = "Taiwan's elite contest. Difficulty is estimated from how many teams solved each task."
+
+[[steps]]
+id = "xhitcon-ctf-2024-personal-web-space-1"
+title = "Personal Web Space 1"
+new = "Look over a free web hosting service as one of its customers, with no source or hints given."
+topic = 11
+subtopic = "Cloud, containers and ops"
+difficulty = 4
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+format = "Service"
+kind = "CTF"
+links = [["Open the contest files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["personal website hosting"]
+related = ["xhitcon-ctf-2024-personal-web-space-2"]
+server = true
+
+[[steps]]
+id = "xhitcon-ctf-2024-personal-web-space-2"
+title = "Personal Web Space 2"
+new = "Obtain another user's Unix password hash on a shared web hosting service, with no files supplied."
+topic = 11
+subtopic = "Cloud, containers and ops"
+difficulty = 4
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+format = "Service"
+kind = "CTF"
+links = [["Open the contest files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["unix password hash", "shared hosting"]
+also = ["web-access"]
+related = ["xhitcon-ctf-2024-personal-web-space-1"]
+server = true
+
+[[steps]]
+id = "xhitcon-ctf-2024-wtfkeylogger"
+title = "wtfkeylogger"
+new = "Analyse a real keylogger safely, and work out what it does with the keys it records."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "mal"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/wtfkeylogger-2d758db3bf0852ad8258d0d13f151c0fe50aa010.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["keylogger", "real malware", "keystroke recovery"]
+also = ["cm-crypto"]
+related = ["m-inject", "xcrackmes-one-ctf-2026-what-did-you-type"]
+
+[[steps]]
+id = "xhitcon-ctf-2024-seccomp-hell"
+title = "Seccomp Hell"
+new = "Combine userland and kernel bugs to break through stacked sandboxing and reach full root."
+topic = 6
+subtopic = "Mixed exploitation"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "multi"
+format = "ELF"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/seccomphell-fe8e817a92294a8810182a9c9737d83083554b61.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["seccomp", "kernel", "sandbox escape"]
+also = ["pwn-sandbox", "kern-linux"]
+related = ["xgoogle-ctf-2024-fasterbox", "xdef-con-quals-2024-dotcom-airbag", "xgoogle-ctf-2022-segfault-labyrinth"]
+server = true
+
+[[steps]]
+id = "xhitcon-ctf-2024-penguin-and-crab"
+title = "penguin and crab"
+new = "Boot a Linux image under QEMU and work out the checking code that was written in Rust for the kernel."
+topic = 7
+subtopic = "Modules and drivers"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "kern"
+format = "Image"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/penguin-and-crab-276719eb79c08d95ecaa6075e317b0641fb15d1f.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Rust"
+tags = ["kernel module", "qemu", "initramfs", "bzimage"]
+also = ["lang-rust", "cm-transform"]
+needs = ["xsekaictf-2023-guardians-of-the-kernel"]
+related = ["xdicectf-2026-explorer", "ferris"]
+
+[[steps]]
+id = "xhitcon-ctf-2024-waifutwox"
+title = "waifutwox"
+new = "Download a mixed reversing and puzzle task from the contest's release page; few teams solved it."
+topic = 11
+subtopic = "One of a kind"
+difficulty = 5
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/waifutwox-f2d7aa662f71515ed0edc5a7b299ce8c0fb80b71.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["letter mapping", "rare solve"]
+
+[[steps]]
+id = "xhitcon-ctf-2024-eclcg"
+title = "ECLCG"
+new = "Recover an ECDSA key from seventeen signatures whose nonces come from a linear generator with unknown parameters."
+topic = 5
+subtopic = "Lattices"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Script"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/eclcg-6337bccedd99545c3d8075968822700284d9512b.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["ecdsa nonces", "lcg", "hidden modulus", "secp256k1", "lll"]
+also = ["cr-sign", "cr-random"]
+needs = ["xgoogle-ctf-2021-h1"]
+related = ["xcsaw-quals-2023-blocky-noncense", "xgoogle-ctf-2023-lcg", "xhitcon-ctf-2025-simple-drive-revenge", "xgoogle-ctf-2021-h1"]
+
+[[steps]]
+id = "xhitcon-ctf-2024-flag-reader"
+title = "Flag Reader"
+new = "Build a tar archive that Python's checker and the system tar command read as different files."
+topic = 0
+subtopic = "Files and formats"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "py"
+format = "Source"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/flag_reader-d2c3fa42e56f65b5c09b72a55be2e11cf3384d54.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["tar format", "parser differential", "busybox"]
+also = ["misc-odd"]
+related = ["xsekaictf-2025-discrepancy", "xgoogle-ctf-2022-appnote"]
+writeups = [["HITCON Quals 2024: Flag Reader (mwlik)", "https://mwlik.github.io/2024-07-14-hitcon-quals-flag-reader-challenge"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-hyper512"
+title = "Hyper512"
+new = "Break a stream cipher with a 512-bit key that mixes four shift registers through a small lookup."
+topic = 5
+subtopic = "Randomness and stream ciphers"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Script"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/hyper512-81fe54e5ee9a71b04abc04c7558e753270e67e22.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["lfsr", "correlation attack", "combiner function", "linear algebra gf2"]
+needs = ["xdicectf-2022-correlated"]
+related = ["xdicectf-2022-correlated"]
+
+[[steps]]
+id = "xhitcon-ctf-2024-matprod"
+title = "MatProd"
+new = "Attack a published cryptosystem that hides a message in the order in which matrices are multiplied."
+topic = 5
+subtopic = "Post-quantum and exotic maths"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Script"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/matprod-b05aa9e1f1271be947f2432e23de8071d47d71d5.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["matrix product cryptosystem", "permutation encoding", "sagemath", "new research"]
+also = ["cr-lattice"]
+related = ["xhitcon-ctf-2025-mrsa"]
+reads = [["New Public-Key Cryptosystem Blueprints Using Matrix Products (paper)", "https://eprint.iacr.org/2023/1745"]]
+writeups = [["HITCON CTF 2024, MatProd solution (tl2cents)", "https://gist.github.com/tl2cents/63f24e4a2c1005df40c7531c758847ef"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-private-browsing"
+title = "Private Browsing+"
+new = "Exploit a rewritten web proxy that strips annoyances from favorite sites."
+topic = 12
+subtopic = "Browser boundaries"
+difficulty = 5
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+format = "Service"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/private_browsing_plus-9c3736d0296c04c2571f8cefdc33142d1f7974b7.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "JavaScript"
+tags = ["proxy", "dompurify", "client side"]
+also = ["web-http"]
+related = ["xdicectf-2025-safestnote", "xhitcon-ctf-2025-note"]
+local = true
+
+[[steps]]
+id = "xhitcon-ctf-2024-rclone"
+title = "RClonE"
+new = "Turn a bot's logged-in visit to the real rclone web interface into a command on its server."
+topic = 12
+subtopic = "Injection into code and templates"
+difficulty = 4
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+format = "Service"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/rclone-3dc8d6e88e14bc6f19aa6fbed2aea25153761a1d.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Go"
+tags = ["rclone rc api", "cross site request", "admin bot", "isolated network"]
+also = ["web-xss", "web-browser"]
+related = ["ps-csrf"]
+local = true
+
+[[steps]]
+id = "xhitcon-ctf-2024-truth-of-npm"
+title = "Truth of NPM"
+new = "Explore how much an added npm package brings, then use it to reach the flag."
+topic = 12
+subtopic = "Injection into code and templates"
+difficulty = 5
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+format = "Service"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/truth_of_npm-511dcf7b0f2f3b0b8446797bdec2972cf7f6c3b0.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "TypeScript"
+tags = ["npm", "dynamic import", "deno"]
+also = ["misc-cloud"]
+related = ["xdicectf-2022-denoblog"]
+local = true
+
+[[steps]]
+id = "xhitcon-ctf-2024-zkpof"
+title = "ZKPoF"
+new = "Learn a factorisation from a proof that should reveal nothing, by sending extreme challenges and watching for errors."
+topic = 5
+subtopic = "Proofs and zero knowledge"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/zkpof-71a2e2358509491ea905ef54a7736ea1db6ec0ff.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["zero knowledge", "error oracle", "integer size limit", "factoring proof"]
+also = ["cr-rsa", "lang-python"]
+needs = ["k-rsa", "chk-sigma-protocols"]
+related = ["xgoogle-ctf-2018-perfect-secrecy"]
+local = true
+reads = [["Zero Knowledge Proofs: An illustrated primer, Part 2 (Matthew Green)", "https://blog.cryptographyengineering.com/2017/01/21/zero-knowledge-proofs-an-illustrated-primer-part-2/"]]
+writeups = [["HITCON CTF 2024, ZKPoF (Vaishnav Baraskar)", "https://vaishnavbaraskar.netlify.app/capturetheflag/zkpof/"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-brokenshare"
+title = "BrokenShare"
+new = "Find why a secret sharing script fails at larger sizes, then recover the secret from its damaged shares."
+topic = 5
+subtopic = "Secret sharing"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Script"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/brokenshare-4af73c97cbac939d9eade6a32503050a7403ba47.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["shamir secret sharing", "integer overflow", "numpy", "lll"]
+also = ["cr-proto"]
+needs = ["chk-lattice-starter"]
+related = ["xhitcon-ctf-2023-share", "chk-lattice-attacks"]
+reads = [["Privy secret sharing library audit report (Cure53)", "https://cure53.de/audit-report_privy-sss-library.pdf"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-antivirus"
+title = "AntiVirus"
+new = "Disassemble a compiled ClamAV signature and find which file contents make the scanner raise its alarm."
+topic = 8
+subtopic = "Detection rules"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/antivirus-52203eb98e323ba241c3716caa32f3536f5c8856.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["clamav bytecode", "antivirus signature", "bytecode disassembly"]
+also = ["lang-other"]
+related = ["fl-aray", "xgoogle-ctf-2018-finals-magic"]
+reads = [["Introduction to ClamAV's Low Level Virtual Machine (Talos)", "https://blog.talosintelligence.com/introduction-to-clamavs-low-level/"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-reescape"
+title = "reEscape"
+new = "Escape a virtual machine in a HITCON task that only one team solved."
+topic = 7
+subtopic = "Hypervisors and emulators"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/reescape-af42652389044232f9f5da75dee29a72ad840d33.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["vm escape", "qemu", "hypervisor"]
+needs = ["xdicectf-2025-bassoon"]
+related = ["xhitcon-ctf-2023-full-chain-wall-maria", "xgoogle-ctf-2017-finals-superman", "xdicectf-2025-bassoon"]
+server = true
+
+[[steps]]
+id = "xhitcon-ctf-2024-halloween"
+title = "Halloween"
+new = "A very hard service with a single solve hides a subtle flaw behind an administrator check."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/halloween-40d5819398d8af8d3d264f8da4e1a59bbb348371.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["heap", "logic"]
+related = ["xsekaictf-2025-vkfs", "xgoogle-ctf-2018-finals-scudo", "xgoogle-ctf-2023-kconcat", "rmx-elf-x64-remote-heap-buffer-overflow-1"]
+server = true
+
+[[steps]]
+id = "xhitcon-ctf-2024-imagikatragicka"
+title = "ImagikaTragicka"
+new = "Get commands out of a locked-down ImageMagick converter that lets you choose only one file and its name."
+topic = 12
+subtopic = "Injection into code and templates"
+difficulty = 5
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+format = "Service"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/ImagikaTragicka-e83fc3ec73ccf441815a0de2bd50ab5a8f9c71d7.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["imagemagick", "magika", "file type confusion", "untrusted working directory"]
+also = ["web-path"]
+related = ["xgoogle-ctf-2019-gphotos", "xgoogle-ctf-2019-finals-gphotos-finals"]
+local = true
+
+[[steps]]
+id = "xhitcon-ctf-2024-echo-as-a-service"
+title = "Echo as a Service"
+new = "Turn an echo service into a way to run a flag-reading command."
+topic = 12
+subtopic = "Injection into code and templates"
+difficulty = 4
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+format = "Service"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/eaas-a9e76a905cbde9556353890f49ca9bc6bcd3aade.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "JavaScript"
+tags = ["command injection", "bun shell", "readflag"]
+also = ["misc-jail"]
+related = ["xb01lers-ctf-2024-3-city-elves-writeups"]
+local = true
+
+[[steps]]
+id = "xhitcon-ctf-2024-lustrous"
+title = "Lustrous"
+new = "Win three battles against a growing enemy by finding the faults in a Vyper game contract."
+topic = 11
+subtopic = "Blockchains"
+difficulty = 4
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "multi"
+format = "Service"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/lustrous-e8b4ee1f74b5f0f2392436f5def8bc5ede435bbf.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Vyper"
+tags = ["ethereum", "vyper", "game logic", "predictable randomness"]
+related = ["xla-ctf-2023-breakup"]
+local = true
+
+[[steps]]
+id = "xhitcon-ctf-2024-no-exit-room"
+title = "No-Exit Room"
+new = "Help three locked contracts add up their private numbers over a watched channel with polynomial tricks."
+topic = 5
+subtopic = "Secret sharing"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+format = "Source"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/noexitroom-86ae89dadca8f5b78db0488f5f5e0fcf3b3aed77.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Solidity"
+tags = ["polynomial", "lagrange interpolation", "secret sharing", "beacon proxy"]
+also = ["cr-proto"]
+related = ["xdicectf-2024-dicenet", "xb01lers-ctf-2025-provisioned-secret-sharing", "xb01lers-ctf-2024-shamir-for-dummies"]
+writeups = [["HITCON CTF 2024 No-Exit Room write-up (CTFtime)", "https://ctftime.org/writeup/39328"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-revisual"
+title = "Revisual"
+new = "Break into a web page styled as a starry vault by reversing the code that ships with it."
+topic = 3
+subtopic = "JavaScript and WebAssembly"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+format = "Script"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/revisual-f26d3e360816473269012137ba389ab5da81b9e9.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "JavaScript"
+tags = ["web vault", "client side check"]
+also = ["cm-puzzle"]
+related = ["xdicectf-2021-procedural"]
+
+[[steps]]
+id = "xhitcon-ctf-2024-pcbc-revenge"
+title = "PCBC Revenge"
+new = "Attack a fixed version of a chained counter mode where the IV may no longer be changed."
+topic = 5
+subtopic = "Block ciphers and modes"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Service"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/pcbcrevenge-c0d378ae18174b115d12945bfcd9a7d42229e18f.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["aes pcbc", "aes ctr", "padding oracle", "fixed iv", "known plaintext"]
+needs = ["chk-padding-attacks"]
+related = ["xb01lers-ctf-2024-counter-block-chaining"]
+local = true
+
+[[steps]]
+id = "xhitcon-ctf-2024-gleamering-star"
+title = "Gleamering Star"
+new = "Chain a web app written in Gleam, its reusable XOR keystream and a doctored native library into code execution."
+topic = 6
+subtopic = "Mixed exploitation"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "Service"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/gleamering-f46c2aed80d5851474a001d551724a1f40cfc2ff.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Gleam"
+tags = ["erlang nif", "heap overflow", "known keystream", "native library", "backdoor"]
+also = ["web-chain", "cr-random"]
+related = ["xdef-con-quals-2024-dotcom-airbag", "rpi-lab-7-heap", "phxheap", "chk-one-time-pads-gone-wrong"]
+local = true
+
+[[steps]]
+id = "xhitcon-ctf-2024-gleamering-hope"
+title = "Gleamering Hope"
+new = "Little public detail survives for this very hard HITCON pwn, a sequel to Gleamering Star."
+topic = 6
+subtopic = "Mixed exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/gleamering-f46c2aed80d5851474a001d551724a1f40cfc2ff.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["memory corruption", "hard"]
+related = ["xhitcon-ctf-2025-calc", "xgoogle-ctf-2024-unicornel"]
+server = true
+
+[[steps]]
+id = "xhitcon-ctf-2024-setjmp"
+title = "setjmp"
+new = "Overwrite a saved jump buffer, defeating its pointer mangling, to redirect a nonlocal jump."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/setjmp-eb24f3fa7ace97180f8af895e3858ede02697f5d.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["setjmp", "jmp buf", "pointer mangling"]
+also = ["pwn-stack"]
+related = ["rmx-elf-x86-ret2dl-resolve", "xdef-con-quals-2023-ifuckup"]
+server = true
+
+[[steps]]
+id = "xhitcon-ctf-2024-v8-sbx"
+title = "V8 SBX"
+new = "Escape the V8 heap sandbox given the relevant fix, without hunting for it yourself."
+topic = 6
+subtopic = "Interpreters, JITs and browsers"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/v8sbx-41521b9ab15ddbb03a1a083a164f3c4f82d3f12a.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C++"
+tags = ["v8", "heap sandbox", "sandbox escape"]
+related = ["xgoogle-ctf-2021-fullchain", "pc-browser-exploitation-study-path-47-challenges", "xgoogle-ctf-2023-watthewasm"]
+server = true
+
+[[steps]]
+id = "xhitcon-ctf-2024-v8-sbx-revenge"
+title = "V8 SBX Revenge"
+new = "Escape the memory sandbox of a modern JavaScript engine from inside its scripting environment."
+topic = 6
+subtopic = "Interpreters, JITs and browsers"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/v8sbx_revenge-772b4668c5867082df541cfcecaa0f81caaf36e8.tar.gz"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C++"
+tags = ["v8", "sandbox escape"]
+related = ["xgoogle-ctf-2021-fullchain", "pc-browser-exploitation-study-path-47-challenges", "xgoogle-ctf-2023-watthewasm"]
+server = true

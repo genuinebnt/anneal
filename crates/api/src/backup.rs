@@ -46,6 +46,10 @@ const TABLES: &[&str] = &[
     "vim_key_stats",
     "vim_key_reviews",
     "vim_speed_tests",
+    "security_steps",
+    "security_lessons",
+    "security_checks",
+    "security_events",
 ];
 
 const FORMAT: &str = "anneal-backup";

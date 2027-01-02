@@ -1,0 +1,97 @@
+title = "How the web works, byte by byte"
+summary = "Requests, cookies, sessions and the same-origin rule, seen on a server you run yourself."
+topic = "Web / Foundations"
+next = ["w-setup", "w-recon", "w-auth"]
+html = '''
+<p>The web is a text protocol with a memory problem. Every request stands alone, so a site must be reminded who you are each time. Most web security is about that reminder, and about text that one side treats as data and the other side treats as an instruction.</p>
+<h2>Run a site of your own</h2>
+<p><code>shop.py</code> is a tiny practice shop with a few mistakes in it. It listens only on your own computer.</p>
+<details><summary>Show shop.py</summary>
+<pre>"""A tiny practice shop with a few mistakes in it. It listens on this computer only."""
+import html, secrets, sqlite3
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qs, urlparse
+
+db = sqlite3.connect(":memory:", check_same_thread=False)
+db.executescript("""
+create table users(id integer, name text, password text);
+insert into users values (1,'ana','tulip'), (2,'ben','maple');
+create table orders(id integer, user integer, item text);
+insert into orders values (1,1,'lamp'), (2,2,'ring');
+""")
+sessions = {}
+
+class Shop(BaseHTTPRequestHandler):
+    def reply(self, code, text, *headers):
+        self.send_response(code)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        for k, v in headers: self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(text.encode() + b"\n")
+
+    def user(self):
+        cookie = self.headers.get("Cookie", "")
+        return sessions.get(cookie.removeprefix("session="))
+
+    def do_POST(self):
+        size = int(self.headers.get("Content-Length", 0))
+        form = {k: v[0] for k, v in parse_qs(self.rfile.read(size).decode()).items()}
+        row = db.execute("select id from users where name=? and password=?",
+                         (form.get("name"), form.get("password"))).fetchone()
+        if not row: return self.reply(401, "wrong name or password")
+        token = secrets.token_hex(8)
+        sessions[token] = row[0]
+        self.reply(200, "welcome", ("Set-Cookie", f"session={token}; HttpOnly; SameSite=Lax"))
+
+    def do_GET(self):
+        url = urlparse(self.path)
+        q = {k: v[0] for k, v in parse_qs(url.query).items()}
+        if url.path == "/hello":                      # mistake 1
+            return self.reply(200, f"&lt;p&gt;Hello {q.get('name', '')}&lt;/p&gt;")
+        if url.path == "/hello-fixed":
+            return self.reply(200, f"&lt;p&gt;Hello {html.escape(q.get('name', ''))}&lt;/p&gt;")
+        if url.path == "/order":                      # mistake 2
+            if not self.user(): return self.reply(401, "please log in")
+            row = db.execute("select item from orders where id=?", (q.get("id"),)).fetchone()
+            return self.reply(200, str(row))
+        if url.path == "/order-fixed":
+            if not self.user(): return self.reply(401, "please log in")
+            row = db.execute("select item from orders where id=? and user=?",
+                             (q.get("id"), self.user())).fetchone()
+            return self.reply(200 if row else 404, str(row))
+        self.reply(404, "nothing here")
+
+    def log_message(self, *a): pass
+
+if __name__ == "__main__":
+    HTTPServer(("127.0.0.1", 8077), Shop).serve_forever()</pre>
+</details>
+<h2>One login, in full</h2>
+<pre>POST /login HTTP/1.1
+Host: 127.0.0.1:8077
+Content-Length: 23
+Content-Type: application/x-www-form-urlencoded
+
+name=ana&amp;password=tulip</pre>
+<pre>HTTP/1.0 200 OK
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=9b125cf807b2d453; HttpOnly; SameSite=Lax
+
+welcome</pre>
+<table><thead><tr><th>Part</th><th>What it is</th></tr></thead><tbody><tr><td><code>POST /login</code></td><td>A method and a path. GET asks for something, POST sends something</td></tr><tr><td>Headers</td><td>One per line, until an empty line</td></tr><tr><td>Body</td><td>Everything after the empty line</td></tr><tr><td><code>200</code></td><td>The result. 3xx means go elsewhere, 4xx means you made a mistake, 5xx means the server did</td></tr><tr><td><code>Set-Cookie</code></td><td>The reminder. The browser sends it back with every later request</td></tr></tbody></table>
+<p>Everything in the request is chosen by the sender. Hidden fields, drop-down lists and disabled buttons exist only in the page, so a server can't rely on them.</p>
+<h2>What the cookie settings mean</h2>
+<table><thead><tr><th>Setting</th><th>Meaning</th></tr></thead><tbody><tr><td><code>HttpOnly</code></td><td>Scripts in the page can't read it</td></tr><tr><td><code>Secure</code></td><td>It travels only over HTTPS. The practice shop leaves it out because it has no HTTPS</td></tr><tr><td><code>SameSite=Lax</code></td><td>Most requests started by other sites don't carry it</td></tr></tbody></table>
+<h2>The same-origin rule</h2>
+<p>An origin is the scheme, the host and the port together. A page may send requests to other origins, but its scripts may not read the answers unless the other site allows it. That single rule keeps one tab from reading your mail in another.</p>
+<table><thead><tr><th>Compared with <code>https://shop.example</code></th><th>Same origin?</th></tr></thead><tbody><tr><td><code>https://shop.example/cart</code></td><td>Yes. The path doesn't count</td></tr><tr><td><code>http://shop.example</code></td><td>No, the scheme differs</td></tr><tr><td><code>https://api.shop.example</code></td><td>No, the host differs</td></tr><tr><td><code>https://shop.example:8443</code></td><td>No, the port differs</td></tr></tbody></table>
+<p>CORS headers are how a site relaxes the rule on purpose, and mistakes there are a topic of their own.</p>
+<h2>Mapping a site</h2>
+<p>Reverse a site as you would a program. Its requests are the functions, and its parameters are the arguments.</p>
+<ol><li>Use every feature once with Burp or the browser's network tab open.</li><li>List each path, method and parameter.</li><li>Mark each parameter that names something: an id, a file, an address, a user.</li><li>Note what changes between logged out, one user and another user.</li></ol>
+<h2>Check yourself</h2>
+<p>Why does <code>Content-Length</code> say 23 in the login above?</p>
+<details><summary>Show the answer</summary>
+<p><code>name=ana&amp;password=tulip</code> is exactly 23 bytes long. If two servers disagree about where a body ends, they disagree about where the next request starts. That is the idea behind request smuggling, an advanced topic in the Academy.</p>
+</details>
+'''

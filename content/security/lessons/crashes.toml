@@ -1,0 +1,71 @@
+title = "From a crash to its cause"
+summary = "Make a small parser fail on purpose, read the crash, and prove the fix."
+topic = "Exploitation / Crashes and fuzzing"
+next = ["bomblab", "patchtue", "hevd", "cc-css"]
+html = '''
+<p>Fuzzing means giving a program broken input, very fast, until something goes wrong. Most security bugs in file formats and network code are found this way. The crash is only the beginning. The useful work is explaining it.</p>
+<h2>The target</h2>
+<p>This program reads one message: the letter <code>N</code>, a length, then a name.</p>
+<pre>static int parse(const unsigned char *p, size_t n) {
+  char name[16];
+  if (n &lt; 2 || p[0] != 'N') return -1;
+  size_t len = p[1];
+  if (len &gt; n - 2) return -1;       /* stays inside the message... */
+  memcpy(name, p + 2, len);         /* ...but maybe not inside name */
+  return name[0];
+}</pre>
+<p>It does check the length, so it looks careful at first.</p>
+<details><summary>Show the whole file and how to build it</summary>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+/* One message: the letter N, a length, then a name. */
+static int parse(const unsigned char *p, size_t n) {
+  char name[16];
+  if (n &lt; 2 || p[0] != 'N') return -1;
+  size_t len = p[1];
+  if (len &gt; n - 2) return -1;       /* stays inside the message... */
+  memcpy(name, p + 2, len);         /* ...but maybe not inside name */
+  return name[0];
+}
+int main(void) {
+  unsigned char in[300];
+  parse(in, fread(in, 1, sizeof in, stdin));
+}</pre>
+<pre>$ gcc -g -O1 -U_FORTIFY_SOURCE -fsanitize=address -o msg msg.c</pre>
+</details>
+<h2>The smallest useful fuzzer</h2>
+<pre>import random, subprocess
+random.seed(1)
+good = b"N\x05genny"
+for n in range(1, 20000):
+    data = bytearray(good)
+    for _ in range(random.randint(1, 3)):
+        i = random.randrange(len(data))
+        if random.random() &lt; 0.5: data[i] = random.randrange(256)
+        else: data[i:i] = bytes(random.randrange(256) for _ in range(random.choice([1, 8, 32])))
+    r = subprocess.run(["./msg"], input=bytes(data), capture_output=True)
+    if r.returncode:
+        print("run", n, "stopped with", bytes(data).hex(" "))
+        print(next(l for l in r.stderr.decode().splitlines() if "SUMMARY" in l))
+        break</pre>
+<p>It starts from one good message and changes a few bytes each time. On my run it took 90 tries:</p>
+<pre>run 90 stopped with 4e 1e e3 53 6a cc ee 3f a1 86 ...
+SUMMARY: AddressSanitizer: stack-buffer-overflow in memcpy</pre>
+<h2>Explaining it</h2>
+<ol><li><strong>Make it smaller.</strong> Remove bytes while it still fails. Here the first two matter, <code>4e 1e</code>, and there must be enough bytes after them.</li><li><strong>Name the fields.</strong> <code>4e</code> is <code>N</code>, and <code>1e</code> is a length of 30.</li><li><strong>Find the broken promise.</strong> The name has room for 16. The check compares the length with the message and forgets the buffer.</li><li><strong>Say it in one sentence.</strong> "A name longer than 16 bytes is copied over the stack, because the length is checked only against the input."</li></ol>
+<p>That sentence is the finding. Everything else in a report supports it.</p>
+<h2>Proving the fix</h2>
+<pre>if (len &gt; n - 2 || len &gt; sizeof name) return -1;</pre>
+<p>I ran the same fuzzer against the corrected program for about 1,500 tries, and nothing failed. Keep the input that crashed as a test, so that the bug can't come back unnoticed.</p>
+<h2>Reading a crash in a debugger</h2>
+<p>Ask four questions, in this order:</p>
+<ol><li>Which instruction failed, and was it reading, writing or jumping?</li><li>Which register held the bad address?</li><li>Where did that register's value come from? Go backwards until you reach the input.</li><li>How much of it does the input decide?</li></ol>
+<p>The place where a program stops is often far from the place where the damage was done. In the canary example in <a ref="#defences">#lesson-defences</a>, the overflow happens in the copy, but the program stops when the function ends. AddressSanitizer moves the stop to the moment of the mistake, so use it whenever you have the source.</p>
+<h2>Real fuzzers</h2>
+<p>AFL++ and libFuzzer do the same thing with one large improvement. They watch which branches each input reaches, and keep the inputs that reach new ones. That lets them find their way through checks that random changes would never pass. Run them on your own programs and on open-source ones, and report what you find to the maintainers first.</p>
+<h2>Check yourself</h2>
+<p>Why start from a good message and not from random bytes?</p>
+<details><summary>Show the answer</summary>
+<p>Random bytes fail the first check, here the letter <code>N</code>, 255 times out of 256. A good message already passes the early checks, so small changes reach the code behind them.</p>
+</details>
+'''

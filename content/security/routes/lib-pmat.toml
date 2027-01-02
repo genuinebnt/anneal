@@ -1,0 +1,7 @@
+title = "In order"
+note = "The section names come from the course page. The labs folder has one folder for each section. Skip the sections that only hold course paperwork."
+
+[[stages]]
+title = "In the course's order"
+text = "Open the folder with the matching number."
+items = ["pmat-handling-and-safety", "pmat-basic-static-analysis", "pmat-basic-dynamic-analysis", "pmat-challenge-1-sillyputty", "pmat-advanced-static-analysis", "pmat-advanced-dynamic-analysis", "pmat-challenge-2-sikomode", "pmat-binary-patching-and-anti-analysis", "pmat-specialty-malware-classes", "pmat-gone-phishing-documents", "pmat-shellcode-analysis", "pmat-scripted-delivery", "pmat-reversing-c-malware", "pmat-analysing-go-malware", "pmat-mobile-malware", "pmat-boss-fight-wannacry", "pmat-sandboxes-and-pipelines", "pmat-rules-and-reports", "pmat-course-final"]

@@ -1,0 +1,9 @@
+name = "TLS and secure channels"
+kind = "main"
+topic = 10
+level = 4
+goal = "know what encryption hides and what it does not"
+intro = "Starts with what a normal secure connection looks like, then ones that were set up badly."
+needs = ["net-read", "cr-dlog"]
+learn = [["The Illustrated TLS 1.3 Connection", "https://tls13.xargs.org/"], ["TLS 1.3 (RFC 9846)", "https://www.rfc-editor.org/rfc/rfc9846.html"], ["Wireshark and reversing a protocol", "#protocols"]]
+steps = ["chk-tls-step-by-step", "n-tls", "xcsaw-quals-2024-covert", "xdicectf-2025-bad-chess-challenge", "xgoogle-ctf-2019-sc00p", "xdicectf-2026-good-vibes", "xdicectf-2023-insecure-shell", "xgoogle-ctf-2023-mytls", "xsekaictf-2023-ssh"]

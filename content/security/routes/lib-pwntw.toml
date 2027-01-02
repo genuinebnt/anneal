@@ -1,0 +1,17 @@
+title = "In order"
+note = "The site's own list can't be read by a program. These 33 names come from players' writeup collections, so look for more on the site."
+
+[[stages]]
+title = "1. Openers"
+text = "Small programs, tiny or no C library."
+items = ["tw-start", "orw", "tw-calc", "tw-3x17", "tw-dubblesort"]
+
+[[stages]]
+title = "2. The heap and its neighbours"
+text = "Notes, shops and bullets: the classic menus."
+items = ["tw-hacknote", "tw-silver-bullet", "tw-applestore", "tw-re-alloc", "tw-tcache-tear", "tw-seethefile", "tw-death-note", "tw-alive-note", "tw-spirited-away", "tw-secret-garden", "tw-secret-of-my-heart", "tw-bookwriter", "tw-heap-paradise"]
+
+[[stages]]
+title = "3. Long ones"
+text = "Plan a weekend for each."
+items = ["tw-babystack", "tw-starbound", "tw-criticalheap", "tw-criticalheap-plus", "tw-unexploitable", "tw-de-aslr", "tw-kidding", "tw-mno2", "tw-breakout", "tw-babyallocator", "tw-ghost-party", "tw-omegago", "tw-digimon", "tw-caov", "tw-cve-2018-1160"]

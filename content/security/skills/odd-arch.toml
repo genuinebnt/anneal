@@ -1,0 +1,9 @@
+name = "Unusual processors"
+kind = "main"
+topic = 0
+level = 5
+goal = "read a chip you have never seen from its manual"
+intro = "Starts with a small lock processor in a browser debugger, then RISC-V and AVR, then chips where you must find and read the manual first."
+needs = ["asm-read"]
+learn = [["Microcorruption CTF: Tutorial (z-r0crypt)", "https://z-r0crypt.github.io/blog/2019/11/25/microcorruption-ctf---tutorial"], ["RISC-V reference card (James Zhu)", "https://github.com/jameslzhu/riscv-card"], ["Discovery of Endianness and Instruction Size Characteristics in Binary Programs from Unknown ISAs (paper)", "https://arxiv.org/pdf/2410.21558"], ["Call graph discovery in binary programs from unknown ISAs (paper)", "https://arxiv.org/pdf/2401.07565"]]
+steps = ["newor", "rmx-elf-mips-basic-crackme", "pico-riscy", "lo-rhme2-jumpy", "xgoogle-ctf-2021-hexagon", "xuiuctf-2025-blazing-fast", "xgoogle-ctf-2018-finals-journey", "xgoogle-ctf-2023-auxin", "xuiuctf-2025-damaged-soc", "xdicectf-2025-bcu-transcription", "xdicectf-2025-bcu-translation", "xuiuctf-2024-picoify", "xuiuctf-2025-launch-sequence", "fl-kupo"]

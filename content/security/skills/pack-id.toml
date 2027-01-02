@@ -1,0 +1,9 @@
+name = "Identifying packers"
+kind = "main"
+topic = 4
+level = 5
+goal = "name a packer by hand, then with tools"
+intro = "You pack a program yourself and learn the outside signs by hand, then let a detector name the packer, and finish by packing one program ten ways and naming each one blind."
+needs = ["formats"]
+learn = [["Recognising packers and anti-analysis", "#protections"], ["Packed Program Analysis, lab, University of Maryland", "https://hacs408e.umd.edu/labs/week-07/lab-1"], ["Detect It Easy, the packer detector (horsicq)", "https://github.com/horsicq/detect-it-easy"], ["SoK: Deep Packer Inspection, a study of run-time packers (Eurecom, 2015)", "https://s3.eurecom.fr/docs/oakland15_packing.pdf"], ["Binary-code obfuscations in packer tools (Roundy and Miller, paper)", "https://ftp.cs.wisc.edu/paradyn/papers/Roundy12-Packers.pdf"], ["awesome-executable-packing", "https://awesome.ecosyste.ms/lists/packing-box/awesome-executable-packing"], ["PackHero", "https://arxiv.org/pdf/2506.00659"], ["When Malware is Packin' Heat", "https://www.s3.eurecom.fr/slides/ndss20_mantovani.slides.pdf"]]
+steps = ["pk-detect-it-easy-die", "upx", "pk-picoctf-unpackme", "pk-packing-box"]

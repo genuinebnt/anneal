@@ -1,0 +1,9 @@
+name = "Bootkits"
+kind = "main"
+topic = 8
+level = 7
+goal = "analyse code that runs before the system"
+intro = "You follow a computer from power-on, step through a boot sector in an emulator, and then read real bootkits in the order they appeared. Modern firmware ones are optional at the end."
+needs = ["kern-base", "mal-triage"]
+learn = [["Writing a Simple Operating System from Scratch, boot chapters (Nick Blundell)", "https://angom.myweb.cs.uwindsor.ca/teaching/cs330/WritingOS.pdf"], ["Interactive x86 bootloader tutorial (Ben Cartwright-Cox)", "https://blog.benjojo.co.uk/post/interactive-x86-bootloader-tutorial"], ["Secure the Windows 10 boot process (Microsoft)", "https://docs.microsoft.com/en-us/windows/security/information-protection/secure-the-windows-10-boot-process"], ["Bootkit Threat Evolution in 2011 (ESET, research post)", "https://eset.com/blog/en/bootkit-threat-evolution-in-2011-2/"], ["BlackLotus UEFI bootkit: Myth confirmed (ESET, research post)", "https://welivesecurity.com/2023/03/01/blacklotus-uefi-bootkit-myth-confirmed"]]
+steps = ["rkb-4-bootkit-background-and-history", "rkb-5-operating-system-boot-process", "m-bochs", "rkb-6-boot-process-security", "m-sector", "m-petya", "rkb-7-bootkit-infection-techniques", "rkb-8-static-analysis-of-a-bootkit-using-ida-pro", "rkb-9-dynamic-analysis-with-emulators", "rkb-13-the-rise-of-mbr-ransomware", "m-mbr", "rkb-10-olmasco", "rkb-11-rovnix-and-carberp", "rkb-12-gapz", "rkb-15-contemporary-uefi-bootkits", "m-uefi", "ml-rk-all"]

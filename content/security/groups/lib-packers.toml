@@ -1,0 +1,384 @@
+id = "lib-packers"
+kind = "library"
+name = "Identifying packers and unpacking"
+summary = "Look at an unknown file, say whether it is packed and by what, and get the original code back, by hand and with tools, on PE, ELF and Mach-O. Existing challenges only. Learn the file formats, one debugger and reading assembly first."
+
+[[steps]]
+id = "pk-picoctf-unpackme"
+title = "picoCTF \"unpackme\""
+new = "A UPX-packed ELF to spot and unpack on picoGym."
+topic = 4
+subtopic = "Identifying packers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://play.picoctf.org/practice"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Try it first. Write-up: https://printn.github.io/posts/unpackme-picoctf"
+
+[[steps]]
+id = "pk-detect-it-easy-die"
+title = "Detect It Easy (DIE)"
+new = "The signature-based identifier most analysts open first; learn to read its packer verdict."
+topic = 4
+subtopic = "Identifying packers"
+difficulty = 1
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+format = "PE, ELF"
+kind = "Tool"
+links = [["Open", "https://github.com/horsicq/Detect-It-Easy"]]
+done_when = "You have run it on a file you packed yourself and can read what it reports."
+
+[[steps]]
+id = "pk-packing-box"
+title = "Packing Box"
+new = "An environment with dozens of packers installed for detection research. Pack one program with ten of them, then name each one blind."
+topic = 4
+subtopic = "Identifying packers"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "PE, ELF"
+kind = "Lab"
+links = [["Open", "https://github.com/dhondta/docker-packing-box"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Docs: https://docker-packing-box.readthedocs.io/en/latest/index.html"
+
+[[steps]]
+id = "pk-cyberdefenders-unpackme"
+title = "CyberDefenders \"UnPackMe\""
+new = "A blue-team lab: identify a packed sample and unpack it."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "PE, ELF"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/unpackme/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Try it first. Write-up: https://chickenloner.github.io/Write_It_UP/CyberDefenders/CyberDefenders%20-%20CyberRange/%5BCyberDefenders%20Write-up%5D%20UnPackMe.html"
+
+[[steps]]
+id = "pk-anti-upx"
+title = "anti-upx"
+new = "A UPX file with tampered headers, so `upx -d` refuses it; repair it by hand."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "PE, ELF"
+kind = "Lab"
+links = [["Open", "https://0x251e-challenge.github.io/challenges/posts/anti-upx"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pk-liga-ctf-unpackme-series"
+title = "LIGA CTF \"unpackme\" series"
+new = "Graded unpack tasks that rise in difficulty."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "PE, ELF"
+kind = "Lab"
+links = [["Open", "https://amcaqt.github.io/posts/liga-ctf-unpackme_series/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Try each first; the task files and the write-up are on that page."
+
+[[steps]]
+id = "pk-scylla"
+title = "Scylla"
+new = "Import reconstruction, built into x64dbg; use it to rebuild an IAT after a dump."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 2
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+format = "PE, ELF"
+kind = "Tool"
+links = [["Open", "https://github.com/NtQuery/Scylla"]]
+done_when = "You have rebuilt the imports of a dump you made and it runs."
+
+[[steps]]
+id = "pk-binary-auditing-com-unpackme"
+title = "Binary-Auditing.com UnpackMe"
+new = "The packed exercises from the free Binary Auditing training course."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "PE, ELF"
+kind = "Lab"
+links = [["Open", "https://www.binary-auditing.com"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Try first. Write-up https://dali-mrabet.github.io/blog/binary-auditing-com-unpackme-write-up/index.html ; solutions repo https://github.com/ayoubfaouzi/binary-auditing-solutions"
+
+[[steps]]
+id = "pk-labyrenth-2016-windows-1-6"
+title = "LabyREnth 2016 Windows 1-6"
+new = "Palo Alto's CTF Windows track: several packed and protected binaries in a row."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.paloaltonetworks.com/blog/2016/09/labyrenth-capture-the-flag-ctf-windows-track-1-6-solutions/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Try first; the linked post is the full solution."
+
+[[steps]]
+id = "pk-oalabs-triage-and-unpacking-with-x64dbg"
+title = "OALabs triage and unpacking with x64dbg"
+new = "The OALabs ransomware series, part 2: basic triage and unpacking live."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "PE, ELF"
+kind = "Lab"
+links = [["Open", "https://classcentral.com/course/youtube-02-performing-basic-triage-analysis-and-unpacking-with-x64dbg-323550"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pk-pe-sieve-and-mal-unpack"
+title = "PE-sieve and mal_unpack"
+new = "hasherezade's tools to dump an implant straight out of a running process's memory."
+topic = 8
+subtopic = "Loaders and injection"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "PE, ELF"
+kind = "Tool"
+links = [["Open", "https://github.com/hasherezade/pe-sieve"]]
+done_when = "You have dumped an implant from memory and identified it."
+
+[[steps]]
+id = "pk-flare-on-9-2022-confuserex-challenge"
+title = "Flare-On 9 (2022) ConfuserEx challenge"
+new = "A ConfuserEx-protected .NET binary from Flare-On 9; unpack it to readable IL."
+topic = 3
+subtopic = ".NET"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://flare-on.com"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Try first. Official solution: https://services.google.com/fh/files/misc/challenge9-solution.pdf"
+
+[[steps]]
+id = "pk-metactf-karsten"
+title = "MetaCTF \"Karsten\""
+new = "An obfuscated .NET challenge."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://metactf.com"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Write-up (try first): https://metactf.com/blog/flash-ctf-karsten/"
+
+[[steps]]
+id = "pk-dothell-revenge"
+title = "Dothell Revenge"
+new = "A protected .NET crackme; find it on crackmes.one."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://crackmes.one"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Write-up (try first): https://ret2school.github.io/post/dothell_revenge"
+
+[[steps]]
+id = "pk-de4dot-and-forks"
+title = "de4dot and forks"
+new = "The standard .NET deobfuscator; the -cex fork handles ConfuserEx, and ConfuserEx itself lets you pack your own target."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "PE"
+kind = "Tool"
+links = [["Open", "https://github.com/de4dot/de4dot"]]
+done_when = "You have stripped a sample you protected yourself back to readable IL."
+hint = "ConfuserEx fork https://github.com/ViRb3/de4dot-cex ; ConfuserEx https://github.com/mkaring/ConfuserEx"
+
+[[steps]]
+id = "pk-kiteshield"
+title = "Kiteshield"
+new = "An open-source ELF packer with layered encryption and anti-debug, now abused by real Linux malware. Pack your own program, unpack it, then read how it looks in the wild."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://github.com/GunshipPenguin/kiteshield"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "XLab's report on it in the wild: https://blog.xlab.qianxin.com/kiteshield_packer_is_being_abused_by_linux_cyber_threat_actors/"
+
+[[steps]]
+id = "pk-midgetpack"
+title = "midgetpack"
+new = "A small ELF packer with a password-derived key."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://github.com/arisada/midgetpack"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pk-unpacking-shc-shell-scripts-on-macos"
+title = "Unpacking SHC shell scripts on macOS"
+new = "Undo an SHC-compiled shell script with Qiling."
+topic = 8
+subtopic = "Mac malware"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "Mach-O"
+kind = "Lab"
+links = [["Open", "https://moonlock.com/unpack-shc-scripts-with-qiling"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pk-unpacking-vmprotect"
+title = "Unpacking VMProtect"
+new = "A worked walk-through on a VMProtect-packed target."
+topic = 4
+subtopic = "Hard virtual machines"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "PE, ELF"
+kind = "Lab"
+links = [["Open", "https://muhammadh772.github.io/unpacking/Vmprotect"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Try first; that page is the walk-through."
+
+[[steps]]
+id = "pk-crackmes-one-packer-tag"
+title = "crackmes.one \"packer\" tag"
+new = "No curated protector set exists, so use the site's packer tag as your pool; pick Themida and VMProtect entries that show a difficulty."
+topic = 4
+subtopic = "Hard virtual machines"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "PE, ELF"
+kind = "Tool"
+links = [["Open", "https://crackmes.one/search?tags=packer"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pk-vmpeel"
+title = "VMPeel"
+new = "Notes and a tool for VMProtect analysis."
+topic = 4
+subtopic = "Hard virtual machines"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "PE, ELF"
+kind = "Tool"
+links = [["Open", "https://github.com/est1mate/VMPeel/wiki"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pk-write-a-net-unpacker"
+title = "Write a .NET unpacker"
+new = "Do dr4k0nia's method as an exercise on a ConfuserEx sample you packed yourself."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 5
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://dr4k0nia.github.io/posts/Writing-a-simple-unpacker"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "pk-script-your-stage-1-3-unpacking"
+title = "Script your stage 1.3 unpacking"
+new = "Automate the packers from stage 1.3 with x64dbg scripting, or Qiling or unicorn emulation."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "PE, ELF"
+kind = "Lab"
+links = [["Open", "https://github.com/qilingframework/qiling"]]
+done_when = "Your script unpacks at least two of the stage 1.3 samples to a file that runs, with no hand steps."

@@ -552,7 +552,7 @@ a.tr:hover{background:var(--sel)}
   .st-sw{height:30px}
   input[type=checkbox],input[type=radio]{width:20px;height:20px}
   .pl-top,.d-ptitle,.tc-link{min-height:36px}
-  .l-chips a,.l-jump a,.l-jg a,.d-pext,.d-clear,.d-co.more,.d-ins-hide,.c-wk,.c-link,a.active,button.mode,.ft-on,.ft-sb,.k-on,.k-ea,.k-cta.k-xs,.k-pr{min-height:36px;display:inline-flex;align-items:center}
+  .l-chips a,.l-jump a,.l-jg a,.d-pext,.d-clear,.d-co.more,.d-ins-hide,.c-wk,.c-link,a.active:not(:where(.hx *)),button.mode,.ft-on,.ft-sb,.k-on,.k-ea,.k-cta.k-xs,.k-pr{min-height:36px;display:inline-flex;align-items:center}
 }
 
 .hd-pal .hd-main{display:grid;grid-template-columns:minmax(0,1fr) 260px;min-height:0}

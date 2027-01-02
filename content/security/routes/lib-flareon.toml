@@ -1,0 +1,47 @@
+title = "In order"
+note = "Names come from the organisers' solution posts. Those for 2016 and 2017 give authors and no titles. We have no names yet for 2014, 2015 and most of 2026."
+
+[[stages]]
+title = "2014 to 2017"
+text = "The early years. Shorter, and mostly x86."
+items = ["fl-2014-the-whole-set", "fl-2015-the-whole-set", "fl-2016-challenges-1-to-5", "fl-2016-challenges-6-to-10", "fl-2017-challenges-1-to-6", "fl-2017-challenges-7-to-12"]
+
+[[stages]]
+title = "2018, twelve tasks"
+text = "Minesweeper to a floppy disk."
+items = ["fl-minesweeper-championship-registration", "fl-ultimate-minesweeper", "fl-fleggo", "fl-binstall", "fl-web-2-0", "fl-magic", "fl-wow", "fl-doogie-hacker", "fl-leet-editr", "fl-golf", "fl-malware-skillz", "fl-suspicious-floppy-disk"]
+
+[[stages]]
+title = "2019, twelve tasks"
+text = "Windows, Android and a Nintendo cartridge."
+items = ["fl-memecat-battlestation", "fl-overlong", "fl-flarebear", "fl-dnschess", "fl-4k-demo", "fl-bmphide", "fl-wopr", "fl-snake", "fl-reloaderd", "fl-mugatuware", "fl-vv-max", "fl-help"]
+
+[[stages]]
+title = "2020, eleven tasks"
+text = "Python, a phone app and a banking trojan."
+items = ["fl-fidler", "fl-garbage", "fl-wednesday", "fl-report", "fl-tkapp", "fl-codeit", "fl-re-crowd", "fl-aardvark", "fl-crackinstaller", "fl-break", "fl-rabbit-hole"]
+
+[[stages]]
+title = "2021, ten tasks"
+text = "Linux joins in."
+items = ["fl-credchecker", "m-known", "fl-antioch", "fl-my-aquatic-life", "fl-flare-linux-vm", "fl-petthekitty", "fl-spel", "fl-beelogin", "fl-evil", "fl-wizardcult"]
+
+[[stages]]
+title = "2022, eleven tasks"
+text = "Ransomware, DNS and a boot disk."
+items = ["fl-flaredle", "fl-pixelpoker", "fl-magic-8-ball", "fl-darn-mice", "fl-t8", "fl-la-mode", "fl-anode", "fl-backdoor", "fl-encryptor", "fl-nur-getr-umt", "fl-the-eleventh-task"]
+
+[[stages]]
+title = "2023, thirteen tasks"
+text = "The set that also gives the main tracks two steps."
+items = ["fl-x", "fl-itsonfire", "fl-mypassion", "g-aimbot", "fl-where-am-i", "fl-flaresays", "fl-flake", "fl-amongrust", "m-mbr", "fl-kupo", "fl-over-the-rainbow", "fl-hvm", "fl-y0da"]
+
+[[stages]]
+title = "2024, ten tasks"
+text = "Obfuscated .NET, a UEFI disk and GPU code."
+items = ["fl-frog", "fl-checksum", "fl-aray", "fl-flare-meme-maker-3000", "fl-sshd", "fl-bloke2", "fl-fullspeed", "fl-clearly-fake", "fl-serpentine", "fl-catbert-ransomware"]
+
+[[stages]]
+title = "2025 and 2026"
+text = "The newest sets."
+items = ["fl-drill-baby-drill", "fl-project-chimera", "fl-pretty-devilish-file", "fl-unholydragon", "fl-ntfsm", "fl-chat-client", "fl-the-boss-needs-help", "fl-flare-authenticator", "fl-10000", "flare1", "m-rust", "fl-2026-the-other-six-we-can-name"]

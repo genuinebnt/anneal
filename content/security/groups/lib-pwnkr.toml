@@ -1,0 +1,468 @@
+id = "lib-pwnkr"
+kind = "library"
+name = "pwnable.kr, every named task"
+summary = "Short exploitation puzzles, each about one idea. The site has 59 in four groups."
+
+[[steps]]
+id = "kr-fd-1"
+title = "pwnable.kr: fd (1)"
+new = "See that files, keyboards and sockets are all small numbers."
+topic = 1
+subtopic = "The Linux command line"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["file descriptors", "linux"]
+also = ["pwn-logic"]
+related = ["lo-pwnable-kr-fd-collision-bof-flag", "kr-collision-3", "otw-formulaone-every-level"]
+
+[[steps]]
+id = "kr-collision-3"
+title = "pwnable.kr: collision (3)"
+new = "Find other input with the same weak checksum."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 1
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["checksum", "collision"]
+related = ["lo-pwnable-kr-fd-collision-bof-flag", "kr-random-1", "kr-fd-1"]
+
+[[steps]]
+id = "kr-random-1"
+title = "pwnable.kr: random (1)"
+new = "Predict a \"random\" number that was never seeded."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 1
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["rand", "unseeded"]
+also = ["cr-random"]
+related = ["kr-mistake-4", "kr-collision-3"]
+
+[[steps]]
+id = "kr-mistake-4"
+title = "pwnable.kr: mistake (4)"
+new = "Find a bug in the order of two operators."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 1
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["operator precedence"]
+related = ["kr-cmd1-1", "kr-random-1"]
+
+[[steps]]
+id = "kr-cmd1-1"
+title = "pwnable.kr: cmd1 (1)"
+new = "Get past a filter on a shell command."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 1
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["command filter", "path"]
+also = ["tool-shell"]
+related = ["kr-blackjack-1", "kr-mistake-4"]
+
+[[steps]]
+id = "kr-bof-5"
+title = "pwnable.kr: bof (5)"
+new = "Overflow a buffer in a 32-bit function."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 1
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["stack overflow", "32 bit"]
+related = ["lo-pwnable-kr-fd-collision-bof-flag", "xcsaw-quals-2023-puffin", "pc-the-stack"]
+
+[[steps]]
+id = "kr-blackjack-1"
+title = "pwnable.kr: blackjack (1)"
+new = "Cheat a card game through a bet nobody checked."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 1
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+format = "Source"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["input validation", "game"]
+related = ["kr-lotto-2", "kr-cmd1-1"]
+
+[[steps]]
+id = "kr-lotto-2"
+title = "pwnable.kr: lotto (2)"
+new = "Beat a lottery that compares its numbers badly."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 1
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["comparison bug"]
+related = ["kr-coin1-5", "kr-blackjack-1"]
+
+[[steps]]
+id = "kr-coin1-5"
+title = "pwnable.kr: coin1 (5)"
+new = "Write a fast client that finds a false coin by weighing."
+topic = 11
+subtopic = "Programming puzzles"
+difficulty = 1
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "any"
+format = "Service"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["binary search", "timed server"]
+also = ["tool-script"]
+related = ["kr-cmd2-9", "kr-lotto-2"]
+
+[[steps]]
+id = "kr-cmd2-9"
+title = "pwnable.kr: cmd2 (9)"
+new = "Get past a stricter filter that forbids slashes."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["command filter", "no slash"]
+also = ["tool-shell"]
+related = ["kr-input2-10", "kr-coin1-5"]
+
+[[steps]]
+id = "kr-input2-10"
+title = "pwnable.kr: input2 (10)"
+new = "Feed a program through arguments, files, the environment and a socket at once."
+topic = 1
+subtopic = "Scripting"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["argv", "env", "socket", "pwntools"]
+also = ["pwn-logic"]
+related = ["kr-leg-5", "kr-cmd2-9"]
+
+[[steps]]
+id = "kr-leg-5"
+title = "pwnable.kr: leg (5)"
+new = "Work out what reading the program counter gives you on ARM."
+topic = 0
+subtopic = "ARM and ARM64"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "arm32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["arm32", "thumb", "pc relative"]
+also = ["pwn-arch"]
+related = ["kr-asm-6", "kr-input2-10", "rm-arm"]
+
+[[steps]]
+id = "kr-asm-6"
+title = "pwnable.kr: asm (6)"
+new = "Write shellcode that may only open, read and write."
+topic = 6
+subtopic = "Shellcode"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["shellcode", "seccomp", "orw"]
+also = ["pwn-sandbox"]
+related = ["kr-memcpy-10", "kr-leg-5"]
+
+[[steps]]
+id = "kr-memcpy-10"
+title = "pwnable.kr: memcpy (10)"
+new = "Learn why fast copies care about alignment."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "Source"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["alignment", "sse"]
+also = ["opt-read"]
+related = ["kr-passcode-20", "kr-asm-6"]
+
+[[steps]]
+id = "kr-passcode-20"
+title = "pwnable.kr: passcode (20)"
+new = "Turn a missing ampersand into control of the program."
+topic = 6
+subtopic = "Bad indexes and integers"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["scanf", "got overwrite"]
+also = ["pwn-logic"]
+related = ["kr-horcruxes-7", "kr-memcpy-10"]
+
+[[steps]]
+id = "kr-horcruxes-7"
+title = "pwnable.kr: horcruxes (7)"
+new = "Build a short ROP chain through seven functions."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["rop", "32 bit"]
+related = ["kr-brainfuck", "kr-passcode-20"]
+
+[[steps]]
+id = "kr-brainfuck"
+title = "pwnable.kr: brainfuck"
+new = "Turn a toy language interpreter into a way to read and write memory."
+topic = 6
+subtopic = "Bad indexes and integers"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["pointer oob", "got overwrite"]
+also = ["pwn-rop"]
+related = ["kr-md5-calculator", "kr-horcruxes-7"]
+
+[[steps]]
+id = "kr-md5-calculator"
+title = "pwnable.kr: md5 calculator"
+new = "Predict a stack guard from a leaked captcha."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["canary prediction", "srand"]
+also = ["cr-random"]
+related = ["kr-simple-login", "kr-brainfuck"]
+
+[[steps]]
+id = "kr-simple-login"
+title = "pwnable.kr: simple login"
+new = "Use a four-byte overflow that lands on a saved frame pointer."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["frame pointer", "ebp overwrite"]
+related = ["kr-otp", "kr-md5-calculator"]
+
+[[steps]]
+id = "kr-otp"
+title = "pwnable.kr: otp"
+new = "Break a one-time password by limiting what the program may write."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["ulimit", "file size"]
+related = ["kr-ascii-easy", "kr-simple-login"]
+
+[[steps]]
+id = "kr-ascii-easy"
+title = "pwnable.kr: ascii_easy"
+new = "Overflow a buffer using only printable bytes in your payload."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["printable", "ascii rop"]
+also = ["pwn-shellcode"]
+related = ["kr-tiny-easy", "kr-otp"]
+
+[[steps]]
+id = "kr-tiny-easy"
+title = "pwnable.kr: tiny_easy"
+new = "Exploit a program that is only a few bytes long."
+topic = 6
+subtopic = "Shellcode"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["tiny elf", "aslr spray"]
+related = ["kr-the-other-eleven", "kr-ascii-easy"]
+
+[[steps]]
+id = "kr-the-other-eleven"
+title = "pwnable.kr: The other eleven"
+new = "Work through the rest of the group in the site's order."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "Eleven of the 17 Rookiss tasks are not named here."
+related = ["kr-grotesque-16-tasks", "kr-tiny-easy"]
+
+[[steps]]
+id = "kr-grotesque-16-tasks"
+title = "pwnable.kr: Grotesque, 16 tasks"
+new = "Chain several bugs and constraints in one program."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The 16 tasks are not named here."
+also = ["pwn-heapadv"]
+related = ["kr-hacker-s-secret-10-tasks", "kr-the-other-eleven"]
+
+[[steps]]
+id = "kr-hacker-s-secret-10-tasks"
+title = "pwnable.kr: Hacker's Secret, 10 tasks"
+new = "Take on the site's hardest tasks."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://pwnable.kr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The 10 tasks are not named here."
+also = ["kern-linux"]
+related = ["tw-start", "kr-grotesque-16-tasks"]

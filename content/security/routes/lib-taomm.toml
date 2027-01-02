@@ -1,0 +1,12 @@
+title = "In order"
+note = "Read the samples' analyses. Don't run them on the MacBook you use every day."
+
+[[stages]]
+title = "Volume 1. Analysis"
+text = "From how it arrives to one complete sample."
+items = ["mac-1-1-infection-vectors", "mac-1-2-persistence", "mac-1-3-capabilities", "mac-1-4-nonbinary-analysis", "mac-1-5-binary-triage", "mac-1-6-disassembly-and-decompilation", "mac-1-7-dynamic-analysis-tools", "mac-1-8-debugging", "mac-1-9-anti-analysis", "mac-1-10-evilquest-infection-triage-and-deobfuscation", "mac-1-11-evilquest-persistence-and-core-functionality"]
+
+[[stages]]
+title = "Volume 2. Detection"
+text = "Write small tools that would catch it. Needs a little Swift or Objective-C."
+items = ["mac-2-1-examining-processes", "mac-2-2-parsing-binaries", "mac-2-3-code-signing", "mac-2-4-network-state-and-statistics", "mac-2-5-persistence", "mac-2-6-log-monitoring", "mac-2-7-network-monitoring", "mac-2-8-endpoint-security", "mac-2-9-muting-and-authorization-events", "mac-2-10-persistence-enumerator", "mac-2-11-persistence-monitor", "mac-2-12-mic-and-webcam-monitor", "mac-2-13-dns-monitor", "mac-2-14-case-studies"]

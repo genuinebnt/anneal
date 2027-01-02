@@ -1,0 +1,17 @@
+title = "In order"
+note = "Toddler's Bottle is complete, with the site's points in brackets. The site's own page can't be read by a program, so only six of seventeen Rookiss names are here, and the last two groups have one step each."
+
+[[stages]]
+title = "1. Toddler's Bottle, all 16"
+text = "One idea each. Do them in this order."
+items = ["kr-fd-1", "kr-collision-3", "kr-random-1", "kr-mistake-4", "kr-cmd1-1", "kr-bof-5", "kr-blackjack-1", "kr-lotto-2", "kr-coin1-5", "kr-cmd2-9", "kr-input2-10", "kr-leg-5", "kr-asm-6", "kr-memcpy-10", "kr-passcode-20", "kr-horcruxes-7"]
+
+[[stages]]
+title = "2. Rookiss, 17 tasks"
+text = "Bugs you have met, without the hints."
+items = ["kr-brainfuck", "kr-md5-calculator", "kr-simple-login", "kr-otp", "kr-ascii-easy", "kr-tiny-easy", "kr-the-other-eleven"]
+
+[[stages]]
+title = "3. The two hard groups"
+text = "For after the heap and ROP steps."
+items = ["kr-grotesque-16-tasks", "kr-hacker-s-secret-10-tasks"]

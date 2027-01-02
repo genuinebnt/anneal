@@ -1,0 +1,9 @@
+name = "Programs that run in stages"
+kind = "main"
+topic = 2
+level = 6
+goal = "follow a check through loaders, threads and child processes"
+intro = "Starts with programs nested inside each other, then checks split between two languages or spread over many stages. Ends with loaders, switches between 32 and 64 bits, and programs whose control flow is not where you look for it."
+needs = ["cm-crypto"]
+learn = [["Recognising packers and anti-analysis", "#protections"], ["In-Memory-Only ELF Execution (Without tmpfs) (magisterquis)", "https://magisterquis.github.io/2018/03/31/in-memory-only-elf-execution.html"], ["WOW64!Hooks: WOW64 Subsystem Internals and Hooking Techniques (FireEye research post)", "https://cloud.google.com/blog/topics/threat-intelligence/wow64-subsystem-internals-and-hooking-techniques/"]]
+steps = ["xdicectf-2025-ono", "fl-mypassion", "xdownunderctf-2025-bilingual", "xcrackmes-one-ctf-2026-matryoshka-v2", "fl-flaresays", "ml-mb2", "xdef-con-quals-2024-nloads", "mbcrackme3", "xdicectf-2021-guess-the-vuln", "fl-wow", "xuiuctf-2025-elf-capsule", "rkr-customshell-220"]

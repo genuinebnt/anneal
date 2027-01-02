@@ -1,0 +1,8 @@
+name = "How sites work"
+kind = "main"
+topic = 12
+level = 2
+goal = "read requests, cookies and page source"
+intro = "Starts with speaking HTTP by hand and reading page source, sets up a proxy, then climbs through many small steps to sites that hide things in their scripts."
+learn = [["How the web works, byte by byte", "#http"], ["HTTP guides, MDN", "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides"], ["CS 253 Web Security, Stanford", "https://web.stanford.edu/class/cs253"], ["Web Security Academy, PortSwigger", "https://portswigger.net/web-security"]]
+steps = ["pc-talking-web-36-challenges", "xla-ctf-2023-college-tour", "xla-ctf-2025-i-spy", "xla-ctf-2025-lucky-flag", "w-recon", "w-setup", "xutctf-2024-cookie-clicker", "xla-ctf-2026-the-trial", "ps-information-disclosure", "xdownunderctf-2025-mini-me", "xla-ctf-2026-mutation", "xla-ctf-2024-terms-and-conditions", "xla-ctf-2024-infinite-loop", "xla-ctf-2024-one-by-one", "rz-web-1-to-2-points", "xdownunderctf-2024-parrot-the-emu", "xdownunderctf-2024-zoo-feedback-form", "otw-natas-every-level", "lo-brucon-ctf-2016-virtual-lockpicking", "xb01lers-ctf-2025-trouble-at-the-spa", "xb01lers-ctf-2025-when", "pc-web-security-27-challenges", "w-server", "xuiuctf-2023-futuredisk"]

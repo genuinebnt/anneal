@@ -1,0 +1,266 @@
+id = "L2"
+kind = "level"
+number = 2
+name = "Crackmes that compute"
+summary = "Programs stop comparing your input directly and start calculating with it. You write your first key generators."
+read = "Christof Paar lectures 1 to 3 (see <a ref=\"#crypto\">#crypto</a>). Lena151's early lessons. OST2 Reverse Engineering 2001 and Debuggers 1011 (WinDbg)."
+extra = "<a href=\"https://crackmes.one\">crackmes.one</a> difficulty 2 on Windows, pwnable.kr \"collision\", <a href=\"https://reversing.kr\">Reversing.kr</a>"
+path = ["xcsaw-quals-2023-whataxor", "pc-pwntools-tutorials-12-challenges", "ch-xor", "xdownunderctf-2024-babys-first-forensics", "pc-talking-web-36-challenges", "rkr-easy-keygen-100", "t-python", "k-start", "xutctf-2024-pes128", "t-script", "pals-set-1-basics", "n-wireshark", "w-setup", "legacyy", "phx012", "w-server", "xcrackmes-one-ctf-2026-flrscrnsvr", "bomblab", "pma-5-ida-pro", "rm-elfx64kg", "phx345", "t-windbg", "pc-intercepting-communication-29-challenges"]
+
+[[steps]]
+id = "rm-pe0"
+title = "Root-Me: PE x86 - 0 protection"
+new = "Open a Windows program in x64dbg and find the message box."
+topic = 2
+subtopic = "Direct checks"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "winold"
+format = "PE"
+kind = "Crackme"
+lessons = ["formats"]
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+tasks = ["Search for string references, then walk back to the check."]
+done_when = "You found the password and the function that checks it."
+language = "C"
+tags = ["x64dbg", "string references", "message box"]
+also = ["tool-debug"]
+needs = ["t-x64dbg"]
+related = ["t-x64dbg", "fl-overlong"]
+reads = [["x64dbg documentation: Introduction", "https://help.x64dbg.com/en/latest/introduction/index.html"]]
+
+[[steps]]
+id = "calling"
+title = "C05 Calling card"
+new = "Tell five calling conventions apart by where each one puts its arguments."
+topic = 0
+subtopic = "Assembly to C"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "winlin"
+kind = "Lab"
+own = true
+builds = "A, C"
+tasks = ["Say which convention each of five functions uses.", "Call one of them yourself from a small assembly stub."]
+done_when = "All five are right and your stub gets the expected return value."
+alternative = "<a href=\"https://learn.microsoft.com/en-nz/archive/blogs/ntdebugging/debug-fundamentals-exercise-3-calling-conventions\">Microsoft's calling-conventions exercise</a>: name the convention in five x86 listings, answers on the same page; for x64, compare GCC and MinGW output yourself."
+language = "C"
+tags = ["calling convention", "stack frame", "assembly stub"]
+needs = ["pc-the-stack"]
+related = ["reb-code-patterns", "t-x64dbg", "pc-the-stack", "pc-the-stack-revisited", "gopher1"]
+
+[[steps]]
+id = "lena"
+title = "Lena151: every lesson, in order"
+new = "Remove nag screens and registration checks by patching old Windows programs in a debugger."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 1
+priority = "optional"
+relevance = "core"
+feel = "Play"
+platform = "winold"
+format = "PE"
+kind = "Course"
+links = [["See the lesson list", "https://chennaihackers.blogspot.com/2013/06/reverse-engineering-video-tutorial.html"]]
+tasks = ["Follow the lessons in x64dbg. They were recorded with OllyDbg, and most menus have a match.", "Do the early lessons now. Keep going in order, one or two beside each later step, until the series is finished.", "Get the files from a mirror you trust, and run them in a VM."]
+done_when = "You can patch a program and save a working copy."
+rest = ["lib-rebooks"]
+language = "Assembly"
+tags = ["nag screen", "patching", "ollydbg", "jump patching"]
+also = ["cm-compare", "unpack"]
+related = ["t-x64dbg"]
+repeats = "reb-lessons-1-to-6"
+
+[[steps]]
+id = "phx012"
+title = "Phoenix: Stack Zero, One and Two"
+new = "Overflow a buffer to change the variable beside it."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+lessons = ["bugs"]
+links = [["Get the Phoenix VM", "https://exploit.education/downloads"]]
+tasks = ["Read the source, then predict the offset before you test it."]
+done_when = "You can explain each offset from the stack layout alone."
+rest = ["lib-expedu"]
+language = "C"
+tags = ["buffer overflow", "variable overwrite", "environment variables"]
+also = ["asm-read"]
+related = ["rpi-lab-2-memory-corruption", "pc-integrated-security-13-challenges", "lo-internetwache-ctf-2016-exp50-exp70-exp80", "xgoogle-ctf-2018-beginners-env"]
+
+[[steps]]
+id = "serial7"
+title = "C06 Serial No. 7"
+new = "Write a generator for our own name-and-serial check, first with its source beside you and then stripped."
+topic = 2
+subtopic = "Keygens"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Keygenme"
+own = true
+builds = "A, C"
+lessons = ["keygen"]
+tasks = ["Reverse a name-and-serial check.", "Write a generator in Python."]
+done_when = "Your generator passes 100 random names."
+alternative = "Yuri's Simple Keygen (<a href=\"https://crackmes.one/crackme/5c2acb8933c5d46a3882b8d4\">crackmes.one</a>, ELF, rated 1.4). Zip password: <code>crackmes.one</code>."
+language = "C"
+tags = ["name serial", "python keygen"]
+also = ["cm-transform"]
+needs = ["rm-elfx64kg"]
+related = ["vault", "rustylock", "rm-elfx64kg"]
+reads = [["Creating a simple keygen (8dcc)", "https://8dcc.github.io/programming/creating-keygen.html"], ["Cracking Yuri's Simple Keygen with Ghidra (Infosec Adventures)", "https://medium.com/infosec-adventures/cracking-yuris-simple-keygen-with-ghidra-a8742b988fae"]]
+
+[[steps]]
+id = "ch-xor"
+title = "CryptoHack: Introduction and XOR"
+new = "XOR undoes itself, and that breaks a lot of homemade crypto."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 1
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+lessons = ["ciphers"]
+links = [["Open the CryptoHack courses", "https://cryptohack.org/courses/"]]
+tasks = ["Finish \"Introduction to CryptoHack\", including its XOR lessons.", "Watch Paar lecture 3 the same week."]
+done_when = "You can recover a repeating XOR key when you know part of the text."
+language = "Python"
+tags = ["repeating key xor", "encodings", "known plaintext"]
+also = ["tool-script"]
+related = ["chk-symmetric-starter", "g-ptr", "xcsaw-quals-2023-whataxor", "rkr-easy-keygen-100", "m-known"]
+
+[[steps]]
+id = "mines"
+title = "C07 Minefield"
+new = "Find the board of a small minesweeper game in memory and print every mine."
+topic = 9
+subtopic = "Game memory"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "winold"
+format = "PE"
+kind = "Game"
+own = true
+builds = "B, C"
+tasks = ["Locate the minefield of a small minesweeper game.", "Write a script that prints every mine."]
+done_when = "Your script wins on any board size."
+alternative = "<a href=\"https://samsclass.info/126/proj/mine.htm\">Sam Bowne's Minesweeper project</a>, which ships the game to download; its helper script is Python 2."
+language = "C"
+tags = ["minesweeper", "2d array", "read process memory"]
+also = ["structs", "tool-script"]
+needs = ["g-viewer"]
+related = ["fl-ultimate-minesweeper", "roster", "guess", "xgoogle-ctf-2023-mine-the-gap", "xgoogle-ctf-2019-beginners-drive-to-the-target"]
+
+[[steps]]
+id = "legacyy"
+title = "Legacyy's Keygen me Quick!"
+new = "Work out how a Windows program checks a grouped serial, then generate your own."
+topic = 2
+subtopic = "Keygens"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Keygenme"
+lessons = ["keygen"]
+links = [["Open on crackmes.one", "https://crackmes.one/crackme/60d65d0833c5d410b8843014"]]
+password = "crackmes.one"
+tasks = ["Find where the name is read and where the serial is compared.", "Rebuild the calculation in between as a script."]
+done_when = "Your script produces a valid serial for your own name and for an empty one, or shows why empty fails."
+language = "C++"
+tags = ["serial format", "key groups", "partial compare"]
+also = ["cm-transform"]
+needs = ["rkr-easy-keygen-100"]
+related = ["rm-dnkg", "rkr-position-160", "rm-elfx64kg"]
+
+[[steps]]
+id = "rm-ptrace"
+title = "Root-Me: ELF x86 - Ptrace"
+new = "Get past a program that notices your debugger, by patching it and then from inside GDB."
+topic = 4
+subtopic = "Anti-debugging"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Crackme"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+tasks = ["Find the check and get past it once by patching and once from inside GDB."]
+done_when = "Both methods work and you can say which leaves no trace in the file."
+language = "C"
+tags = ["ptrace traceme", "nop patching", "gdb"]
+also = ["cm-compare", "tool-debug"]
+related = ["t-lldb", "mac-1-9-anti-analysis", "pma-8-debugging", "rmx-elf-x64-anti-debug-and-equations", "rmx-apk-anti-debug"]
+reads = [["Complete Guide to Anti-Debugging in Linux, part 2 (LinuxSecurity)", "https://linuxsecurity.com/features/hacker-s-corner-complete-guide-to-anti-debugging-in-linux-part-2"]]
+
+[[steps]]
+id = "bitbox"
+title = "C08 Bitbox"
+new = "Undo shifts, masks and a lookup table in optimised code."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Keygenme"
+own = true
+builds = "A, C, D"
+tasks = ["Write the small cipher forwards in Python, then invert it."]
+done_when = "Your inverse works on the stripped <code>-O3</code> build's output."
+alternative = "picoCTF \"Keygenme\" (2022), from the <a href=\"https://picoctfsolutions.com/paths/reverse-engineering-advanced\">advanced reversing list</a>."
+language = "C"
+tags = ["bit shifts", "lookup table", "inverse function"]
+also = ["opt-read", "cr-classic"]
+needs = ["xcsaw-quals-2023-whataxor"]
+related = ["xuiuctf-2024-pwnymaps", "pico-checkpass", "t-solve", "xcsaw-quals-2023-br3akth3vau1t"]
+
+[[steps]]
+id = "bomblab"
+title = "CMU Bomb Lab"
+new = "Defuse six phases by reading assembly, where each phase is built on one more construct than the last."
+topic = 0
+subtopic = "Assembly to C"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+lessons = ["crashes"]
+links = [["Download the self-study bomb", "https://csapp.cs.cmu.edu/3e/bomb.tar"], ["About the labs", "https://csapp.cs.cmu.edu/3e/labs.html"]]
+tasks = ["Use GDB and your own notes only. No decompiler for the first four phases.", "Set a breakpoint on the explosion function before anything else."]
+done_when = "All six phases pass from one input file."
+hint = "Each phase adds one idea: a string, a loop, a switch, recursion, pointers, a linked list."
+language = "C"
+tags = ["recursion", "jump table", "linked list", "gdb"]
+also = ["tool-debug", "structs"]
+needs = ["reb-code-patterns", "t-gdb"]
+related = ["crackme101", "t-gdb", "mirror", "reb-architecture-1001-x86-64-assembly", "pc-numbers-as-strings"]
+writeups = [["CMU Binary Bomb Lab Introduction, first of six posts (davidr-io)", "https://davidr-io.github.io/posts/cmu-bb-intro"]]

@@ -1,0 +1,9 @@
+name = "Direct checks"
+kind = "main"
+topic = 2
+level = 1
+goal = "find a password that is compared in the open"
+intro = "Starts with a script you can simply read, then finds the same open comparison in Linux, Windows and Mac programs, first by eye and then in a debugger. Ends with checks on a window, a loop and a library instead of typed text."
+needs = ["asm-read"]
+learn = [["How to approach an unknown program", "#method"], ["Reading compiled code by shape", "#asm"], ["Program Security: Reverse Engineering (pwn.college, lectures and labs)", "https://future.pwn.college/dojo/program-security/module/reverse-engineering"], ["OpenSecurityTraining2 courses, start with Architecture 1001", "https://p.ost2.fyi/courses"]]
+steps = ["xcsaw-quals-2023-baby-s-first", "xcsaw-quals-2023-baby-s-third", "rm-elf0", "lo-cscg-2020-intro-rev-rev1", "xla-ctf-2023-string-cheese", "rm-pe0", "nox0", "fl-fidler", "otw-leviathan-8-levels", "xgoogle-ctf-2018-beginners-gatekeeper", "rkr-easy-crack-100", "xla-ctf-2024-shattered-memories", "fl-drill-baby-drill", "reb-lessons-1-to-6", "xcsaw-quals-2023-rebug-1", "xla-ctf-2024-aplet321", "xcsaw-quals-2024-baby-rev", "rmx-elf-x86-basic", "xdownunderctf-2024-number-mashing", "xdownunderctf-2025-zeus", "cm-scifi", "fl-pixelpoker", "cm-mrmtg", "rpi-lab-1-reverse-engineering", "fl-magic-8-ball", "xla-ctf-2023-ctfd-plus", "fourdoors", "xuiuctf-2022-reject-to-inject", "pico-b1ll", "boss1"]

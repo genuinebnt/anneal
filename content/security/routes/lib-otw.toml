@@ -1,0 +1,16 @@
+title = "In order"
+
+[[stages]]
+title = "1. Bandit, in six sittings"
+text = "The whole game, in order. Mark <a ref=\"bandit\">bandit</a> done when you reach the end."
+items = ["otw-levels-0-to-6", "otw-levels-7-to-12", "otw-levels-13-to-17", "otw-levels-18-to-21", "otw-levels-22-to-26", "otw-levels-27-to-33"]
+
+[[stages]]
+title = "2. Side by side with levels 1 to 4"
+text = "Each of these starts from nothing and takes an evening or two."
+items = ["otw-leviathan-8-levels", "otw-krypton-every-level", "otw-natas-every-level", "otw-narnia-10-levels", "otw-manpage-7-levels"]
+
+[[stages]]
+title = "3. Harder games"
+text = "No source from here on. You find the bug before you use it."
+items = ["otw-behemoth-9-levels", "otw-utumno-10-levels", "otw-maze-9-levels", "otw-vortex-27-levels", "otw-drifter-every-level", "otw-formulaone-every-level"]

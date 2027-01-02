@@ -1,0 +1,20 @@
+html = '''
+<p>z3_solve.py (needs: pip install z3-solver)</p><pre>from z3 import BitVec, BitVecVal, Solver, sat
+
+target = bytes.fromhex("58505e1c5c5e5512")
+key = [BitVec(f"k{i}", 8) for i in range(8)]
+s = Solver()
+for i, value in enumerate(target):
+    s.add((key[i] ^ 0x2A) + i == value)
+assert s.check() == sat
+print(bytes(s.model()[k].as_long() for k in key))</pre><p>angr_solve.py (needs: pip install angr)</p><pre>import angr
+from angr import claripy
+
+proj = angr.Project("./lock", auto_load_libs=False)
+key = claripy.BVS("key", 8 * 8)
+state = proj.factory.entry_state(args=["./lock", key])
+simgr = proj.factory.simulation_manager(state)
+simgr.explore(find=lambda s: b"Opened" in s.posix.dumps(1),
+              avoid=lambda s: b"Locked" in s.posix.dumps(1))
+print(simgr.found[0].solver.eval(key, cast_to=bytes))</pre>
+'''

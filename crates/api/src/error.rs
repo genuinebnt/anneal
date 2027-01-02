@@ -17,6 +17,9 @@ pub enum ApiError {
     /// A practice problem whose LeetCode problem hasn't been attempted yet.
     #[error("{0}")]
     Locked(String),
+    /// What is being saved was changed elsewhere (another tab or device) since the sender read it.
+    #[error("{0}")]
+    Changed(String),
     /// Something outside anneal (LeetCode) didn't answer.
     #[error("{0}")]
     Upstream(String),
@@ -40,6 +43,7 @@ impl IntoResponse for ApiError {
             ApiError::NotReady(_) => (StatusCode::CONFLICT, "not_ready"),
             ApiError::BadRequest(_) => (StatusCode::BAD_REQUEST, "bad_request"),
             ApiError::Locked(_) => (StatusCode::LOCKED, "locked"),
+            ApiError::Changed(_) => (StatusCode::CONFLICT, "changed"),
             ApiError::Upstream(_) => (StatusCode::BAD_GATEWAY, "upstream"),
             ApiError::Busy(_) => (StatusCode::TOO_MANY_REQUESTS, "busy"),
             ApiError::Unauthorized => (StatusCode::UNAUTHORIZED, "unauthorized"),

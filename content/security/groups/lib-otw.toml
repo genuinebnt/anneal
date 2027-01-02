@@ -1,0 +1,330 @@
+id = "lib-otw"
+kind = "library"
+name = "OverTheWire, all twelve games"
+summary = "Free games played over SSH or in the browser, in the order the site recommends."
+
+[[steps]]
+id = "otw-levels-0-to-6"
+title = "Bandit: Levels 0 to 6"
+new = "Log in over SSH and find files with odd names, sizes and owners."
+topic = 1
+subtopic = "The Linux command line"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/bandit/"]]
+tasks = ["Do all 7, in this order: 0 log in, 1 a readme, 2 a file called dash, 3 spaces in a name, 4 a hidden file, 5 the only readable file, 6 a file of one exact size."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["ssh", "hidden files", "find command"]
+related = ["pc-linux-luminarium-17-modules-128-challenges", "otw-leviathan-8-levels", "xgoogle-ctf-2017-finals-jail2", "xdicectf-2022-5dfs", "rz-sysadmin-linux-parts-1-to-8"]
+
+[[steps]]
+id = "otw-levels-7-to-12"
+title = "Bandit: Levels 7 to 12"
+new = "Filter large files and peel layers of encoding."
+topic = 1
+subtopic = "The Linux command line"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/bandit/"]]
+tasks = ["Do all 6, in this order: 7 find by owner and group, 8 search a large file, 9 the line that appears once, 10 readable text among bytes, 11 Base64, 12 ROT13."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["grep", "sort and uniq", "base64", "rot13"]
+also = ["cr-classic"]
+needs = ["otw-levels-0-to-6"]
+related = ["otw-krypton-every-level", "xutctf-2024-long-caesar"]
+
+[[steps]]
+id = "otw-levels-13-to-17"
+title = "Bandit: Levels 13 to 17"
+new = "Unpack a file compressed many times, then talk to network ports with and without TLS."
+topic = 1
+subtopic = "The Linux command line"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/bandit/"]]
+tasks = ["Do all 5, in this order: 13 repeated compression over a hex dump, 14 log in with a private key, 15 send a password to a port, 16 the same over TLS, 17 find the right port."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["nested archives", "ssh keys", "netcat", "openssl client"]
+also = ["net-proto"]
+needs = ["otw-levels-7-to-12"]
+related = ["xgoogle-ctf-2018-beginners-security-by-obscurity", "rz-sysadmin-linux-parts-1-to-8"]
+
+[[steps]]
+id = "otw-levels-18-to-21"
+title = "Bandit: Levels 18 to 21"
+new = "Get past a shell that throws you out, and use a program that runs as someone else."
+topic = 1
+subtopic = "The Linux command line"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/bandit/"]]
+tasks = ["Do all 4, in this order: 18 compare two files, 19 a login that closes at once, 20 a setuid program, 21 a listener of your own."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["diff command", "setuid", "network listener"]
+also = ["misc-jail"]
+needs = ["otw-levels-13-to-17"]
+related = ["pc-program-misuse-51-challenges", "xcsaw-quals-2024-diving-into-null", "xgoogle-ctf-2018-beginners-env", "xuiuctf-2023-zapping-setuid-1", "lo-google-ctf-2019-finals-suidbash"]
+
+[[steps]]
+id = "otw-levels-22-to-26"
+title = "Bandit: Levels 22 to 26"
+new = "Read and write scheduled jobs, try every PIN, and escape a strange login shell."
+topic = 1
+subtopic = "The Linux command line"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/bandit/"]]
+tasks = ["Do all 5, in this order: 22 a scheduled job, 23 read its script, 24 write one yourself, 25 try every four-digit PIN, 26 escape a login that isn't a shell."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["cron", "shell scripts", "pin search"]
+also = ["misc-jail", "tool-script"]
+needs = ["otw-levels-18-to-21"]
+related = ["xuiuctf-2023-vimjail1-5", "ee-levels-00-to-04"]
+
+[[steps]]
+id = "otw-levels-27-to-33"
+title = "Bandit: Levels 27 to 33"
+new = "Find secrets in the history of five Git repositories, then escape one last shell."
+topic = 1
+subtopic = "The Linux command line"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/bandit/"]]
+tasks = ["Do all 3, in this order: 27 collect the next password, 28 to 32 five Git repositories, 33 a shell that shouts."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["git history", "git branches", "restricted shell"]
+also = ["misc-jail"]
+needs = ["otw-levels-22-to-26"]
+related = ["xutctf-2024-git", "xla-ctf-2023-new-challenge"]
+
+[[steps]]
+id = "otw-leviathan-8-levels"
+title = "OverTheWire: Leviathan, 8 levels"
+new = "Solve small Linux binaries by watching which library calls they make."
+topic = 2
+subtopic = "Direct checks"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/leviathan/"]]
+tasks = ["Connect to leviathan.labs.overthewire.org on port 2223. Use <code>ltrace</code> before you open a disassembler."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["ltrace", "setuid"]
+also = ["tool-trace"]
+related = ["otw-levels-0-to-6", "t-gdb", "xgoogle-ctf-2018-beginners-gatekeeper", "rz-reversing-2-to-3-points"]
+reads = [["ltrace(1), Linux manual page", "https://man7.org/linux/man-pages/man1/ltrace.1.html"]]
+
+[[steps]]
+id = "otw-krypton-every-level"
+title = "OverTheWire: Krypton, every level"
+new = "Break classical ciphers by counting letters, one level at a time."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 1
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/krypton/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["letter frequency", "caesar", "vigenere"]
+related = ["xuiuctf-2022-vast-cornfields", "pals-set-1-basics", "k-start", "otw-levels-7-to-12", "xcsaw-quals-2024-the-triple-illusion"]
+
+[[steps]]
+id = "otw-natas-every-level"
+title = "OverTheWire: Natas, every level"
+new = "Break a website in more than thirty small steps, each showing one server mistake."
+topic = 12
+subtopic = "How sites work"
+difficulty = 2
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/natas/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "PHP"
+tags = ["page source", "cookies", "php"]
+also = ["web-sql", "web-path", "web-access"]
+needs = ["w-recon"]
+related = ["rz-web-1-to-2-points", "pc-web-security-27-challenges", "pc-talking-web-36-challenges"]
+writeups = [["OverTheWire Natas 1 to 34 full write-up, CertCube", "https://blog.certcube.com/?p=1927"]]
+
+[[steps]]
+id = "otw-narnia-10-levels"
+title = "OverTheWire: Narnia, 10 levels"
+new = "Exploit ten short programs with their source beside you."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/narnia/"]]
+tasks = ["Connect to narnia.labs.overthewire.org on port 2226."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["source given", "setuid"]
+also = ["pwn-shellcode", "pwn-fmt"]
+related = ["otw-manpage-7-levels", "htb-pwn-second-half"]
+
+[[steps]]
+id = "otw-manpage-7-levels"
+title = "OverTheWire: Manpage, 7 levels"
+new = "Learn what the C library's own manual warns about, by breaking programs that ignored it."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/manpage/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["libc pitfalls", "manpages"]
+related = ["otw-behemoth-9-levels", "otw-narnia-10-levels"]
+
+[[steps]]
+id = "otw-behemoth-9-levels"
+title = "OverTheWire: Behemoth, 9 levels"
+new = "Find overflows, races and trust mistakes with no source code."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/behemoth/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["no source", "setuid"]
+also = ["pwn-stack", "pwn-logic"]
+related = ["otw-utumno-10-levels", "otw-manpage-7-levels"]
+
+[[steps]]
+id = "otw-utumno-10-levels"
+title = "OverTheWire: Utumno, 10 levels"
+new = "The same job with fewer hints and stranger programs."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/utumno/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["no source", "hard"]
+also = ["pwn-stack"]
+related = ["otw-maze-9-levels", "otw-behemoth-9-levels"]
+
+[[steps]]
+id = "otw-maze-9-levels"
+title = "OverTheWire: Maze, 9 levels"
+new = "Mix reversing, programming and exploitation across nine short levels."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/maze/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["mixed", "setuid"]
+also = ["cm-transform"]
+related = ["otw-vortex-27-levels", "otw-utumno-10-levels"]
+
+[[steps]]
+id = "otw-vortex-27-levels"
+title = "OverTheWire: Vortex, 27 levels"
+new = "Go from network byte order to heap bugs in one long ladder."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/vortex/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["long ladder", "network"]
+also = ["net-proto", "pwn-heap"]
+related = ["otw-drifter-every-level", "otw-maze-9-levels"]
+
+[[steps]]
+id = "otw-drifter-every-level"
+title = "OverTheWire: Drifter, every level"
+new = "More in the style of Vortex, once that one is finished."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/drifter/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["advanced", "vortex style"]
+related = ["otw-formulaone-every-level", "otw-vortex-27-levels"]
+
+[[steps]]
+id = "otw-formulaone-every-level"
+title = "OverTheWire: FormulaOne, every level"
+new = "A short game with its own data folder and few hints."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://overthewire.org/wargames/formulaone/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["kr-fd-1", "otw-drifter-every-level"]

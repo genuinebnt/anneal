@@ -1,0 +1,86 @@
+# The path's readiness checks and level texts. Written by hand.
+
+# A check stands before its level. `back` is where its "go back" link leads: a level number, or a lesson id with #. `steps` are the
+# ones to redo there.
+[[checks]]
+before = 3
+name = "Stack exploitation"
+test = "Draw the stack of an unknown function at the moment it returns."
+redo = "redo steps in level 2"
+back = "2"
+steps = ["calling", "phx012"]
+
+[[checks]]
+before = 4
+name = "ROP"
+test = "Redirect a return address twice in one input."
+redo = "redo the calling-convention steps in level 2"
+back = "2"
+steps = ["calling", "phx012"]
+
+[[checks]]
+before = 5
+name = "Real malware"
+test = "Snapshot a virtual machine, run a harmless program, list every change, roll back."
+redo = "build the lab first"
+back = "#setup-lab"
+
+[[checks]]
+before = 6
+name = "Heap exploitation"
+test = "Explain what free does to a small block, in a debugger."
+redo = "redo the struct steps in level 3"
+back = "3"
+steps = ["roster", "zoo"]
+
+[[checks]]
+before = 7
+name = "Kernel exploitation"
+test = "Write a ROP chain, exploit a use-after-free, load a kernel module and read a crash."
+redo = "redo the ROP, heap and kernel module steps in level 5"
+back = "5"
+steps = ["ropemp", "lo-protostar-heap0", "xuiuctf-2023-corny-kernel"]
+
+[[checks]]
+before = 8
+name = "Flare-On"
+test = "Solve three difficulty 4 crackmes with no writeup."
+redo = "redo the hard ones in level 6"
+back = "6"
+steps = ["xgoogle-ctf-2024-rustyschool", "fl-magic", "xcrackmes-one-ctf-2026-fatmike"]
+
+# `skip`: you can start after this level if you can already do this. `opens`: tracks that start once the level is done.
+[[levels]]
+number = 1
+skip = "match a short C function to its assembly and predict the registers"
+opens = ["tools"]
+
+[[levels]]
+number = 2
+skip = "reverse a name-and-serial check and write a keygen"
+
+[[levels]]
+number = 3
+skip = "draw a class tree from C++ virtual tables, and read ARM64"
+opens = ["games"]
+
+[[levels]]
+number = 4
+skip = "find main.main in a stripped Go binary, and read release Rust"
+
+[[levels]]
+number = 5
+skip = "unpack a UPX binary by hand and spot three anti-debug checks"
+opens = ["malware"]
+
+[[levels]]
+number = 6
+skip = "turn a check into Z3 constraints and write a VM disassembler"
+
+[[levels]]
+number = 7
+skip = "write a ROP chain and exploit a use-after-free"
+
+[[levels]]
+number = 8
+skip = "solve a Flare-On style challenge end to end with a writeup"

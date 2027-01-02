@@ -1,0 +1,9 @@
+name = "ARM and ARM64"
+kind = "main"
+topic = 0
+level = 3
+goal = "read the same program on ARM"
+intro = "Repeats small x64 tasks on ARM64, compares the same program on three processors, then adds 32-bit ARM and Thumb."
+needs = ["asm-read"]
+learn = [["Writing ARM Assembly, part 1 (Azeria Labs)", "https://azeria-labs.com/writing-arm-assembly-part-1"], ["Assembly Basics Cheatsheet (Azeria Labs)", "https://azeria-labs.com/assembly-basics-cheatsheet/"], ["Hello World in Assembly (Arm Community)", "https://developer.arm.com/community/arm-community-blogs/b/architectures-and-processors-blog/posts/hello-world-in-assembly"], ["Reverse Engineering for Beginners, with ARM examples (Dennis Yurichev)", "https://beginners.re"]]
+steps = ["pwnarm", "rm-arm", "threechips", "kr-leg-5", "pico-armsm", "reb-2-arm", "rmx-elf-arm-crackme-1337"]

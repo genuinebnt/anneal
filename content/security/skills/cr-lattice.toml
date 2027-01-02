@@ -1,0 +1,9 @@
+name = "Lattices"
+kind = "main"
+topic = 5
+level = 6
+goal = "turn leaked bits into a short vector"
+intro = "Shorten a basis by hand once, then turn knapsacks, noisy equations and leaked nonces into the same short-vector search."
+needs = ["cr-rsa", "cr-sign"]
+learn = [["LLL, a step-by-step tutorial (Bartosz Naskręcki)", "https://bnaskrecki.faculty.wmi.amu.edu.pl/phys-crypto/book/w2_lattices/lll_tutorial.html"], ["A Gentle Tutorial for Lattice-Based Cryptanalysis (Surin, Cohney)", "https://eprint.iacr.org/2023/032"], ["Recovering cryptographic keys from partial information, by example (De Micheli, Heninger)", "https://cic.iacr.org/p/1/1/28"], ["CryptoHack: Post-Quantum Cryptography", "https://cryptohack.org/challenges/post-quantum/"], ["Biased Nonce Sense: lattice attacks on weak ECDSA signatures (Breitner, Heninger)", "https://eprint.iacr.org/2019/023.pdf"]]
+steps = ["chk-lattice-starter", "xuiuctf-2024-naptime", "xla-ctf-2026-six-seven-again", "chk-learning-with-errors-part-1", "xgoogle-ctf-2025-filtermaze", "chk-lattice-attacks", "xgoogle-ctf-2017-ff", "xgoogle-ctf-2021-h1", "xuiuctf-2022-bro-key-n", "xgoogle-ctf-2019-finals-fractorization", "chk-learning-with-errors-part-2", "xla-ctf-2024-any-percent-ssg", "xla-ctf-2025-shuffle-revenge", "xdicectf-2021-newcrypt-v2", "xdicectf-2022-commitment-issues", "xla-ctf-2024-budget-bag", "xdicectf-2023-membrane", "xb01lers-ctf-2024-snoopy", "xhitcon-ctf-2025-babylwe", "xhitcon-ctf-2025-mrsa", "xhitcon-ctf-2023-random-shuffling-algorithm", "xhitcon-ctf-2024-eclcg", "xgoogle-ctf-2023-mhk2", "xgoogle-ctf-2022-custom-protocol", "xsekaictf-2024-zerodaycrypto"]

@@ -1,0 +1,268 @@
+id = "L5"
+kind = "level"
+number = 5
+name = "Protections"
+summary = "Packers, anti-debugging and hidden ciphers. The malware track opens alongside this level."
+read = "OST2 Reverse Engineering 2102. Paar lectures 5 to 9. <a href=\"https://github.com/RPISEC/Malware\">RPISEC Malware</a> slides on packing and anti-analysis. Practical Malware Analysis, chapters 15 to 18. Your 0ffset lectures."
+extra = "Tuts4you's UnPackMe forum, Malwarebytes CrackMe 2, <a href=\"https://rerange.org/\">ReRange</a>"
+path = ["xuiuctf-2023-corny-kernel", "xdicectf-2023-provably-secure", "xdownunderctf-2024-emuc2", "xuiuctf-2025-x-ray", "xla-ctf-2025-broken-ships", "xcsaw-quals-2024-diffusion-pop-quiz", "lo-protostar-heap0", "xla-ctf-2026-not-just-a-hobby", "m-known", "chk-modular-maths", "xla-ctf-2026-the-three-sat-problem", "mbcrackme1", "xdicectf-2024-rps-casino", "pico-riscy", "reb-lessons-20-to-23", "pals-set-2-block-crypto", "xcrackmes-one-ctf-2026-cryptpad", "xgoogle-ctf-2021-hexagon", "chk-bad-public-exponents", "xsekaictf-2024-x64-extension", "reb-lessons-18-and-19", "chk-collisions", "xdownunderctf-2025-mary-had-a-little-lambda", "xsekaictf-2025-sekai-craft", "reb-tools-case-studies-and-proprietary-file-formats", "xla-ctf-2026-spreading-secrets", "fl-2016-challenges-1-to-5", "fl-reloaderd", "xb01lers-ctf-2025-runes", "xb01lers-ctf-2025-provisioned-secret-sharing", "ps-sql-injection", "pc-reverse-engineering-36-challenges", "xcsaw-quals-2023-double-zer0-dilemma", "xcsaw-quals-2023-cookie-injection", "chk-man-in-the-middle", "xuiuctf-2023-geoguesser", "rkr-direct3d-fps-140", "ps-authentication", "pma-14-malware-focused-network-signatures", "orw", "xuiuctf-2023-vmwhere2", "ps-dom-based-flaws", "g-pwn3", "xuiuctf-2023-crack-the-safe", "mac-1-8-debugging", "w-auth", "g-bots", "xgoogle-ctf-2017-ascii-art", "ropemp", "ps-jwt", "gameboy", "n-tls", "xgoogle-ctf-2021-raid", "fl-sshd", "ps-race-conditions", "ad-goad-minilab", "pk-packing-box", "xgoogle-ctf-2023-oldschool", "ad-goad-light"]
+
+[[steps]]
+id = "upx"
+title = "Pack it yourself, then unpack it"
+new = "Pack a program yourself, and learn what a packed file looks like from the outside."
+topic = 4
+subtopic = "Identifying packers"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+lessons = ["protections"]
+tasks = ["Build <code>lock.c</code> from <a ref=\"t-hex\">t-hex</a> with <code>gcc -static -O2 -o packme lock.c</code>, then run <code>upx packme</code>.", "Compare the two files in <a ref=\"t-pe\">t-pe</a>'s tools: sections, strings and entropy.", "Find the jump to the original code in a debugger, then check yourself with <code>upx -d</code>."]
+done_when = "You can list three signs of packing without running the file."
+hint = "After packing, <code>readelf -S packme</code> reports that there are no sections, and the usage message is gone from <code>strings</code>."
+language = "C"
+tags = ["upx", "entropy", "section headers"]
+also = ["unpack", "formats"]
+related = ["rkr-easy-unpack-100", "pmat-basic-static-analysis", "cm-dosx", "fl-garbage", "rkr-autohotkey1-130"]
+reads = [["Manually Unpacking UPX, PE and PE+ (yoshlsec)", "https://yoshlsec.github.io/manuallyupx/"]]
+
+[[steps]]
+id = "onion"
+title = "C19 Onion skin"
+new = "Find the original entry point of a hand-written packer and dump the program."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Crackme"
+own = true
+builds = "A, C, D"
+lessons = ["protections"]
+tasks = ["Unpack the one-layer version, then the two-layer version."]
+done_when = "Your dump runs on its own."
+alternative = "Root-Me \"ELF x86 - Packed\", or any UnPackMe on <a href=\"https://forum.tuts4you.com\">Tuts4you</a>."
+language = "C"
+tags = ["original entry point", "memory dump", "custom packer"]
+also = ["pack-id", "tool-debug"]
+needs = ["rkr-easy-unpack-100"]
+related = ["xdicectf-2026-another-onion", "mac-1-9-anti-analysis", "rustyrev", "fl-amongrust", "fl-project-chimera"]
+reads = [["Binary Unpacking Techniques (ajdiha2)", "https://ajdiha2.github.io//binary-unpacking-techniques"]]
+
+[[steps]]
+id = "speedrun"
+title = "C20 Speedrunner"
+new = "Double your speed in a game that checks itself for changes."
+topic = 9
+subtopic = "Changing a game"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "win"
+format = "PE"
+kind = "Game"
+own = true
+builds = "B, C"
+tasks = ["Double your speed without tripping the integrity check."]
+done_when = "You finish a level at double speed with the check still running."
+alternative = "re-dojo Lab 10, a small game that checks itself (<a href=\"https://github.com/deavers/re-dojo\">deavers/re-dojo</a>). Its source has not been verified here yet, so treat it as untested for now."
+language = "C++"
+tags = ["speed hack", "integrity check", "code patching"]
+also = ["game-memory", "antidebug"]
+needs = ["g-viewer"]
+related = ["g-referee", "rm-ptrace", "xgoogle-ctf-2018-finals-drm", "reb-lessons-24-to-27", "xdicectf-2024-dicedicegoose"]
+
+[[steps]]
+id = "mbcrackme1"
+title = "Malwarebytes CrackMe 1"
+new = "Anti-debugging, VM checks, XOR and process hollowing, in a safe crackme written by malware analysts."
+topic = 4
+subtopic = "Anti-debugging"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Crackme"
+lessons = ["protections"]
+links = [["Get the crackme and step-by-step solution", "https://www.malwarebytes.com/blog/news/2017/11/how-to-solve-the-malwarebytes-crackme-a-step-by-step-tutorial"]]
+tasks = ["List every anti-analysis check before you bypass any.", "Read the tutorial one section at a time, only after trying that section."]
+done_when = "You have a table of each check, how it works and how you beat it."
+language = "C++"
+tags = ["vm detection", "process hollowing", "xor decryption"]
+also = ["cm-staged", "mal-load", "mal-evade"]
+needs = ["pmat-binary-patching-and-anti-analysis"]
+related = ["mbcrackme3", "m-inject", "rpi-lab-8-anti-analysis", "xcrackmes-one-ctf-2026-flrscrnsvr", "rmx-pe-x86-runpe"]
+reads = [["RunPE: a practical example of Process Hollowing (Andrea Fortuna)", "https://andreafortuna.org/2017/11/22/runpe-a-practical-example-of-process-hollowing-technique/"]]
+writeups = [["How to solve the Malwarebytes CrackMe, step by step", "https://www.malwarebytes.com/blog/news/2017/11/how-to-solve-the-malwarebytes-crackme-a-step-by-step-tutorial"]]
+
+[[steps]]
+id = "seh"
+title = "Root-Me: PE x86 - SEHVEH"
+new = "Trace the real order of execution through nested Windows exception handlers."
+topic = 4
+subtopic = "Anti-debugging"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "winold"
+format = "PE"
+kind = "Crackme"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+tasks = ["Map which handler runs for which exception."]
+done_when = "You can draw the real order of execution."
+language = "Assembly"
+tags = ["seh", "veh", "exception control flow"]
+also = ["obfuscation", "tool-debug"]
+related = ["fl-evil", "fl-serpentine", "mbcrackme3", "fl-leet-editr"]
+reads = [["New Vectored Exception Handling in Windows XP (Matt Pietrek, MSDN)", "https://learn.microsoft.com/en-us/archive/msdn-magazine/2001/september/under-the-hood-new-vectored-exception-handling-in-windows-xp"], ["Microsoft-specific exception handling mechanisms (Wikipedia)", "https://en.wikipedia.org/wiki/Microsoft-specific_exception_handling_mechanisms"]]
+
+[[steps]]
+id = "phxfmt"
+title = "Phoenix: Format Zero and One"
+new = "When a program prints your input as a format string."
+topic = 6
+subtopic = "Format strings"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+lessons = ["bugs"]
+links = [["Get the Phoenix VM", "https://exploit.education/downloads"]]
+tasks = ["Read a value from the stack, then write one."]
+done_when = "You can explain what <code>%n</code> does to somebody else."
+rest = ["lib-expedu"]
+language = "C"
+tags = ["printf", "percent n", "stack read"]
+also = ["pwn-stack"]
+related = ["pc-numbers-as-strings", "rpi-lab-4-format-strings", "lo-protostar-format1", "lo-protostar-format2"]
+
+[[steps]]
+id = "constants"
+title = "C21 Tell me your constants"
+new = "Name a cipher from its constants, then notice one that has been altered."
+topic = 2
+subtopic = "Crypto inside programs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "multi"
+format = "ELF"
+kind = "Lab"
+builds = "C, D"
+lessons = ["ciphers"]
+tasks = ["Identify eight ciphers and hashes in stripped code.", "Decrypt a message made with the altered one."]
+done_when = "All eight named, and the message reads as English."
+alternative = "Compile AES, RC4, MD5 and SHA-256 from any small library with <code>-O2 -s</code> and find them blind."
+language = "C"
+tags = ["aes sbox", "sha256 constants", "rc4", "modified cipher"]
+also = ["cr-block", "cr-hash"]
+needs = ["k-aes"]
+related = ["k-hash", "xdef-con-quals-2023-ziggypop", "reb-fundamentals-and-slightly-more-advanced-examples", "xgoogle-ctf-2024-x86perm", "k-stream"]
+reads = [["TEA, a Tiny Encryption Algorithm (Wheeler, Needham)", "https://www.cl.cam.ac.uk/ftp/papers/djw-rmn/djw-rmn-tea.html"]]
+
+[[steps]]
+id = "gameboy"
+title = "Root-Me: GB - Basic GameBoy crackme"
+new = "Reverse a password check on a GameBoy cartridge with an emulator's debugger."
+topic = 9
+subtopic = "Consoles and old machines"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Play"
+platform = "any"
+kind = "Game"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+tasks = ["Use an emulator with a debugger, such as BGB or SameBoy."]
+done_when = "You solved it in the emulator."
+language = "Assembly"
+tags = ["gameboy rom", "sm83", "emulator debugger"]
+also = ["odd-arch", "cm-compare"]
+needs = ["fl-snake"]
+related = ["cartridge", "xgoogle-ctf-2025-cgb", "lo-rhme2-jumpy", "xgoogle-ctf-2023-auxin", "xuiuctf-2025-launch-sequence"]
+
+[[steps]]
+id = "visitor"
+title = "C22 Quiet visitor"
+new = "Hashed API names and a hidden configuration, in a harmless mock implant."
+topic = 8
+subtopic = "Evasion and sandbox checks"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+own = true
+builds = "A, C"
+lessons = ["traffic"]
+tasks = ["Write a script that turns the hashes back into API names.", "Extract the settings without running the program."]
+done_when = "Your script works on a second build with different hashes."
+alternative = "<a href=\"https://hacs408e.umd.edu/labs/week-07/lab-2\">University of Maryland's function-hashing lab</a>, safe to run."
+language = "C"
+tags = ["api hashing", "config extraction", "peb walk"]
+also = ["tool-script", "mal-triage"]
+related = ["pma-19-shellcode-analysis", "mbcrackme3"]
+reads = [["Dynamic API Resolution (MITRE ATT&CK)", "https://attack.mitre.org/techniques/T1027/007/"]]
+
+[[steps]]
+id = "crackmeapp"
+title = "CrackMe.app, with the slide deck"
+new = "A Mac keygenme built on MD5, solved by hand, then with Z3 and angr."
+topic = 1
+subtopic = "Solvers and symbolic execution"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "macho"
+format = "Mach-O"
+kind = "Keygenme"
+links = [["Open the deck", "https://giuliano108.github.io/reverse-engineering-intro/"]]
+tasks = ["Stop before the solver slides and try to write the constraints yourself."]
+done_when = "You have a generated key and a Z3 version of the check."
+language = "C"
+tags = ["md5", "z3", "angr"]
+also = ["cm-keygen", "cm-crypto"]
+needs = ["t-solve"]
+related = ["swiftmac", "xgoogle-ctf-2018-js-safe-2", "cm-swift", "xluma", "rm-machokg"]
+
+[[steps]]
+id = "mbcrackme3"
+title = "Malwarebytes CrackMe 3"
+new = "Combine hidden data, packing, API hashing and hooks in one Windows crackme with several stages."
+topic = 2
+subtopic = "Programs that run in stages"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Crackme"
+links = [["Get the crackme", "https://www.malwarebytes.com/blog/threat-intel/2021/10/the-return-of-the-malwarebytes-crackme"]]
+tasks = ["Keep a running diagram of the stages as you find them."]
+done_when = "You reach the flag and can explain each stage in one sentence."
+language = "C++"
+tags = ["api hashing", "hidden image data", "function hooks", "exception handlers"]
+also = ["mal-load", "antidebug", "misc-stego"]
+needs = ["ml-mb2"]
+related = ["rmx-pe-x86-runpe", "seh", "mbcrackme1", "rmx-elf-x64-nanomites-introduction", "visitor"]
+reads = [["Detect and bypass API Hashing (jbramette)", "https://jbramette.github.io/Detect-and-bypass-API-Hashing"]]
+writeups = [["Malwarebytes CrackMe 3 (2021) write-up (rainbowpigeon)", "https://rainbowpigeon.me/posts/malwarebytes-crackme-3-2021/"]]

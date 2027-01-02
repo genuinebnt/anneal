@@ -1,0 +1,9 @@
+name = "Writing Mac detection tools"
+kind = "main"
+topic = 8
+level = 6
+goal = "write the tools that catch Mac malware"
+intro = "Volume 2 of the book, in its own order: read processes and files in code, then listen to system events, then test your tools on real attacks."
+needs = ["mal-mac"]
+learn = [["The Art of Mac Malware, volume 2, free online (Patrick Wardle)", "https://taomm.org/vol2/read.html"]]
+steps = ["mac-2-1-examining-processes", "mac-2-2-parsing-binaries", "mac-2-3-code-signing", "mac-2-4-network-state-and-statistics", "mac-2-5-persistence", "mac-2-6-log-monitoring", "mac-2-8-endpoint-security", "mac-2-7-network-monitoring", "mac-2-9-muting-and-authorization-events", "mac-2-10-persistence-enumerator", "mac-2-11-persistence-monitor", "mac-2-12-mic-and-webcam-monitor", "mac-2-13-dns-monitor", "mac-2-14-case-studies"]

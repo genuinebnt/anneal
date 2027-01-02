@@ -1,0 +1,9 @@
+name = "Side-channel leaks"
+kind = "main"
+topic = 12
+level = 7
+goal = "pull out a secret one bit at a time"
+intro = "Starts with one yes or no learned from another site, moves to styles and compressed sizes, and ends with timing the browser itself on hardened pages."
+needs = ["web-browser"]
+learn = [["XS-Leaks Wiki", "https://xsleaks.dev/"], ["XS-Leaks, MDN", "https://developer.mozilla.org/docs/Web/Security/Attacks/XS-Leaks"], ["Cross-site leaks Cheat Sheet, OWASP", "https://cheatsheetseries.owasp.org/cheatsheets/XS_Leaks_Cheat_Sheet.html"], ["XSinator.com: from a formal model to automatic evaluation of XS-leaks (paper)", "https://casa.rub.de/forschung/publikationen/detail/xsinatorcom-from-a-formal-model-to-the-automatic-evaluation-of-cross-site-leaks-in-web-browsers"]]
+steps = ["xgoogle-ctf-2021-filestore", "xla-ctf-2025-chessbased", "xdicectf-2022-carrot", "lo-35c3-ctf-filemanager", "xdicectf-2024-another-csp", "xdicectf-2022-dicevault", "xla-ctf-2026-append-note", "xla-ctf-2026-extend-note", "xuiuctf-2022-precisionism", "xla-ctf-2024-quickstyle", "xcsaw-quals-2023-rainbow-notes", "xgoogle-ctf-2024-in-the-shadows", "xla-ctf-2024-biscuit-of-totality", "xdicectf-2024-safestlist", "xsekaictf-2023-leakless-note", "xla-ctf-2025-gigachessbased", "xla-ctf-2026-ad-note", "xla-ctf-2026-ad-note-revenge", "xsekaictf-2025-notebook-viewer", "xsekaictf-2025-rednote", "xdicectf-2025-convenience-store"]

@@ -1,0 +1,199 @@
+// Every challenge in one list, with a search and filters. They live in the address, so a reload, Back and a bookmark bring the same list.
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import type { SecPriority } from "../../api";
+import { toast } from "../../components/toasts";
+import { Page, StepRow, Waiting } from "../../security/bits";
+import { useSecurity } from "../../security/data";
+import { Chevron, Small } from "../../security/icons";
+import { useNarrow } from "../../security/narrow";
+import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, instead, meant, readFilters, readSearch, tone, within, type Filters, type From, type Model } from "../../security/model";
+import { keep as note, kept } from "../../security/reload";
+import { TrailContext, useFollow } from "../../security/trail";
+import { Topics } from "./shared";
+
+const PAGE = 40;
+
+export function SecurityChallenges() {
+    const { model: m, failed, retry } = useSecurity();
+    return <Page title="Challenges">{m ? <List m={m} /> : <Waiting failed={failed} retry={retry} />}</Page>;
+}
+
+const address = (f: Filters) => {
+    const q = new URLSearchParams(Object.entries(f).map(([k, v]) => [k, String(v)]));
+    return `/security/challenges${q.size ? `?${q}` : ""}`;
+};
+/** How many rows were shown, by address, so Back finds the row it left. */
+const shown = new Map<string, number>();
+
+function List({ m }: { m: Model }) {
+    const given = useSearch({ strict: false });
+    const f = useMemo(() => readFilters(given), [given]);
+    const navigate = useNavigate();
+    const follow = useFollow();
+    const box = useRef<HTMLInputElement>(null);
+    const [text, setText] = useState(f.q ?? "");
+    const [panel, setPanel] = useState(false);
+    const phone = useNarrow(720);
+    /** Rows just ticked stay put until the filters change. */
+    const [keep, setKeep] = useState<ReadonlySet<string>>(new Set());
+    const here = address(f);
+    const [n, setN] = useState(() => shown.get(here) ?? kept<number>("rows") ?? PAGE);
+    useEffect(() => { note("rows", n); }, [n]);
+
+    const set = (change: Partial<Filters>) => {
+        const next = Object.fromEntries(Object.entries({ ...f, ...change }).filter(([, v]) => v !== undefined && v !== ""));
+        setKeep(new Set());
+        setN(PAGE);
+        void navigate({ to: "/security/challenges", search: next, replace: true, resetScroll: false });
+    };
+    // a search from elsewhere (a link, Back) fills the box; what is typed here goes to the address as it is typed
+    useEffect(() => {
+        if ((f.q ?? "") !== text.trim()) setText(f.q ?? "");
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [f.q]);
+    const live = useDeferredValue(f);
+    const found = find(m, live, keep);
+    const fits = live.state ? found.filter((s) => (live.state === "done") === m.solved.has(s.id)).length : found.length;
+    const search = readSearch(m, live.q);
+    // what a code means is said unless the search was clearly for a name
+    const codes = found[0]?.hay[0].includes(search.text) && search.text.length > 2 ? [] : search.codes;
+
+    const close = found.length || !live.q ? undefined : meant(m, live.q);
+    const guess = close && find(m, { ...f, q: close }).length ? close : undefined;
+
+    const others = found.length || !f.q?.trim() ? undefined : instead(m, f);
+
+    const more = () => {
+        shown.set(here, n + PAGE);
+        setN(n + PAGE);
+        requestAnimationFrame(() => document.querySelectorAll<HTMLElement>("#res .hx-st a")[n]?.focus({ preventScroll: true }));
+    };
+    /** On a phone the filters hang from the search row, over the list. Closing them shows the list from its start. */
+    const shut = () => {
+        setPanel(false);
+        document.querySelector<HTMLElement>(".hx-ft")?.focus({ preventScroll: true });
+        const row = document.querySelector(".hx-find")!.getBoundingClientRect().bottom;
+        const top = document.getElementById("res")!.getBoundingClientRect().top;
+        if (top < row) scrollBy({ top: top - row - 8, behavior: "instant" });
+    };
+    const any = () => {
+        const open = found.filter((s) => !m.solved.has(s.id));
+        // a difficulty that was asked for is kept to
+        const from = !open.length ? found : f.diff ? free(m, open) : within(m, open);
+        if (!open.length) toast("in", "You have solved all of these", "So here is one to do again.");
+        const s = from[Math.floor(Math.random() * from.length)]!;
+        follow(s.id);
+        void navigate({ to: "/security/c/$id", params: { id: s.id } });
+    };
+    const clear = () => {
+        setText("");
+        setKeep(new Set());
+        setN(PAGE);
+        void navigate({ to: "/security/challenges", search: {}, replace: true, resetScroll: false });
+        box.current?.focus({ preventScroll: true });
+    };
+    const drop = (change: Partial<Filters>) => {
+        set(change);
+        requestAnimationFrame(() => (document.querySelector<HTMLElement>(".hx-rm") ?? box.current)?.focus({ preventScroll: true }));
+    };
+    const on: [string, Partial<Filters>][] = [
+        ...[...(f.diff ?? "")].map((d): [string, Partial<Filters>] => [DIFFICULTY[Number(d)]!, { diff: f.diff!.replace(d, "") }]),
+        ...(f.priority ? [[PRIORITY[f.priority], { priority: undefined }] as [string, Partial<Filters>]] : []),
+        ...(f.platform ? [[PLATFORM[f.platform]!, { platform: undefined }] as [string, Partial<Filters>]] : []),
+        ...(f.from ? [[FROM[f.from], { from: undefined }] as [string, Partial<Filters>]] : []),
+        ...(f.state ? [[STATE[f.state], { state: undefined }] as [string, Partial<Filters>]] : []),
+        ...(f.topic !== undefined && m.topics[f.topic] ? [[m.topics[f.topic]!, { topic: undefined }] as [string, Partial<Filters>]] : []),
+        ...(f.q?.trim() ? [[`“${f.q.trim()}”`, { q: undefined }] as [string, Partial<Filters>]] : []),
+    ];
+    /** When nothing is left: what there would be without each of them, the most first. */
+    const without = found.length || on.length < 2 ? [] : on.map(([name, change]) => {
+        const g = { ...f, ...change };
+        return { name, change, n: find(m, g).filter((s) => !g.state || (g.state === "done") === m.solved.has(s.id)).length };
+    }).filter((w) => w.n).sort((a, b) => b.n - a.n);
+    const inPanel = on.length - (f.topic !== undefined ? 1 : 0) - (f.q?.trim() ? 1 : 0);
+    const filters = (
+        <div className={`hx-fp${panel ? " on" : ""}`} id="filters">
+            <div className="hx-lab">
+                <span>Difficulty<small>, 1 easy to 5 hard</small></span>
+                <div className="hx-segm" role="group" aria-label="Difficulty">
+                    {[1, 2, 3, 4, 5].map((d) => {
+                        const picked = !!f.diff?.includes(String(d));
+                        return <button key={d} type="button" aria-pressed={picked} aria-label={`${d}, ${DIFFICULTY[d]}`} title={DIFFICULTY[d]} onClick={() => set({ diff: picked ? f.diff!.replace(String(d), "") : [...(f.diff ?? ""), d].sort().join("") })}>{d}</button>;
+                    })}
+                </div>
+            </div>
+            <Pick name="Priority" any="Any priority" value={f.priority} of={Object.entries(PRIORITY)} onChange={(v) => set({ priority: v as SecPriority })} />
+            <Pick name="Platform" any="All platforms" value={f.platform} of={Object.entries(PLATFORM).filter(([k]) => m.steps.some((s) => s.platform === k))} onChange={(v) => set({ platform: v })} />
+            <Pick name="From" any="Anywhere" value={f.from} of={Object.entries(FROM).filter(([k]) => k !== "more" || f.from === "more")} onChange={(v) => set({ from: v as From })} />
+            <Pick name="Progress" any="Solved or not" value={f.state} of={Object.entries(STATE)} onChange={(v) => set({ state: v as Filters["state"] })} />
+            <Pick name="Order" wide any={f.q?.trim() ? "Best match first" : "As in the guide"} value={f.sort} of={[["easy", "Easiest first"], ["hard", "Hardest first"]]} onChange={(v) => set({ sort: v as Filters["sort"] })} />
+            {phone && <button type="button" className="hx-btn wide" onClick={shut}>Show {count(fits)} challenge{fits === 1 ? "" : "s"}</button>}
+        </div>
+    );
+    return (
+        <TrailContext value={{ to: here, label: `${count(fits)} result${fits === 1 ? "" : "s"}`, within: " in your results", ids: found.map((s) => s.id) }}>
+            <div className="hx-top">
+                <h1 className="hx-h1 sm">Challenges</h1>
+                <div className="hx-find" onKeyDown={(e) => e.key === "Escape" && panel && phone && (e.stopPropagation(), shut())}>
+                    <input ref={box} type="search" enterKeyHint="search" autoComplete="off" placeholder="Try 63, keygen or level 3" aria-label="Search challenges" value={text} onChange={(e) => (setText(e.target.value), set({ q: e.target.value.trim() || undefined }))} />
+                    <button type="button" className="hx-btn hx-quiet hx-ft" aria-expanded={panel} aria-controls="filters" onClick={() => setPanel(!panel)}>Filters<b>{inPanel || ""}</b></button>
+                    {phone && filters}
+                </div>
+                {!phone && filters}
+                <Topics m={m} value={f.topic} onChange={(topic) => set({ topic })} />
+                <div id="res">
+                    <div className="hx-row hx-rh">
+                        <strong role="status">{count(fits)} challenge{fits === 1 ? "" : "s"}</strong>
+                        {on.map(([name, change]) => <button key={name} type="button" className="hx-rm" aria-label={`Remove ${name}`} onClick={() => drop(change)}>{name}<Small /></button>)}
+                        {on.length > 0 && <button type="button" className="hx-lk" onClick={clear}>Clear all</button>}
+                        {found.length > 1 && <button type="button" id="rnd" className="hx-btn hx-quiet" onClick={any}>Pick one for me</button>}
+                    </div>
+                    {search.level && <p className="hx-code1">Level {search.level} is {m.groups.find((g) => g.kind === "level" && g.number === search.level)?.name}. Its challenges come first.</p>}
+                    {codes.map((c) => (
+                        <p key={c} className="hx-code1" style={tone(parseInt(c[0]!, 16))}><b>{c}</b>means {m.topics[parseInt(c[0]!, 16)]}{c[1] && `, ${DIFFICULTY[Number(c[1])]!.toLowerCase()}`}</p>
+                    ))}
+                    {found.length ? (
+                        <ol className="hx-steps">{found.slice(0, n).map((s) => <StepRow key={s.id} m={m} s={s} where marks={search.marks} onTick={() => f.state && setKeep(new Set([...keep, s.id]))} />)}</ol>
+                    ) : (
+                        <div className="hx-empty">
+                            {!guess && <p>{on.length > (f.q?.trim() ? 1 : 0) ? without.length ? "Nothing matches all of that." : "Nothing matches all of that, or all but one of it. Clear some filters, or search for something wider." : others?.words.length ? "No challenge has all of those words." : "No challenge has those words. Try fewer, or a tool, a topic or a site."}</p>}
+                            {without.length > 0 && <div className="hx-row">{without.map((w) => <button key={w.name} type="button" className="hx-btn hx-quiet" onClick={() => drop(w.change)}><span>Without {w.name}<small>{count(w.n)}<span className="vh"> challenge{w.n === 1 ? "" : "s"}</span></small></span></button>)}</div>}
+                            {!!others?.words.length && <div className="hx-row">{others.words.map(([w, n]) => <button key={w} type="button" className="hx-btn hx-quiet" onClick={() => (setText(w), set({ q: w }), box.current?.focus({ preventScroll: true }))}><span>Only “{w}”<small>{count(n)}<span className="vh"> challenge{n === 1 ? "" : "s"}</span></small></span></button>)}</div>}
+                            {guess && <p>Nothing has “{f.q}”. Did you mean <button type="button" className="hx-lk" onClick={() => (setText(guess), set({ q: guess }))}>{guess}</button>? {count(find(m, { ...f, q: guess }).length)} challenges.</p>}
+                            {!!others && others.skills.length + others.lessons.length > 0 && (
+                                <ul className="hx-read">
+                                    {others.skills.map((k) => <li key={k.id}><Link className="hx-x" to="/security/skills/$id" params={{ id: k.id }}>{k.name}</Link> <small>a skill, {k.once.length} challenges</small></li>)}
+                                    {others.lessons.map((l) => <li key={l.id}><Link className="hx-x" to="/security/lessons/$id" params={{ id: l.id }}>{l.title}</Link> <small>a lesson</small></li>)}
+                                </ul>
+                            )}
+                        </div>
+                    )}
+                    {found.length > n && (
+                        <>
+                            <button type="button" className="hx-btn hx-quiet" style={{ marginTop: 14 }} onClick={more}>Show {PAGE} more</button>
+                            <span className="hx-dim" style={{ marginLeft: 14, fontSize: 14 }}>{n} of {count(found.length)}</span>
+                        </>
+                    )}
+                </div>
+            </div>
+        </TrailContext>
+    );
+}
+
+const STATE = { todo: "Not solved", done: "Solved" };
+
+function Pick({ name, any, value, of, wide, onChange }: { name: string; wide?: boolean; any: string; value: string | undefined; of: [string, string][]; onChange: (v: string | undefined) => void }) {
+    return (
+        <label className={wide ? "wide" : undefined}>
+            {name}
+            <span className="hx-sel">
+                <select value={value ?? ""} onChange={(e) => onChange(e.target.value || undefined)}>
+                    <option value="">{any}</option>
+                    {of.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
+                <Chevron />
+            </span>
+        </label>
+    );
+}

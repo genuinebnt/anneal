@@ -1,0 +1,7 @@
+name = "Whole sites and contests"
+kind = "list"
+topic = 11
+level = 3
+goal = "pick more practice once a skill is familiar"
+intro = "Whole sites, archives and contest sets to pick from when you want more. The ones at the end are already listed task by task elsewhere in this guide."
+steps = ["cm-tuts", "cc-pico19", "cc-tamu", "chk-archive-2020", "gm-awesome", "htb-reversing-sixteen-tasks", "rz-reversing-2-to-3-points", "rmx-web-server-74-tasks", "rmx-cryptanalysis-60-tasks", "rz-everything-else", "gm-ctfgames", "gm-revlist", "ee-wild-amphibian", "fl-2014-the-whole-set", "fl-2015-the-whole-set", "rz-reversing-4-to-5-points", "cc-b01lers", "cc-umass", "cc-csaw", "chk-archive-2021", "ctfarch", "chk-archive-2022", "reb-malware-dynamic-analysis-exploits-4011-and-the-rest", "cc-plaid", "rz-reversing-6-to-8-points", "chk-archive-2023", "chk-archive-2024-and-2025", "rz-reversing-9-points-and-up", "j00ru", "wb-ps-all", "lactf26", "ringzer0", "wb-ps-prac", "cc-lactf", "cc-lactf-old", "crackmesctf", "cm-cmctf", "cc-uiuc-rev", "cc-uiuc-pwn", "cc-mbe", "htb", "reversingkr", "pwnkr", "pwntw", "kr-ch-all", "wb-ps-exp", "fo-old", "fo-10", "fo-11", "fo-12", "fo-13", "cc-sekai-h", "gctf"]

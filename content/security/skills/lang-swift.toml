@@ -1,0 +1,9 @@
+name = "Swift and Objective-C apps"
+kind = "main"
+topic = 3
+level = 4
+goal = "read and patch apps built for Apple systems"
+intro = "Starts with small Mac programs to read and patch, then an iPhone app, and ends with one password manager taken apart piece by piece."
+needs = ["cm-compare", "tool-debug"]
+learn = [["programs in other languages", "#languages"], ["Swift Reversing (Ryan Stortz, Shakacon)", "https://pt.slideshare.net/Shakacon/swift-reversing-by-ryan-stortz-64593312"], ["How to Reverse Engineer an iOS App (Corellium)", "https://www.corellium.com/blog/ios-mobile-reverse-engineering"]]
+steps = ["cm-swift", "xdownunderctf-2025-swiftpasswordmanager-clickme", "swiftmac", "xdownunderctf-2024-pressing-buttons", "xdownunderctf-2025-swiftpasswordmanager-crackme"]

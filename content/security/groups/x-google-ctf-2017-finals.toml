@@ -1,0 +1,273 @@
+id = "x-google-ctf-2017-finals"
+kind = "contest"
+name = "Google CTF 2017 finals"
+summary = "Every challenge from Google CTF 2017 finals, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-corewars"
+title = "corewars"
+new = "Write a Core War fighter that wins by making its opponent give up data from its private storage."
+topic = 11
+subtopic = "One of a kind"
+difficulty = 4
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "multi"
+format = "Source"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-re-corewars"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Rust"
+tags = ["core war", "redcode", "process hijack", "private storage"]
+also = ["lang-rust", "vm-simple"]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-slotmachine"
+title = "slotmachine"
+new = "Read the firmware of an AVR slot machine to find the secret button sequence its developers left."
+topic = 7
+subtopic = "Captures, buses and radio"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "fw"
+format = "Firmware"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-re-slotmachine"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C++"
+tags = ["attiny88", "avr", "button combination", "kicad"]
+also = ["firmware", "odd-arch"]
+related = ["xgoogle-ctf-2017-johnny-boy"]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-vectoring"
+title = "vectoring"
+new = "Reverse a virtual machine that runs four copies of each step in vector registers, then hijack its interpreter."
+topic = 4
+subtopic = "Hard virtual machines"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-re-vectoring"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Assembly"
+tags = ["avx2", "majority vote", "vector vm", "hidden instruction", "self patching"]
+also = ["opt-read", "pwn-shellcode"]
+needs = ["fl-vv-max"]
+related = ["fl-vv-max"]
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-re-vectoring/solution"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-hyperion"
+title = "hyperion"
+new = "Reverse a networked tank game's protocol and corrupt memory in its C++ server."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-pwn-hyperion"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C++"
+tags = ["game server", "network", "sdl", "protocol"]
+also = ["net-proto"]
+related = ["xgoogle-ctf-2020-echo", "fl-magic-8-ball", "tw-heap-paradise"]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-superman"
+title = "superman"
+new = "Escape a patched ARM emulator by abusing a semihosting backdoor left in its instruction handling."
+topic = 6
+subtopic = "Exploits on other processors"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "arm32"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-pwn-superman"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["qemu", "semihosting", "arm", "sandbox escape"]
+also = ["pwn-sandbox"]
+related = ["xhitcon-ctf-2024-reescape", "xhitcon-ctf-2023-full-chain-wall-maria", "xdicectf-2025-bassoon"]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-trash"
+title = "trash"
+new = "Defeat a home-grown garbage collector that promises no leaks by reclaiming a live object."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-pwn-trash"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["garbage collector", "use after free", "custom allocator"]
+related = ["xsekaictf-2023-notification", "xdownunderctf-2024-mirage", "xdicectf-2026-garden", "xdef-con-quals-2024-walker", "tw-criticalheap"]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-bender"
+title = "bender"
+new = "Alter a document without changing its home-made digest by running a multi-list birthday search."
+topic = 5
+subtopic = "Hashes and MACs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Script"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-crypto-bender"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["generalised birthday", "wagner k tree", "additive hash", "second preimage"]
+also = ["misc-program"]
+needs = ["chk-birthdays"]
+related = ["xsekaictf-2025-literal-eval", "xdownunderctf-2025-sh-rsa"]
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-crypto-bender/solution"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-ed25519finalchallenge"
+title = "ed25519finalchallenge"
+new = "Find the implementation mistake in a Java Ed25519 signer and recover its private key."
+topic = 5
+subtopic = "Signatures"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Source"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-crypto-ed25519finalchallenge"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Java"
+tags = ["ed25519", "mutable array", "key overwrite", "source review"]
+needs = ["k-sign"]
+related = ["chk-curve-signatures", "xgoogle-ctf-2017-ff"]
+reads = [["Double Public Key Signing Function Oracle Attack on EdDSA (paper)", "https://arxiv.org/pdf/2308.15009"]]
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2017/finals/2017-finals-crypto-ed25519finalchallenge/Ed25519FinalSolution.java"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-tanh"
+title = "tanh"
+new = "Look behind a made-up tanh addition law for a group you already know, then take the logarithm."
+topic = 5
+subtopic = "Diffie-Hellman and discrete logs"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Script"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-crypto-tanh"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["group isomorphism", "tanh addition", "projective coordinates", "small subgroup"]
+also = ["cr-ecc"]
+needs = ["k-dh"]
+related = ["xgoogle-ctf-2017-backdoor"]
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2017/finals/2017-finals-crypto-tanh/solution.sage"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-casino"
+title = "casino"
+new = "Take apart a peer-to-peer casino extension and win every spin."
+topic = 12
+subtopic = "Browser extensions and wallets"
+difficulty = 5
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+format = "Service"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-web-casino"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "JavaScript"
+tags = ["web push", "webrtc", "p2p", "vapid"]
+also = ["cr-sign"]
+related = ["weakdice", "xb01lers-ctf-2025-when"]
+server = true
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-jail1"
+title = "jail1"
+new = "Break out of a namespace sandbox by attacking the helper that passes it library files."
+topic = 6
+subtopic = "Sandboxes and escapes"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-misc-jail1"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["namespaces", "file descriptor passing", "pivot root", "library broker"]
+also = ["pwn-logic"]
+related = ["xgoogle-ctf-2024-fasterbox", "xgoogle-ctf-2019-caas", "pc-sandboxing-18-challenges"]
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-misc-jail1/solution"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-jail2"
+title = "jail2"
+new = "Send C code to a service that compiles and runs it beside a flag file nobody may read."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "Service"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-misc-jail2"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["file permissions", "gcc", "compile service"]
+also = ["misc-start"]
+related = ["otw-levels-0-to-6", "xdicectf-2022-5dfs"]
+local = true
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-turing"
+title = "turing"
+new = "Rebuild a coloured trace of a Turing machine from its bottom rows and partly known local patterns."
+topic = 11
+subtopic = "Programming puzzles"
+difficulty = 5
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-misc-turing"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C++"
+tags = ["tiling problem", "turing machine", "tga", "backtracking"]
+also = ["tool-solve", "cm-puzzle"]
+related = ["xla-ctf-2026-grammar", "xgoogle-ctf-2025-puzzlepuzzle", "xgoogle-ctf-2022-rewinden"]

@@ -1,0 +1,2250 @@
+id = "lib-rootme"
+kind = "library"
+name = "Root-Me, cracking and exploitation"
+summary = "Every cracking and application-system task, in the site's order from easiest to hardest, and the other nine categories as one step each. You need a free account."
+
+[[steps]]
+id = "rmx-elf-x86-basic"
+title = "Root-Me: ELF x86 - Basic"
+new = "Follow two checks in a row, a name and then a password."
+topic = 2
+subtopic = "Direct checks"
+difficulty = 1
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["strcmp", "two checks"]
+needs = ["rm-elf0"]
+related = ["rkr-easy-elf-100", "rmx-elf-x86-crackpass"]
+
+[[steps]]
+id = "rmx-pe-dotnet-0-protection"
+title = "Root-Me: PE DotNet - 0 protection"
+new = "See how much of a .NET program survives compiling."
+topic = 3
+subtopic = ".NET"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = ".NET"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["dotnet", "dnspy", "no protection"]
+related = ["fl-memecat-battlestation", "fl-minesweeper-championship-registration"]
+
+[[steps]]
+id = "rmx-elf-mips-basic-crackme"
+title = "Root-Me: ELF MIPS - Basic Crackme"
+new = "Read a third processor, where the instruction after a jump still runs."
+topic = 0
+subtopic = "Unusual processors"
+difficulty = 2
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "multi"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["mips", "delay slot"]
+also = ["cm-transform"]
+needs = ["rm-arm"]
+related = ["pico-riscy", "xuiuctf-2025-damaged-soc"]
+
+[[steps]]
+id = "rmx-elf-x64-golang-basic"
+title = "Root-Me: ELF x64 - Golang basic"
+new = "Find the real main function among thousands of Go library functions."
+topic = 3
+subtopic = "Go"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["golang", "runtime", "main main"]
+related = ["gopher1", "xdownunderctf-2024-rusty-vault"]
+
+[[steps]]
+id = "rmx-elf-x86-fake-instructions"
+title = "Root-Me: ELF x86 - Fake Instructions"
+new = "Meet instructions that are there only to mislead you."
+topic = 4
+subtopic = "Scrambled code and flattening"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["junk code", "anti disassembly"]
+related = ["m-anti", "xuiuctf-2023-pwnykey"]
+
+[[steps]]
+id = "rmx-wasm-introduction"
+title = "Root-Me: WASM - Introduction"
+new = "Read WebAssembly, the compiled code of the web."
+topic = 3
+subtopic = "AutoIt, Lua, OCaml and other runtimes"
+difficulty = 2
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "WASM"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["wasm", "wat"]
+related = ["fl-web-2-0", "rmx-wasm-find-the-npc"]
+
+[[steps]]
+id = "rmx-pe-dotnet-basic-anti-debug"
+title = "Root-Me: PE DotNet - Basic Anti-Debug"
+new = "Get past a debugger check in managed code."
+topic = 3
+subtopic = ".NET"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = ".NET"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["dotnet", "debugger detection"]
+also = ["antidebug"]
+related = ["rmx-apk-anti-debug"]
+
+[[steps]]
+id = "rmx-pyc-bytecode"
+title = "Root-Me: PYC - ByteCode"
+new = "Read Python after it was compiled."
+topic = 3
+subtopic = "Python bytecode"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "py"
+format = "Script"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["pyc", "bytecode", "decompile"]
+related = ["vb2", "rmx-lua-bytecode", "fl-project-chimera", "xuiuctf-2024-too-fancy", "xla-ctf-2023-pycjail"]
+
+[[steps]]
+id = "rmx-elf-x86-no-software-breakpoints"
+title = "Root-Me: ELF x86 - No software breakpoints"
+new = "Keep debugging a program that notices your breakpoints."
+topic = 4
+subtopic = "Anti-debugging"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["int3 detection", "hardware breakpoints", "checksum"]
+needs = ["rm-ptrace"]
+related = ["cm-rerange"]
+reads = [["Anti-Debug: Process Memory, breakpoints (Check Point)", "https://anti-debug.checkpoint.com/techniques/process-memory.html"]]
+
+[[steps]]
+id = "rmx-lua-bytecode"
+title = "Root-Me: Lua - Bytecode"
+new = "Read compiled Lua, the script language inside many games."
+topic = 3
+subtopic = "AutoIt, Lua, OCaml and other runtimes"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "Script"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["lua", "luac", "bytecode"]
+related = ["rmx-pyc-bytecode", "xsekaictf-2025-gondola", "xuiuctf-2023-geoguesser"]
+
+[[steps]]
+id = "rmx-elf-arm-crackme-1337"
+title = "Root-Me: ELF ARM - crackme 1337"
+new = "Solve a longer check on 32-bit ARM."
+topic = 0
+subtopic = "ARM and ARM64"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "arm32"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["arm32", "crackme"]
+also = ["cm-transform"]
+needs = ["rm-arm"]
+related = ["rkr-hateintel-150", "rm-arm"]
+
+[[steps]]
+id = "rmx-elf-x86-crackpass"
+title = "Root-Me: ELF x86 - CrackPass"
+new = "Work out what a small transformation does to your password."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["ptrace", "transformation"]
+also = ["antidebug"]
+related = ["rmx-elf-x86-basic"]
+
+[[steps]]
+id = "rmx-elf-x86-exploitme"
+title = "Root-Me: ELF x86 - ExploitMe"
+new = "Use a memory bug to get past a check you can't satisfy."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["overflow", "auth bypass"]
+also = ["cm-compare"]
+related = ["rmx-elf-arm-stack-spraying", "rz-services-to-exploit"]
+
+[[steps]]
+id = "rmx-elf-x86-random-crackme"
+title = "Root-Me: ELF x86 - Random Crackme"
+new = "Deal with a check that changes on each run."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["rand", "time seed"]
+also = ["cr-random"]
+related = ["xla-ctf-2025-the-eye"]
+
+[[steps]]
+id = "rmx-pdf-javascript"
+title = "Root-Me: PDF - Javascript"
+new = "Pull a script out of a document and read it."
+topic = 8
+subtopic = "Script malware"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "Document"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["pdf", "javascript", "peepdf"]
+also = ["lang-js"]
+related = ["pma-19-shellcode-analysis", "fl-pretty-devilish-file", "xutctf-2024-wizardry"]
+
+[[steps]]
+id = "rmx-pe-x86-xor-madness"
+title = "Root-Me: PE x86 - Xor Madness"
+new = "Untangle arithmetic written almost entirely with XOR."
+topic = 4
+subtopic = "Hidden arithmetic and false branches"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "winold"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["xor only", "mba"]
+related = ["mba", "xla-ctf-2026-ooo"]
+
+[[steps]]
+id = "rmx-elf-arm-crypted"
+title = "Root-Me: ELF ARM - Crypted"
+new = "Find and undo a cipher on ARM."
+topic = 2
+subtopic = "Crypto inside programs"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "arm32"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["arm32", "cipher"]
+also = ["arm-read"]
+needs = ["rm-arm"]
+related = ["xgoogle-ctf-2021-hexagon", "rkr-hateintel-150"]
+
+[[steps]]
+id = "rmx-elf-x64-crackme-automating"
+title = "Root-Me: ELF x64 - Crackme automating"
+new = "Solve hundreds of generated crackmes with one script."
+topic = 1
+subtopic = "Solvers and symbolic execution"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["automation", "angr", "many binaries"]
+also = ["tool-script"]
+needs = ["t-script"]
+related = ["fl-fleggo", "rmx-pe-x86-autope", "reb-4-debugging-and-automation", "fl-magic", "xuiuctf-2024-summarize"]
+
+[[steps]]
+id = "rmx-apk-anti-debug"
+title = "Root-Me: APK - Anti-debug"
+new = "Get past a debugger check in an Android app."
+topic = 3
+subtopic = "Android and Java apps"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "APK"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["android", "apk", "anti debug"]
+also = ["antidebug"]
+related = ["rm-ptrace", "rmx-pe-dotnet-basic-anti-debug"]
+
+[[steps]]
+id = "rmx-elf-x64-nanomites-introduction"
+title = "Root-Me: ELF x64 - Nanomites Introduction"
+new = "See one process steer another by catching its traps."
+topic = 4
+subtopic = "Anti-debugging"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["nanomites", "ptrace", "int3"]
+also = ["self-modify"]
+needs = ["rm-ptrace"]
+related = ["fl-break", "mbcrackme3", "xcrackmes-one-ctf-2026-fatmike"]
+
+[[steps]]
+id = "rmx-elf-x86-anti-debug"
+title = "Root-Me: ELF x86 - Anti-debug"
+new = "Defeat several debugger checks that guard each other."
+topic = 4
+subtopic = "Anti-debugging"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["ptrace", "int3", "layered checks"]
+needs = ["rm-ptrace"]
+related = ["xgoogle-ctf-2018-js-safe-2"]
+reads = [["Hiding a call to ptrace (yellowbyte)", "https://yellowbyte.github.io/blog/2018/hiding-call-to-ptrace"]]
+
+[[steps]]
+id = "rmx-pe-x86-autope"
+title = "Root-Me: PE x86 - AutoPE"
+new = "Write a tool that solves a family of Windows programs for you."
+topic = 1
+subtopic = "Solvers and symbolic execution"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "winold"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["automation", "pe", "generated"]
+also = ["tool-script"]
+needs = ["rmx-elf-x64-crackme-automating"]
+related = ["fl-magic", "t-script", "rmx-elf-x64-crackme-automating"]
+
+[[steps]]
+id = "rmx-elf-x86-keygenme"
+title = "Root-Me: ELF x86 - KeygenMe"
+new = "Write a generator for a check with real arithmetic in it."
+topic = 2
+subtopic = "Keygens"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["keygen", "serial"]
+needs = ["rm-elfx64kg"]
+related = ["rm-elfkg2", "rustylock", "xuiuctf-2023-pwnykey"]
+
+[[steps]]
+id = "rmx-wasm-find-the-npc"
+title = "Root-Me: WASM - Find the NPC"
+new = "Search the memory of a WebAssembly game for a hidden character."
+topic = 9
+subtopic = "Changing a game"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "web"
+format = "WASM"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["wasm", "game memory"]
+also = ["lang-other"]
+needs = ["g-ce"]
+related = ["xdicectf-2024-dicequest", "xdicectf-2021-dice-is-you", "rmx-wasm-introduction"]
+
+[[steps]]
+id = "rmx-bash-vm"
+title = "Root-Me: Bash - VM"
+new = "Reverse a virtual machine written in shell script."
+topic = 4
+subtopic = "Small virtual machines"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "Script"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["bash", "custom vm"]
+also = ["lang-other"]
+related = ["m-ps"]
+
+[[steps]]
+id = "rmx-elf-x64-anti-debug-and-equations"
+title = "Root-Me: ELF x64 - Anti-debug and equations"
+new = "Get past the traps, then hand the equations to a solver."
+topic = 1
+subtopic = "Solvers and symbolic execution"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["z3", "equations", "anti debug"]
+also = ["antidebug"]
+needs = ["t-solve"]
+related = ["rm-ptrace", "rm-elfkg2"]
+
+[[steps]]
+id = "rmx-elf-x86-packed"
+title = "Root-Me: ELF x86 - Packed"
+new = "Unpack a program whose packer you have never seen."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["custom packer", "oep"]
+also = ["pack-id"]
+needs = ["rkr-easy-unpack-100"]
+related = ["rkr-simplevm-240", "rustyrev"]
+
+[[steps]]
+id = "rmx-pe-x86-runpe"
+title = "Root-Me: PE x86 - RunPE"
+new = "Catch a program that runs its real code inside another process."
+topic = 8
+subtopic = "Loaders and injection"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "winold"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["process hollowing", "runpe"]
+also = ["unpack"]
+needs = ["m-inject"]
+related = ["mbcrackme1", "rpi-lab-7-covert-malware-launching", "mbcrackme3"]
+reads = [["RunPE: a practical example of Process Hollowing (Andrea Fortuna)", "https://andreafortuna.org/2017/11/22/runpe-a-practical-example-of-process-hollowing-technique/"]]
+
+[[steps]]
+id = "rmx-elf-x86-vm"
+title = "Root-Me: ELF x86 - VM"
+new = "Write a disassembler for a hidden processor."
+topic = 4
+subtopic = "Small virtual machines"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["custom vm", "disassembler"]
+related = ["tinycpu", "xgoogle-ctf-2020-sprint"]
+
+[[steps]]
+id = "rmx-elf-x64-hidden-control-flow"
+title = "Root-Me: ELF x64 - Hidden Control Flow"
+new = "Find code that runs through a path the disassembler never shows."
+topic = 4
+subtopic = "Scrambled code and flattening"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["signals", "hidden flow"]
+also = ["antidebug"]
+related = ["fl-serpentine", "xla-ctf-2026-reflection"]
+
+[[steps]]
+id = "rmx-ringgit"
+title = "Root-Me: Ringgit"
+new = "Take on one of the category's hardest tasks."
+topic = 2
+subtopic = "Mixed reversing"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["cm-tigress"]
+
+[[steps]]
+id = "rmx-white-box-cryptography-2"
+title = "Root-Me: White-Box Cryptography #2"
+new = "Pull a key out of a cipher built to hide it."
+topic = 2
+subtopic = "Crypto inside programs"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Crackme"
+links = [["Open", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["white box", "aes", "dfa"]
+also = ["cr-block"]
+related = ["whitebox", "kr-deadpool"]
+
+[[steps]]
+id = "rmx-elf-x86-stack-buffer-overflow-basic-1"
+title = "Root-Me: ELF x86 - Stack buffer overflow basic 1"
+new = "Overwrite the variable beside a buffer."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["stack overflow", "adjacent variable"]
+related = ["pc-binary-exploitation-21-challenges", "lo-protostar-stack0"]
+
+[[steps]]
+id = "rmx-elf-x86-stack-buffer-overflow-basic-2"
+title = "Root-Me: ELF x86 - Stack buffer overflow basic 2"
+new = "Overwrite a function pointer, so the program calls what you choose."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 2
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["stack overflow", "function pointer"]
+related = ["xgoogle-ctf-2019-beginners-buffer-overflow", "lo-pwnable-kr-fd-collision-bof-flag"]
+
+[[steps]]
+id = "rmx-pe32-stack-buffer-overflow-basic"
+title = "Root-Me: PE32 - Stack buffer overflow basic"
+new = "Do the same first stack overflow on a Windows program."
+topic = 6
+subtopic = "Windows exploitation"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["windows", "stack overflow"]
+also = ["pwn-stack"]
+related = ["xla-ctf-2024-52-card-monty", "xla-ctf-2023-gatekeep"]
+
+[[steps]]
+id = "rmx-elf-x86-format-string-bug-basic-1"
+title = "Root-Me: ELF x86 - Format string bug basic 1"
+new = "Read the stack through a careless `printf`."
+topic = 6
+subtopic = "Format strings"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["format string", "stack leak"]
+related = ["xcsaw-quals-2024-mini-golfing", "lo-protostar-format0"]
+
+[[steps]]
+id = "rmx-elf-x64-stack-buffer-overflow-basic"
+title = "Root-Me: ELF x64 - Stack buffer overflow basic"
+new = "Overwrite a 64-bit return address to reach a function you choose."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 2
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["stack overflow", "ret2win", "x64"]
+related = ["xla-ctf-2024-aplet123", "xla-ctf-2024-52-card-monty"]
+
+[[steps]]
+id = "rmx-elf-x86-format-string-bug-basic-2"
+title = "Root-Me: ELF x86 - Format string bug basic 2"
+new = "Write to memory through a careless `printf`."
+topic = 6
+subtopic = "Format strings"
+difficulty = 2
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["format string", "arbitrary write"]
+related = ["lo-internetwache-ctf-2016-exp50-exp70-exp80", "lo-protostar-format1"]
+
+[[steps]]
+id = "rmx-elf-x86-race-condition"
+title = "Root-Me: ELF x86 - Race condition"
+new = "Win a race between two programs over one file."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["toctou", "race", "file"]
+related = ["xcsaw-quals-2024-nix-philosophies", "pc-program-misuse-51-challenges", "xsekaictf-2024-funny-lfr"]
+
+[[steps]]
+id = "rmx-elf-arm-stack-buffer-overflow-basic"
+title = "Root-Me: ELF ARM - Stack buffer overflow basic"
+new = "Take control on ARM, where the return address starts in a register."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 2
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "arm32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["arm32", "link register"]
+also = ["pwn-arch"]
+related = ["rmx-elf-x86-stack-buffer-overflow-basic-3", "xla-ctf-2024-aplet123"]
+
+[[steps]]
+id = "rmx-elf-mips-stack-buffer-overflow-no-nx"
+title = "Root-Me: ELF MIPS - Stack buffer overflow - No NX"
+new = "Run your own code on a router-style processor."
+topic = 6
+subtopic = "Exploits on other processors"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "multi"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["mips", "shellcode", "no nx"]
+also = ["pwn-shellcode"]
+related = ["xla-ctf-2025-state-change", "lo-protostar-final0"]
+
+[[steps]]
+id = "rmx-elf-x64-double-free"
+title = "Root-Me: ELF x64 - Double free"
+new = "Free the same block twice and see what the allocator does."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["double free", "glibc"]
+related = ["ee-heap-two", "lo-protostar-heap1"]
+
+[[steps]]
+id = "rmx-elf-x86-stack-buffer-overflow-basic-3"
+title = "Root-Me: ELF x86 - Stack buffer overflow basic 3"
+new = "Write before a buffer, not after it."
+topic = 6
+subtopic = "Bad indexes and integers"
+difficulty = 2
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["underflow", "negative index"]
+also = ["pwn-stack"]
+related = ["rmx-elf-x86-stack-buffer-overflow-basic-4", "rmx-elf-arm-stack-buffer-overflow-basic"]
+
+[[steps]]
+id = "rmx-elf-x86-use-after-free-basic"
+title = "Root-Me: ELF x86 - Use After Free - basic"
+new = "Use an object after its memory was given to something else."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["use after free"]
+related = ["xdownunderctf-2024-sign-in", "lo-protostar-heap2"]
+
+[[steps]]
+id = "rmx-elf-arm-stack-spraying"
+title = "Root-Me: ELF ARM - Stack Spraying"
+new = "Prepare the stack so that an unset variable holds your value."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "arm32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["arm32", "uninitialised variable"]
+also = ["pwn-arch"]
+related = ["rmx-elf-x86-bss-buffer-overflow", "rmx-elf-x86-exploitme"]
+
+[[steps]]
+id = "rmx-elf-x64-stack-buffer-overflow-pie"
+title = "Root-Me: ELF x64 - Stack buffer overflow - PIE"
+new = "Find the program's address first, then use it."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["pie", "leak", "ret2win"]
+related = ["xb01lers-ctf-2025-trolley-problem", "lo-protostar-protostar-last-level"]
+
+[[steps]]
+id = "rmx-elf-x86-bss-buffer-overflow"
+title = "Root-Me: ELF x86 - BSS buffer overflow"
+new = "Overflow a global variable and take over what lies after it."
+topic = 6
+subtopic = "Bad indexes and integers"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["bss overflow", "global"]
+related = ["rmx-elf-x64-logic-bug", "rmx-elf-arm-stack-spraying"]
+
+[[steps]]
+id = "rmx-elf-x86-stack-buffer-overflow-basic-4"
+title = "Root-Me: ELF x86 - Stack buffer overflow basic 4"
+new = "Overflow a structure filled from environment variables."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 2
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["environment", "struct overflow"]
+related = ["phx345", "rmx-elf-x86-stack-buffer-overflow-basic-3"]
+
+[[steps]]
+id = "rmx-elf-x86-stack-buffer-overflow-basic-6"
+title = "Root-Me: ELF x86 - Stack buffer overflow basic 6"
+new = "Return into the C library when the stack can't run code."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["ret2libc", "nx"]
+also = ["pwn-stack"]
+related = ["rmx-elf-x86-stack-buffer-overflow-c-vtables", "xdicectf-2026-bytecrusher"]
+
+[[steps]]
+id = "rmx-elf-x86-format-string-bug-basic-3"
+title = "Root-Me: ELF x86 - Format String Bug Basic 3"
+new = "Combine a format string with an overflow."
+topic = 6
+subtopic = "Format strings"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["format string", "overflow"]
+also = ["pwn-stack"]
+related = ["ee-format-two", "lo-protostar-format2"]
+
+[[steps]]
+id = "rmx-pe32-advanced-stack-buffer-overflow"
+title = "Root-Me: PE32 - Advanced stack buffer overflow"
+new = "Get past the protections a modern Windows build adds."
+topic = 6
+subtopic = "Windows exploitation"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["windows", "gs cookie", "safeseh"]
+also = ["pwn-stack"]
+related = ["ee-stack-six", "cc-css"]
+
+[[steps]]
+id = "rmx-elf-arm-basic-rop"
+title = "Root-Me: ELF ARM - Basic ROP"
+new = "Chain borrowed code on ARM, where returns go through a register."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "arm32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["arm32", "rop"]
+also = ["pwn-arch"]
+related = ["pc-return-oriented-programming-30-challenges", "ropemp"]
+
+[[steps]]
+id = "rmx-elf-mips-basic-rop"
+title = "Root-Me: ELF MIPS - Basic ROP"
+new = "Chain borrowed code on MIPS, with its delay slots."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "multi"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["mips", "rop", "delay slot"]
+also = ["pwn-arch"]
+related = ["rpi-lab-6-aslr", "attacklab", "rmx-linkern-mipsel-vulnerable-ioctl"]
+
+[[steps]]
+id = "rmx-elf-x86-stack-buffer-overflow-c-vtables"
+title = "Root-Me: ELF x86 - Stack buffer overflow - C++ vtables"
+new = "Redirect a C++ object's method calls."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["cpp", "vtable hijack"]
+also = ["structs"]
+related = ["rmx-elf-x86-stack-buffer-and-integer-overflow", "rmx-elf-x86-stack-buffer-overflow-basic-6"]
+
+[[steps]]
+id = "rmx-pe32-format-string-bug"
+title = "Root-Me: PE32+ - Format string bug"
+new = "Leak and write through a 64-bit Windows format string."
+topic = 6
+subtopic = "Windows exploitation"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["windows", "format string", "x64"]
+also = ["pwn-fmt"]
+related = ["ee-format-three", "lo-protostar-format4"]
+
+[[steps]]
+id = "rmx-elf-x64-logic-bug"
+title = "Root-Me: ELF x64 - Logic bug"
+new = "Break a program that has no memory bug at all."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["logic bug"]
+related = ["rmx-elf-x86-bug-hunting-several-issues", "rmx-elf-x86-bss-buffer-overflow"]
+
+[[steps]]
+id = "rmx-elf-x86-bug-hunting-several-issues"
+title = "Root-Me: ELF x86 - Bug Hunting - Several issues"
+new = "Find the bugs yourself before you exploit one."
+topic = 6
+subtopic = "Finding bugs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["bug hunting", "auditing"]
+related = ["rmx-elf-x64-file-structure-hacking", "rmx-elf-x64-logic-bug"]
+
+[[steps]]
+id = "rmx-elf-x86-stack-buffer-and-integer-overflow"
+title = "Root-Me: ELF x86 - Stack buffer and integer overflow"
+new = "Use a number that wraps around to get past a length check."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["integer overflow", "length check"]
+also = ["pwn-index"]
+related = ["rmx-elf-x86-stack-buffer-overflow-basic-5", "rmx-elf-x86-stack-buffer-overflow-c-vtables"]
+
+[[steps]]
+id = "rmx-elf-x86-ret2dl-resolve"
+title = "Root-Me: ELF x86 - ret2dl_resolve"
+new = "Make the system's own linker find a function for you."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["ret2dlresolve", "dynamic linker"]
+related = ["xgoogle-ctf-2022-fixedaslr", "xhitcon-ctf-2024-setjmp"]
+
+[[steps]]
+id = "rmx-elf-x86-stack-buffer-overflow-basic-5"
+title = "Root-Me: ELF x86 - Stack buffer overflow basic 5"
+new = "Exploit a parser of a configuration file."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["config parser", "overflow"]
+related = ["cc-css", "rmx-elf-x86-stack-buffer-and-integer-overflow"]
+
+[[steps]]
+id = "rmx-elf-x64-stack-buffer-overflow-advanced"
+title = "Root-Me: ELF x64 - Stack buffer overflow - advanced"
+new = "Build a full 64-bit chain with no helper function."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["rop", "x64", "no helper"]
+also = ["pwn-stack"]
+related = ["rmx-elf-x86-remote-stack-buffer-overflow-hardened", "xgoogle-ctf-2017-wiki"]
+
+[[steps]]
+id = "rmx-elf-mips-format-string-glitch"
+title = "Root-Me: ELF MIPS - Format String Glitch"
+new = "Use a format string on MIPS."
+topic = 6
+subtopic = "Format strings"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "multi"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["mips", "format string"]
+also = ["pwn-arch"]
+related = ["pc-format-string-exploits-24-challenges", "lo-33c3-ctf-espr-eat-sleep-pwn-repeat"]
+
+[[steps]]
+id = "rmx-elf-x64-heap-filling"
+title = "Root-Me: ELF x64 - Heap Filling"
+new = "Arrange heap blocks so that yours lands where you want it."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["heap grooming", "layout"]
+related = ["xla-ctf-2025-cloud-computing", "lo-rhme3-qualifier-rhme3-exploitation"]
+
+[[steps]]
+id = "rmx-elf-x86-information-leakage-with-stack-smashing-protecto"
+title = "Root-Me: ELF x86 - Information leakage with Stack Smashing Protector"
+new = "Make the stack guard's own error message leak data."
+topic = 6
+subtopic = "Format strings"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["ssp leak", "argv0", "canary"]
+also = ["pwn-stack"]
+related = ["rmx-elf-x86-remote-format-string-bug", "pc-format-string-exploits-24-challenges"]
+
+[[steps]]
+id = "rmx-elf-x64-file-structure-hacking"
+title = "Root-Me: ELF x64 - File Structure Hacking"
+new = "Turn a C library file object into a read or a write."
+topic = 6
+subtopic = "Modern heap and file structs"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["file struct", "io file"]
+related = ["rmx-elf-x86-out-of-bounds-attack-french-paradox", "rmx-elf-x86-bug-hunting-several-issues"]
+
+[[steps]]
+id = "rmx-elf-arm-race-condition"
+title = "Root-Me: ELF ARM - Race condition"
+new = "Win a race between a check and its use on ARM."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "arm32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["arm32", "race"]
+also = ["pwn-arch"]
+related = ["pc-race-conditions-22-challenges", "xgoogle-ctf-2024-py-storage"]
+
+[[steps]]
+id = "rmx-elf-x64-browser-exploit-intro"
+title = "Root-Me: ELF x64 - Browser exploit - Intro"
+new = "Corrupt an array inside a small JavaScript engine."
+topic = 6
+subtopic = "Interpreters, JITs and browsers"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["js engine", "array oob"]
+related = ["xdicectf-2024-hop", "xdownunderctf-2025-rw-py"]
+
+[[steps]]
+id = "rmx-elf-x64-heap-safe-linking-bypass"
+title = "Root-Me: ELF x64 - Heap Safe-Linking Bypass"
+new = "Get past the pointer masking in newer C libraries."
+topic = 6
+subtopic = "Modern heap and file structs"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["safe linking", "tcache", "glibc 2.32"]
+also = ["pwn-heap"]
+related = ["ee-heap-three", "cc-sekai-pwn"]
+
+[[steps]]
+id = "rmx-elf-x64-ret2dl-init"
+title = "Root-Me: ELF x64 - ret2dl_init"
+new = "Use the loader's start-up code as a gadget."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["dl init", "loader gadgets"]
+related = ["xgoogle-ctf-2023-write-flag-where2", "xdicectf-2022-nightmare"]
+
+[[steps]]
+id = "rmx-elf-x86-out-of-bounds-attack-french-paradox"
+title = "Root-Me: ELF x86 - Out of bounds attack - French Paradox"
+new = "Use an index that leaves the array."
+topic = 6
+subtopic = "Bad indexes and integers"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["oob index", "array"]
+related = ["rmx-elf-x86-remote-bss-buffer-overflow", "rmx-elf-x64-file-structure-hacking"]
+
+[[steps]]
+id = "rmx-elf-x86-remote-bss-buffer-overflow"
+title = "Root-Me: ELF x86 - Remote BSS buffer overflow"
+new = "Exploit a global overflow over the network."
+topic = 6
+subtopic = "Bad indexes and integers"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["bss overflow", "remote"]
+also = ["net-proto"]
+related = ["rmx-elf-x86-hardened-binary-1-to-4", "rmx-elf-x86-out-of-bounds-attack-french-paradox"]
+
+[[steps]]
+id = "rmx-elf-x86-remote-format-string-bug"
+title = "Root-Me: ELF x86 - Remote Format String bug"
+new = "Exploit a format string over the network."
+topic = 6
+subtopic = "Format strings"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["format string", "remote"]
+also = ["net-proto"]
+related = ["rmx-elf-x86-blind-remote-format-string-bug", "rmx-elf-x86-information-leakage-with-stack-smashing-protecto"]
+
+[[steps]]
+id = "rmx-pe32-basic-rop"
+title = "Root-Me: PE32+ - Basic ROP"
+new = "Build your first 64-bit Windows chain."
+topic = 6
+subtopic = "Windows exploitation"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["windows", "rop", "x64"]
+also = ["pwn-rop"]
+related = ["rop-fluff", "xdicectf-2026-message-store"]
+
+[[steps]]
+id = "rmx-elf-x64-remote-heap-buffer-overflow-fastbin"
+title = "Root-Me: ELF x64 - Remote heap buffer overflow - fastbin"
+new = "Corrupt the allocator's list of small free blocks."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["fastbin", "remote"]
+also = ["net-proto"]
+related = ["rpi-lab-9-c", "xdef-con-quals-2024-suscall"]
+
+[[steps]]
+id = "rmx-elf-x86-blind-remote-format-string-bug"
+title = "Root-Me: ELF x86 - Blind remote format string bug"
+new = "Exploit a program you can't see."
+topic = 6
+subtopic = "Format strings"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["blind", "format string", "remote"]
+also = ["net-proto"]
+related = ["rmx-elf-arm-format-string-bug", "rmx-elf-x86-remote-format-string-bug"]
+
+[[steps]]
+id = "rmx-linkern-arm-vulnerable-syscall"
+title = "Root-Me: LinKern ARM - vulnerable syscall"
+new = "Exploit a system call somebody added."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "arm32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["arm32", "syscall"]
+also = ["pwn-arch"]
+related = ["armrop", "rmx-linkern-arm-stack-overflow"]
+
+[[steps]]
+id = "rmx-linkern-x86-buffer-overflow-basic-1"
+title = "Root-Me: LinKern x86 - Buffer overflow basic 1"
+new = "Overflow a buffer inside a driver."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["kernel module", "stack overflow"]
+also = ["kern-base"]
+needs = ["pwnkern"]
+related = ["lk01", "hevd"]
+
+[[steps]]
+id = "rmx-linkern-x86-null-pointer-dereference"
+title = "Root-Me: LinKern x86 - Null pointer dereference"
+new = "Make the kernel's empty pointer point at your data."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["null deref", "mmap min addr"]
+related = ["rmx-linkern-x64-memory-exploration", "xuiuctf-2025-baby-kernel"]
+
+[[steps]]
+id = "rmx-elf-arm-alphanumeric-shellcode"
+title = "Root-Me: ELF ARM - Alphanumeric shellcode"
+new = "Write working code with letters and digits only."
+topic = 6
+subtopic = "Shellcode"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "arm32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["arm32", "alphanumeric"]
+also = ["pwn-arch"]
+related = ["xgoogle-ctf-2021-shellcode", "xgoogle-ctf-2025-datadefinition"]
+
+[[steps]]
+id = "rmx-elf-mips-urlencoded-format-string-bug"
+title = "Root-Me: ELF MIPS - URLEncoded Format String bug"
+new = "Send a format string through an encoding layer."
+topic = 6
+subtopic = "Format strings"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "multi"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["mips", "url encoding"]
+also = ["pwn-arch"]
+related = ["rmx-elf-arm-heap-format-string-bug", "rmx-elf-arm-format-string-bug"]
+
+[[steps]]
+id = "rmx-elf-x86-hardened-binary-1-to-4"
+title = "Root-Me: ELF x86 - Hardened binary 1 to 4"
+new = "Meet the protections one at a time, in four programs."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["mitigations", "nx", "aslr", "relro"]
+also = ["pwn-rop"]
+related = ["rmx-elf-x64-sigreturn-oriented-programming", "rmx-elf-x86-remote-bss-buffer-overflow"]
+
+[[steps]]
+id = "rmx-linkern-mipsel-vulnerable-ioctl"
+title = "Root-Me: LinKern MIPSel - Vulnerable ioctl"
+new = "Exploit a driver on a router processor."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["mipsel", "ioctl"]
+also = ["pwn-arch"]
+related = ["rmx-elf-mips-basic-rop", "pc-linux-firmware-rehosting-13-challenges"]
+
+[[steps]]
+id = "rmx-linkern-x64-reentrant-code"
+title = "Root-Me: LinKern x64 - reentrant code"
+new = "Call kernel code again before it has finished."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["reentrancy", "race"]
+also = ["pwn-logic"]
+related = ["rmrace"]
+
+[[steps]]
+id = "rmx-elf-arm-heap-format-string-bug"
+title = "Root-Me: ELF ARM - Heap format string bug"
+new = "Use a format string that isn't on the stack."
+topic = 6
+subtopic = "Format strings"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "arm32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["arm32", "heap format string"]
+also = ["pwn-arch"]
+related = ["rmx-elf-mips-urlencoded-format-string-bug"]
+
+[[steps]]
+id = "rmx-elf-x64-sigreturn-oriented-programming"
+title = "Root-Me: ELF x64 - Sigreturn Oriented Programming"
+new = "Set every register at once with a fake signal frame."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["srop", "sigreturn"]
+related = ["rmx-elf-x64-file-structure-hijacking", "rmx-elf-x86-hardened-binary-1-to-4"]
+
+[[steps]]
+id = "rmx-elf-arm-format-string-bug"
+title = "Root-Me: ELF ARM - Format String bug"
+new = "Write memory through `printf` on ARM."
+topic = 6
+subtopic = "Format strings"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "arm32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["arm32", "format string"]
+also = ["pwn-arch"]
+related = ["rmx-elf-mips-urlencoded-format-string-bug", "rmx-elf-x86-blind-remote-format-string-bug"]
+
+[[steps]]
+id = "rmx-elf-arm-use-after-free"
+title = "Root-Me: ELF ARM - Use After Free"
+new = "Reuse a freed object on ARM."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "arm32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["arm32", "use after free"]
+also = ["pwn-arch"]
+related = ["xdicectf-2021-flippidy", "xsekaictf-2023-notification"]
+
+[[steps]]
+id = "rmx-elf-x64-file-structure-hijacking"
+title = "Root-Me: ELF x64 - FILE structure hijacking"
+new = "Redirect a program through its open files."
+topic = 6
+subtopic = "Modern heap and file structs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["file struct", "vtable"]
+related = ["rmx-elf-x86-hardened-binary-5", "rmx-elf-x64-sigreturn-oriented-programming"]
+
+[[steps]]
+id = "rmx-elf-x64-heap-feng-shui"
+title = "Root-Me: ELF x64 - Heap feng-shui"
+new = "Shape the heap before you strike."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["heap feng shui", "layout"]
+related = ["tw-heap-paradise", "dynalloc"]
+
+[[steps]]
+id = "rmx-elf-x64-off-by-one-bug"
+title = "Root-Me: ELF x64 - Off-by-one bug"
+new = "Turn one extra byte into control."
+topic = 6
+subtopic = "Bad indexes and integers"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["off by one"]
+also = ["pwn-heap"]
+related = ["xgoogle-ctf-2025-playbook"]
+
+[[steps]]
+id = "rmx-elf-x86-hardened-binary-5"
+title = "Root-Me: ELF x86 - Hardened binary 5"
+new = "Put the tricks from the first four hardened binaries together."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["mitigations", "combined"]
+also = ["pwn-rop"]
+related = ["rmx-elf-x86-hardened-binary-6-and-7", "rmx-elf-x64-file-structure-hijacking"]
+
+[[steps]]
+id = "rmx-linkern-arm-stack-overflow"
+title = "Root-Me: LinKern ARM - Stack Overflow"
+new = "Take over an ARM kernel from a driver's stack."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["arm32", "kernel stack"]
+also = ["pwn-arch"]
+needs = ["rmx-linkern-arm-vulnerable-syscall"]
+related = ["armrop", "rmx-linkern-arm-vulnerable-syscall"]
+
+[[steps]]
+id = "rmx-linkern-x86-basic-rop"
+title = "Root-Me: LinKern x86 - basic ROP"
+new = "Chain the kernel's own code when the kernel refuses to run yours."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["kernel rop", "smep"]
+also = ["pwn-rop"]
+needs = ["rmx-linkern-x86-buffer-overflow-basic-1"]
+related = ["lk01", "rmx-winkern-x64-advanced-stack-buffer-overflow-rop"]
+
+[[steps]]
+id = "rmx-elf-arm-heap-off-by-one"
+title = "Root-Me: ELF ARM - Heap Off-by-One"
+new = "Turn one extra byte into control on ARM."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "arm32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["arm32", "off by one"]
+also = ["pwn-arch"]
+related = ["tw-criticalheap", "xhitcon-ctf-2023-qqq"]
+
+[[steps]]
+id = "rmx-elf-x64-remote-heap-buffer-overflow-1"
+title = "Root-Me: ELF x64 - Remote Heap buffer overflow 1"
+new = "Exploit a heap overflow over the network."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["heap overflow", "remote"]
+also = ["net-proto"]
+related = ["tw-criticalheap-plus", "xhitcon-ctf-2024-halloween"]
+
+[[steps]]
+id = "rmx-elf-x86-hardened-binary-6-and-7"
+title = "Root-Me: ELF x86 - Hardened binary 6 and 7"
+new = "Finish the hardened series with every protection switched on."
+topic = 6
+subtopic = "Wargames, in the site's own order"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["mitigations", "full relro"]
+also = ["pwn-rop"]
+related = ["rmx-elf-x86-hardened-binary-5"]
+
+[[steps]]
+id = "rmx-elf-x86-remote-stack-buffer-overflow-hardened"
+title = "Root-Me: ELF x86 - Remote stack buffer overflow - Hardened"
+new = "Get past every protection on a remote service."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["remote", "canary", "aslr"]
+also = ["pwn-rop"]
+related = ["rmx-elf-x64-stack-buffer-overflow-advanced"]
+
+[[steps]]
+id = "rmx-linkern-x64-rowhammer"
+title = "Root-Me: LinKern x64 - RowHammer"
+new = "Flip a bit in memory by reading the rows beside it."
+topic = 7
+subtopic = "CPU side channels"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["rowhammer", "bit flip"]
+also = ["kern-linux"]
+related = ["cc-shd", "xdownunderctf-2024-faulty-kernel"]
+
+[[steps]]
+id = "rmx-linkern-x64-slub-off-by-one"
+title = "Root-Me: LinKern x64 - SLUB off-by-one"
+new = "Use one extra byte in the kernel's own heap."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["slub", "off by one"]
+also = ["pwn-heapadv"]
+needs = ["xuiuctf-2025-baby-kernel"]
+related = ["xdicectf-2025-oboe", "slab"]
+
+[[steps]]
+id = "rmx-elf-arm-heap-buffer-overflow-wilderness"
+title = "Root-Me: ELF ARM - Heap buffer overflow - Wilderness"
+new = "Use the last block of the heap."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "arm32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["arm32", "top chunk", "house of force"]
+also = ["pwn-arch"]
+related = ["xhitcon-ctf-2025-calc", "xhitcon-ctf-2025-secret-notes"]
+
+[[steps]]
+id = "rmx-elf-arm-heap-overflow"
+title = "Root-Me: ELF ARM - Heap Overflow"
+new = "Corrupt heap metadata on ARM to gain a write."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "arm32"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["arm32", "heap overflow"]
+also = ["pwn-arch"]
+related = ["rmx-elf-x64-remote-heap-buffer-overflow-2", "xhitcon-ctf-2025-calc"]
+
+[[steps]]
+id = "rmx-elf-x64-seccomp-whitelist"
+title = "Root-Me: ELF x64 - Seccomp Whitelist"
+new = "Work inside a program that may make only a few system calls."
+topic = 6
+subtopic = "Sandboxes and escapes"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["seccomp", "orw"]
+also = ["pwn-shellcode"]
+related = ["xgoogle-ctf-2018-finals-mojo", "xgoogle-ctf-2023-lightbox"]
+
+[[steps]]
+id = "rmx-elf-x86-blind-rop"
+title = "Root-Me: ELF x86 - Blind ROP"
+new = "Build a chain for a program you never receive."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin32"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["brop", "remote"]
+also = ["net-proto"]
+related = ["xgoogle-ctf-2018-finals-gdb-as-a-service", "lo-32c3-ctf-teufel"]
+
+[[steps]]
+id = "rmx-linkern-x64-memory-exploration"
+title = "Root-Me: LinKern x64 - Memory exploration"
+new = "Search the kernel's memory for what you need."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["kernel memory", "arbitrary read"]
+related = ["rmx-linkern-x86-null-pointer-dereference"]
+
+[[steps]]
+id = "rmx-winkern-x64-advanced-stack-buffer-overflow-rop"
+title = "Root-Me: WinKern x64 - Advanced stack buffer overflow - ROP"
+new = "Exploit a Windows driver with its protections on."
+topic = 7
+subtopic = "Windows kernel exploitation"
+difficulty = 5
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "winkern"
+format = "PE"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["windows kernel", "smep", "kaslr"]
+also = ["pwn-rop"]
+needs = ["hevd"]
+related = ["rmx-linkern-x86-basic-rop", "pwnc-warzone"]
+
+[[steps]]
+id = "rmx-winkern-x64-use-after-free"
+title = "Root-Me: WinKern x64 - Use After Free"
+new = "Reuse a freed object inside the Windows kernel."
+topic = 7
+subtopic = "Windows kernel exploitation"
+difficulty = 5
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "winkern"
+format = "PE"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["windows kernel", "pool", "use after free"]
+also = ["pwn-heap"]
+needs = ["hevd"]
+related = ["xuiuctf-2025-baby-kernel", "slab"]
+
+[[steps]]
+id = "rmx-elf-x64-remote-heap-buffer-overflow-2"
+title = "Root-Me: ELF x64 - Remote Heap buffer overflow 2"
+new = "Finish the remote heap pair against a tougher network service."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["heap overflow", "remote"]
+also = ["net-proto"]
+related = ["rmx-elf-x64-advanced-heap-exploitation-heap-leakless-and-for", "rmx-elf-arm-heap-overflow"]
+
+[[steps]]
+id = "rmx-elf-x64-advanced-heap-exploitation-heap-leakless-and-for"
+title = "Root-Me: ELF x64 - Advanced Heap Exploitation - Heap Leakless and Fortified"
+new = "Attack a modern heap without ever seeing an address."
+topic = 6
+subtopic = "Modern heap and file structs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["leakless", "modern glibc"]
+related = ["rmx-elf-x64-remote-heap-buffer-overflow-2"]
+
+[[steps]]
+id = "rmx-elf-x64-blind-rop"
+title = "Root-Me: ELF x64 - Blind ROP"
+new = "Do the blind chain in 64 bits."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["brop", "x64", "remote"]
+also = ["net-proto"]
+related = ["xgoogle-ctf-2018-finals-mitigator", "xgoogle-ctf-2018-finals-gdb-as-a-service"]
+
+[[steps]]
+id = "rmx-elf-x64-browser-exploit-bitstring"
+title = "Root-Me: ELF x64 - Browser exploit - BitString"
+new = "Exploit a small browser engine end to end."
+topic = 6
+subtopic = "Interpreters, JITs and browsers"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/App-System/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["js engine", "bitstring", "full chain"]
+related = ["pc-browser-exploitation-study-path-47-challenges", "xgoogle-ctf-2025-internship"]
+
+[[steps]]
+id = "rmx-app-script-28-tasks"
+title = "Root-Me: App-Script, 28 tasks"
+new = "Escape restricted shells and abuse misconfigured scripts."
+topic = 11
+subtopic = "Shell, editor and other jails"
+difficulty = 3
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The 28 tasks are not named here."
+tags = ["restricted shell", "sudo", "scripts"]
+also = ["tool-shell"]
+related = ["ee-levels-05-to-09", "rz-escape-the-jail"]
+
+[[steps]]
+id = "rmx-cryptanalysis-60-tasks"
+title = "Root-Me: Cryptanalysis, 60 tasks"
+new = "Break ciphers from Caesar to RSA with real mistakes in them."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 3
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The 60 tasks are not named here."
+tags = ["classical ciphers", "rsa", "hash cracking"]
+also = ["cr-rsa", "cr-block"]
+related = ["ch-xor"]
+
+[[steps]]
+id = "rmx-forensics-28-tasks"
+title = "Root-Me: Forensics, 28 tasks"
+new = "Answer questions from disk images, memory dumps and logs."
+topic = 11
+subtopic = "Forensics"
+difficulty = 3
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The 28 tasks are not named here."
+tags = ["disk image", "memory dump", "logs"]
+related = ["pc-intro-to-forensics-17-challenges"]
+
+[[steps]]
+id = "rmx-network-26-tasks"
+title = "Root-Me: Network, 26 tasks"
+new = "Read captures from FTP to Bluetooth."
+topic = 10
+subtopic = "Reading traffic"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Capture"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The 26 tasks are not named here."
+tags = ["pcap", "wireshark", "protocols"]
+related = ["n-wireshark"]
+
+[[steps]]
+id = "rmx-programming-18-tasks"
+title = "Root-Me: Programming, 18 tasks"
+new = "Answer a server faster than a person could."
+topic = 11
+subtopic = "Programming puzzles"
+difficulty = 2
+priority = "optional"
+relevance = "separate"
+feel = "Easy"
+platform = "any"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The 18 tasks are not named here."
+tags = ["timed server", "scripting"]
+also = ["tool-script"]
+related = ["rz-programming-against-the-clock"]
+
+[[steps]]
+id = "rmx-realist-44-tasks"
+title = "Root-Me: Realist, 44 tasks"
+new = "Chain several small flaws into one complete attack on a practice site."
+topic = 12
+subtopic = "Chained web bugs"
+difficulty = 4
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The 44 tasks are not named here."
+tags = ["realistic", "chained flaws"]
+also = ["misc-chain"]
+related = ["w-ctf", "ps-essential-skills", "rz-web-6-points-and-up"]
+
+[[steps]]
+id = "rmx-steganography-23-tasks"
+title = "Root-Me: Steganography, 23 tasks"
+new = "Find data hidden in pictures and sound."
+topic = 11
+subtopic = "Hidden data"
+difficulty = 2
+priority = "optional"
+relevance = "separate"
+feel = "Easy"
+platform = "any"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The 23 tasks are not named here."
+tags = ["image stego", "audio stego"]
+related = ["xb01lers-ctf-2024-basketball-scholar", "rz-everything-else"]
+
+[[steps]]
+id = "rmx-web-client-33-tasks"
+title = "Root-Me: Web-Client, 33 tasks"
+new = "Read and abuse JavaScript in the browser."
+topic = 12
+subtopic = "Cross-site scripting"
+difficulty = 2
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The 33 tasks are not named here."
+tags = ["javascript", "xss", "csrf"]
+also = ["lang-js"]
+related = ["ps-cross-site-scripting-apprentice", "ps-cross-site-scripting-practitioner"]
+
+[[steps]]
+id = "rmx-web-server-74-tasks"
+title = "Root-Me: Web-Server, 74 tasks"
+new = "Attack every common server mistake in order."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 3
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+format = "Service"
+kind = "Wargame"
+links = [["Open", "https://www.root-me.org/en/Challenges/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The 74 tasks are not named here."
+tags = ["php", "injection", "lfi"]
+also = ["web-sql", "web-path"]
+related = ["ps-sql-injection"]

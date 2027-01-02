@@ -1,0 +1,9 @@
+name = ".NET"
+kind = "main"
+topic = 3
+level = 3
+goal = "read and patch .NET programs"
+intro = "Starts with programs that decompile straight back to C#, then methods changed at run time, and ends with .NET compiled to machine code."
+needs = ["cm-compare"]
+learn = [["programs in other languages", "#languages"], ["Using dnSpyEx to patch basic applications (coffeendata)", "https://coffeendata.github.io/2025/05/25/patching-net-applications-101.html"], [".NET Hooking: Harmonizing Managed Territory (Check Point Research)", "https://research.checkpoint.com/2024/net-hooking-harmonizing-managed-territory/"]]
+steps = ["rmx-pe-dotnet-0-protection", "fl-memecat-battlestation", "fl-ultimate-minesweeper", "fl-x", "dotnet1", "rkr-cshop-120", "pmat-reversing-c-malware", "rmx-pe-dotnet-basic-anti-debug", "fl-tkapp", "rkr-csharp-160", "fl-la-mode", "fl-fullspeed", "fl-bmphide", "xgoogle-ctf-2020-dotnet", "pk-flare-on-9-2022-confuserex-challenge", "fl-backdoor"]

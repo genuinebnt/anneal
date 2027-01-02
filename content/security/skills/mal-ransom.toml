@@ -1,0 +1,9 @@
+name = "Ransomware"
+kind = "main"
+topic = 8
+level = 6
+goal = "judge if the files can come back"
+intro = "Two small lockers with home-made ciphers come first, then weak keys and a broken modern cipher, then WannaCry. Lockers that use public-key crypto finish it."
+needs = ["cm-crypto", "mal-triage"]
+learn = [["Recognising crypto in a binary", "#ciphers"], ["When ransomware encryption goes wrong, from Thanos to Prometheus (IBM X-Force)", "https://www.ibm.com/think/x-force/ransomware-encryption-goes-wrong"], ["A Method for Decrypting Data Infected with Hive Ransomware (2022, paper)", "https://ar5iv.labs.arxiv.org/html/2202.08477"], ["Understanding Crypto-Ransomware (2023, paper)", "https://arxiv.org/pdf/2312.07641"]]
+steps = ["m-known", "rkr-ransomware-120", "m-rw1", "m-lost", "fl-mugatuware", "pmat-boss-fight-wannacry", "fl-encryptor", "fl-over-the-rainbow"]

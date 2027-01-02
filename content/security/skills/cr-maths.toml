@@ -1,0 +1,9 @@
+name = "Number theory"
+kind = "main"
+topic = 5
+level = 3
+goal = "work with remainders, inverses, modular square roots and prime tests"
+intro = "The sums behind public-key crypto: remainders, inverses, square roots and prime tests. Short puzzles come between the theory, and no lattices are needed."
+needs = ["cr-classic"]
+learn = [["CryptoHack: Mathematics", "https://cryptohack.org/challenges/maths/"], ["Christof Paar, lecture 11: Number theory for public-key crypto", "https://www.youtube.com/watch?v=fq6SXByItUI"], ["Quadratic Residues (Ben Lynn, Stanford)", "https://crypto.stanford.edu/pbc/notes/numbertheory/qr.html"], ["A Computational Introduction to Number Theory and Algebra (Victor Shoup)", "https://open.umn.edu/opentextbooks/textbooks/a-computational-introduction-to-number-theory-and-algebra"]]
+steps = ["chk-modular-arithmetic", "xuiuctf-2023-at-home", "xla-ctf-2023-chinese-lazy-theorem-1", "xuiuctf-2024-without-a-trace", "xuiuctf-2025-back-to-roots", "xcsaw-quals-2023-circles", "xla-ctf-2023-chinese-lazy-theorem-2", "xla-ctf-2025-bigram-times", "chk-modular-maths", "xla-ctf-2023-guess-the-bit", "xuiuctf-2025-symmetric", "xutctf-2024-cryptordle", "chk-brainteasers-part-1", "xdownunderctf-2024-v-for-vieta", "xuiuctf-2025-the-shortest-crypto-chal", "xgoogle-ctf-2023-primes", "chk-brainteasers-part-2", "xb01lers-ctf-2025-leetprime", "chk-fooling-a-prime-test", "pals-set-8-abstract-algebra"]

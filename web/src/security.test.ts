@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { align, buildCommand, change, differs, flagsOf, hues, instructions, recorded, say, why, PAIRS, type Compiler, type Recorded } from "./security/bench/compare.ts";
+import { hex, serial, trace } from "./security/bench/cpu.ts";
+import { BYTES, TARGET, runLock } from "./security/bench/hexdata.ts";
+import { withDraft } from "./security/drafts.ts";
+import { codeLines, highlight, langOf } from "./security/code.ts";
+
+const r = JSON.parse(readFileSync(new URL("../../content/security/bench/compiled.json", import.meta.url), "utf8")) as Recorded;
+const c = (compiler: Compiler["compiler"], arch: Compiler["arch"], os: Compiler["os"], flags = ""): Compiler => ({ compiler, arch, os, id: "x", name: "x", flags });
+const all = [c("gcc", "x64", "linux"), c("gcc", "arm64", "linux"), c("gcc", "x64", "windows"), c("clang", "arm64", "macos", "--target=arm64-apple-macos"), c("msvc", "x64", "windows")];
+
+test("the stepper computes what the C does, for any name", () => {
+    for (const name of ["Alice", "", "é", "0123456789abcdef"]) {
+        let h = 0x1505;
+        for (const b of new TextEncoder().encode(name)) h = ((Math.imul(h, 33) >>> 0) ^ b) >>> 0;
+        assert.equal(trace(name).steps.at(-1)!.now.eax, h, name);
+    }
+    assert.equal(serial(0xc0de), hex(0));
+});
+
+test("lock opens with the password hidden in its bytes, and with any other once the target is moved", () => {
+    const password = String.fromCharCode(...BYTES.slice(TARGET, TARGET + 8).map((b, i) => (b - i) ^ 0x2a));
+    assert.equal(runLock(BYTES, password).prints, "Opened");
+    assert.equal(runLock(BYTES, "password1").prints, "Locked");
+    assert.match(runLock(BYTES, "").prints, /^usage/);
+    const own = [...BYTES];
+    [..."letmein!"].forEach((l, i) => (own[TARGET + i] = (l.charCodeAt(0) ^ 0x2a) + i));
+    assert.match(runLock(own, "letmein!").why[2], /You moved the target/);
+});
+
+test("every pair of builds the bench offers is recorded, or is Microsoft's", () => {
+    for (const program of Object.keys(r.prog))
+        for (const p of Object.values(PAIRS)) for (const x of p.of) assert.ok(x.c === "msvc" || recorded(r, program, x), `${program} ${JSON.stringify(x)}`);
+});
+
+test("two listings line up: every instruction is paired, marked or on one side only", () => {
+    const [x, y] = PAIRS.cc.of.map((b) => recorded(r, "make", b)!);
+    const d = align(x![0], y![0]);
+    assert.equal(instructions(x!) - d.only[0], instructions(y!) - d.only[1]);
+    const self = align(x![0], x![0]);
+    assert.deepEqual([self.changed, ...self.only], [0, 0, 0]);
+});
+
+test("the sentence about a pair comes from its listings", () => {
+    const of = (p: (typeof PAIRS)[keyof typeof PAIRS], program: string) => {
+        const l = p.of.map((b) => recorded(r, program, b));
+        return why(p.of, l, null);
+    };
+    assert.match(of(PAIRS.can, "greet"), /^The canary adds \d+ instructions/);
+    assert.match(of(PAIRS.can, "make"), /no array on its stack/);
+    assert.match(of(PAIRS.opt, "make"), /^At -O0, \d+ instructions touch memory/);
+    assert.match(of(PAIRS.arm, "check"), /look for `ldr/);
+    assert.match(of(PAIRS.mac, "make"), /underscore/);
+    // with more than one thing changed no side is named after one of them, least of all after one they share
+    for (const program of Object.keys(r.prog)) {
+        const both = [PAIRS.opt.of[0], { ...PAIRS.opt.of[1], g: true }];
+        const text = why(both, both.map((b) => recorded(r, program, b)), null);
+        assert.ok(text && !/Linux|GCC|x64/.test(text), `${program}: ${text}`);
+    }
+    assert.equal(say(PAIRS.arm.of, 1), "for ARM64");
+    assert.deepEqual(differs(PAIRS.ms.of), ["c", "o"]);
+});
+
+test("a build never asks for what the compiler cannot make", () => {
+    const x = change(all, PAIRS.arm.of[1], { c: "msvc" });
+    assert.deepEqual([x.a, x.o], ["x64", "windows"]);
+    assert.equal(flagsOf({ ...x, g: true, x: " /arch:AVX2 " }), "/O1 /GS /arch:AVX2");
+    assert.equal(buildCommand(all, change(all, PAIRS.mac.of[1], {}), "lock"), "clang --target=arm64-apple-macos -O1 -fno-stack-protector -c lock.c -o lock.o");
+});
+
+test("lines next to each other never share a colour", () => {
+    const h = hues([1, 2, 3, 4, 5, 6, 3, 0]);
+    assert.equal(new Set(h.values()).size, 6);
+});
+
+test("code is escaped, whatever it is coloured as", () => {
+    assert.doesNotMatch(highlight("<img src=x onerror=alert(1)>", ""), /<img/);
+    assert.doesNotMatch(codeLines('char *s = "<script>"; // </script>').join(""), /<\/?script/);
+    assert.equal(codeLines("/* a\nb */ int x;")[1], '<em class="h-c">b */</em> <em class="h-t">int</em> x;');
+    assert.equal(langOf("  mov eax, 1\n  ret"), "asm");
+});
+
+test("a note that was not saved comes back, and never hides what the server has", () => {
+    assert.equal(withDraft("old", null), "old");
+    assert.equal(withDraft("old", { text: "old and new", from: "old" }), "old and new");
+    assert.equal(withDraft("from the phone", { text: "typed here", from: "old" }), "from the phone\n\ntyped here");
+    assert.equal(withDraft("", { text: "typed here", from: "old" }), "typed here");
+    assert.equal(withDraft("old", { text: "", from: "old" }), "", "clearing a note is a change too");
+});

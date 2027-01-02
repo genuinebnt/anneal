@@ -1,0 +1,9 @@
+name = "Decompilers"
+kind = "main"
+topic = 1
+level = 1
+goal = "drive Ghidra and IDA"
+intro = "Starts with six tiny programs in Ghidra, then names and types, then IDA and radare2, then finding your way in a large library."
+needs = ["asm-read"]
+learn = [["a method for reading programs", "#method"], ["Ghidra class videos from HackadayU (Hackaday)", "https://hackaday.com/2020/07/30/learn-software-reverse-engineering-ghidra-class-videos-from-hackadayu-now-available/"], ["Igor's tip of the week 40: Decompiler basics (Hex-Rays)", "https://hex-rays.com/blog/igors-tip-of-the-week-40-decompiler-basics"], ["IDA: Basic usage (Hex-Rays docs)", "https://docs.hex-rays.com/getting-started/basic-usage"], ["The Official Radare2 Book", "https://book.rada.re"]]
+steps = ["crackme101", "t-ghidra", "reb-debuggers-1102-ghidra", "t-ida", "t-r2", "pma-5-ida-pro", "reb-java-and-net-finding-important-things-and-os-specifics"]

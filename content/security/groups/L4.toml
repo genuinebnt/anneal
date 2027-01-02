@@ -1,0 +1,313 @@
+id = "L4"
+kind = "level"
+number = 4
+name = "Other languages"
+summary = "Go, Rust, Visual Basic and .NET look strange at first. Each gets a gentle start and a harder return."
+read = "OST2 Vulnerabilities 1001. FuzzySecurity Windows parts 1 to 3 and 7. LiveOverflow bin 0x29 and 0x2A, on ROP. <a href=\"https://blogs.jpcert.or.jp/en/2026/03/rust_research_en.html\">JPCERT on Rust</a> and <a href=\"https://cloud.google.com/blog/topics/threat-intelligence/golang-internals-symbol-recovery/\">GoReSym on Go</a>."
+extra = "DosX's VB6 Crackme (rated 4.5), DefCamp 2020 \"Stripped Go\", picoCTF \"gogo\""
+path = ["newor", "rm-ptrace", "rkr-autohotkey1-130", "pc-reverse-engineering-39-challenges", "pmat-binary-patching-and-anti-analysis", "k-hash", "xb01lers-ctf-2025-where", "upx", "chk-birthdays", "phxfmt", "rkr-easy-unpack-100", "xb01lers-ctf-2024-shamir-for-dummies", "fl-snake", "xuiuctf-2023-vmwhere1", "ps-business-logic", "xla-ctf-2024-mixed-signals", "xla-ctf-2025-bit-by-bit", "xla-ctf-2026-lactf-invoice-generator", "k-sign", "lo-protostar-net0", "ps-os-command-injection", "pmat-rules-and-reports", "xcsaw-quals-2024-nix-philosophies", "rkr-csharp-160", "mac-1-2-persistence", "reb-reverse-engineering-2001-and-later", "xdef-con-quals-2023-kkkkklik", "xcrackmes-one-ctf-2026-wallpaper", "pma-20-c-analysis", "pico-droids", "pico-bi3", "pico-armsm", "rmx-pyc-bytecode", "xuiuctf-2024-summarize", "reb-fundamentals-and-slightly-more-advanced-examples", "xgoogle-ctf-2022-mixed", "g-viewer", "xuiuctf-2023-fastcalc", "fl-the-eleventh-task", "il2cpp", "m-triage", "w-js", "ps-cross-site-scripting-practitioner", "g-uac", "pmat-analysing-go-malware", "k-dh", "xdicectf-2023-recursive-csp", "rustyrev", "m-report", "gm-runescape", "chk-tls-step-by-step", "xutctf-2024-mergers"]
+
+[[steps]]
+id = "gopher1"
+title = "C13 Gopher 101"
+new = "Tell the author's functions from the runtime, and read Go strings and slices."
+topic = 3
+subtopic = "Go"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+own = true
+builds = "A, B"
+lessons = ["languages"]
+tasks = ["Separate your code from the runtime that comes with it."]
+done_when = "You can list every function the author wrote."
+alternative = "Write a ten-line Go program, build it, and find your three functions among the thousands."
+language = "Go"
+tags = ["main main", "go strings", "slices", "go runtime"]
+also = ["asm-read"]
+needs = ["rmx-elf-x64-golang-basic"]
+related = ["ferris", "calling", "rmx-elf-x64-golang-basic"]
+
+[[steps]]
+id = "ropemp"
+title = "ROP Emporium: ret2win and split"
+new = "Reuse code that is already in the program."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+lessons = ["defences"]
+links = [["Open ROP Emporium", "https://ropemporium.com"]]
+tasks = ["Do both in 64-bit first, then repeat <code>split</code> on ARM if the download offers it."]
+done_when = "Your <code>split</code> chain calls a function with an argument you chose."
+rest = ["lib-rop"]
+language = "C"
+tags = ["ret2win", "pop rdi", "gadgets", "ropgadget"]
+also = ["pwn-stack", "pwn-arch"]
+related = ["xb01lers-ctf-2024-shall-we-play-a-game", "xb01lers-ctf-2024-seeing-red", "xcsaw-quals-2023-unlimited-subway", "xsekaictf-2023-cosmic-ray", "phx345"]
+
+[[steps]]
+id = "unitysave"
+title = "Root-Me: Unity3D - Save handling"
+new = "Change one thing in a Unity game, compare the save files, then forge one."
+topic = 9
+subtopic = "Game engines"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "any"
+kind = "Game"
+lessons = ["tokens"]
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+tasks = ["Change one thing in the game, save, and compare the two files."]
+done_when = "The game loads a save you wrote."
+language = "C#"
+tags = ["unity", "save file forgery", "file comparison"]
+also = ["lang-dotnet", "game-code"]
+related = ["g-mono", "pc-reverse-engineering-39-challenges", "xdownunderctf-2025-swiftpasswordmanager-loadme", "reb-reverse-engineering-2001-and-later"]
+
+[[steps]]
+id = "ferris"
+title = "C14 Ferris wheel"
+new = "How `Result`, `Option` and panics look in assembly."
+topic = 3
+subtopic = "Rust"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+builds = "A, B, C"
+lessons = ["languages"]
+tasks = ["Trace which error path each bad input takes."]
+done_when = "You reach all ten endings, and can say which of the 14 panic places can never be reached."
+alternative = "Read <a href=\"https://research.checkpoint.com/2023/rust-binary-analysis-feature-by-feature/\">Check Point's feature-by-feature post</a> and compile its examples yourself."
+language = "Rust"
+tags = ["result option", "panic paths", "enum layout"]
+also = ["asm-read"]
+related = ["gopher1", "rustyrev", "xdicectf-2024-pain-plus-plus", "xhitcon-ctf-2024-penguin-and-crab", "xdicectf-2024-dicequest"]
+
+[[steps]]
+id = "vb1"
+title = "C16 Form1"
+new = "Find the button handler in a native VB6 form."
+topic = 3
+subtopic = "Old Visual Basic"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "winold"
+format = "PE"
+kind = "Crackme"
+own = true
+builds = "A, C"
+lessons = ["languages"]
+tasks = ["Locate the event table, then the click handler."]
+done_when = "The form accepts your input."
+alternative = "<a href=\"https://sandsprite.com/vb-reversing\">Sandsprite's VB6 papers</a>, followed on any easy VB crackme."
+language = "Visual Basic 6"
+tags = ["vb6 native", "event table", "form handlers"]
+also = ["cm-compare", "tool-debug"]
+needs = ["rkr-music-player-150"]
+related = ["reb-lessons-7-to-12", "vb2", "rkr-music-player-150", "xdef-con-quals-2024-amib"]
+reads = [["VBParser notes on Visual Basic internals (sandsprite)", "https://sandsprite.com/vb-reversing/VBParser/"]]
+
+[[steps]]
+id = "attacklab"
+title = "CMU Attack Lab"
+new = "Code injection and ROP in one well-built assignment."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+links = [["Download the self-study target", "https://csapp.cs.cmu.edu/3e/target1.tar"], ["About the labs", "https://csapp.cs.cmu.edu/3e/labs.html"]]
+tasks = ["Run the targets with <code>-q</code>, so they don't try to reach CMU's grading server.", "Do the injection phases, then the return-oriented ones."]
+done_when = "Every phase passes with an input you built yourself."
+language = "C"
+tags = ["code injection", "gadgets", "buffer overflow"]
+also = ["pwn-stack", "pwn-shellcode"]
+related = ["rpi-project-2-runtime-process-manipulation", "armrop", "pc-integrated-security-13-challenges", "xgoogle-ctf-2017-wiki", "rmx-elf-mips-basic-rop"]
+
+[[steps]]
+id = "dotnet1"
+title = "Root-Me: PE DotNet - Basic Crackme"
+new = "Decompile a .NET program straight back to C# and read its check."
+topic = 3
+subtopic = ".NET"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = ".NET"
+kind = "Crackme"
+with = "Zero2Automated, \"Decompileable malware\"."
+lessons = ["languages"]
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+tasks = ["Recognise it as .NET in a PE viewer before you open dnSpy or ILSpy."]
+done_when = "You solved it without a native debugger."
+language = "C#"
+tags = ["dnspy", "ilspy", "il decompile"]
+also = ["cm-compare"]
+related = ["fl-minesweeper-championship-registration", "g-mono", "reb-java-and-net-finding-important-things-and-os-specifics", "fl-ultimate-minesweeper", "xsekaictf-2024-intruder"]
+
+[[steps]]
+id = "vb2"
+title = "C17 Form1, P-code"
+new = "The same form as bytecode, without a decompiler."
+topic = 3
+subtopic = "Old Visual Basic"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "winold"
+format = "PE"
+kind = "Crackme"
+own = true
+builds = "A, C"
+tasks = ["Learn the handful of opcodes the handler uses."]
+done_when = "You solved it from the bytecode."
+alternative = "The <a href=\"https://www.accessroot.com/fravia/cb_vb6_1.htm\">1999 P-code tutorial</a>, which still explains the format well."
+language = "Visual Basic 6"
+tags = ["vb6 pcode", "bytecode", "opcode table"]
+also = ["vm-simple"]
+needs = ["vb1"]
+related = ["rmx-pyc-bytecode", "tinycpu", "vb1"]
+
+[[steps]]
+id = "xluma"
+title = "XLuma's First Crackme"
+new = "A Mac keygenme. Patch it or, better, write the generator."
+topic = 2
+subtopic = "Keygens"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "macho"
+format = "Mach-O"
+kind = "Keygenme"
+lessons = ["keygen"]
+links = [["Open on crackmes.one", "https://crackmes.one/crackme/60d3982833c5d410b8842fa5"]]
+password = "crackmes.one"
+tasks = ["Patch it first for a quick win, then write the keygen."]
+done_when = "The unpatched program accepts your key."
+language = "C"
+tags = ["hash check", "binary patching", "registration key"]
+also = ["cm-compare", "cm-crypto"]
+needs = ["nox0"]
+related = ["cm-swift", "crackmeapp", "mac-1-6-disassembly-and-decompilation"]
+
+[[steps]]
+id = "gopher2"
+title = "C15 Gopher 201"
+new = "Recover names from a stripped Go binary and follow a secret between goroutines."
+topic = 3
+subtopic = "Go"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "multi"
+format = "ELF"
+kind = "Crackme"
+own = true
+builds = "C, D"
+tasks = ["Rebuild the function names, then follow a secret passed between goroutines."]
+done_when = "You can name the goroutine that holds the secret."
+alternative = "DefCamp 2020 \"Stripped Go\" (<a href=\"https://litios.github.io/2020/12/08/stripped-go.html\">writeup</a>, which shows the approach)."
+language = "Go"
+tags = ["pclntab", "goroutines", "channels", "symbol recovery"]
+also = ["tool-debug"]
+needs = ["gopher1"]
+related = ["fl-fullspeed", "rm-dnkg"]
+reads = [["GoReSym (Mandiant)", "https://github.com/mandiant/goresym"]]
+
+[[steps]]
+id = "armrop"
+title = "pwn.college ARM64 ROP, every challenge"
+new = "Return-oriented programming where the return address lives in a register."
+topic = 6
+subtopic = "Exploits on other processors"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "Course"
+lessons = ["defences"]
+links = [["Open pwn.college", "https://pwn.college/dojos"]]
+tasks = ["Work out why x30 changes which functions you can hijack."]
+done_when = "Every challenge in the module solved, and you can explain the first gadget of each chain."
+rest = ["lib-pwncollege"]
+language = "C"
+tags = ["aarch64", "link register", "gadgets"]
+also = ["pwn-rop", "arm-read"]
+related = ["vault", "slab", "threechips", "pwnarm", "attacklab"]
+
+[[steps]]
+id = "rustyrev"
+title = "HackDay 2025: rusty_rev"
+new = "Work through a Rust password check that keeps its real part out of sight."
+topic = 3
+subtopic = "Rust"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Play"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+lessons = ["languages"]
+links = [["Get the file and, later, the writeup", "https://frereit.de/hackday_rusty_rev/"]]
+tasks = ["Download the binary and close the page before the solution starts."]
+done_when = "You solved it, or got stuck for an hour and can say exactly where."
+language = "Rust"
+tags = ["embedded elf", "tracerpid", "symbol recovery", "substitution table"]
+also = ["unpack", "antidebug", "cm-transform"]
+related = ["onion", "xcsaw-quals-2024-magic-tricks", "ferris", "xdicectf-2025-ono", "rmx-elf-x86-packed"]
+writeups = [["HackDay rusty_rev write-up (frereit)", "https://frereit.de/hackday_rusty_rev/"]]
+
+[[steps]]
+id = "rustylock"
+title = "C18 Rusty lock"
+new = "A keygen for a release build full of iterators and trait objects."
+topic = 3
+subtopic = "Rust"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Keygenme"
+own = true
+builds = "C, D"
+tasks = ["Ignore the library code. Find where your bytes are first touched."]
+done_when = "Your generator passes 100 random names."
+alternative = "ApoorvCTF 2026 \"A Golden Experience\", a stripped Rust ELF (<a href=\"https://blog.rei.my.id/posts/\">listed with its writeup</a>)."
+language = "Rust"
+tags = ["iterators", "trait objects", "release build"]
+also = ["cm-keygen"]
+needs = ["ferris"]
+related = ["zoo", "rmx-elf-x86-keygenme", "serial7"]

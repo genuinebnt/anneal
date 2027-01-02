@@ -1,0 +1,42 @@
+title = "In order"
+note = "Module names and challenge counts were read from the site on 2027-01-01. Where a count stands alone, the site numbers its challenges and doesn't name them, or we list the module as one step."
+
+[[stages]]
+title = "1. Linux and your first programs"
+text = "From the command line to programs you write in assembly."
+items = ["pc-linux-luminarium-17-modules-128-challenges"]
+
+[[stages]]
+title = "2. Computing 101"
+text = "Write assembly yourself. The modules of <a ref=\"asm101\">asm101</a>, one by one."
+items = ["pc-your-first-program", "pc-computer-memory", "pc-the-stack", "pc-nibbling-on-numbers", "pc-software-introspection", "pc-output-and-input", "pc-control-flow", "pc-endian-escapades", "pc-assembly-assortment", "pc-the-stack-revisited", "pc-numbers-as-strings", "pc-debugging-refresher", "pc-building-a-web-server"]
+
+[[stages]]
+title = "3. Playing With Programs"
+text = "Data formats, the web and everyday tools used in ways nobody planned."
+items = ["pc-dealing-with-data-19-challenges", "pc-talking-web-36-challenges", "pc-program-misuse-51-challenges", "pc-sql-playground-10-challenges"]
+
+[[stages]]
+title = "4. Intro to Cybersecurity"
+text = "One module per field. A good first tour."
+items = ["pc-web-security-27-challenges", "pc-intercepting-communication-29-challenges", "pc-cryptography-35-challenges", "pc-access-control-19-challenges", "pc-reverse-engineering-39-challenges", "pc-binary-exploitation-21-challenges", "pc-integrated-security-13-challenges"]
+
+[[stages]]
+title = "5. Program Security"
+text = "The full modules behind levels 3 to 6."
+items = ["pc-program-security-39-challenges", "pc-reverse-engineering-36-challenges", "pc-return-oriented-programming-30-challenges", "pc-dynamic-allocator-misuse-40-challenges", "pc-program-exploitation-14-challenges"]
+
+[[stages]]
+title = "6. System Security"
+text = "Below and around the program."
+items = ["pc-sandboxing-18-challenges", "pc-race-conditions-22-challenges", "pwnkern", "pc-microarchitecture-exploitation-13-challenges", "pc-system-exploitation-16-challenges"]
+
+[[stages]]
+title = "7. Software Exploitation"
+text = "The advanced course."
+items = ["pc-format-string-exploits-24-challenges", "fsop", "pc-exploitation-primitives-20-challenges", "dynalloc", "pc-kernel-exploitation-8-challenges"]
+
+[[stages]]
+title = "8. Other processors and systems"
+text = "The smaller dojos worth a place."
+items = ["pwnarm", "armrop", "xnu", "pwnc-xnu", "pwnc-warzone", "pwnc-kernel", "pc-pwntools-tutorials-12-challenges", "pc-intro-to-forensics-17-challenges", "pc-linux-firmware-rehosting-13-challenges", "pc-fuzz-dojo-80-challenges", "pc-browser-exploitation-study-path-47-challenges", "pc-cryptographic-exploitation-59-challenges"]

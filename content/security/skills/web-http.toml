@@ -1,0 +1,9 @@
+name = "HTTP caches, proxies and smuggling"
+kind = "main"
+topic = 12
+level = 6
+goal = "make two servers disagree about one request"
+intro = "Starts with one header a server should not believe, moves to caches that keep the wrong page, and ends with two servers that split requests differently."
+needs = ["web-ssrf"]
+learn = [["HTTP request smuggling, PortSwigger", "https://portswigger.net/web-security/request-smuggling"], ["Web cache poisoning, PortSwigger", "https://portswigger.net/web-security/web-cache-poisoning"], ["HTTP Desync Attacks: Request Smuggling Reborn, James Kettle", "https://portswigger.net/research/http-desync-attacks-request-smuggling-reborn"], ["Practical Web Cache Poisoning, James Kettle", "https://portswigger.net/research/practical-web-cache-poisoning"], ["HTTP/1.1 must die, James Kettle", "https://portswigger.net/research/http1-must-die"]]
+steps = ["xdicectf-2022-flare", "ps-http-host-header", "ps-web-cache-deception", "xdicectf-2025-old-site-b-side", "xuiuctf-2025-supermassive-black-hole", "ps-request-smuggling-basics", "xcsaw-quals-2023-smug-dino", "ps-web-cache-poisoning", "xsekaictf-2023-chunky", "xgoogle-ctf-2022-gpushop", "ps-request-smuggling-advanced"]

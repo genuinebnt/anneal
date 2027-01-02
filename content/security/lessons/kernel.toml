@@ -1,0 +1,39 @@
+title = "The kernel boundary and Windows drivers"
+summary = "What changes below the line, how programs talk to a driver, and where to start reading one."
+topic = "Kernel / Foundations"
+next = ["t-windbg", "ring0", "rkbook", "g-obcb", "lk01"]
+html = '''
+<p>Programs run in user mode, where each has its own memory and must ask for everything else. The kernel runs below them and can see all of it. Crossing the line is a system call: the program puts a number in a register and executes one special instruction.</p>
+<table><thead><tr><th></th><th>User mode</th><th>Kernel mode</th></tr></thead><tbody><tr><td>A crash</td><td>Ends one program</td><td>Stops the computer</td></tr><tr><td>Memory</td><td>Its own</td><td>Everyone's</td></tr><tr><td>Your debugger</td><td>On the same machine</td><td>On a second machine, or outside the virtual machine</td></tr></tbody></table>
+<p>That last row is why every kernel step in this guide uses a virtual machine with a snapshot.</p>
+<h2>What a Windows driver is made of</h2>
+<p>A driver is a PE file that usually ends in <code>.sys</code>. Start reading in this order:</p>
+<ol><li><strong>The entry function.</strong> It receives the driver object and fills it in.</li><li><strong>The dispatch table.</strong> The entry function stores handlers in it. The most interesting entry handles device control requests.</li><li><strong>The device name.</strong> Text such as <code>\Device\...</code> and <code>\DosDevices\...</code> shows how programs find the driver.</li><li><strong>Callbacks it registers.</strong> Names that start with <code>PsSet...NotifyRoutine</code>, <code>ObRegisterCallbacks</code> and <code>CmRegisterCallback</code> mean the driver wants to hear about new processes, opened handles or registry changes. Security products, anti-cheats and rootkits all use them, so note what it does with the news.</li></ol>
+<h2>Reading a control code</h2>
+<p>A program talks to a driver with <code>DeviceIoControl</code> and a number. The number has four parts packed into it.</p>
+<pre>import sys
+METHOD = ["BUFFERED", "IN_DIRECT", "OUT_DIRECT", "NEITHER"]
+ACCESS = ["ANY", "READ", "WRITE", "READ and WRITE"]
+code = int(sys.argv[1], 16)
+print("device  ", hex(code &gt;&gt; 16))
+print("access  ", ACCESS[code &gt;&gt; 14 &amp; 3])
+print("function", hex(code &gt;&gt; 2 &amp; 0xFFF))
+print("method  ", METHOD[code &amp; 3])</pre>
+<pre>$ python3 ioctl.py 0x222003
+device   0x22
+access   ANY
+function 0x800
+method   NEITHER</pre>
+<p>Functions from <code>0x800</code> up are the driver author's own. The method says how the data is passed. <code>NEITHER</code> means the driver receives raw addresses from the program and must check them itself, so careful reviewers look there first.</p>
+<h2>Linux, briefly</h2>
+<p>A Linux driver is a module, a <code>.ko</code> file. Its <code>init</code> function registers the device, and a <code>file_operations</code> structure lists the handlers. The same four questions apply: where does it start, what does it register, how do programs reach it, and what does it check?</p>
+<h2>Words you will meet</h2>
+<table><thead><tr><th>Word</th><th>Meaning</th></tr></thead><tbody><tr><td><code>EPROCESS</code> or <code>task_struct</code></td><td>The kernel's record of one process</td></tr><tr><td>IRP</td><td>One request travelling to a Windows driver</td></tr><tr><td>Driver signing</td><td>Windows refuses drivers without an accepted signature</td></tr><tr><td>PatchGuard</td><td>Windows checks some of its own structures and stops the computer if they change</td></tr><tr><td>VBS and HVCI</td><td>A hypervisor that protects the kernel's code, even from the kernel</td></tr></tbody></table>
+<h2>Learn it in depth</h2>
+<p><a href="https://p.ost2.fyi/courses">OpenSecurityTraining2</a> has free courses on debugging and on how x64 systems work below the program. MIT's operating systems lectures explain the same ideas by building a small kernel, and <a ref="#lectures">#lesson-lectures</a> lists which ones to watch. For rootkits, follow <a ref="rkbook">rkbook</a>.</p>
+<h2>Check yourself</h2>
+<p>What does the code <code>0x22e004</code> say about its access and its method?</p>
+<details><summary>Show the answer</summary>
+<p>Access is READ and WRITE, the function is <code>0x801</code> and the method is BUFFERED. Run the script to confirm it.</p>
+</details>
+'''

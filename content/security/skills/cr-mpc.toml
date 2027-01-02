@@ -1,0 +1,9 @@
+name = "Computing on hidden data"
+kind = "main"
+topic = 5
+level = 7
+goal = "find out what garbled circuits and homomorphic encryption fail to hide"
+intro = "Compute with data that nobody shows: oblivious transfer first, then garbled circuits, sums on encrypted numbers and searches on encrypted graphs."
+needs = ["cr-proto"]
+learn = [["A Pragmatic Introduction to Secure Multi-Party Computation (Evans, Kolesnikov, Rosulek)", "https://securecomputation.org/"], ["Oblivious transfer (Wikipedia)", "https://en.wikipedia.org/wiki/Oblivious_transfer"], ["Garbled circuit (Wikipedia)", "https://en.wikipedia.org/wiki/Garbled_circuit"], ["CKKS explained, Part 1 (OpenMined)", "https://openmined.org/blog/ckks-explained-part-1-simple-encoding-and-decoding/"], ["What is the Paillier cryptosystem? (OpenMined)", "https://openmined.org/blog/the-paillier-cryptosystem/"], ["On the Security of Homomorphic Encryption on Approximate Numbers (paper)", "https://eprint.iacr.org/2020/1533"]]
+steps = ["xdicectf-2025-vorpal-sword", "xsekaictf-2023-cryptography-1", "xdicectf-2025-winxy-pistol", "xla-ctf-2026-sisyphus", "xdicectf-2024-inversion", "xdicectf-2022-learning-without-errors", "xgoogle-ctf-2024-blinders", "xsekaictf-2023-cryptography-2", "xgoogle-ctf-2024-ilovecrackmes", "xgoogle-ctf-2022-maybe-someday", "xdicectf-2021-garbled", "xdicectf-2024-iinversion", "xdicectf-2023-he-matrix-inverse", "xsekaictf-2023-cryptography-3", "xdicectf-2025-nil-circ", "xsekaictf-2024-squares-vs-cubes", "xdicectf-2024-dicenet"]

@@ -1,0 +1,15 @@
+title = "Build the isolated malware lab"
+summary = "One virtual machine, no network, and a clean snapshot you always return to."
+topic = "Setup / Malware lab"
+next = ["m-lab", "m-triage"]
+html = '''
+<p>Real samples do real damage. These rules are not optional for any step marked Malware lab.</p>
+<h2>Build it on the PC</h2>
+<ol><li>Make a Windows 10 or 11 virtual machine with at least 60 GB of disk and 2 GB of memory. More memory helps.</li><li>Install <a href="https://github.com/mandiant/flare-vm">FLARE-VM</a> by following its page. It asks you to switch Defender and Tamper Protection off <strong>inside the virtual machine</strong>.</li><li>Turn off shared folders, shared clipboard and drag and drop.</li><li>Change the network to host-only. Check it: a website must not open.</li><li>Take a snapshot and call it "clean".</li></ol>
+<h2>Every session</h2>
+<ol><li>Start from the clean snapshot.</li><li>Move the sample in as a password-protected zip. Unpack it only inside.</li><li>Work, and copy out only your notes as text.</li><li>Return to the clean snapshot before you stop.</li></ol>
+<h2>Rules worth keeping</h2>
+<ul><li>Never open a sample on the PC or the Mac itself, not even to look at its strings.</li><li>Never sign in to any account inside the lab.</li><li>Keep the virtual machine software up to date.</li><li>If you are unsure whether something escaped, disconnect the PC and check before you carry on.</li></ul>
+<h2>Test the lab</h2>
+<p>Run a harmless program that writes a file and a registry value. Find both with Process Monitor, roll back, and confirm they are gone.</p>
+'''

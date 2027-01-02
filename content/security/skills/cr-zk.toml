@@ -1,0 +1,9 @@
+name = "Proofs and zero knowledge"
+kind = "main"
+topic = 5
+level = 7
+goal = "convince a verifier of something false"
+intro = "Prove that you know a secret without showing it, then play the dishonest prover. The section climbs from hash challenges to circuits and polynomial proofs."
+needs = ["cr-proto"]
+learn = [["CryptoHack: Zero-Knowledge Proofs", "https://cryptohack.org/challenges/zkp/"], ["Zero Knowledge Proofs: An illustrated primer (Matthew Green)", "https://blog.cryptographyengineering.com/2014/11/27/zero-knowledge-proofs-illustrated-primer/"], ["The Frozen Heart vulnerability in Girault's proof of knowledge (Trail of Bits)", "https://blog.trailofbits.com/2022/04/14/the-frozen-heart-vulnerability-in-giraults-proof-of-knowledge/"], ["Why and How zk-SNARK Works (Maksym Petkus)", "https://arxiv.org/abs/1906.07221v1"], ["ZK Bug Tracker (0xPARC)", "https://github.com/0xPARC/zk-bug-tracker"]]
+steps = ["chk-sigma-protocols", "xb01lers-ctf-2024-schnore", "xdicectf-2025-satisfied", "xb01lers-ctf-2025-cver1", "xla-ctf-2024-prove-it", "xdicectf-2022-pow-pow", "xhitcon-ctf-2025-pedantic", "xhitcon-ctf-2024-zkpof", "chk-proof-challenges", "xgoogle-ctf-2024-zkpok", "xla-ctf-2025-p-vs-np", "xla-ctf-2026-slow-gold", "xdicectf-2026-dot", "xhitcon-ctf-2025-paranoid"]

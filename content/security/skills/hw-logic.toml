@@ -1,0 +1,9 @@
+name = "Digital logic and processors"
+kind = "main"
+topic = 7
+level = 6
+goal = "read a circuit description and find its flaw"
+intro = "Starts with signals in a recorded waveform, then circuits written in a hardware language, then hidden triggers and the design bugs of whole processors."
+needs = ["tool-script"]
+learn = [["Build a Modern Computer from First Principles: From Nand to Tetris (Hebrew University, Coursera)", "https://www.coursera.org/learn/build-a-computer"], ["Highway to HAL: Open-Sourcing the First Extendable Gate-Level Netlist Reverse Engineering Framework (paper)", "https://arxiv.org/pdf/1910.00350"]]
+steps = ["xuiuctf-2025-x-ray", "xla-ctf-2026-not-just-a-hobby", "fl-bloke2", "xgoogle-ctf-2024-hwsim", "xdicectf-2024-cooorcpu", "xgoogle-ctf-2025-hwsim", "xdicectf-2024-coooorcpu", "lo-google-ctf-finals-2019-gpurtl", "xgoogle-ctf-2019-finals-gpurtl"]

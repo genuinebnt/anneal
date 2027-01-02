@@ -1,0 +1,28 @@
+title = "Client-side flaws and reading front-end code"
+summary = "What happens when a page runs someone else's text, and how to reverse the JavaScript a site sends you."
+topic = "Web / Client side"
+next = ["w-client", "w-js", "lo-google-ctf-2018-js-safe-2-0", "xgoogle-ctf-2020-pasteurize"]
+html = '''
+<p>Client-side flaws don't attack the server. They use a site to reach the other people who visit it. Your browser also receives the site's own code, so this is where web security and reverse engineering meet.</p>
+<h2>When text becomes a page</h2>
+<p>The practice shop from <a ref="#http">#lesson-http</a> greets you by name. I sent it a name with a harmless bold tag in it, once to each version:</p>
+<pre>/hello        &lt;p&gt;Hello &lt;b&gt;ana&lt;/b&gt;&lt;/p&gt;
+/hello-fixed  &lt;p&gt;Hello &amp;lt;b&amp;gt;ana&amp;lt;/b&amp;gt;&lt;/p&gt;</pre>
+<p>In the first, the tag became part of the page. If a bold tag works, so does a script, and it would run as if the site itself had written it. That is cross-site scripting, or XSS. In the second, the browser shows the tag as text.</p>
+<table><thead><tr><th>Kind</th><th>Where the text comes from</th></tr></thead><tbody><tr><td>Reflected</td><td>The same request, usually from a link</td></tr><tr><td>Stored</td><td>The site's own database, such as a comment</td></tr><tr><td>DOM-based</td><td>Script in the page that copies it from the address bar or a message</td></tr></tbody></table>
+<p><strong>The fix:</strong> escape for the place where the text lands. HTML, an attribute, a script and a link each have different rules, so use a template system that knows them. A Content Security Policy is a second layer that limits which scripts may run if the first layer fails.</p>
+<h2>The other two you should know</h2>
+<p><strong>CSRF</strong> is when another site makes your browser send a request that your cookies approve. It works when a cookie is the only proof. The fixes are a secret value in each form, and <code>SameSite</code> cookies.</p>
+<p><strong>CORS mistakes</strong> are when a site tells browsers that other origins may read its private answers. Look for a server that copies back any <code>Origin</code> it receives and also allows credentials.</p>
+<h2>Reversing front-end code</h2>
+<p>A minified script is a stripped binary with a kinder instruction set.</p>
+<ol><li>Open the browser's developer tools and use the formatter, shown as <code>{ }</code>.</li><li>Look for a source map. If one was left on the server, you get the original files.</li><li>Start from strings and network calls, not from the first line.</li><li>Set a breakpoint on the event you care about, such as a click or a request, and read the call stack upwards.</li><li>Rename as you go, exactly as you would in Ghidra.</li></ol>
+<h2>Common disguises</h2>
+<table><thead><tr><th>What you see</th><th>What it is</th></tr></thead><tbody><tr><td>One big array of strings, and a function that returns entries</td><td>A string table. Call the function in the console to read each one</td></tr><tr><td><code>while(true) { switch(order[i++]) ... }</code></td><td>Flattened control flow. Write down the order and put the blocks back</td></tr><tr><td>Code built from text and then run</td><td>Another layer. Print the text before it runs</td></tr><tr><td>Code that checks its own text or timing</td><td>Self-defence. It is the same idea as in <a ref="#protections">#lesson-protections</a></td></tr><tr><td>A <code>.wasm</code> file</td><td>Real compiled code. Turn it into text with <code>wasm2wat</code>, or load it in a decompiler</td></tr></tbody></table>
+<p>Google's JS Safe 2.0 from 2018 is a good first target, because it is a crackme written entirely in JavaScript. It is in the LiveOverflow library with his walkthrough for afterwards.</p>
+<h2>Check yourself</h2>
+<p>A site keeps its session cookie <code>HttpOnly</code>. Does that make XSS harmless?</p>
+<details><summary>Show the answer</summary>
+<p>No. The script can't read the cookie, but it runs inside the page. It can still send requests as the user and read the answers.</p>
+</details>
+'''

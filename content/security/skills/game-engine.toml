@@ -1,0 +1,9 @@
+name = "Game engines"
+kind = "main"
+topic = 9
+level = 3
+goal = "open Unity and Godot games"
+intro = "Starts with engines that keep their code readable, then those that compile it."
+needs = ["game-memory"]
+learn = [["Il2CppDumper's own guide", "https://github.com/Perfare/Il2CppDumper/wiki"], ["Recognising Go, Rust, .NET and Visual Basic", "#languages"]]
+steps = ["g-mono", "godot0", "xcsaw-quals-2023-impossibrawler", "unitysave", "il2cpp", "rm-godot1", "xdownunderctf-2025-godot", "xla-ctf-2024-flag-finder", "htb-gamepwn", "rm-unity3"]

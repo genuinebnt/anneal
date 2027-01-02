@@ -1,0 +1,9 @@
+name = "Weird machines and joke languages"
+kind = "main"
+topic = 3
+level = 4
+goal = "read code written in something that was never meant to hold it"
+intro = "Starts with a one-line program in a toy language, then Scratch and paintings as code, then languages with no manual, then computers nobody meant to build."
+needs = ["tool-script"]
+learn = [["What are Weird Machines? (Sergey Bratus, Dartmouth)", "https://www.cs.dartmouth.edu/~sergey/wm/"], ["Fish (Esolang wiki)", "https://esolangs.org/wiki/Fish"], ["The Good, the Bad, and the Weird (Trail of Bits)", "https://blog.trailofbits.com/2018/10/26/the-good-the-bad-and-the-weird/"]]
+steps = ["xla-ctf-2026-the-fish", "xgoogle-ctf-2019-beginners-emoji", "xdownunderctf-2024-dnadecay", "xdownunderctf-2024-wackyrecipe", "xsekaictf-2023-a-letter-from-the-human-resource-management", "xla-ctf-2025-prologue", "xb01lers-ctf-2025-baby-rev", "xuiuctf-2022-pierated-art", "xb01lers-ctf-2025-runes", "xla-ctf-2026-helm-hell", "xgoogle-ctf-2021-cpp", "xdicectf-2025-debugalyzer", "xdicectf-2026-interpreter-required", "xdicectf-2021-lambda", "xdicectf-2022-typed", "xdicectf-2023-raspberry", "xdicectf-2024-tax-evasion", "xgoogle-ctf-2018-finals-magic", "cc-fish", "xgoogle-ctf-2023-turtle", "xla-ctf-2025-mcflagchecker", "xuiuctf-2024-timetravel", "xgoogle-ctf-2020-sprint", "xgoogle-ctf-2021-weather", "xgoogle-ctf-2023-jxl", "xla-ctf-2026-reflection", "xgoogle-ctf-2022-eldar", "xdicectf-2024-neurotic"]

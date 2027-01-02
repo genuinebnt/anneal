@@ -1,0 +1,9 @@
+name = "Mixed reversing"
+kind = "main"
+topic = 2
+level = 7
+goal = "solve a hard binary with no hint of its type"
+intro = "Mixed tasks with no label. Starts with Flare-On tasks that have official solutions, moves on to copy protection and a hooked compiler, and ends with one big task of our own."
+needs = ["cm-staged"]
+learn = [["How to approach an unknown program", "#method"], ["An Observational Investigation of Reverse Engineers' Processes (USENIX Security 2020 paper)", "https://www.usenix.org/conference/usenixsecurity20/presentation/votipka-observational"], ["A Generic Attack on Checksumming-Based Software Tamper Resistance (paper)", "https://homeostasis.scs.carleton.ca/~soma/pubs/gwurster-ieeesp-05.pdf"]]
+steps = ["fl-2016-challenges-6-to-10", "xcrackmes-one-ctf-2026-moment", "fl-2026-the-other-six-we-can-name", "xgoogle-ctf-2018-finals-drm", "xsekaictf-2025-alchemy-master", "fl-2017-challenges-7-to-12", "xsekaictf-2024-sekai-licensing", "xgoogle-ctf-2025-circo", "xgoogle-ctf-2019-finals-lay-z", "rmx-ringgit", "capstone"]

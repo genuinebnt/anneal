@@ -1,0 +1,357 @@
+id = "x-google-ctf-2019"
+kind = "contest"
+name = "Google CTF 2019"
+summary = "Every challenge from Google CTF 2019, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xgoogle-ctf-2019-android"
+title = "android"
+new = "Reverse an Android bird game down to a native check that only accepts items sorted in one particular way."
+topic = 3
+subtopic = "Android and Java apps"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "arm64"
+format = "APK"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/reversing-android"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Java"
+tags = ["libgdx", "native library", "merge sort", "egg hiding", "hash check"]
+also = ["game-engine", "cm-puzzle", "tool-solve"]
+related = ["xgoogle-ctf-2018-android"]
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2019/quals/reversing-android/solution"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-dialtone"
+title = "dialtone"
+new = "Work out what a program that listens to your microphone is waiting to hear."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/reversing-dialtone"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["fft", "dtmf", "audio input"]
+also = ["hardware"]
+related = ["xdownunderctf-2025-beepbeep"]
+
+[[steps]]
+id = "xgoogle-ctf-2019-caas"
+title = "caas"
+new = "Escape a compute-as-a-service jail built from seccomp and namespaces by exploiting its quirks."
+topic = 6
+subtopic = "Sandboxes and escapes"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/sandbox-caas"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C++"
+tags = ["seccomp", "namespaces", "sandbox escape"]
+related = ["xgoogle-ctf-2024-fasterbox", "pc-sandboxing-18-challenges", "xgoogle-ctf-2022-segfault-labyrinth", "orw", "xb01lers-ctf-2024-zero-to-hero"]
+
+[[steps]]
+id = "xgoogle-ctf-2019-devmaster-8001"
+title = "devmaster 8001"
+new = "Break out of a code-execution service that relies on ptrace and Linux capabilities to contain you."
+topic = 6
+subtopic = "Sandboxes and escapes"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/sandbox-devmaster-8001"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C++"
+tags = ["ptrace", "sandbox escape", "injection", "capabilities"]
+related = ["nanomites", "fl-break", "xla-ctf-2024-technically-correct"]
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2019/quals/sandbox-devmaster-8001/src/exploit"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-jit"
+title = "jit"
+new = "Feed numbers to a toy just-in-time compiler so the code it emits runs bytes that you supplied."
+topic = 6
+subtopic = "Interpreters, JITs and browsers"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/pwn-jit"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["jit", "shellcode", "jna"]
+related = ["xgoogle-ctf-2017-inst-prof", "xgoogle-ctf-2019-regex", "xdicectf-2024-hop"]
+
+[[steps]]
+id = "xgoogle-ctf-2019-monochromatic"
+title = "monochromatic"
+new = "Use exposed Mojo interfaces to break a renderer out of Chrome's sandbox and read the flag."
+topic = 6
+subtopic = "Sandboxes and escapes"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/sandbox-monochromatic"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C++"
+tags = ["chrome", "mojo", "sandbox escape", "ipc"]
+also = ["pwn-engine"]
+related = ["xgoogle-ctf-2020-teleport", "xdicectf-2021-adult-csp", "xgoogle-ctf-2018-finals-mojo", "xgoogle-ctf-2022-ipcz", "xdef-con-quals-2024-task-1f30c"]
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2019/quals/sandbox-monochromatic/secret_exploit"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-regex"
+title = "regex"
+new = "A regular expression is compiled to machine code with a flaw you turn into arbitrary execution."
+topic = 6
+subtopic = "Interpreters, JITs and browsers"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/pwn-regex"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C++"
+tags = ["regex", "jit", "machine code"]
+related = ["xla-ctf-2026-flag-finder", "xdicectf-2023-sice-supervisor", "xgoogle-ctf-2017-inst-prof", "xgoogle-ctf-2019-jit"]
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2019/quals/pwn-regex/sol.py"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-sandstone"
+title = "sandstone"
+new = "Submit Rust code that slips through a seccomp sandbox via a known language soundness gap."
+topic = 6
+subtopic = "Sandboxes and escapes"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/sandbox-sandstone"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Rust"
+tags = ["rust", "seccomp", "sandbox escape", "soundness"]
+also = ["lang-rust"]
+related = ["xgoogle-ctf-2020-tracing", "xdicectf-2026-message-store", "xgoogle-ctf-2021-memsafety", "xuiuctf-2024-rusty-pointers"]
+
+[[steps]]
+id = "xgoogle-ctf-2019-secureboot"
+title = "secureboot"
+new = "Bypass a UEFI secure boot chain in an emulated firmware image to load unsigned code at boot."
+topic = 7
+subtopic = "Boot code and firmware"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "fw"
+format = "Firmware"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/pwn-secureboot"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["uefi", "secure boot", "ovmf"]
+related = ["gsecure"]
+repeats = "gsecure"
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2019/quals/pwn-secureboot/solve.py"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-bnv"
+title = "bnv"
+new = "Find a blind way to read files from a service that only expects JSON."
+topic = 12
+subtopic = "Files and paths"
+difficulty = 4
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+format = "Service"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/web-bnv"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["xxe", "json to xml", "blind"]
+also = ["net-proto"]
+related = ["ps-xxe-injection", "xgoogle-ctf-2019-gphotos"]
+server = true
+
+[[steps]]
+id = "xgoogle-ctf-2019-glotto"
+title = "glotto"
+new = "Win a lottery when the only thing you control is the order in which old tickets are listed."
+topic = 12
+subtopic = "Database injection"
+difficulty = 4
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+format = "Source"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/web-glotto"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "PHP"
+tags = ["order by injection", "mysql", "information leak", "permutation encoding"]
+needs = ["xcsaw-quals-2023-cookie-injection"]
+related = ["xb01lers-ctf-2024-b01lers-casino", "xcsaw-quals-2023-cookie-injection"]
+writeups = [["Efficient extraction of data using binary search and ordering information (slides)", "https://www.slideshare.net/slideshow/efficient-extraction-of-data-using-binary-search-and-ordering-information/2571749"], ["Google CTF 2019: Glotto write-up, by cfreal", "https://cfreal.github.io/google-ctf-2019-glotto-writeup.html"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-gphotos"
+title = "gphotos"
+new = "Upload an image that is really XML so a photo site parses it and leaks a file."
+topic = 12
+subtopic = "Files and paths"
+difficulty = 4
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+format = "Service"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/web-gphotos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "PHP"
+tags = ["xxe", "svg", "imagemagick"]
+also = ["misc-stego"]
+related = ["xgoogle-ctf-2019-finals-gphotos-finals", "xgoogle-ctf-2019-bnv", "ps-xxe-injection", "xhitcon-ctf-2024-imagikatragicka"]
+server = true
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2019/quals/web-gphotos/exploit"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-pastetastic"
+title = "pastetastic"
+new = "Confuse a paste viewer that renders in a sandboxed frame until it runs your code."
+topic = 12
+subtopic = "Browser boundaries"
+difficulty = 4
+priority = "must"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+format = "Source"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/web-pastetastic"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "JavaScript"
+tags = ["dom clobbering", "strict dynamic csp", "sandbox iframe", "postmessage"]
+also = ["web-xss"]
+needs = ["ps-dom-based-flaws"]
+related = ["xgoogle-ctf-2020-littlethings", "xdicectf-2021-web-ide", "ps-dom-based-flaws", "xcsaw-quals-2023-rainbow-notes"]
+reads = [["It's (DOM) Clobbering Time (slides), Soheil Khodayari", "https://soheilkhodayari.github.io/slides/domclob_sp23.pdf"]]
+writeups = [["Paste-Tastic! Post Google CTF 2019 Stream, LiveOverflow", "https://rosetta.to/u/liveoverflow/paste-tastic-post-google-ctf-2019-stream"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-flagrom"
+title = "flagrom"
+new = "Get a flag out of a secure EEPROM on an emulated 8051 board by uploading your own firmware."
+topic = 7
+subtopic = "Captures, buses and radio"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "fw"
+format = "Service"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/hardware-flagrom"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["8051", "i2c", "eeprom", "secure bit"]
+also = ["firmware"]
+local = true
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2019/quals/hardware-flagrom/solution"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-remotecontrol"
+title = "remotecontrol"
+new = "Work out the signals of a simulated remote control and send the ones it was never meant to accept."
+topic = 7
+subtopic = "Captures, buses and radio"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "fw"
+format = "Service"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/hardware-remotecontrol"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Go"
+also = ["net-proto"]
+local = true
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2019/quals/hardware-remotecontrol/exploit.py"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-doomed"
+title = "doomed"
+new = "Win a card matching game that looks random by studying where its seed comes from."
+topic = 5
+subtopic = "Randomness and stream ciphers"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+format = "Source"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/misc-doomed"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Go"
+tags = ["weak seed", "precomputation", "memory game", "argon2"]
+also = ["tool-script"]
+related = ["xla-ctf-2025-the-eye", "xla-ctf-2026-scrabasm", "xcsaw-quals-2023-mental-poker"]
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2019/quals/misc-doomed/solve"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-sc00p"
+title = "sc00p"
+new = "Run a malicious server against an scp client, and see what the client forgets to check."
+topic = 10
+subtopic = "TLS and secure channels"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "Service"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/misc-sc00p"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Go"
+tags = ["malicious scp server", "file overwrite", "ssh"]
+also = ["pwn-logic"]
+related = ["xsekaictf-2023-ssh"]
+local = true
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2019/quals/misc-sc00p/exploit"]]

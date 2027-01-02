@@ -1,0 +1,20 @@
+title = "Recognising packers and anti-analysis"
+summary = "How to tell that a program is protected, what kind it is, and where to read more."
+topic = "Protections / Recognition"
+next = ["upx", "mbcrackme1", "onion", "binaryshield"]
+html = '''
+<p>Protection slows an analyst down. It doesn't change what the program finally does. Name the kind you are facing first, because each kind has a different cost.</p>
+<h2>Four families</h2>
+<table><thead><tr><th>Family</th><th>What it does</th><th>How you recognise it</th></tr></thead><tbody><tr><td>Packer</td><td>Compresses the program and unpacks it in memory</td><td>High entropy, few imports, a tiny amount of real code, odd section names</td></tr><tr><td>Self-modifying code</td><td>Changes its own instructions while it runs</td><td>Memory that is both writable and executable, and a listing that turns to nonsense</td></tr><tr><td>Environment checks</td><td>Looks for a debugger, a virtual machine or a sandbox</td><td>Questions about the system that the program has no other reason to ask</td></tr><tr><td>Virtualising protector</td><td>Turns code into instructions for an invented processor</td><td>One huge loop with a table of small handlers</td></tr></tbody></table>
+<h2>Signs of environment checks</h2>
+<p>When a program stops early or behaves too well, look for these groups.</p>
+<ul><li><strong>Debugger questions:</strong> <code>IsDebuggerPresent</code> on Windows, or <code>ptrace</code> on Linux.</li><li><strong>Timing:</strong> two clock readings with very little work between them.</li><li><strong>Machine identity:</strong> vendor names, driver names, a very small disk, or a computer that has been on for only a few minutes.</li><li><strong>Hypervisor questions:</strong> the <code>cpuid</code> instruction, used with a leaf that reports one.</li><li><strong>Human activity:</strong> mouse movement, recent documents, window titles.</li></ul>
+<p>Write each one down with its address and what the program does with the answer. That table is the useful result, both for your report and for detection rules.</p>
+<h2>Why sandboxes miss things</h2>
+<p>A sandbox runs a file for a few minutes and records what it does. If a program waits, checks its surroundings or needs a person to click, the report can look clean. Treat a quiet report as "nothing seen yet", and compare it with what the code says it can do.</p>
+<p>Sandboxes built on a hypervisor watch from outside the guest system, so there is less for a program to notice inside. Research on both sides is a steady race, and the posts below show how defenders measure it.</p>
+<h2>Read the research</h2>
+<ul><li><a href="https://secret.club/2025/06/02/hypervisors-for-memory-introspection-and-reverse-engineering.html">Hypervisors for Memory Introspection and Reverse Engineering</a>, secret.club, 2025</li><li><a href="https://secret.club/2020/04/13/how-anti-cheats-detect-system-emulation.html">How anti-cheats detect system emulation</a>, secret.club, 2020</li><li><a href="https://secret.club/2021/09/08/vmprotect-llvm-lifting-1.html">Tickling VMProtect with LLVM, part 1</a>, secret.club, 2021</li><li><a href="https://secret.club/2022/08/08/eqsat-oracle-synthesis.html">Improving MBA Deobfuscation using Equality Saturation</a>, secret.club, 2022</li><li><a href="https://secret.club/2026/05/21/striga.html">Striga: Lifting x86 to LLVM IR with Python</a>, secret.club, 2026</li></ul>
+<h2>Practice</h2>
+<p>Start with a packer you control in <a ref="upx">upx</a>. Then take the Malwarebytes crackme in <a ref="mbcrackme1">mbcrackme1</a>, which was made by analysts to teach exactly these checks.</p>
+'''

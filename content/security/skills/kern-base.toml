@@ -1,0 +1,9 @@
+name = "Modules and drivers"
+kind = "main"
+topic = 7
+level = 6
+goal = "load, debug and read kernel code"
+intro = "Starts with writing and loading a small module, then debugging one, then reading a driver somebody else wrote."
+needs = ["tool-debug"]
+learn = [["The kernel boundary and Windows drivers", "#kernel"], ["The Linux Kernel Module Programming Guide", "https://sysprog21.github.io/lkmpg/"], ["MIT's operating systems videos", "https://pdos.csail.mit.edu/6.828/2020/schedule.html"], ["x86-64 OS Internals (OpenSecurityTraining2, listed on Class Central)", "https://classcentral.com/course/independent-architecture-2001-x86-64-os-internals-66465"]]
+steps = ["xuiuctf-2023-corny-kernel", "reb-architecture-2001-x86-64-os-internals", "xsekaictf-2023-guardians-of-the-kernel", "ring0", "xdicectf-2026-explorer", "reb-debuggers-2011-and-3011-windows-kernel-debugging", "reb-3-the-windows-kernel", "rkr-windowskernel-220", "xhitcon-ctf-2024-penguin-and-crab", "cc-xv6"]

@@ -1,0 +1,18 @@
+title = "Set up the Windows 11 PC"
+summary = "This is your main machine for x86 and x64 work, both Windows and Linux."
+topic = "Setup / Windows"
+next = ["t-pe", "t-x64dbg", "bandit"]
+html = '''
+<h2>Linux inside Windows</h2>
+<p>Open PowerShell as administrator, run this and restart:</p>
+<pre>wsl --install</pre>
+<p>Then, inside Ubuntu:</p>
+<pre>sudo dpkg --add-architecture i386 &amp;&amp; sudo apt update
+sudo apt install build-essential gdb radare2 strace binutils upx-ucl python3-venv libc6:i386</pre>
+<p>The <code>i386</code> lines let you run 32-bit Linux crackmes.</p>
+<h2>Windows tools</h2>
+<table><thead><tr><th>Tool</th><th>Where</th></tr></thead><tbody><tr><td>x64dbg</td><td><a href="https://x64dbg.com">x64dbg.com</a></td></tr><tr><td>Ghidra, which needs a 64-bit JDK</td><td><a href="https://github.com/NationalSecurityAgency/ghidra/releases">Ghidra releases</a></td></tr><tr><td>IDA Free</td><td><a href="https://hex-rays.com/ida-free">hex-rays.com/ida-free</a></td></tr><tr><td>PE-bear</td><td><code>winget install pe-bear</code></td></tr><tr><td>ImHex</td><td><code>winget install WerWolv.ImHex</code></td></tr><tr><td>Wireshark</td><td><a href="https://www.wireshark.org">wireshark.org</a></td></tr></tbody></table>
+<h2>Virtual machines</h2>
+<p>Run any crackme from a stranger in a virtual machine and not on the PC itself. Keep one Windows 10 or 11 machine for modern targets. Add a Windows XP or 7 machine later for old ones. Give neither of them access to your files.</p>
+<p>Windows kernel work also belongs here, in an x64 virtual machine with a snapshot.</p>
+'''
