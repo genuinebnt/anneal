@@ -130,7 +130,7 @@ function Watch-Guest($Machine, [string]$StatusFile, [string]$DoneFile, [int]$Min
 }
 
 function Install-WindowsTools($Machine, $Survey, $Tools) {
-    if ($Survey.Defender) {
+    if ($Survey.Defender -and $Machine.kind -ne 'malware') {
         Write-Warn "Microsoft Defender is on in $($Machine.name). It removes some of these tools. FLARE-VM asks for it to be off; this script leaves that to you."
     }
     $request = Join-Path (Get-LabPath 'work') 'request.txt'

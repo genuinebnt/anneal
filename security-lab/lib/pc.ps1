@@ -13,13 +13,18 @@ function Save-PcRecord([string[]]$Ids) {
     Write-TextFile (Join-Path $script:LabHome 'pc.json') (ConvertTo-Json @($Ids))
 }
 
+function Assert-Winget {
+    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw 'winget is missing on this PC. Get "App Installer" from the Microsoft Store, then run this again.' }
+}
+
 function Invoke-Winget([string[]]$Arguments) {
-    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw 'winget is missing. Get "App Installer" from the Microsoft Store.' }
+    Assert-Winget
     & winget @Arguments | Out-Host
     return $LASTEXITCODE
 }
 
 function Test-PcTool($Tool) {
+    Assert-Winget
     & winget list --id $Tool.winget --exact --accept-source-agreements | Out-Null
     return $LASTEXITCODE -eq 0
 }

@@ -13,6 +13,25 @@ test("⌘K keeps Tab inside, and Escape closes it", async ({ page }) => {
     await expect(box).toHaveCount(0);
 });
 
+test("⌘K keeps the focus when its results arrive late", async ({ page }) => {
+    let arrive = () => {};
+    const held = new Promise<void>((done) => { arrive = done; });
+    await page.route((u) => u.pathname === "/api/dsa", async (route) => {
+        await held;
+        await route.continue();
+    });
+    await page.goto("/dsa");
+    await page.keyboard.press("Control+k");
+    const box = page.getByRole("dialog", { name: "Search" });
+    await box.getByRole("group", { name: "Actions" }).getByRole("button").first().waitFor();
+    await page.keyboard.press("Tab");
+    await expect(box.getByRole("group", { name: "Actions" }).getByRole("button").first()).toBeFocused();
+    arrive();
+    // the first result is now a problem, and the button that had the focus is gone
+    await expect(box.getByRole("button", { name: "Open the problem page" })).toBeVisible();
+    await expect(box.getByRole("textbox", { name: "Search" })).toBeFocused();
+});
+
 test("the shortcut list keeps focus inside and gives it back", async ({ page }) => {
     await page.goto("/dsa");
     await page.keyboard.press("?");
