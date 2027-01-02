@@ -515,6 +515,10 @@
     .hx-two+.hx-exh{margin-top:34px}.hx-two>.hx-ks:only-child{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:20px 64px}.hx-steps+.hx-ks,.hx-hint+.hx-ks{margin-top:36px}
     /* room for the button that comes once it is solved, so the one that was pressed stays where it is */
     @media (min-width:721px){.hx-pg .hx-act{min-height:60px}}
+    /* round 42: while a listing is read, the name of its build stays over it. It waits under the bar and comes out when that has gone */
+    .cpane .bar{position:relative;z-index:4;background:var(--panel)}.cnm{position:sticky;top:var(--hdr-h);z-index:3;box-sizing:border-box;display:flex;align-items:center;height:30px;margin:-30px 0 0;padding:0 var(--ci);border-bottom:1px solid var(--line2);background:var(--panel);font:600 13px var(--sans);color:var(--fg)}
+    .cmp:not([data-beside]) .hx-cmpg:has(.hx-cd.on) .cnm{top:calc(var(--hdr-h) + var(--cdh,0px))}.cmp:has(.hx-cd.on) .cpane .cl{scroll-margin-top:140px}
+    @container (max-width:999px){.cmp[data-n="3"] .cnm{display:none}}@media (max-width:720px){.cmp .cnm{display:none}.cmp:has(.hx-cd.on) .cpane .cl{scroll-margin-top:180px}}
 
     /* only here, not in the mockup: what React draws anew fades in, and what a live compiler says */
     .hx-drop{animation:hxdrop .2s cubic-bezier(.16,1,.3,1)}.hx-insp [aria-live],.hx-fade{display:grid;gap:inherit}.hx-fade{animation:hxfade .15s cubic-bezier(.16,1,.3,1)}

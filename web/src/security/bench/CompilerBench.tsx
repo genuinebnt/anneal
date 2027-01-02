@@ -473,11 +473,11 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         waiting.forEach((i) => void live[i]!.refetch());
     };
     const bench = useRef<HTMLDivElement>(null);
-    /** How tall the text over the switch is: it goes under the header while the switch stays. */
+    /** How tall the text over the switch is: it goes under the header while the switch stays, and the names of the builds stand under it. */
     const strip = useRef<HTMLDivElement>(null);
     useLayoutEffect(() => {
         const e = strip.current!;
-        const ro = new ResizeObserver(() => e.style.setProperty("--cdh", `${(e.firstElementChild as HTMLElement).offsetHeight}px`));
+        const ro = new ResizeObserver(() => e.parentElement!.style.setProperty("--cdh", `${(e.firstElementChild as HTMLElement).offsetHeight}px`));
         ro.observe(e.firstElementChild!);
         return () => ro.disconnect();
     }, []);
@@ -685,6 +685,8 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                     {(s.views[i] === "dec" ? dec : list) && <Copy text={s.views[i] === "dec" ? dec! : list![0].join("\n")} label={`Copy the ${where} side`} />}
                                     {s.views[i] === "asm" && !list && old(i) && <span className="cold">{busy ? "Compiling…" : "Last that compiled"}</span>}
                                 </div>
+                                {/* comes out from under the bar once that has scrolled away: which build this column is */}
+                                <div className="cnm" aria-hidden="true">{short(p, i)}</div>
                                 <div className="cout">
                                     {s.views[i] === "dec" ? (
                                         dec ? <Decompiled code={dec} label={`Decompiled, ${where}`} /> : (

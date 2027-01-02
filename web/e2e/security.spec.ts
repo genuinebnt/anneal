@@ -648,7 +648,7 @@ test("a library counts the same in the list as on its own page", async ({ page }
     for (const l of ofKind(g, "library").slice(0, 4)) {
         const said = await page.locator(`.hx-lib a[href="/security/tracks/${l.id}"] small`).textContent();
         await page.goto(`/security/tracks/${l.id}`);
-        await expect(page.getByText(/^\d+ of \d+ solved$/).first()).toHaveText(said!.replace("/", " of ") + " solved");
+        await expect(page.getByText(/^\d+ of \d+ entries solved$/).first()).toHaveText(said!.replace("/", " of ") + " entries solved");
         await page.goBack();
     }
 });
@@ -3821,4 +3821,77 @@ test("a skill's exercises go from the easiest up over the whole page, with what 
     expect((await around.boundingBox())!.y).toBeLessThan((await page.locator(".hx-steps").boundingBox())!.y);
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(async () => (await around.boundingBox())!.y > (await page.locator(".hx-steps").boundingBox())!.y).toBe(true);
+});
+
+test("Ctrl K answers a short word with the things that have it, not with words it is inside of", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.locator("[data-b]").first()).toBeVisible();
+    const first = async (q: string) => {
+        await page.keyboard.press("Control+k");
+        await page.getByRole("dialog", { name: "Search" }).getByRole("textbox").fill(q);
+        const top = page.locator(".pk-opt.hd-sel .hd-lab");
+        await expect(top).toBeVisible();
+        const said = await page.locator(".pk-body [role=option] .hd-lab").allTextContents();
+        await page.keyboard.press("Escape");
+        return said;
+    };
+    for (const [q, top] of [["rop", "Return-oriented programming"], ["pe", "ELF, PE and Mach-O"], ["uaf", "Use after free"], ["rc4", "CyberDefenders"], ["ram", "CyberDefenders"], ["idor", "Logins and access control"]] as const) {
+        const said = await first(q);
+        expect(said[0], q).toContain(top);
+        expect(said.filter((t) => /Test it properly|Open-source research/.test(t)), q).toEqual([]);
+    }
+    // a word nothing has is read as the one it was probably meant to be
+    expect((await first("stack cnary")).join()).toContain("unlimited subway");
+});
+
+test("Ctrl K shows five of a group and then the rest", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.locator("[data-b]").first()).toBeVisible();
+    await page.keyboard.press("Control+k");
+    await page.getByRole("dialog", { name: "Search" }).getByRole("textbox").fill("ctf");
+    const more = page.getByRole("option", { name: /^\+?\s*Show \d+ more/ });
+    await expect(more).toHaveCount(1);
+    const n = Number(/Show (\d+)/.exec((await more.textContent())!)![1]);
+    const before = await page.locator(".pk-body [role=option]").count();
+    for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".pk-body [role=option]")).toHaveCount(before - 1 + n);
+    await expect(page.locator(".pk-body [role=option]").nth(5)).toHaveAttribute("aria-selected", "true");
+});
+
+test("a row in a list says what its challenge is, also when its difficulty is estimated", async ({ page }) => {
+    const o = await guide(page);
+    const rough = o.skills.find((k) => k.id === "set-site")!.steps.map((id) => o.groups.flatMap((g) => g.steps).find((s) => s.id === id)!).filter((s) => s.estimated && !s.repeats);
+    expect(rough.length).toBeGreaterThan(5);
+    await page.goto("/security/skills/set-site?show=all");
+    for (const s of rough) await expect(page.locator(`[data-row="${s.id}"]`)).toContainText(s.new.replaceAll("`", ""));
+    await expect(page.getByText("Whole sites and contests task")).toHaveCount(0);
+});
+
+test("the name of each build stays over its listing once its bar has scrolled away", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const over = () => page.locator(".cnm").evaluateAll((l) => l.map((e) => {
+        const r = e.getBoundingClientRect();
+        return e.contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2)) ? e.textContent : "";
+    }));
+    const down = (by: number) => page.evaluate((y) => scrollTo({ top: document.querySelector(".cpane .cout")!.getBoundingClientRect().top + scrollY + y, behavior: "instant" }), by);
+    // it takes no room, also among the paragraphs of a lesson
+    await page.goto("/security/lessons/asm");
+    await expect(page.locator(".cpane .hx-lines").first()).toBeVisible();
+    await down(-300);
+    expect(await over()).toEqual(["", ""]);
+    expect(await page.locator(".cpane").first().evaluate((e) => e.querySelector(".cout")!.getBoundingClientRect().top - e.querySelector(".bar")!.getBoundingClientRect().bottom)).toBe(0);
+    await page.goto("/security/c/threechips");
+    await expect(page.locator(".cpane .hx-lines").nth(2)).toBeVisible();
+    await down(-300);
+    expect(await over()).toEqual(["", "", ""]);
+    await down(40);
+    await expect.poll(over).toEqual(["x64", "x86", "ARM64"]);
+    // and under the line to match
+    await page.goto("/security/c/hello");
+    await page.locator("#cs .cl.s").first().click();
+    await down(40);
+    await expect.poll(over).toEqual(["-O0", "-O2"]);
+    const [line, name] = await Promise.all([page.locator(".hx-cd").boundingBox(), page.locator(".cnm").first().boundingBox()]);
+    expect(Math.abs(line!.y + line!.height - name!.y)).toBeLessThan(2);
 });

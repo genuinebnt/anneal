@@ -30,9 +30,11 @@ export interface Follow {
 
 /** How tall a line is drawn: taller where a finger picks it. */
 const rowOf = (b: HTMLElement) => parseFloat(getComputedStyle(b).lineHeight) || 21;
-/** Where the page starts to show a build's listing: under the header, or under the message that stays in sight over it. */
+/** Where the page starts to show a build's listing: under the header, or under the message and the build's name that stay in sight over it. */
 function topOf(b: HTMLElement, shift: number): number {
     const over = b.closest(".cpane") && !b.closest("[data-beside]") ? [...b.closest(".cmp")!.querySelectorAll<HTMLElement>(".hx-cdw,.hx-cd")] : [];
+    const name = b.closest(".cpane")?.querySelector<HTMLElement>(".cnm");
+    if (name?.offsetHeight) over.push(name);
     return Math.max(sight()[0], ...over.map((e) => {
         const r = e.getBoundingClientRect();
         const css = getComputedStyle(e);

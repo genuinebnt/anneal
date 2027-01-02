@@ -53,7 +53,7 @@ function Track({ m, g }: { m: Model; g: Group }) {
                 <h1 className="hx-h1 sm">{capital(g.name)}</h1>
                 <p className="hx-sub">{route?.summary ? <Rich html={route.summary} /> : g.summary}{common && <> <Txt>{common}</Txt></>}{folder && ` ${folder}`}{system && (system === "Any system" ? " They run on any system." : ` All of them: ${system}.`)}</p>
                 <div className="hx-way">
-                    <Progress m={m} steps={all} more=" solved" />
+                    <Progress m={m} steps={all} more={g.kind === "library" ? " entries solved" : " solved"} />
                     {next && <PickStep s={next} why={done(m, all) ? "Carry on with" : "Start with"} />}
                 </div>
                 {all.length > g.steps.length && <p className="hx-n2">{g.steps.length} belong to this track. The other {all.length - g.steps.length} are borrowed from the path and other tracks, and count in both places.</p>}

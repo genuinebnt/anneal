@@ -115,6 +115,10 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - In Ctrl K lessons, skills and tracks come before the challenges, of which five are shown and then the link to them all. The five are
   the first rows of that page: both ask `find` in `model.ts`. Among challenges that answer a search equally well the must-learns come
   first, then the easier ones, and `heap0` counts as the word `heap`.
+- In Ctrl K a lesson, skill, track or list answers whole words (`away` in `model.ts`): a word of up to three letters has to be a word of
+  the name or start one, and a group with only such longer words comes after the groups that have the word itself. Each group shows five
+  and a row for the rest.
+- What people write for short (`uaf`, `idor`) is in `SHORT` in `model.ts`; the page, Ctrl K and the skills all read it.
 - A topic has its full name in headings and a short one on chips (`split` in `model.ts`).
 - A track's stages: the tiles mark the stage you are in (`aria-current="step"`), and once they have scrolled away the same stages stand as
   numbers above the title that sticks in the left column (`Numbers` in `SecurityTrack.tsx`), where the mark is the stage in view. They
@@ -143,6 +147,7 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - On a phone the filters shut when the keyboard leaves them, and the phone's Back shuts them before it leaves the page (`useBlocker`).
 - "Run" in the CPU stepper leaves each sentence its reading time the first time; "Fast" shows only which letter it is at. On a phone its
   buttons stick above the dock with the sentence of the step over them, and a step brings the registers above that bar.
+- While a listing is read, the name of its build stays over it (`.cnm`): it waits under the bar and comes out when that has scrolled away.
 - When no build compiles, the compiler's message stands once, under the code, and its places lead into the editor.
   Each build keeps its place and shows, dimmed, what last compiled: from the first key typed until there is something new.
 - The name over a bench is the exercise's only while it still shows that exercise; else it says what is compared.

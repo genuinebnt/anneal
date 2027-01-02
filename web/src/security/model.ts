@@ -449,7 +449,9 @@ const STATES = / (not solved|unsolved|solved) /;
 const SHORT: Record<string, string> = {
     uaf: "use after free", bof: "buffer overflow", oob: "out of bounds", fmt: "format string", fsb: "format string", rop: "return oriented",
     sqli: "sql injection", xss: "cross site", csrf: "cross site request", lpe: "privilege escalation", privesc: "privilege escalation",
-    vm: "virtual machine", deobf: "deobfuscation", antidebug: "anti debug", sbox: "s box",
+    vm: "virtual machine", deobf: "deobfuscation", antidebug: "anti debug", sbox: "s box", idor: "access control", bola: "access control",
+    lfi: "file inclusion", rfi: "file inclusion", ssti: "template injection", rce: "code execution", toctou: "race condition", ecc: "elliptic",
+    dlp: "discrete log", prng: "random number", rng: "random number", kaslr: "aslr", cfg: "control flow", ret2libc: "libc",
 };
 const DIFFICULTY_WORD: Record<string, number> = { easy: 2, medium: 3, hard: 4 };
 
@@ -605,6 +607,19 @@ function askedFor(q: string): [string[], string[]] {
     });
     return [phrases, [...new Set([...phrases, ...rest.split(" ").filter((w) => w.length > 1)])]];
 }
+/** How far a name is from a search, null when a word of it is missing. 0 is every word as it was typed. From `LOOSE` on a word is only the
+ *  start of a longer one that is short enough to start many (`pe` in `persistence`), or the inside of one. */
+export function away(name: string, q: string): number | null {
+    const text = simple(name);
+    let sum = 0;
+    for (const w of simple(q).split(" ")) {
+        const r = SHORT[w] && text.includes(SHORT[w]!) ? 0 : how(text, w);
+        if (r === null || (r === 2 && w.length < 4)) return null;
+        sum += r === 0 ? 0 : r === 1 && w.length > 3 ? 1 : LOOSE;
+    }
+    return sum;
+}
+export const LOOSE = 20;
 const inName = (name: string, w: string) => has(simple(name), w) || (!!SHORT[w] && simple(name).includes(SHORT[w]!));
 
 /** The skills a search names with every word of it: their own pages have the same subject in order. */

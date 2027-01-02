@@ -206,9 +206,7 @@ export function StepRow({ m, s, where, text, marks, hit, bare = false, note = fa
     const solved = m.solved.has(s.id);
     const next = useContext(NextContext) === s.id && !solved;
     const notes = [...(s.own ? [solved ? "Stand-in done" : "Stand-in for now"] : []), ...notesOf(m, s)];
-    // a rough step only says its skill, unless the search was answered by its own sentence
-    const answers = marks?.some((re) => s.title.search(re) < 0 && s.new.search(re) >= 0);
-    const about = text ?? (s.estimated && where && !answers ? `${s.subtopic} task` : s.new);
+    const about = text ?? s.new;
     const row = `${s.title} ${about} ${home(s)} ${platformOf(s)} ${PRIORITY[s.priority]}`;
     const why = marks?.length ? because(m, s, marks, row) : [];
     const own = m.notes.get(s.id);
