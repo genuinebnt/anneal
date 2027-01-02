@@ -1,6 +1,8 @@
 // "Pick one for me": what it chose from and gave last, so the next pick is another one. It lives as long as the tab.
 const KEY = "anneal.security.pick";
-let last: { from: string[]; ids: string[] } = (() => {
+/** What the choice was narrowed to: what suits the level reached, a difficulty that was asked for, or nothing because all are solved. */
+export type Why = "level" | "asked" | "solved";
+let last: { from: string[]; ids: string[]; why?: Why } = (() => {
     try {
         return JSON.parse(sessionStorage.getItem(KEY) ?? "null") as typeof last | null;
     } catch {
@@ -9,12 +11,12 @@ let last: { from: string[]; ids: string[] } = (() => {
 })() ?? { from: [], ids: [] };
 
 /** One of these at random. The same one comes again only when every other has been. */
-export function pick(from: string[]): string {
+export function pick(from: string[], why?: Why): string {
     const ids = last.ids.filter((id) => from.includes(id));
     const seen = from.every((id) => ids.includes(id)) ? ids.slice(-1).filter(() => from.length > 1) : ids;
     const left = from.filter((id) => !seen.includes(id));
     const id = left[Math.floor(Math.random() * left.length)]!;
-    last = { from, ids: [...seen, id] };
+    last = { from, ids: [...seen, id], why };
     try {
         sessionStorage.setItem(KEY, JSON.stringify(last));
     } catch {
@@ -28,3 +30,6 @@ export function others(id: string, all: string[]): string[] | null {
     if (last.ids.at(-1) !== id || all.length < 2) return null;
     return last.from.some((x) => !last.ids.includes(x)) ? last.from : all;
 }
+
+/** Why this challenge, if it is the one picked last. */
+export const whyPicked = (id: string): Why | undefined => (last.ids.at(-1) === id ? last.why : undefined);

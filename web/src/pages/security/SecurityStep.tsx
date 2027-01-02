@@ -12,7 +12,7 @@ import { Chevron, Left, Out, TickMark } from "../../security/icons";
 import { DIFFICULTY, PRIORITY, RELEVANCE, after, alike, byteOf, capital, done, facts, host, learned, levelOf, notesOf, platformOf, sources, tone, type Group, type Model, type Step } from "../../security/model";
 import { useNarrow } from "../../security/narrow";
 import { InRoles, NextInRole } from "../../security/roles";
-import { others, pick } from "../../security/pick";
+import { others, pick, whyPicked } from "../../security/pick";
 import { TrailContext, trailTo, useFollow, type Trail } from "../../security/trail";
 import { stepBench } from "./benches";
 
@@ -80,10 +80,10 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                         <ul className="hx-facts"><li className={`hx-pr ${s.priority}`}>{PRIORITY[s.priority]}</li>{[m.topics[s.topic]!, DIFFICULTY[s.difficulty]!, ...notesOf(m, s), ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
                     </div>
                     {before.length > 0 && (
-                        <p className="hx-rf"><strong>Solve first</strong>{before.map((x) => <StepLink key={x.id} id={x.id} within=".hx-rf" className={m.solved.has(x.id) ? "ok" : undefined}>{m.solved.has(x.id) && <TickMark />}{x.title}</StepLink>)}</p>
+                        <p className="hx-rf"><strong>Solve first</strong><span>{before.map((x) => <StepLink key={x.id} id={x.id} within=".hx-rf" className={m.solved.has(x.id) ? "ok" : undefined}>{m.solved.has(x.id) && <TickMark />}{x.title}</StepLink>)}</span></p>
                     )}
                     {lessons.length > 0 && (
-                        <p className="hx-rf"><strong>Read first</strong>{lessons.map((l) => <Link key={l.id} to="/security/lessons/$id" params={{ id: l.id }} className={m.read.has(l.id) ? "ok" : undefined}>{m.read.has(l.id) && <TickMark />}{l.title}</Link>)}</p>
+                        <p className="hx-rf"><strong>Read first</strong><span>{lessons.map((l) => <Link key={l.id} to="/security/lessons/$id" params={{ id: l.id }} className={m.read.has(l.id) ? "ok" : undefined}>{m.read.has(l.id) && <TickMark />}{l.title}</Link>)}</span></p>
                     )}
                     {same && <p className="hx-gp">This repeats <StepLink id={same.id} within=".hx-gp" className="hx-x">{same.title}</StepLink>. Do that one. This entry stays because its own list has it too.</p>}
                     {full.server && <p className="hx-gp">It needs the contest's server, which may be gone. If it is, work from the files and check yourself with a write-up.</p>}
@@ -205,19 +205,33 @@ function Onward({ m, s, ids }: { m: Model; s: Step; ids: readonly string[] | und
     );
 }
 
+const WHY = {
+    level: "Picked to suit your level. For harder ones, choose a difficulty in the list.",
+    asked: "Picked from the difficulty you chose.",
+    solved: "You have solved all of these, so this is one to do again.",
+};
+
 /** Another from the same results, for a challenge that "Pick one for me" gave. Solved ones are passed over while there are others. */
 function Another({ m, id, all }: { m: Model; id: string; all: string[] }) {
     const navigate = useNavigate();
     const follow = useFollow();
     const from = others(id, all);
+    const why = whyPicked(id);
     if (!from) return null;
     const open = from.filter((x) => x === id || !m.solved.has(x));
     const press = () => {
-        const next = pick(open.length > 1 ? open : from);
+        const left = open.length > 1;
+        // once what was narrowed down is used up, it is anything of the list
+        const next = pick(left ? open : from, from === all ? undefined : left ? why : "solved");
         follow(next);
         void navigate({ to: "/security/c/$id", params: { id: next } });
     };
-    return <button type="button" className="hx-back" onClick={press}>Pick another</button>;
+    return (
+        <>
+            <button type="button" className="hx-back" onClick={press}>Pick another</button>
+            {why && <small className="hx-pw">{WHY[why]}</small>}
+        </>
+    );
 }
 
 /** Back to the list it was opened from, and where it belongs. */

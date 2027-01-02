@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo } from "react";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ApiError, api, type SecOverview, type SecStepView } from "../api";
-import { dismissToast, toast } from "../components/toasts";
+import { dismissToast, notice, toast, updateToast } from "../components/toasts";
 import { markUndone } from "../connection";
 import { byteOf, guideOf, learned, levelOf, mastered, named, tone, type Guide, type Model, type Step } from "./model";
 import { dropDraft, withDraft } from "./drafts";
@@ -40,7 +40,8 @@ export const stepQuery = (id: string) => ({
     retry: false,
 });
 export const useStep = (id: string) => useQuery(stepQuery(id));
-export const useLesson = (id: string) => useQuery({ queryKey: ["security-lesson", id], queryFn: () => api.securityLesson(id), staleTime: Infinity, retry: false });
+export const lessonKey = (id: string) => ["security-lesson", id];
+export const useLesson = (id: string) => useQuery({ queryKey: lessonKey(id), queryFn: () => api.securityLesson(id), staleTime: Infinity, retry: false });
 /** How many steps are solved, for the header: a few bytes instead of the whole guide. */
 export const useSecurityCount = () => useQuery({ queryKey: COUNT, queryFn: api.securityCount, staleTime: 60_000 });
 
@@ -104,19 +105,37 @@ function saved(key: string) {
     unsaved.delete(key);
 }
 
+/** What is taking long to save, by what it is, and the one message about it. The page shows a change before the server has it, so a
+ *  slow connection must not make it look finished. */
+const slow = new Map<string, string>();
+let telling: number | undefined;
+function tell() {
+    if (!slow.size) {
+        if (telling !== undefined) dismissToast(telling);
+        telling = undefined;
+        return;
+    }
+    const text = slow.size > 1 ? `${slow.size} changes are not saved yet.` : `${[...slow.values()][0]} is not saved yet.`;
+    if (telling === undefined) telling = notice("Saving…", text);
+    else updateToast(telling, { text });
+}
+
 /** What the server had before a change that is still being saved, and how many such changes there are to the same thing. */
 const before = new Map<string, { was: unknown; left: number }>();
 /** Shows a change at once and saves it. When it can't be saved, what the server has is shown again, also without a connection to ask it.
- *  Resolves to whether it was saved. */
-function change<V>(key: string, queue: string, now: V, next: V, show: (v: V) => void, save: () => Promise<unknown>): Promise<boolean> {
+ *  `what` is its name, for when that takes long. Resolves to whether it was saved. */
+function change<V>(key: string, what: string, queue: string, now: V, next: V, show: (v: V) => void, save: () => Promise<unknown>): Promise<boolean> {
     const b = before.get(key) ?? { was: now, left: 0 };
     before.set(key, b);
     b.left++;
     show(next);
+    const late = setTimeout(() => (slow.set(key, what), tell()), 2000);
     return queued(queue, save).then(
         () => ((b.was = next), true),
         () => false,
     ).then((ok) => {
+        clearTimeout(late);
+        if (b.left === 1 && slow.delete(key)) tell();
         if (--b.left) return ok; // a later change is on its way, and what it says is shown
         before.delete(key);
         if (!ok) show(b.was as V);
@@ -151,7 +170,7 @@ export function useProgress() {
                 });
                 qc.setQueryData<SecStepView>(stepKey(id), (v) => v && { ...v, state: { ...v.state, solved_at: at } });
             };
-            const ok = await change(key, key, was, on ? (was ?? new Date().toISOString()) : null, show, () => api.saveSecurityStep(id, { solved: on }));
+            const ok = await change(key, titled(id), key, was, on ? (was ?? new Date().toISOString()) : null, show, () => api.saveSecurityStep(id, { solved: on }));
             if (ok) {
                 saved(key);
                 void qc.invalidateQueries({ queryKey: COUNT });
@@ -197,17 +216,19 @@ export function useProgress() {
             },
             read(id: string, on: boolean) {
                 const key = `lesson ${id}`;
-                void change(key, key, qc.getQueryData<SecOverview>(KEY)?.progress.read.includes(id) ?? !on, on, (v) => patch(qc, (p) => ({ ...p, read: toggled(p.read, id, v) })), () => api.saveSecurityLesson(id, on)).then((ok) => ok ? saved(key) : failed(key, qc.getQueryData<SecOverview>(KEY)?.lessons.find((l) => l.id === id)?.title ?? "That", () => act.read(id, on)));
+                const what = qc.getQueryData<SecOverview>(KEY)?.lessons.find((l) => l.id === id)?.title ?? "That";
+                void change(key, what, key, qc.getQueryData<SecOverview>(KEY)?.progress.read.includes(id) ?? !on, on, (v) => patch(qc, (p) => ({ ...p, read: toggled(p.read, id, v) })), () => api.saveSecurityLesson(id, on)).then((ok) => ok ? saved(key) : failed(key, what, () => act.read(id, on)));
             },
             pass(level: number, on: boolean) {
                 const key = `check ${level}`;
-                void change(key, key, qc.getQueryData<SecOverview>(KEY)?.progress.passed.includes(level) ?? !on, on, (v) => patch(qc, (p) => ({ ...p, passed: toggled(p.passed, level, v) })), () => api.saveSecurityCheck(level, on)).then((ok) => ok ? saved(key) : failed(key, `The check before level ${level}`, () => act.pass(level, on)));
+                const what = `The check before level ${level}`;
+                void change(key, what, key, qc.getQueryData<SecOverview>(KEY)?.progress.passed.includes(level) ?? !on, on, (v) => patch(qc, (p) => ({ ...p, passed: toggled(p.passed, level, v) })), () => api.saveSecurityCheck(level, on)).then((ok) => ok ? saved(key) : failed(key, what, () => act.pass(level, on)));
             },
             /** Ticks one task. `tasks` is how all of them look afterwards. */
             task(id: string, at: number, tasks: boolean[]) {
                 const key = `task ${at} ${id}`;
                 const show = (on: boolean) => qc.setQueryData<SecStepView>(stepKey(id), (v) => v && { ...v, state: { ...v.state, tasks: tasks.map((t, i) => (i === at ? on : (v.state.tasks[i] ?? t))) } });
-                void change(key, `step ${id}`, !tasks[at], tasks[at]!, show, () => api.saveSecurityStep(id, { task: { at, done: tasks[at]! } })).then((ok) => ok ? saved(key) : failed(key, `Task ${at + 1}`, () => act.task(id, at, tasks), [id]));
+                void change(key, `Task ${at + 1}`, `step ${id}`, !tasks[at], tasks[at]!, show, () => api.saveSecurityStep(id, { task: { at, done: tasks[at]! } })).then((ok) => ok ? saved(key) : failed(key, `Task ${at + 1}`, () => act.task(id, at, tasks), [id]));
             },
             /** Saves a note that was written from `from`. Resolves to the note the server has now, or to nothing when it was not saved; the
              *  text stays on the page either way. When another tab or device changed it meanwhile, both texts are kept. */

@@ -17,6 +17,8 @@ export interface ToastItem {
     /** What had the focus when it was shown: the focus goes back there when the toast closes with the focus in it. */
     from?: Element | null;
     leaving?: boolean;
+    /** It stays until `dismissToast`, so no line runs down. */
+    stays?: boolean;
 }
 
 /** What was said, newest first, kept in this browser so the notification panel can show it after the toast is gone. */
@@ -114,6 +116,14 @@ export function toast(kind: ToastKind, title: string, text?: string, action?: To
     return id;
 }
 
+/** Shows that something is going on. It stays until `dismissToast`, and the notification panel doesn't keep it. */
+export function notice(title: string, text: string) {
+    const id = next++;
+    items = [...items.slice(-3), { id, kind: "in", title, text, stays: true, from: document.activeElement }];
+    emit();
+    return id;
+}
+
 /** Changes a toast that is still showing (the next problem, once it is known). */
 export function updateToast(id: number, patch: Partial<Pick<ToastItem, "extra" | "text" | "action">>) {
     if (!items.some((t) => t.id === id)) return;
@@ -137,7 +147,7 @@ export function ToastHost() {
         <div className="k-root">
             <div className="k-tstack" role="region" aria-label="Notifications" aria-live="polite">
                 {list.map((t) => (
-                    <div key={t.id} data-toast={t.id} className={`k-tt k-${t.kind}${t.leaving ? " k-out" : ""}`} role="status" style={t.action || t.extra ? ({ "--stay": `${LONG}ms` } as CSSProperties) : undefined} 
+                    <div key={t.id} data-toast={t.id} className={`k-tt k-${t.kind}${t.leaving ? " k-out" : ""}${t.stays ? " k-stays" : ""}`} role="status" style={t.action || t.extra ? ({ "--stay": `${LONG}ms` } as CSSProperties) : undefined} 
                         onPointerEnter={() => mouse() && hold(t.id)}
                         onPointerLeave={(e) => !e.currentTarget.contains(document.activeElement) && letGo(t.id)}
                         onFocus={() => hold(t.id)}

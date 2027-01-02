@@ -141,6 +141,9 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - "Annealing a new version" is only for a 502, 503 or 504 that isn't JSON. The app's own 502, for Compiler Explorer, stays in the bench.
 - The Undo of a message takes back all that the message counts.
 - What could not be saved is put back and its message has "Try again". The bar on top then doesn't say that nothing is lost (`markUndone`).
+- Every request of the section has a time limit (`SOON` in `api.ts`, 15 s to the first byte; the compiler 30 s), so a stalled connection ends in
+  the same messages as a lost one. A save that takes over 2 s shows "Saving…" until it is done (`notice`), a slow page has "Try again", and a
+  slow compile can be stopped.
 - A job card whose next step is not of the job's main topic names the first step that is (`aimOf`).
 - `level 3`, `must learn`, `solved` and `unsolved` are one term each in a search and join other words (`PHRASES`, `STATES` in `model.ts`).
 - A page shows its name and what it is for at once, and the shape of its own content until that comes (`Intro`, `GHOSTS` in `bits.tsx`).
@@ -149,7 +152,7 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - On a phone the switch between the builds stays under the header, and the other build opens at the chosen line.
 - While the code is edited "Match the lines" waits: its marks are gone and the text says what ends the wait.
 - A failure names who failed: no answer, or one without a sentence of ours, is Anneal's; Compiler Explorer's failures come in Anneal's words.
-- "Pick one for me" gives every challenge of its set once before one comes again.
+- "Pick one for me" gives every challenge of its set once before one comes again. The page it opens says what it was picked from (`whyPicked`).
 - What was compiled live is kept on the device (`anneal.security.built`, the last six) and shown as compiled earlier.
 
 ## Tests

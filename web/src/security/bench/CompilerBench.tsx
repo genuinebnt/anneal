@@ -1,7 +1,7 @@
 // The compiler bench: one piece of C, two builds of it side by side, and which instructions each line became. Most builds are
 // recorded; your own code, other flags and Microsoft's compiler are built live on Compiler Explorer when you press Compile.
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { ApiError, api, type SecBench, type SecListing } from "../../api";
 import { toast } from "../../components/toasts";
 import { asmLine, codeLines, esc, explorerLink, operands } from "../code";
@@ -397,6 +397,20 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     );
     const waiting = sides.filter((i) => !lists[i] && !live[i]!.data);
     const busy = waiting.some((i) => live[i]!.isFetching);
+    /** It takes long enough to offer a way out. */
+    const [long, setLong] = useState(false);
+    useEffect(() => {
+        setLong(false);
+        if (!busy) return;
+        const t = setTimeout(() => setLong(true), 4000);
+        return () => clearTimeout(t);
+    }, [busy]);
+    const qc = useQueryClient();
+    const halted = useRef(false);
+    const halt = () => {
+        halted.current = true;
+        void qc.cancelQueries({ queryKey: ["security-compile"] });
+    };
     /** Where Compile was pressed: a side, or -1 for the button over the code. */
     const pressed = useRef<number | null>(null);
     const compile = (at: number | null = null) => {
@@ -448,7 +462,9 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         if (pressed.current === null || busy) return;
         const at = pressed.current;
         pressed.current = null;
-        if (at < 0) come();
+        // nothing came that would have to be brought into sight
+        if (at < 0 && !halted.current) come();
+        halted.current = false;
         const held = document.activeElement;
         if (held && held !== document.body && !held.matches(":disabled")) return;
         const find = (q: string) => [...(bench.current?.querySelectorAll<HTMLElement>(q) ?? [])].find((e) => e.offsetParent);
@@ -463,7 +479,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     const bad = sides.map((i) => (lists[i] || !live[i]!.data || live[i]!.data!.ok ? null : live[i]!.data!.messages.trim()));
     const complaint = bad.every((t) => t !== null && t === bad[0]) ? bad[0] || "The compiler gave no reason." : undefined;
     /** What the button over the code says; `went` stands in its place once it is done, until the code changes again. */
-    const send = central ? (busy ? "Compiling…" : name) : null;
+    const send = central ? (busy ? (long ? "Stop" : "Compiling…") : name) : null;
     const went = !central && edit && s.mine && data.live && !waiting.length ? !bad.some((t) => t !== null) : null;
     const broken = sides.filter((i) => bad[i] !== null);
     const outcome = went ? "Compiled" : broken.length === sides.length ? "Does not compile" : broken.length === 1 ? `${short(p, broken[0]!)} does not compile` : `${broken.length} of ${sides.length} do not compile`;
@@ -532,7 +548,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                         <div className="bar">
                             <b>C</b>
                             <span>
-                                {send && <button type="button" className="hx-btn ccp" aria-disabled={busy || undefined} onClick={() => busy || compile(-1)}>{send}</button>}
+                                {send && <button type="button" className="hx-btn ccp" aria-disabled={(busy && !long) || undefined} aria-label={busy && long ? "Stop compiling" : undefined} onClick={() => (busy ? long && halt() : compile(-1))}>{send}</button>}
                                 {went !== null && <span className={`cwt${went ? " ok" : ""}`}>{went ? <TickMark /> : <Small />}{outcome}</span>}
                                 {setup.covered && !edit && lists.some(Boolean) && <button type="button" className="hx-copy" onClick={() => (unpin(), set({ covered: !s.covered }), !s.covered && used.every((l) => seen.includes(l)) && match(NONE))}>{s.covered ? "Show all" : "Cover again"}</button>}
                                 <Copy text={code} />
@@ -620,7 +636,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                     ) : list ? (
                                         <Assembly name={`r${i}`} label={`Assembly, ${where}. Up and down follow the instructions.${s.covered && !paused ? " Enter matches one with the chosen line." : ""}`} list={list} marks={aligned?.near ? aligned.marks[i as 0 | 1] : undefined} open={open} covered={s.covered} paused={paused} seen={seen} wrong={answer && typeof answer === "object" && asks(answer.from) ? answer.id : undefined} hue={hue} follow={follow} onPin={choose(`r${i}`)} onHover={point(`r${i}`)} />
                                     ) : (
-                                        <Ask q={live[i]!} x={x} data={data} code={code} central={central ? name : undefined} said={!!complaint} last={old(i)} goTo={goTo} compile={() => compile(i)} mine={s.mine} />
+                                        <Ask q={live[i]!} x={x} data={data} code={code} central={central ? name : undefined} said={!!complaint} last={old(i)} goTo={goTo} compile={() => compile(i)} halt={long ? halt : undefined} mine={s.mine} />
                                     )}
                                 </div>
                                 <p className="cft">
@@ -749,7 +765,7 @@ function Answer({ line, builds, lists, aligned, hue }: { line: number; builds: r
 
 /** An answer without a sentence of ours comes from something between here and Anneal, and no answer at all from nobody: neither is
  *  about Compiler Explorer, whose failures Anneal puts in words itself. */
-const reason = (e: Error | null) => (e instanceof ApiError && e.status === 429 ? "That was a lot of builds at once. Wait a minute, then try again." : e instanceof ApiError && e.code !== "unknown" ? e.message : "Anneal could not be reached. Your code is kept. Try again in a moment.");
+const reason = (e: Error | null) => (e?.name === "TimeoutError" ? "No answer after 30 seconds. Your code is kept. Try again in a moment." : e instanceof ApiError && e.status === 429 ? "That was a lot of builds at once. Wait a minute, then try again." : e instanceof ApiError && e.code !== "unknown" ? e.message : "Anneal could not be reached. Your code is kept. Try again in a moment.");
 
 /** Where a letter of a text stands in the window. */
 function spot(of: HTMLElement, at: number): DOMRect {
@@ -783,7 +799,7 @@ function Complaint({ text, goTo }: { text: string; goTo?: GoTo }) {
 }
 
 /** A build that is not recorded: what would be sent where, and the button that sends it, unless one over the code does (`central`). */
-function Ask({ q, x, data, code, central, said, last, goTo, compile, mine }: { q: ReturnType<typeof useLive>; x: Build; data: SecBench; code: string; central: string | undefined; said: boolean; last: Listing | undefined; goTo: GoTo | undefined; compile: () => void; mine: boolean }) {
+function Ask({ q, x, data, code, central, said, last, goTo, compile, halt, mine }: { q: ReturnType<typeof useLive>; x: Build; data: SecBench; code: string; central: string | undefined; said: boolean; last: Listing | undefined; goTo: GoTo | undefined; compile: () => void; halt: (() => void) | undefined; mine: boolean }) {
     const k = compilerOf(data.compilers, x)!;
     const flags = flagsOf(x, k.flags);
     const link = <a className={`hx-btn${data.live ? " hx-quiet" : ""}`} href={explorerLink(code, [{ id: k.id, options: flags }])} target="_blank" rel="noopener">Open in Compiler Explorer<Out /></a>;
@@ -807,12 +823,13 @@ function Ask({ q, x, data, code, central, said, last, goTo, compile, mine }: { q
         <div className="cno" role="status">
             <p><b>{k.name}</b><code>{whole(flags)}</code></p>
             {failed && !central && <p className="cer">{reason(q.error)}</p>}
-            {central && q.isFetching ? <p>Compiling…</p> : central ? (
+            {central && q.isFetching ? <p>Compiling…{halt && " This takes longer than usual."}</p> : central ? (
                 <p>{mine ? "Your own code" : "This build"} is not recorded here. Press {central} over the code to see what it becomes.</p>
             ) : data.live ? (
                 <>
                     <p>{mine ? "Your own code is" : x.c === "msvc" ? "Microsoft's compiler is" : "These flags are"} not recorded here. Compile sends your C and these flags to Compiler Explorer, a public website.</p>
-                    <button type="button" className="hx-btn" disabled={q.isFetching} onClick={compile}>{q.isFetching ? "Compiling…" : failed ? "Try again" : "Compile"}</button>
+                    {q.isFetching && halt && <p>This takes longer than usual.</p>}
+                    <button type="button" className="hx-btn" disabled={q.isFetching && !halt} onClick={q.isFetching ? halt : compile}>{q.isFetching ? (halt ? "Stop compiling" : "Compiling…") : failed ? "Try again" : "Compile"}</button>
                 </>
             ) : (
                 <><p>This build is not recorded here, and live compiling is turned off on this server.</p>{link}</>
@@ -933,8 +950,8 @@ function Foot({ s, r, data, code, kept }: { s: State; r: Recorded; data: SecBenc
                     <p><b>Dogbolt keeps every file you upload</b> and shares it with the makers of the decompilers. It takes files under 2 MB. Send only programs you may share, never private work or malware samples. Nothing is sent from here.</p>
                     {command && (
                         <div>
-                            <p>Save the C above as <code>{file}.c</code> and build it {differs(p).length ? say(p, i) : ""}. Then drop <code>{file}.o</code> on their page.</p>
-                            <div className="hx-cmd"><pre tabIndex={0}>{command}</pre><Copy text={command} /></div>
+                            <p>Save the C above as <code>{file}.c</code> and build it {differs(p).length ? whole(say(p, i)) : ""}. Then drop <code>{file}.o</code> on their page.</p>
+                            <div className="hx-cmd"><pre tabIndex={0}>{command.split(" ").map((w, j) => <Fragment key={j}>{j > 0 && " "}<span className="nb">{w}</span></Fragment>)}</pre><Copy text={command} /></div>
                         </div>
                     )}
                     <a className="hx-btn hx-quiet" href="https://dogbolt.org/" target="_blank" rel="noopener">Open Dogbolt<Out /></a>

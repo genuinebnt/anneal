@@ -1,6 +1,6 @@
 // One track, library or contest. A track with a route is walked in stages, which borrow steps from the path and from other tracks;
 // the rest are lists, split by kind when they are long.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { Back, Page, PickStep, Progress, ReadTick, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
@@ -132,7 +132,7 @@ export function Stages({ m, id, role = false, stages, rest = [], step, bar }: { 
                                 <b>{own?.[1] ?? i + 1}{here && <em>you are here</em>}</b>
                                 <span>{s.title.slice(own?.[0].length ?? 0)}</span>
                                 {steps.length > 0 && n === steps.length ? <small className="ok" role="img" aria-label="All solved"><TickMark /></small> : <small>{n}/{steps.length}</small>}
-                                {n > 0 && n < steps.length && <i style={{ transform: `scaleX(${n / steps.length})` }} />}
+                                {n > 0 && n < steps.length && <i style={{ "--p": n / steps.length } as CSSProperties} />}
                             </button>
                         );
                     })}

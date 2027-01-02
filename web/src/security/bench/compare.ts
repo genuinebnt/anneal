@@ -217,6 +217,8 @@ const opOf = (t: string) => t.trim().split(/\s/)[0]!;
 const codes = (l: string[]) => l.map((k) => `\`${k}\``);
 const isBranch = (k: string) => /^(j(?!mp$)[a-z]+|b\.[a-z]+|[ct]bn?z|b(eq|ne|cs|cc|mi|pl|hi|ls|ge|lt|gt|le|eqz|nez|ltu|geu|gez|lez)|cbn?z)$/.test(k);
 const isChoice = (k: string) => /^(cmov[a-z]+|csel|csinc|csinv|csneg|cset)$/.test(k);
+/** Where a program reads the value of its canary from. */
+const CANARY = /[fg]s:(?:0x)?\[?\d+\]?|__stack_chk_guard|__security_cookie/;
 const NUMBERS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
 /** The letter a byte is compared with, when it is one: the `r` of `cmp byte ptr [rbx], 114`. */
@@ -278,6 +280,17 @@ export function why(p: readonly Build[], lists: readonly (Listing | undefined)[]
         const times = all.map((l) => l.map(opOf).find((k) => /^(i?mul|umull|umulh|smull|mulhu|mulw)$/.test(k)));
         if (!out.length && times.every(Boolean)) out.push(`Both multiply by a large constant instead of dividing: ${codes([...new Set(times as string[])]).join(" and ")}.`);
     }
+    // more than the compiler was changed: what the canary and the optimisation did is worth more than a list of instructions
+    if (f.includes("g") && two) {
+        const i = p[0]!.g ? 0 : 1;
+        const secret = all[i]!.find((t) => CANARY.test(t))?.match(CANARY)?.[0];
+        if (secret) out.unshift(`Only ${name(i)} has the canary: it puts a secret value, \`${secret}\`, on the stack and compares it before returning.`);
+    }
+    if (f.includes("l") && !f.includes("a") && two && out.length < 2) {
+        const n = all.map((l) => l.filter(touchesMemory).length);
+        const hi = n[0]! > n[1]! ? 0 : 1;
+        if (n[1 - hi]! * 2 <= n[hi]! && n[hi]! > 1) out.push(`${capital(name(hi))} touches memory in ${NUMBERS[n[hi]!] ?? n[hi]} instructions, ${name(1 - hi)} in ${NUMBERS[n[1 - hi]!] ?? n[1 - hi]}: at ${optFlag(p[1 - hi]!)} ${n[1 - hi] ? "most" : "the"} values stay in registers.`);
+    }
     if (f.includes("o") && two) {
         const w = p.find((x) => x.o === "windows");
         const o = p.find((x) => x.o !== "windows");
@@ -291,6 +304,7 @@ export function why(p: readonly Build[], lists: readonly (Listing | undefined)[]
         const u = ops(a).filter((k) => !ops(c).includes(k)).slice(0, 3);
         const v = ops(c).filter((k) => !ops(a).includes(k)).slice(0, 3);
         out.push([u.length && `Only ${name(0)} uses ${codes(u).join(", ")}.`, v.length && `Only ${name(1)} uses ${codes(v).join(", ")}.`].filter(Boolean).join(" ") || "Both use the same kinds of instruction.");
+        if (f.includes("g") && !all.some((l) => l.some((t) => CANARY.test(t)))) out.unshift("This function has no array on its stack, so the canary changes nothing.");
     }
     return out.join(" ");
 }

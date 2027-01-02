@@ -2863,3 +2863,146 @@ test("on a touch screen running lock keeps the keyboard's place, and the map's k
     for (const h of await words.evaluateAll((l) => l.map((e) => e.getBoundingClientRect().height))) expect(h).toBeLessThan(40);
     await page.close();
 });
+
+test("a page that is not answered offers another try, and gives up by itself", async ({ page }) => {
+    await page.clock.install();
+    let stuck = true;
+    let all = false;
+    await page.route("**/api/**", (r) => (stuck && (all || new URL(r.request().url()).pathname === "/api/security") ? undefined : r.fallback()));
+    await page.goto("/security/skills");
+    await expect(page.locator(".hx-sk").first()).toBeVisible();
+    await page.waitForTimeout(500);
+    all = true;
+    await page.clock.fastForward(3_200);
+    const slow = page.locator(".hx-slow");
+    await expect(slow).toContainText("This takes longer than usual.");
+    await slow.getByRole("button", { name: "Try again" }).click();
+    await expect(slow).toContainText("Trying again.");
+    await expect(slow.getByRole("button", { name: "Try again" })).toBeFocused();
+    await page.clock.fastForward(15_100);
+    await expect(page.locator(".cn-bar")).toContainText("Can't reach anneal");
+    stuck = false;
+    await slow.getByRole("button", { name: "Try again" }).click();
+    await expect(page.locator(".hx-sks").first()).toBeVisible();
+    await expect(page.locator(".cn-bar")).toHaveCount(0);
+    // the first tries run out of time later, which says nothing about the server any more
+    await page.clock.fastForward(16_000);
+    await expect(page.locator(".cn-bar")).toHaveCount(0);
+});
+
+test("a save that takes long says so, and is put back when no answer comes", async ({ page }) => {
+    await clear(page, "t-gdb");
+    await page.clock.install();
+    await page.goto("/security/c/t-gdb");
+    const mark = page.locator(".hx-act").getByRole("button", { name: "Mark solved" });
+    await mark.waitFor();
+    let stuck = true;
+    await page.route("**/api/security/steps/t-gdb", (r) => (stuck && r.request().method() === "PUT" ? undefined : r.fallback()));
+    await mark.click();
+    await expect(page.locator(".hx-act").getByRole("button", { name: "Mark unsolved" })).toBeVisible();
+    const saving = page.locator(".k-tt").filter({ hasText: "Saving…" });
+    await expect(saving).toHaveCount(0);
+    await page.clock.fastForward(2_100);
+    await expect(saving).toContainText("GDB: watch it run is not saved yet.");
+    // it stays for as long as it is true
+    await page.clock.fastForward(10_000);
+    await expect(saving).toBeVisible();
+    await page.clock.fastForward(3_000);
+    const lost = page.locator(".k-tt").filter({ hasText: "GDB: watch it run was not saved" });
+    await expect(lost).toBeVisible();
+    await page.clock.fastForward(400);
+    await expect(saving).toHaveCount(0);
+    await expect(mark).toBeVisible();
+    stuck = false;
+    await lost.getByRole("button", { name: "Try again" }).click();
+    await expect(page.locator(".k-tt").filter({ hasText: "GDB: watch it run solved" })).toBeVisible();
+    await expect.poll(async () => !!(await guide(page)).progress.solved["t-gdb"]).toBe(true);
+    await clear(page, "t-gdb");
+});
+
+test("compiling can be stopped once it takes long, and gives up after half a minute", async ({ page }) => {
+    await page.clock.install();
+    await page.route("**/api/security/compile", () => undefined);
+    await page.goto("/security/lessons/asm");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "GCC and MSVC" }).click();
+    const one = bench.locator("#p1 .cno");
+    await one.getByRole("button", { name: "Compile", exact: true }).click();
+    await expect(one.getByRole("button", { name: "Compiling…" })).toBeDisabled();
+    await page.clock.fastForward(4_100);
+    await expect(one).toContainText("This takes longer than usual.");
+    await one.getByRole("button", { name: "Stop compiling" }).click();
+    await expect(one.getByRole("button", { name: "Compile", exact: true })).toBeFocused();
+    // the same from the button over the code, for both sides
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    await bench.locator("textarea").fill("int a;");
+    const both = bench.locator(".ccp");
+    await both.click();
+    await expect(both).toHaveText("Compiling…");
+    await page.clock.fastForward(4_100);
+    await expect(both).toHaveText("Stop");
+    await both.click();
+    await expect(both).toHaveText("Compile both");
+    await expect(both).toBeFocused();
+    await both.click();
+    await page.clock.fastForward(30_100);
+    await expect(bench.getByRole("alert").first()).toContainText("No answer after 30 seconds. Your code is kept.");
+    await expect(both).toHaveText("Compile both");
+});
+
+test("on a phone no flag of the Dogbolt command breaks in two", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/c/threechips");
+    await page.getByText("Compare 13 decompilers on Dogbolt").click();
+    const words = page.locator(".dog .nb");
+    await expect(words.first()).toBeVisible();
+    for (const n of await words.evaluateAll((l) => l.map((e) => e.getClientRects().length))) expect(n).toBe(1);
+    expect(await page.locator(".dog .hx-cmd pre").evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+    expect(await page.locator(".dog .hx-cmd pre").textContent()).toMatch(/-fno-stack-protector -c threechips\.c|^\S+ -O\d .* -c \w+\.c -o \w+\.o$/);
+});
+
+test("what to read first keeps one left edge, a stage's bar stays inside its card, and a goal is not cut", async ({ page }) => {
+    await page.route("**/api/security", async (r) => {
+        const o = await (await r.fetch()).json();
+        const g = o.groups.find((x: { id: string }) => x.id === "games");
+        o.progress.solved = Object.fromEntries(g.steps.filter((_: unknown, i: number) => i % 9 === 0).map((s: { id: string }) => [s.id, "2026-01-01T00:00:00Z"]));
+        await r.fulfill({ json: o });
+    });
+    for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/security/c/phx345");
+        const links = page.locator(".hx-rf").last().locator("a");
+        await expect(links).toHaveCount(4);
+        const at = await links.evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)] as const; }));
+        const edge = at[0]![0];
+        for (const [i, [x, y]] of at.entries()) if (i && y > at[i - 1]![1] + 4) expect(x).toBe(edge);
+        await page.goto("/security/tracks");
+        const goal = page.locator(".hx-nx small");
+        await expect(goal.first()).toBeVisible();
+        for (const over of await goal.evaluateAll((l) => l.map((e) => e.scrollWidth - e.clientWidth))) expect(over).toBeLessThanOrEqual(0);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/tracks/games");
+    const bars = page.locator(".hx-js button i");
+    await expect(bars.first()).toBeVisible();
+    for (const [l, r, b] of await bars.evaluateAll((a) => a.map((e) => { const i = e.getBoundingClientRect(); const o = e.parentElement!.getBoundingClientRect(); return [i.left - o.left, o.right - i.right, o.bottom - i.bottom]; }))) {
+        expect(l).toBeGreaterThan(8);
+        expect(r).toBeGreaterThan(8);
+        expect(b).toBeGreaterThan(5);
+    }
+});
+
+test("a challenge that was picked says what it was picked from", async ({ page }) => {
+    const why = page.locator(".hx-pw");
+    await page.goto("/security/challenges");
+    await page.getByRole("button", { name: "Pick one for me" }).click();
+    await expect(why).toHaveText("Picked to suit your level. For harder ones, choose a difficulty in the list.");
+    await page.getByRole("button", { name: "Pick another" }).click();
+    await expect(why).toContainText("Picked to suit your level.");
+    await page.goto("/security/challenges?diff=3");
+    await page.getByRole("button", { name: "Pick one for me" }).click();
+    await expect(why).toHaveText("Picked from the difficulty you chose.");
+    await page.goto("/security/c/t-hex");
+    await page.locator("h1").waitFor();
+    await expect(why).toHaveCount(0);
+});

@@ -37,11 +37,19 @@ export function Page({ children, title }: { children: ReactNode; title?: string 
 export function Waiting({ failed, retry, what = "The challenge list", shape, title }: { failed: unknown; retry: () => void; what?: string; shape?: "map" | "step" | "body" | "lesson" | keyof typeof GHOSTS; title?: keyof typeof ABOUT | "Challenges" }) {
     // a load is tried a few times before it counts as failed, which takes a while
     const [slow, setSlow] = useState(false);
+    /** "Try again" was pressed while it was still loading. */
+    const [again, setAgain] = useState(false);
     useEffect(() => {
         setSlow(false);
+        setAgain(false);
         const t = setTimeout(() => setSlow(true), 3000);
         return () => clearTimeout(t);
     }, [failed]);
+    useEffect(() => {
+        if (!again) return;
+        const t = setTimeout(() => setAgain(false), 3000);
+        return () => clearTimeout(t);
+    }, [again]);
     const name = title && (title === "Challenges" ? <h1 className="hx-h1 sm">Challenges</h1> : <Intro title={title} />);
     if (failed) {
         const sorry = (
@@ -52,7 +60,7 @@ export function Waiting({ failed, retry, what = "The challenge list", shape, tit
         );
         return shape === "map" ? <div className="hx-top"><MapName />{sorry}</div> : title ? <div className="hx-top">{name}{sorry}</div> : sorry;
     }
-    const late = slow && <p className="hx-slow">This takes longer than usual.</p>;
+    const late = slow && <div className="hx-slow"><p>{again ? "Trying again." : "This takes longer than usual."}</p><button type="button" className="hx-btn hx-quiet" onClick={() => (setAgain(true), retry())}>Try again</button></div>;
     const body = (
         <>
             <Sk h={46} w="220px" />

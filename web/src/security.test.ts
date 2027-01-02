@@ -157,3 +157,16 @@ test("a track by job counts its own part of the shared challenges, and one tick 
     assert.equal(named(g.roles.slice(0, 2)), "Reverse engineer and Protection breaker");
     assert.match(named(g.roles), /^Reverse engineer, Protection breaker, Malware analyst and 10 more$/);
 });
+
+test("with more than one thing changed the canary is explained before a list of instructions", () => {
+    const [off, on] = PAIRS.can.of;
+    const both = [PAIRS.opt.of[0], { ...PAIRS.opt.of[1], g: true }];
+    assert.match(why(both, both.map((b) => recorded(r, "greet", b)), null), /^Only the right build has the canary: it puts a secret value, `fs:40`/);
+    const clang = [{ ...off, c: "clang" as const }, on];
+    const text = why(clang, clang.map((b) => recorded(r, "greet", b)), null);
+    assert.match(text, /^Only the (left|right) build has the canary/);
+    assert.doesNotMatch(text, / uses `/);
+    assert.match(why(clang, clang.map((b) => recorded(r, "make", b)), null), /^This function has no array on its stack, so the canary changes nothing\./);
+    const opt = [{ ...PAIRS.opt.of[0], c: "clang" as const }, PAIRS.opt.of[1]];
+    assert.match(why(opt, opt.map((b) => recorded(r, "make", b)), null), /^The left build touches memory in 11 instructions, the right build in two: at -O2 most values stay in registers/);
+});
