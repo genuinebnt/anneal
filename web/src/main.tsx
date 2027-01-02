@@ -58,6 +58,7 @@ import { SecuritySkills } from "./pages/security/SecuritySkills";
 import { SecuritySkill } from "./pages/security/SecuritySkill";
 import { SecurityTracks } from "./pages/security/SecurityTracks";
 import { SecurityTrack } from "./pages/security/SecurityTrack";
+import { SecurityRole } from "./pages/security/SecurityRole";
 import { SecurityChallenges } from "./pages/security/SecurityChallenges";
 import { SecurityStep } from "./pages/security/SecurityStep";
 import { SecurityLessons } from "./pages/security/SecurityLessons";
@@ -105,6 +106,7 @@ import "./styles/restyle-dsa.css";
 import "./styles/rs-pages.css";
 import "./styles/vim.css";
 import "./styles/security.css";
+import "./styles/security-tracks.css";
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -345,6 +347,18 @@ const routes = [
     component: function SecurityTrackRoute() {
       const { id } = useParams({ strict: false }) as { id: string };
       return <SecurityTrack key={id} id={id} />;
+    },
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/security/roles/$id",
+    validateSearch: (search: Record<string, unknown>): { stage?: number; step?: string; show?: "core" } => {
+      const stage = Number(search.stage);
+      return { ...(stage >= 1 && Number.isInteger(stage) ? { stage } : {}), ...(typeof search.step === "string" ? { step: search.step } : {}), ...(search.show === "core" ? { show: "core" } : {}) };
+    },
+    component: function SecurityRoleRoute() {
+      const { id } = useParams({ strict: false }) as { id: string };
+      return <SecurityRole key={id} id={id} />;
     },
   }),
   createRoute({ getParentRoute: () => rootRoute, path: "/security/challenges", validateSearch: (search: Record<string, unknown>) => writeFilters(readFilters(search)), component: SecurityChallenges }),

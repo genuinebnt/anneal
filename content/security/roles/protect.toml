@@ -1,0 +1,52 @@
+name = "Protection breaker"
+goal = "Name a packer on sight, unpack it by hand, and undo obfuscation and virtual machines."
+fit = "For packers, protectors and deobfuscation. It moves through plain reversing quickly to get there."
+
+[[stages]]
+title = "1. Enough reversing to start"
+text = "The short version: assembly, the PE and ELF layout, and a debugger you trust."
+main = ["formats", "tool-debug"]
+lighter = ["asm-read", "tool-decomp", "tool-script", "cm-compare", "cm-transform"]
+lessons = ["asm", "x86-32", "formats"]
+items = ["pc-nibbling-on-numbers", "t-hex", "pc-software-introspection", "crackme101", "xcsaw-quals-2024-zipzipzip", "rm-elf0", "xcsaw-quals-2023-whataxor", "t-pe", "t-gdb", "pc-pwntools-tutorials-12-challenges", "xutctf-2024-beginner", "t-lldb", "t-x64dbg", "rm-pe0", "fl-unholydragon", "fl-garbage", "t-python", "reb-code-patterns", "pico-dyn", "fl-overlong", "t-ghidra", "t-r2", "t-script", "xutctf-2024-pes128", "pico-asm", "xcrackmes-one-ctf-2026-fatmike-02", "adv-hackaday-ghidra", "pma-8-debugging", "xgoogle-ctf-2022-appnote", "xb01lers-ctf-2024-to-link-or-not-to-link", "pba-ch2", "pba-ch3", "bomblab", "pma-9-ollydbg", "orce-idapython", "xhitcon-ctf-2024-flag-reader", "xla-ctf-2024-technically-correct", "orce-windbg"]
+extra = ["pc-software-introspection", "xcsaw-quals-2024-zipzipzip", "xutctf-2024-beginner", "rm-pe0", "fl-garbage", "fl-overlong", "t-ghidra", "xutctf-2024-pes128", "pico-asm", "pma-8-debugging", "xb01lers-ctf-2024-to-link-or-not-to-link", "pba-ch3", "orce-idapython", "xla-ctf-2024-technically-correct", "orce-windbg"]
+first = ["t-r2"]
+
+[[stages]]
+title = "2. Packers"
+text = "Recognise them, catch the jump to the real code, and rebuild the file."
+main = ["pack-id", "antidebug", "unpack"]
+lighter = ["tool-trace", "lang-dotnet"]
+lessons = ["protections", "unpacking", "apis"]
+items = ["pk-detect-it-easy-die", "rm-ptrace", "t-frida", "upx", "rkr-easy-unpack-100", "dotnet1", "t4u-consoleapp6", "g-apis", "pk-picoctf-unpackme", "xdicectf-2025-dicetok", "rmx-elf-x86-no-software-breakpoints", "pmat-binary-patching-and-anti-analysis", "fl-4k-demo", "mbcrackme1", "pk-liga-ctf-unpackme-series", "rkr-csharp-160", "pk-packing-box", "pico-bi3", "rmx-elf-x86-anti-debug", "reb-lessons-20-to-23", "pma-18-packers-and-unpacking", "seh", "rmx-elf-x86-packed", "rmx-elf-x64-nanomites-introduction", "pk-binary-auditing-com-unpackme", "xcrackmes-one-ctf-2026-fatmike", "pk-kiteshield", "apt-ch8", "xla-ctf-2024-rbp", "xgoogle-ctf-2023-totallynotbruteforce", "rkr-twist1-190", "rpi-project-3-unpacking-and-automation", "pk-write-a-net-unpacker"]
+extra = ["pk-detect-it-easy-die", "t4u-consoleapp6", "xdicectf-2025-dicetok", "pk-liga-ctf-unpackme-series", "rkr-csharp-160", "rmx-elf-x86-packed", "rmx-elf-x64-nanomites-introduction", "pk-binary-auditing-com-unpackme", "xgoogle-ctf-2023-totallynotbruteforce", "rkr-twist1-190"]
+first = ["pmat-binary-patching-and-anti-analysis", "reb-lessons-20-to-23", "seh"]
+
+[[stages]]
+title = "3. Scrambled code"
+text = "Code that rewrites itself, flattened functions, and solvers that see through both."
+main = ["self-modify", "tool-solve", "obfuscation"]
+lighter = ["cm-equations"]
+lessons = ["solvers"]
+items = ["t-solve", "rmx-elf-x86-fake-instructions", "xdicectf-2021-babymix", "xla-ctf-2023-universal", "xgoogle-ctf-2020-beginner", "reb-lessons-18-and-19", "xgoogle-ctf-2023-zermatt", "rkr-replace-150", "crackmeapp", "df-how2rev-obfuscation-course", "fl-reloaderd", "rmx-elf-x64-crackme-automating", "lo-tumctf-2016-zwiebel", "adv-angr-ctf", "adv-angr-examples", "xcsaw-quals-2024-obfuscation", "reee", "xb01lers-ctf-2025-labyrinth", "xuiuctf-2022-cpsc", "fl-leet-editr", "fl-magic", "xdef-con-quals-2025-nfuncs", "rmx-pyc-self-modifying-byte-code", "fl-ntfsm", "df-uva-cs4630-obfuscate", "pba-ch7", "rmx-pe-x86-autope", "lnk-crackmy-app-nebula-license-gate", "adv-triton-mba", "xdicectf-2026-another-onion", "mba", "fl-flare-authenticator"]
+extra = ["rmx-elf-x86-fake-instructions", "xgoogle-ctf-2020-beginner", "fl-reloaderd", "adv-angr-examples", "xuiuctf-2022-cpsc", "rmx-pyc-self-modifying-byte-code", "fl-ntfsm", "df-uva-cs4630-obfuscate", "pba-ch7", "lnk-crackmy-app-nebula-license-gate", "adv-triton-mba"]
+first = ["rmx-elf-x64-crackme-automating", "mba"]
+
+[[stages]]
+title = "4. Virtual machines"
+text = "Write the disassembler for a processor that exists only inside one program."
+main = ["vm-simple", "obf-maths"]
+lighter = ["cr-classic", "cr-block", "cm-crypto", "cm-staged"]
+lessons = ["machines"]
+items = ["ch-xor", "xuiuctf-2023-vmwhere1", "xb01lers-ctf-2025-what", "k-start", "rmx-pe-x86-xor-madness", "k-aes", "xcrackmes-one-ctf-2026-cryptpad", "xdicectf-2025-ono", "pc-reverse-engineering-36-challenges", "fl-mypassion", "xgoogle-ctf-2017-counting", "xb01lers-ctf-2024-mixtape", "xgoogle-ctf-2025-multiarch-1", "k-modes", "xsekaictf-2024-x64-extension", "t4u-clumsyvm", "df-hitb-2021-deobfuscation-workshop", "ml-mb2", "mbcrackme3", "df-simba", "xuiuctf-2023-vmwhere2", "binaryshield", "xhitcon-ctf-2023-lessequalmore", "pico-riscy", "xuiuctf-2025-elf-capsule", "fl-catbert-ransomware"]
+extra = ["k-start", "k-aes", "fl-mypassion", "xgoogle-ctf-2017-counting", "xb01lers-ctf-2024-mixtape", "xsekaictf-2024-x64-extension", "t4u-clumsyvm", "df-simba", "fl-catbert-ransomware"]
+first = ["ml-mb2", "xuiuctf-2023-vmwhere2", "pico-riscy"]
+
+[[stages]]
+title = "5. The hard ones"
+text = "Nested machines, and the same tricks used by real malware."
+main = ["vm-hard"]
+lighter = ["mal-triage", "mal-load", "mal-evade", "cm-boss"]
+items = ["m-lab", "ll-mt-shellcode", "m-pmat", "cm-rerange", "adv-crackmes-toomanychecks", "pmat-basic-dynamic-analysis", "m-triage", "m-inject", "xcrackmes-one-ctf-2026-flipvm", "fl-2016-challenges-1-to-5", "fl-2016-challenges-6-to-10", "t4u-vsec-hyper", "t4u-dhae-1", "xcrackmes-one-ctf-2026-moment", "m-anti", "rpi-lab-8-anti-analysis", "cm-tigress", "fl-suspicious-floppy-disk", "xdicectf-2022-breach", "xsekaictf-2024-secure-computing", "rz-the-nc8-mainframe", "df-vmprotect-devirtualization-samples"]
+extra = ["ll-mt-shellcode", "m-inject", "t4u-dhae-1", "xcrackmes-one-ctf-2026-moment", "rpi-lab-8-anti-analysis", "xdicectf-2022-breach", "rz-the-nc8-mainframe"]
+first = ["pmat-basic-dynamic-analysis", "m-triage", "fl-2016-challenges-1-to-5"]

@@ -1,0 +1,50 @@
+name = "Kernel researcher"
+goal = "Write, debug and exploit code that runs as the system itself."
+fit = "For Linux, Windows and macOS kernels, and the hypervisors below them."
+
+[[stages]]
+title = "1. Reading and debugging"
+text = "Assembly on two processors, structures in memory, and a debugger."
+lighter = ["asm-read", "formats", "tool-debug", "structs", "arm-read", "tool-shell", "tool-script", "tool-decomp"]
+lessons = ["asm", "x86-32", "memory", "classes"]
+items = ["pc-nibbling-on-numbers", "t-hex", "t-gdb", "rm-cpp", "pc-control-flow", "pwnarm", "otw-levels-0-to-6", "pc-pwntools-tutorials-12-challenges", "crackme101", "xutctf-2024-beginner", "t-lldb", "t-x64dbg", "t-pe", "otw-levels-7-to-12", "kr-leg-5", "reb-code-patterns", "t-python", "t-ghidra", "pico-asm", "pico-dyn", "xdownunderctf-2025-skippy", "reb-reverse-engineering-2001-and-later", "pma-20-c-analysis", "pico-armsm", "orce-msvc", "gf-challenges-re-arm64", "bomblab", "xcrackmes-one-ctf-2026-connected"]
+extra = ["xutctf-2024-beginner", "t-pe", "otw-levels-7-to-12", "kr-leg-5", "t-python", "pico-asm", "pico-dyn", "xdownunderctf-2025-skippy", "orce-msvc", "gf-challenges-re-arm64", "xcrackmes-one-ctf-2026-connected"]
+first = ["pc-control-flow", "t-ghidra"]
+
+[[stages]]
+title = "2. Exploitation you need first"
+text = "The user-mode bugs that come back in the kernel."
+lighter = ["pwn-stack", "pwn-index", "pwn-shellcode", "pwn-rop", "pwn-heap"]
+lessons = ["bugs", "defences", "rop", "heap"]
+items = ["xcsaw-quals-2023-puffin", "xla-ctf-2026-tic-tac-no", "xb01lers-ctf-2025-where", "xdownunderctf-2024-yawa", "lo-protostar-heap0", "phx012", "pg-heap-first-steps", "xcsaw-quals-2023-double-zer0-dilemma", "ropemp", "phx345", "xla-ctf-2024-53-card-monty", "orw", "attacklab", "phxheap", "xdicectf-2025-r2uwu2s-resort", "xdicectf-2023-term-zelda", "xgoogle-ctf-2017-cfi", "xdef-con-quals-2024-walker"]
+extra = ["xcsaw-quals-2023-puffin", "xdownunderctf-2024-yawa", "pg-heap-first-steps", "xla-ctf-2024-53-card-monty", "orw", "xdicectf-2025-r2uwu2s-resort", "xdicectf-2023-term-zelda", "xgoogle-ctf-2017-cfi", "xdef-con-quals-2024-walker"]
+
+[[stages]]
+title = "3. The Linux kernel"
+text = "Write a module, break one, then work up through the real defences."
+main = ["kern-base", "kern-linux"]
+lighter = ["diffing"]
+lessons = ["kernel", "kernel-linux"]
+items = ["xuiuctf-2023-corny-kernel", "adv-lkt-kernel-modules", "adv-rwth-first-modules", "wsi-ch1", "pwnkern", "xdef-con-quals-2024-libprce3", "xdownunderctf-2025-backdoor", "kx-lkmidas-learning-linux-kernel-exploitation-parts-1-3", "xdicectf-2023-pike", "xsekaictf-2023-guardians-of-the-kernel", "xdicectf-2026-explorer", "gf-how2rev-diffing", "wkp-ch3", "lk01", "xuiuctf-2025-baby-kernel", "xla-ctf-2025-messenger", "xgoogle-ctf-2021-ebpf", "reb-architecture-2001-x86-64-os-internals", "reb-3-the-windows-kernel", "rkr-windowskernel-220", "kx-pawnyable-lk02", "adv-reproduce-cve", "xhitcon-ctf-2024-penguin-and-crab", "kx-pawnyable-lk03", "wkp-ch8", "kdojo"]
+extra = ["adv-rwth-first-modules", "wsi-ch1", "xdownunderctf-2025-backdoor", "xdicectf-2023-pike", "wkp-ch3", "xla-ctf-2025-messenger", "xgoogle-ctf-2021-ebpf", "adv-reproduce-cve", "wkp-ch8", "kdojo"]
+first = ["reb-architecture-2001-x86-64-os-internals", "reb-3-the-windows-kernel"]
+
+[[stages]]
+title = "4. Windows and macOS"
+text = "Drivers and their bugs on the other two systems, and the rootkits that live there."
+main = ["kern-win"]
+lighter = ["pwn-win", "mal-triage", "mal-root", "kern-mac"]
+lessons = ["apis"]
+items = ["rmx-pe32-stack-buffer-overflow-basic", "m-lab", "winexp-vulnserver-trun", "wi-ch7", "rkbook", "ll-getdents", "m-triage", "xnu", "reb-debuggers-1011-and-1012-windbg-and-gdb", "t-windbg", "hevd", "m-kernel", "rmx-winkern-x64-advanced-stack-buffer-overflow-rop", "xhitcon-ctf-2023-crazyarcade", "kx-hevd-early", "ll-pwncollege-win", "pwnc-xnu", "ll-steam-driver", "ll-kernel-shield", "fl-crackinstaller", "kx-hevd-pool", "kx-hevd-writes"]
+extra = ["winexp-vulnserver-trun", "wi-ch7", "ll-getdents", "m-triage", "xhitcon-ctf-2023-crazyarcade", "pwnc-xnu", "ll-steam-driver", "ll-kernel-shield", "fl-crackinstaller"]
+first = ["reb-debuggers-1011-and-1012-windbg-and-gdb", "t-windbg"]
+
+[[stages]]
+title = "5. Below the kernel"
+text = "Hypervisors, boot code and what the processor leaks."
+main = ["kern-virt"]
+lighter = ["hw-logic", "cpu-side", "firmware", "mal-boot"]
+lessons = ["machines", "formats"]
+items = ["xuiuctf-2025-x-ray", "rkb-4-bootkit-background-and-history", "fl-doogie-hacker", "pc-linux-firmware-rehosting-13-challenges", "rkb-5-operating-system-boot-process", "adv-dvrf", "m-bochs", "fl-bloke2", "xdicectf-2023-dicer-visor", "pc-microarchitecture-exploitation-13-challenges", "cc-shd", "rkb-14-uefi-boot-against-mbr-boot", "rkb-17-how-secure-boot-works", "rkb-8-static-analysis-of-a-bootkit-using-ida-pro", "xdicectf-2022-cache-on-the-side", "gsecure", "m-mbr", "xgoogle-ctf-2020-avr", "fl-hvm", "xdicectf-2025-bassoon", "fl-golf", "xgoogle-ctf-2021-pcivault"]
+extra = ["rkb-4-bootkit-background-and-history", "fl-doogie-hacker", "fl-bloke2", "rkb-8-static-analysis-of-a-bootkit-using-ida-pro", "xdicectf-2022-cache-on-the-side", "xgoogle-ctf-2020-avr", "xgoogle-ctf-2021-pcivault"]
+first = ["rkb-14-uefi-boot-against-mbr-boot"]

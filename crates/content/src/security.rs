@@ -30,6 +30,8 @@ pub struct SecurityCatalog {
     pub lessons: BTreeMap<String, Lesson>,
     /// A longer order over steps of any group, by the track it belongs to.
     pub routes: BTreeMap<String, Route>,
+    /// What someone in one job should be good at, in the order the tracks page shows them. Each is its own mix of the same steps.
+    pub roles: Vec<Role>,
     /// Tool walkthroughs a step shows, by name.
     pub snippets: BTreeMap<String, String>,
     pub path: PathNotes,
@@ -277,6 +279,43 @@ pub struct Stage {
     pub links: Vec<(String, String)>,
 }
 
+/// A track by job: stages that lean on some skills and touch others. It holds ids only, so a step stands in every track it is good
+/// for and is solved in all of them at once.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Role {
+    #[serde(default)]
+    pub id: String,
+    pub name: String,
+    /// What you can do at the end.
+    pub goal: String,
+    /// Who it is for.
+    pub fit: String,
+    pub stages: Vec<RoleStage>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RoleStage {
+    pub title: String,
+    pub text: String,
+    /// The skills it is about, and those it only touches.
+    #[serde(default)]
+    pub main: Vec<String>,
+    #[serde(default)]
+    pub lighter: Vec<String>,
+    #[serde(default)]
+    pub lessons: Vec<String>,
+    /// Step ids in order. What is not in `extra` counts for the track.
+    pub items: Vec<String>,
+    /// Those of `items` that are more of the same.
+    #[serde(default)]
+    pub extra: Vec<String>,
+    /// Those of `items` that are here because a later one needs them.
+    #[serde(default)]
+    pub first: Vec<String>,
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PathNotes {
@@ -319,6 +358,8 @@ struct Index {
     groups: Vec<String>,
     #[serde(default)]
     skills: Vec<String>,
+    #[serde(default)]
+    roles: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -368,6 +409,11 @@ pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> SecurityCatalog {
     for id in &index.skills {
         if let Some(k) = read::<Skill>(&dir.join(format!("skills/{id}.toml")), issues) {
             cat.skills.push(Skill { id: id.clone(), ..k });
+        }
+    }
+    for id in &index.roles {
+        if let Some(r) = read::<Role>(&dir.join(format!("roles/{id}.toml")), issues) {
+            cat.roles.push(Role { id: id.clone(), ..r });
         }
     }
     for (id, path) in files(&dir.join("lessons")) {
@@ -589,6 +635,34 @@ fn check(cat: &SecurityCatalog, dir: &Path, issues: &mut Vec<Issue>) {
             say(format!("routes/{id}.toml"), format!("there is no {i}"));
         }
     }
+    for r in &cat.roles {
+        let file = || format!("roles/{}.toml", r.id);
+        let mut seen = HashSet::new();
+        for s in &r.stages {
+            for id in &s.items {
+                match cat.step(id) {
+                    None => say(file(), format!("there is no step {id}")),
+                    Some((_, x)) if x.repeats.is_some() => say(file(), format!("{id} repeats another step, and the track should name that one")),
+                    _ => {}
+                }
+                if !seen.insert(id.as_str()) {
+                    say(file(), format!("{id} is in it twice"));
+                }
+            }
+            for id in s.extra.iter().chain(&s.first).filter(|id| !s.items.contains(id)) {
+                say(file(), format!("{:?} marks {id}, which is not one of its steps", s.title));
+            }
+            if s.items.iter().all(|id| s.extra.contains(id)) {
+                say(file(), format!("{:?} has nothing that counts", s.title));
+            }
+            for k in s.main.iter().chain(&s.lighter).filter(|k| !skills.contains(k.as_str())) {
+                say(file(), format!("there is no skill {k}"));
+            }
+            for l in s.lessons.iter().filter(|l| !cat.lessons.contains_key(*l)) {
+                say(file(), format!("there is no lesson {l}"));
+            }
+        }
+    }
     let levels = cat.groups.iter().filter(|g| g.kind == GroupKind::Level).count() as u32;
     for c in &cat.path.checks {
         for id in c.steps.iter().filter(|id| !step(id)) {
@@ -637,6 +711,9 @@ mod tests {
         assert_eq!(cat.step("hello").map(|(g, s)| (g.id.as_str(), s.topic)), Some(("L1", 0)));
         assert!(cat.step("no-such-step").is_none());
         assert!(cat.skills.len() > 100 && cat.groups[0].path.len() > 10 && cat.steps().any(|(_, s)| !s.writeups.is_empty()));
+        // the same step stands in several tracks, and is more of the same in one while it counts in another
+        let of = |want: &str| cat.roles.iter().flat_map(|r| &r.stages).filter(|s| s.items.iter().any(|i| i == want)).count();
+        assert!(cat.roles.len() > 5 && of("t-gdb") > 1);
     }
 
     #[test]
@@ -646,12 +723,15 @@ mod tests {
         assert!(load(dir.path(), &mut issues).groups.is_empty() && issues.is_empty());
         let sec = dir.path().join("security");
         std::fs::create_dir_all(sec.join("groups")).unwrap();
-        std::fs::write(sec.join("index.toml"), "topics = [\"A\"]\ngroups = [\"L1\", \"gone\"]\n").unwrap();
+        std::fs::create_dir_all(sec.join("roles")).unwrap();
+        std::fs::write(sec.join("index.toml"), "topics = [\"A\"]\ngroups = [\"L1\", \"gone\"]\nroles = [\"r\"]\n").unwrap();
+        let stage = "[[stages]]\ntitle = \"One\"\ntext = \"x\"\nmain = [\"no-skill\"]\nitems = [\"a\", \"a\", \"b\"]\nextra = [\"a\", \"b\", \"c\"]\n";
+        std::fs::write(sec.join("roles/r.toml"), format!("name = \"R\"\ngoal = \"g\"\nfit = \"f\"\n{stage}")).unwrap();
         let step = "[[steps]]\nid = \"a\"\ntitle = \"A\"\nnew = \"x\"\ntopic = 3\nsubtopic = \"s\"\ndifficulty = 9\npriority = \"must\"\nplatform = \"any\"\nkind = \"Lab\"\nlessons = [\"nope\"]\n";
         std::fs::write(sec.join("groups/L1.toml"), format!("id = \"L1\"\nkind = \"level\"\nnumber = 1\nname = \"One\"\n{step}{step}")).unwrap();
         load(dir.path(), &mut issues);
         let all = issues.iter().map(|i| i.message.clone()).collect::<Vec<_>>().join("\n");
-        for want in ["used twice", "no topic 3", "1 to 5", "no lesson nope", "No such file"] {
+        for want in ["used twice", "no topic 3", "1 to 5", "no lesson nope", "No such file", "a is in it twice", "no step b", "marks c", "nothing that counts", "no skill no-skill"] {
             assert!(all.contains(want), "{want:?} missing from:\n{all}");
         }
     }

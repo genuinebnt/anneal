@@ -1,0 +1,39 @@
+name = "Hardware and firmware hacker"
+goal = "Pull the firmware off a device, understand it and break it."
+fit = "For routers, boards, radio captures and processors that are not x86."
+
+[[stages]]
+title = "1. Small machines"
+text = "ARM first, with just enough shell, Python and file carving."
+main = ["arm-read"]
+lighter = ["asm-read", "tool-shell", "tool-script", "formats", "tool-decomp", "misc-forensics"]
+items = ["pc-nibbling-on-numbers", "pc-control-flow", "pwnarm", "otw-levels-0-to-6", "xcsaw-quals-2024-zipzipzip", "t-hex", "crackme101", "pfo-look", "pc-pwntools-tutorials-12-challenges", "otw-levels-7-to-12", "t-pe", "rm-arm", "kr-leg-5", "t-python", "reb-code-patterns", "t-r2", "t-script", "t-ghidra", "pc-intro-to-forensics-17-challenges", "adv-hackaday-ghidra", "pico-armsm", "reb-2-arm", "gf-challenges-re-arm64", "orce-idapython", "gf-pwncollege-intro-to-arm"]
+extra = ["xcsaw-quals-2024-zipzipzip", "otw-levels-7-to-12", "t-pe", "reb-code-patterns", "pc-intro-to-forensics-17-challenges", "orce-idapython", "gf-pwncollege-intro-to-arm"]
+first = ["pc-control-flow", "t-r2", "t-ghidra"]
+
+[[stages]]
+title = "2. Wires and logic"
+text = "Captures from real buses, logic gates, and instruction sets you learn on the spot."
+main = ["hardware", "hw-logic", "odd-arch"]
+lighter = ["format-odd"]
+items = ["newor", "xla-ctf-2024-mixed-signals", "xuiuctf-2025-x-ray", "pc-reverse-engineering-39-challenges", "htb-hardware-three-tasks", "xla-ctf-2026-not-just-a-hobby", "fl-pretty-devilish-file", "pico-riscy", "xgoogle-ctf-2018-feel-it", "lo-rhme2-jumpy", "fl-bloke2", "xutctf-2024-keyboard", "xgoogle-ctf-2021-hexagon", "xuiuctf-2023-tornado-warning", "xuiuctf-2025-blazing-fast", "xdef-con-quals-2025-im-pio-ssible", "reb-tools-case-studies-and-proprietary-file-formats", "rz-software-defined-radio", "xdownunderctf-2025-swiftpasswordmanager-loadme", "xgoogle-ctf-2024-hwsim", "xgoogle-ctf-2018-finals-journey", "xdicectf-2024-cooorcpu", "xgoogle-ctf-2023-auxin", "lo-rhme2-fiesta", "xuiuctf-2025-damaged-soc", "xgoogle-ctf-2018-wired-csv", "xgoogle-ctf-2019-flagrom", "xgoogle-ctf-2025-hwsim", "xdicectf-2024-coooorcpu", "xuiuctf-2025-launch-sequence"]
+extra = ["htb-hardware-three-tasks", "fl-pretty-devilish-file", "lo-rhme2-jumpy", "xuiuctf-2023-tornado-warning", "rz-software-defined-radio", "xdownunderctf-2025-swiftpasswordmanager-loadme", "xgoogle-ctf-2018-finals-journey", "lo-rhme2-fiesta", "xdicectf-2024-coooorcpu", "xuiuctf-2025-launch-sequence"]
+
+[[stages]]
+title = "3. Break the code on the device"
+text = "The same memory bugs, on MIPS, ARM and old consoles."
+main = ["pwn-arch"]
+lighter = ["tool-debug", "pwn-stack", "pwn-rop", "game-retro"]
+lessons = ["bugs", "defences"]
+items = ["t-gdb", "t-lldb", "phx012", "lo-def-con-ctf-qualifier-dc27-speedrun-001", "fl-snake", "xgoogle-ctf-2017-johnny-boy", "armrop", "lo-rhme2-photo-manager", "xdownunderctf-2024-pac-shell", "xla-ctf-2024-polypwn", "rmx-elf-mips-stack-buffer-overflow-no-nx", "gameboy", "phx345", "ropemp", "hollywood", "xgoogle-ctf-2025-the-classic-notes-app", "xgoogle-ctf-2024-arcade", "xsekaictf-2025-outdated", "mcc-locks-with-real-defences", "xgoogle-ctf-2025-cgb", "xgoogle-ctf-2017-finals-superman"]
+extra = ["t-lldb", "lo-def-con-ctf-qualifier-dc27-speedrun-001", "xgoogle-ctf-2017-johnny-boy", "lo-rhme2-photo-manager", "rmx-elf-mips-stack-buffer-overflow-no-nx", "phx345", "xsekaictf-2025-outdated", "xgoogle-ctf-2025-cgb", "xgoogle-ctf-2017-finals-superman"]
+
+[[stages]]
+title = "4. Boot code and side channels"
+text = "Firmware images, the first instructions a machine runs, and secrets that leak through time and power."
+main = ["firmware", "cpu-side"]
+lighter = ["kern-base", "cr-classic", "cr-block", "cr-blockhard"]
+lessons = ["formats"]
+items = ["xuiuctf-2023-corny-kernel", "ch-xor", "chk-how-aes-works", "xcsaw-quals-2024-diffusion-pop-quiz", "adv-lkt-kernel-modules", "k-start", "fl-doogie-hacker", "k-aes", "pc-linux-firmware-rehosting-13-challenges", "xdownunderctf-2024-especially-secure-boot", "xdownunderctf-2024-crash-landing", "adv-dvrf", "k-modes", "pc-microarchitecture-exploitation-13-challenges", "xgoogle-ctf-2022-electric-mayhem-cls", "cc-shd", "xgoogle-ctf-2025-underhanded", "rkb-5-operating-system-boot-process", "rkb-14-uefi-boot-against-mbr-boot", "rkb-17-how-secure-boot-works", "xdicectf-2022-cache-on-the-side", "gsecure", "rkb-16-uefi-firmware-vulnerabilities", "xgoogle-ctf-2020-avr", "xgoogle-ctf-2022-weather", "chk-linear-cryptanalysis", "rmx-linkern-x64-rowhammer", "xsekaictf-2023-randsubware"]
+extra = ["adv-lkt-kernel-modules", "k-start", "xdownunderctf-2024-especially-secure-boot", "xdownunderctf-2024-crash-landing", "xgoogle-ctf-2025-underhanded", "rkb-16-uefi-firmware-vulnerabilities", "xgoogle-ctf-2022-weather", "rmx-linkern-x64-rowhammer"]
+first = ["chk-how-aes-works", "xcsaw-quals-2024-diffusion-pop-quiz", "k-aes", "rkb-5-operating-system-boot-process", "rkb-14-uefi-boot-against-mbr-boot"]

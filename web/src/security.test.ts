@@ -5,7 +5,8 @@ import { align, buildCommand, change, decompiled, differs, flagsOf, hues, instru
 import { hex, serial, trace } from "./security/bench/cpu.ts";
 import { BYTES, TARGET, runLock } from "./security/bench/hexdata.ts";
 import { withDraft } from "./security/drafts.ts";
-import { readSearch, sources } from "./security/model.ts";
+import { guideOf, named, nextInRole, readSearch, sources, type Model } from "./security/model.ts";
+import type { SecOverview } from "./api.ts";
 import { codeLines, highlight, langOf } from "./security/code.ts";
 
 const r = JSON.parse(readFileSync(new URL("../../content/security/bench/compiled.json", import.meta.url), "utf8")) as Recorded;
@@ -137,4 +138,22 @@ test("solved and unsolved are a filter, but not inside the name of a challenge",
     assert.equal(state("rsa solved"), "done");
     assert.equal(state("solved"), "done");
     assert.equal(state("rsa not solved"), "todo");
+});
+
+test("a track by job counts its own part of the shared challenges, and one tick counts in all of them", () => {
+    const { overview } = JSON.parse(readFileSync(new URL("../e2e/fixtures/security.json", import.meta.url), "utf8")) as { overview: SecOverview };
+    const g = guideOf(overview);
+    for (const r of g.roles) {
+        assert.equal(r.core.length, r.mix.reduce((n, [, l]) => n + l.length, 0), r.id);
+        assert.ok(r.core.length < r.steps.length && r.steps.every((s) => g.step.get(s.id) === s), r.id);
+    }
+    const m = { ...g, solved: new Set<string>() } as Model;
+    const [a, b] = g.roles.filter((r) => nextInRole(m, r) === nextInRole(m, g.roles[1]!));
+    const first = nextInRole(m, a!)!;
+    assert.ok(g.inRoles.get(first.id)!.includes(b!));
+    m.solved.add(first.id);
+    assert.notEqual(nextInRole(m, a!), first);
+    assert.notEqual(nextInRole(m, b!), first);
+    assert.equal(named(g.roles.slice(0, 2)), "Reverse engineer and Protection breaker");
+    assert.match(named(g.roles), /^Reverse engineer, Protection breaker, Malware analyst and 10 more$/);
 });

@@ -6,4 +6,4 @@ goal = "read and forge game packets on your own server"
 intro = "Starts with reading the packets of a small game, then answers them from your own server."
 needs = ["net-read", "game-memory"]
 learn = [["Wireshark and reversing a protocol", "#protocols"], ["Beej's Guide to Network Programming", "https://beej.us/guide/bgnet/"], ["UDP vs. TCP (Gaffer On Games)", "https://gafferongames.com/post/udp_vs_tcp/"], ["Client Server Connection (Gaffer On Games)", "https://gafferongames.com/post/client_server_connection/"]]
-steps = ["xsekaictf-2023-azusawas-gacha-world", "g-pwn3", "g-packet", "xgoogle-ctf-2019-finals-sc", "lo-pwn-adventure-3-fire-and-ice", "lo-pwn-adventure-3-overachiever"]
+steps = ["xsekaictf-2023-azusawas-gacha-world", "g-pwn3", "g-packet", "gh-client", "xgoogle-ctf-2019-finals-sc", "lo-pwn-adventure-3-fire-and-ice", "lo-pwn-adventure-3-overachiever"]

@@ -17,6 +17,7 @@ const VIEWS: [name: string, path: string, ready: string][] = [
     ["write-ups", "/c/xuiuctf-2023-vmwhere1", ".hx-wri"],
     ["tracks", "/tracks", "h1"],
     ["track", "/tracks/games", "h1"],
+    ["role", "/roles/malware", ".hx-rt-mix"],
     ["challenges", "/challenges?topic=6", "#res .hx-st"],
     ["lessons", "/lessons", "h1"],
     ["lesson", "/lessons/http", "h2"],

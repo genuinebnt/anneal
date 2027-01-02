@@ -1,9 +1,10 @@
-// Everything beside the path: the tracks, one subject each; the libraries, by source; and the contests, by name and year.
+// Everything beside the path: the tracks by job, which share the same challenges; the tracks with one subject each; the libraries, by source; and the contests, by name and year.
 import { Link } from "@tanstack/react-router";
+import { Mix, MixKey, trailOf } from "../../security/roles";
 import { Byte, Intro, Page, Progress, StepLink, Waiting, Bar } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Right } from "../../security/icons";
-import { capital, count, done, listed, nextIn, ofKind, type Group, type Model } from "../../security/model";
+import { capital, count, done, listed, nextIn, nextInRole, ofKind, type Group, type Model, type Role } from "../../security/model";
 import { TrailContext } from "../../security/trail";
 
 export function SecurityTracks() {
@@ -26,7 +27,9 @@ function Tracks({ m }: { m: Model }) {
     return (
         <div className="hx-top">
             <Intro title="Tracks" />
-            <div className="hx-trk">{ofKind(m, "track").map((g) => <Card key={g.id} m={m} g={g} />)}</div>
+            <div className="hx-trk hx-rt-grid">{m.roles.map((r) => <RoleCard key={r.id} m={m} r={r} />)}</div>
+            <h2 className="hx-h2">By subject<small>one at a time, beside the path</small></h2>
+            <div className="hx-trk" style={{ marginTop: 0 }}>{ofKind(m, "track").map((g) => <Card key={g.id} m={m} g={g} />)}</div>
             <h2 className="hx-h2">Libraries<small>by source, counted in entries; one entry can hold several tasks</small></h2>
             <div className="hx-lib">
                 {ofKind(m, "library").map((g) => {
@@ -50,6 +53,24 @@ function Tracks({ m }: { m: Model }) {
                 ))}
             </div>
         </div>
+    );
+}
+
+function RoleCard({ m, r }: { m: Model; r: Role }) {
+    const next = nextInRole(m, r);
+    return (
+        <article className="hx-pn hx-tk">
+            <h2><Link to="/security/roles/$id" params={{ id: r.id }}>{r.name}</Link></h2>
+            <p>{r.goal}</p>
+            <Mix m={m} r={r} />
+            <MixKey m={m} r={r} most={3} />
+            <Progress m={m} steps={r.core} />
+            {next ? (
+                <TrailContext value={trailOf(r)}>
+                    <StepLink id={next.id} within=".hx-tk" className="hx-nx"><span>{done(m, r.core) ? "Next" : "Start with"}</span><strong>{next.title}</strong><Right /></StepLink>
+                </TrailContext>
+            ) : <span className="hx-nx"><strong>All solved</strong></span>}
+        </article>
     );
 }
 
