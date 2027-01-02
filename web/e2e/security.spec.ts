@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import type { SecOverview } from "../src/api";
-import { find, free, guideOf, levels, meant, nextAbout, nextIn, nextUp, ofKind, within } from "../src/security/model.ts";
+import { find, free, guideOf, levels, meant, nextAbout, nextIn, nextUp, ofKind, within, worth } from "../src/security/model.ts";
 
 // The Security section (docs/SECURITY.md). Progress made here is undone at the end of each test.
 const guide = async (page: Page) => (await (await page.request.get("/api/security")).json()) as SecOverview;
@@ -60,7 +60,7 @@ test("the map reads the keyboard: arrows move, Enter goes to the buttons, Escape
 
 test("every challenge is found by its own name, and codes still mean what the map shows", async ({ page }) => {
     const g = guideOf(await guide(page));
-    const m = { ...g, solved: new Set<string>(), read: new Set<string>(), passed: new Set<number>() } as Parameters<typeof find>[0];
+    const m = { ...g, solved: new Set<string>(), read: new Set<string>(), notes: new Map<string, string>(), passed: new Set<number>() } as Parameters<typeof find>[0];
     expect(g.steps.filter((s) => !find(m, { q: s.title }).slice(0, 8).some((x) => x.title === s.title)).map((s) => s.title)).toEqual([]);
     expect(find(m, { q: "63" }).filter((s) => s.topic === 6 && s.difficulty === 3).length).toBe(g.steps.filter((s) => s.topic === 6 && s.difficulty === 3).length);
     expect(find(m, { q: "6" }).every((s) => s.topic === 6)).toBe(true);
@@ -134,7 +134,7 @@ test("the hex editor patches what lock prints, and undoes it", async ({ page }) 
     await bench.getByRole("button", { name: "Go to byte 202e" }).click();
     await expect(bench.locator('[data-h="46"]')).toBeFocused();
     await page.keyboard.press("ControlOrMeta+z");
-    await expect(bench.locator(".hx-out")).toContainText("You changed bytes since this run");
+    await expect(bench.locator(".hx-out")).toContainText("You changed bytes since. Run it again.");
     await bench.getByLabel("Hex", { exact: true }).fill("5");
     await page.keyboard.press("Tab");
     await expect(bench.getByLabel("Hex", { exact: true })).toHaveValue(/^[0-9a-f]{2}$/);
@@ -219,7 +219,7 @@ test("solved is only said once it is saved, and once however fast it is pressed"
     });
     await page.goto("/security/c/t-gdb");
     await page.getByRole("button", { name: "Mark solved" }).click();
-    await expect(page.getByText("That was not saved")).toBeVisible();
+    await expect(page.getByText("GDB: watch it run was not saved")).toBeVisible();
     await expect(page.getByRole("button", { name: "Mark solved" })).toBeVisible();
     await expect(page.locator(".k-tt").filter({ hasText: "solved" })).toHaveCount(0);
     down = false;
@@ -238,10 +238,13 @@ test("a check on the path keeps the focus, and the address keeps the level", asy
     await expect(page.locator("#level-5 > button")).toHaveAttribute("aria-expanded", "true");
     await page.locator("#level-6 > button").click();
     await expect(page).toHaveURL(/level=6$/);
-    await page.locator("#level-6 .hx-st a").nth(8).click();
+    const row = page.locator("#level-6 .hx-st a").nth(8);
+    await row.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(250); // the router forgets a scroll made while the address of the opened level is still changing
+    await row.click();
     await page.goBack();
     await expect(page.locator("#level-5 > button")).toHaveAttribute("aria-expanded", "true");
-    await expect(page.locator("#level-6 .hx-st a").nth(8)).toBeInViewport();
+    await expect(row).toBeInViewport();
     const gate = page.locator('.hx-gate[data-from="6"]');
     await gate.getByRole("button", { name: "I can do this" }).press("Enter");
     await expect(gate.getByRole("button", { name: "Undo" })).toBeFocused();
@@ -253,7 +256,7 @@ test("a track's card and its page agree on where you are", async ({ page }) => {
     const g = guideOf(await guide(page));
     const games = g.group.get("games")!;
     const first = g.routes.games!.stages[0]!.items.flatMap((i) => g.step.get(i) ?? []);
-    const m = { ...g, solved: new Set(first.filter((s) => s.priority === "must").map((s) => s.id)), read: new Set<string>(), passed: new Set<number>() };
+    const m = { ...g, solved: new Set(first.filter((s) => s.priority === "must").map((s) => s.id)), read: new Set<string>(), notes: new Map<string, string>(), passed: new Set<number>() };
     expect(first).toContain(nextIn(m, games));
 });
 
@@ -318,7 +321,7 @@ test("a skill lists its exercises, the address keeps the choice, and its challen
     await page.getByRole("button", { name: /^Must learn/ }).click();
     await expect(page).toHaveURL(/show=must/);
     const must = k.steps.filter((s) => s.priority === "must" && !s.repeats);
-    await expect(page.locator(".hx-exh + ol.hx-steps > li")).toHaveCount(must.length);
+    await expect(page.locator(".hx-exh ~ ol.hx-steps > li")).toHaveCount(must.length);
     await page.locator(".hx-two ol.hx-steps").getByRole("link", { name: must[0]!.title }).first().click();
     await expect(page.getByRole("link", { name: `Back to ${k.name}` })).toBeVisible();
     await page.getByRole("link", { name: `Back to ${k.name}` }).click();
@@ -442,6 +445,13 @@ test("your own code compiles from the keyboard, one button sends it, and one mes
     await expect(bench.getByText("unknown type name 'oops'")).toHaveCount(1);
     // the button is gone, and the keyboard goes on in the code
     await expect(code).toBeFocused();
+    // on a phone that is above what is in sight, so it goes on at the place the compiler complains about
+    await page.setViewportSize({ width: 390, height: 844 });
+    await code.fill("oops g(void);");
+    await bench.getByRole("button", { name: "Compile both" }).click();
+    await expect(bench.getByRole("button", { name: "Go to line 1, column 1" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(code).toBeFocused();
 });
 
 test("solving moves nothing under the pointer", async ({ page }) => {
@@ -464,9 +474,10 @@ test("a skill starts where the path first asks for it, and all of it can be solv
     const k = o.skills.find((x) => x.id === "vm-simple")!;
     await page.route("**/api/security", (r) => r.fulfill({ json: { ...o, progress: { ...o.progress, solved: Object.fromEntries(k.steps.map((id) => [id, "2027-01-01T00:00:00Z"])) } } }));
     await page.goto("/security/skills/vm-simple?show=all");
-    await expect(page.getByRole("heading", { name: "All solved" })).toBeVisible();
+    await expect(page.locator(".hx-skh").getByText("Learned")).toBeVisible();
+    await expect(page.locator(".hx-pick")).toHaveCount(0);
     const n = await page.locator(".hx-two > div > .hx-steps > li").count();
-    await expect(page.locator(".hx-rail .hx-tkf")).toHaveText(`${n} of ${n} solved`);
+    await expect(page.locator(".hx-skh .hx-tkf")).toHaveText(`${n} of ${n} solved`);
     const first = o.groups.find((g) => g.kind === "level" && g.path.some((id) => k.steps.includes(id) && o.groups.some((x) => x.steps.some((s) => s.id === id && s.priority === "must"))))!;
     await expect(page.getByText(`Starts at level ${first.number}.`)).toBeVisible();
 });
@@ -502,7 +513,7 @@ test("a level is landed on below the header when the letters arrive late", async
 
 test("a topic on the map offers what comes next in it, pressed or opened by its address", async ({ page }) => {
     const o = await guide(page);
-    const model = { ...guideOf(o), solved: new Set(Object.keys(o.progress.solved)), read: new Set(o.progress.read), passed: new Set(o.progress.passed) };
+    const model = { ...guideOf(o), solved: new Set(Object.keys(o.progress.solved)), read: new Set(o.progress.read), notes: new Map<string, string>(), passed: new Set(o.progress.passed) };
     const panel = page.locator(".hx-insp");
     for (const name of ["Crypto", "Kernel and firmware"]) {
         const topic = o.topics.indexOf(name);
@@ -521,7 +532,7 @@ test("a topic on the map offers what comes next in it, pressed or opened by its 
 
 test("Pick one for me draws from what can be started now, unless a difficulty is asked for", async ({ page }) => {
     const o = await guide(page);
-    const model = { ...guideOf(o), solved: new Set(Object.keys(o.progress.solved)), read: new Set(o.progress.read), passed: new Set(o.progress.passed) };
+    const model = { ...guideOf(o), solved: new Set(Object.keys(o.progress.solved)), read: new Set(o.progress.read), notes: new Map<string, string>(), passed: new Set(o.progress.passed) };
     const open = model.steps.filter((s) => !model.solved.has(s.id));
     const near = within(model, open);
     expect(near.length).toBeGreaterThan(20);
@@ -637,7 +648,7 @@ test("a library counts the same in the list as on its own page", async ({ page }
 
 test("what is open is sorted into under way and ready to start, and a learned skill says so", async ({ page }) => {
     const o = await guide(page);
-    const g = { ...guideOf(o), solved: new Set(Object.keys(o.progress.solved)), read: new Set(o.progress.read), passed: new Set(o.progress.passed) };
+    const g = { ...guideOf(o), solved: new Set(Object.keys(o.progress.solved)), read: new Set(o.progress.read), notes: new Map<string, string>(), passed: new Set(o.progress.passed) };
     const first = nextUp(g)!.skill!;
     await page.goto("/security/skills?now=true");
     await expect(page.locator(".hx-sks").filter({ hasText: "Under way" }).getByRole("link", { name: first.name, exact: true })).toBeVisible();
@@ -1131,6 +1142,8 @@ test("on a wide page what the compiler answered comes into sight, and the keyboa
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await code.fill("oops a;");
     await code.press("ControlOrMeta+Enter");
+    // said once, as soon as the last of the three has answered
+    await expect(bench.getByText("unknown type name 'oops'")).toHaveCount(1);
     await expect(bench.getByText("unknown type name 'oops'")).toBeInViewport();
     await expect(code).toBeFocused();
 });
@@ -1221,4 +1234,1152 @@ test("a note the server already has leaves no copy on the device", async ({ page
     await page.reload();
     await expect(note).toHaveValue("break at main");
     await clear(page, "t-gdb");
+});
+
+test("a contest and a library go from the easiest up, and start with the easiest must-learn", async ({ page }) => {
+    for (const id of ["x-csaw-quals-2023", "lib-cm"]) {
+        await page.goto(`/security/tracks/${id}`);
+        await expect(page.locator(".hx-steps .hx-st").first()).toBeVisible();
+        const lists = await page.locator(".hx-steps").evaluateAll((l) => l.map((e) => [...e.querySelectorAll(".hx-st")].map((r) => ({ hard: Number(r.querySelector(".hx-b")!.textContent!.trim()[1]), must: !!r.querySelector(".hx-pr")?.textContent?.includes("Must"), title: r.querySelector("strong")!.firstChild!.textContent!, open: !r.classList.contains("ok") }))));
+        for (const l of lists) for (const [i, r] of l.entries()) if (i) expect(r.hard * 2 - Number(r.must)).toBeGreaterThanOrEqual(l[i - 1]!.hard * 2 - Number(l[i - 1]!.must));
+        const must = lists.flat().filter((r) => r.must && r.open);
+        const named = (await page.locator(".hx-way .hx-pick strong").innerText()).trim();
+        expect(must.find((r) => r.title.trim() === named)?.hard).toBe(Math.min(...must.map((r) => r.hard)));
+    }
+});
+
+test("the search bar finds levels, tracks and contests by name, and a byte of the map", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const first = page.locator(".pk-opt").first();
+    for (const [q, name] of [["CSAW Quals 2023", "CSAW Quals 2023"], ["crypto track", "Crypto track"], ["level 3", "Level 3: "], ["other languages", "Level 4: Other languages"], ["63", "Exploitation, medium"]] as const) {
+        await page.keyboard.press("ControlOrMeta+k");
+        await page.locator(".pk-in input").fill(q);
+        await expect(first).toContainText(name);
+        await page.keyboard.press("Escape");
+        await expect(page.locator(".pk-in")).toHaveCount(0);
+    }
+    await page.keyboard.press("ControlOrMeta+k");
+    await page.locator(".pk-in input").fill("63");
+    await expect(first).toContainText("Exploitation, medium");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/security\/challenges\?q=63$/);
+});
+
+test("a skill says how far it is, what to learn and read, and only then what to do", async ({ page }) => {
+    for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/security/skills/vm-simple");
+        const tops = await Promise.all([page.locator(".hx-skh"), page.locator(".hx-fst"), page.getByRole("heading", { name: "Read first" }), page.getByRole("heading", { name: /^Exercises/ }), page.locator(".hx-exh ~ .hx-steps")].map(async (l) => (await l.boundingBox())!.y));
+        expect(tops).toEqual([...tops].sort((a, b) => a - b));
+        // a card only for what isn't the first row anyway
+        await expect(page.locator(".hx-pick")).toHaveCount(0);
+    }
+});
+
+test("the way back from a challenge lands on its row, with the keyboard on it", async ({ page }) => {
+    for (const id of ["xuiuctf-2023-vmwhere1", "phx345", "xcsaw-quals-2023-whataxor"]) {
+        const there = await page.request.get(`/api/security/steps/${id}`);
+        if (!there.ok()) continue;
+        await page.goto(`/security/c/${id}`);
+        await page.locator(".hx-bks a").last().click();
+        const row = page.locator(`[data-row="${id}"]`);
+        await expect(row.locator("a")).toBeFocused();
+        await expect(row).toBeInViewport({ ratio: 1 });
+        await expect(page).not.toHaveURL(/step=/);
+    }
+});
+
+test("a message that something was not saved names it, and goes once it is", async ({ page }) => {
+    await clear(page, "t-pe");
+    let down = true;
+    await page.route("**/api/security/steps/t-pe", (r) => (down && r.request().method() === "PUT" ? r.abort() : r.fallback()));
+    await page.goto("/security/path?level=1");
+    const tick = page.locator('[data-row="t-pe"] button').first();
+    await tick.click();
+    const lost = page.getByText("PE viewers, readelf and otool was not saved");
+    await expect(lost).toBeVisible();
+    down = false;
+    await page.waitForTimeout(600); // a second press this soon would count as a double click
+    await tick.click();
+    await expect(page.getByText("PE viewers, readelf and otool solved")).toBeVisible();
+    await expect(lost).toHaveCount(0);
+    await clear(page, "t-pe");
+});
+
+test("what was compiled is still there after a reload, and every build says when what it shows is older", async ({ page }) => {
+    let sent = 0;
+    await page.route("**/api/security/compile", (r) => {
+        sent++;
+        const bad = (r.request().postDataJSON() as { source: string }).source.includes("oops");
+        return r.fulfill({ json: { ok: !bad, lines: bad ? [] : ["f:", "        ret"], from: bad ? [] : [0, 1], messages: bad ? "<source>:1:1: error: unknown type name 'oops'" : "" } });
+    });
+    await page.goto("/security/lessons/asm");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    const code = bench.locator("textarea");
+    await code.fill("oops a;");
+    await code.press("ControlOrMeta+Enter");
+    await expect(bench.getByText("Last that compiled")).toHaveCount(2);
+    await expect(bench.locator("#p1").getByText("Last that compiled")).toBeVisible();
+    await code.fill("int a;");
+    await code.press("ControlOrMeta+Enter");
+    await expect(bench.getByText(/Compiled live with/)).toHaveCount(2);
+    const before = sent;
+    await page.reload();
+    await expect(bench.getByText(/Compiled earlier with/)).toHaveCount(2);
+    await expect(bench.locator("#p0 .cl").first()).toBeVisible();
+    expect(sent).toBe(before);
+});
+
+test("without a connection nothing looks solved, read or ticked that is not", async ({ page, context }) => {
+    await clear(page, "t-gdb");
+    await page.goto("/security/c/t-gdb");
+    const solve = page.getByRole("button", { name: "Mark solved" });
+    const task = page.getByRole("button", { name: "Task 1 done" });
+    await expect(solve).toBeVisible();
+    await context.setOffline(true);
+    await solve.click();
+    await expect(page.getByText("GDB: watch it run was not saved")).toBeVisible();
+    await expect(page.getByText("It is back to how it was. Try again in a moment.")).toBeVisible();
+    await expect(solve).toBeVisible();
+    await expect(page.locator(".hx-opc.done")).toHaveCount(0);
+    await task.click();
+    await expect(page.getByText("Task 1 was not saved")).toBeVisible();
+    await expect(task).toHaveAttribute("aria-pressed", "false");
+    await page.getByRole("link", { name: "Map", exact: true }).click();
+    await expect(page.locator('[data-b="t-gdb"]')).not.toHaveClass(/done/);
+    await context.setOffline(false);
+});
+
+test("the big byte keeps its size when the challenge is solved", async ({ page }) => {
+    for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await clear(page, "t-gdb");
+        await page.goto("/security/c/t-gdb");
+        const size = () => page.evaluate(() => [document.querySelector(".hx-opc")!, document.querySelector("h1")!].map((e) => [(e as HTMLElement).offsetLeft, (e as HTMLElement).offsetWidth, (e as HTMLElement).offsetHeight]));
+        await expect(page.getByRole("button", { name: "Mark solved" })).toBeVisible();
+        const before = await size();
+        await page.getByRole("button", { name: "Mark solved" }).click();
+        await expect(page.locator(".hx-opc.done")).toBeVisible();
+        expect(await size()).toEqual(before);
+    }
+    await clear(page, "t-gdb");
+});
+
+test("the search bar puts a skill with the words in its name before the challenges", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    for (const q of ["heap", "virtual machines"]) {
+        await page.keyboard.press("ControlOrMeta+k");
+        await page.locator(".pk-in input").fill(q);
+        await expect(page.locator(".pk-opt").first()).toContainText("skill");
+        await page.keyboard.press("Escape");
+        await expect(page.locator(".pk-in")).toHaveCount(0);
+    }
+});
+
+test("an answer that is not ours is put in words", async ({ page }) => {
+    await page.route("**/api/security/compile", (r) => r.fulfill({ status: 502, contentType: "text/html", body: "<h1>Bad gateway</h1>" }));
+    await page.goto("/security/lessons/asm");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    await bench.locator("textarea").fill("int a;");
+    await bench.locator("textarea").press("ControlOrMeta+Enter");
+    await expect(bench.getByText("Anneal could not be reached. Your code is kept. Try again in a moment.").first()).toBeVisible();
+    await expect(bench).not.toContainText(/502|Bad gateway/);
+});
+
+test("only one line is marked at a time in the bench", async ({ page }) => {
+    await page.goto("/security/lessons/asm");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.locator("#p0 .cl.u").first().click();
+    await expect(bench.locator("#p0 .cl.cur")).toHaveCount(1);
+    await bench.locator(".csrc .cl.u").last().click();
+    await expect(bench.locator("#p0 .cl.cur")).toHaveCount(0);
+});
+
+test("the map says how much of it is solved, and its squares show which one is pointed at", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.locator(".hx-seg", { has: page.getByRole("heading", { name: "The path" }) })).toContainText(/eight levels, \d+ of \d+ solved/);
+    await expect(page.locator(".hx-seg", { hasText: "Libraries and contests" })).toContainText(/\d+ of [\d,]+ solved/);
+    const strip = page.locator("canvas[data-strip]").nth(2);
+    await strip.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, 200));
+    const r = (await strip.boundingBox())!;
+    await page.mouse.move(r.x + 100, r.y + r.height / 2);
+    const tip = (await page.locator(".hx-tip.on").boundingBox())!;
+    const now = (await strip.boundingBox())!;
+    expect(tip.y + tip.height <= now.y + 1 || tip.y >= now.y + now.height).toBe(true);
+    await expect(page.locator(".hx-tipb")).toBeVisible();
+});
+
+test("a pick without filters leaves out repeats, contest servers and the optional", async ({ page }) => {
+    const all = (await guide(page)).groups.flatMap((g) => g.steps);
+    expect(all.some((s) => s.server)).toBe(true);
+    const l = worth(all);
+    expect(l.length).toBeGreaterThan(500);
+    expect(l.filter((s) => s.repeats || s.server || s.priority === "optional")).toEqual([]);
+    // when only such tasks are left, they can still be picked
+    const servers = all.filter((s) => s.server);
+    expect(worth(servers)).toEqual(servers);
+});
+
+test("on a phone the end of a run is read over its buttons, and a low window gets the buttons out of the way", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/lessons/keygen");
+    const cpu = page.locator(".hx-bench.cpu");
+    await expect(cpu.locator("#bi")).toBeVisible();
+    await cpu.evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 110));
+    await cpu.locator("#bg").focus();
+    await page.keyboard.press("End");
+    await expect(cpu.locator("#bi")).toHaveText("50 of 50");
+    await expect(cpu.locator(".hx-say .res")).toHaveText("0c42dc99 Registered");
+    await expect(cpu.locator(".hx-say .res")).toBeInViewport({ ratio: 1 });
+    const way = () => cpu.locator(".hx-ctl").evaluate((e) => getComputedStyle(e).position);
+    expect(await way()).toBe("sticky");
+    await page.setViewportSize({ width: 720, height: 450 });
+    expect(await way()).toBe("static");
+});
+
+test("a level joins other words, and solved and unsolved can be typed", async ({ page }) => {
+    await clear(page, "t-gdb");
+    await page.goto("/security/challenges?q=level 3 crackme");
+    await expect(page.locator("#res .hx-st").first()).toBeVisible();
+    await expect(page.locator("#res .hx-st").first()).toContainText("Level 3");
+    // a word that other challenges have and none of level 3, whatever was added to the guide
+    const o = await guide(page);
+    const model = { ...guideOf(o), solved: new Set<string>(), read: new Set<string>(), notes: new Map<string, string>(), passed: new Set<number>() };
+    const word = model.steps.flatMap((s) => s.title.toLowerCase().match(/\b[a-z]{6,}\b/g) ?? []).find((w) => !find(model, { q: `level 3 ${w}` }).length)!;
+    await page.goto(`/security/challenges?q=level 3 ${word}`);
+    await expect(page.getByText(`Level 3 has no challenge with “${word}”.`)).toBeVisible();
+    await page.getByRole("button", { name: /^Only “level 3”/ }).click();
+    await expect(page.getByText("Level 3 is Shapes in memory. Its challenges come first.")).toBeVisible();
+    const box = page.getByRole("searchbox", { name: "Search challenges" });
+    await box.fill("unsolved gdb: watch");
+    await expect(page.locator('[data-row="t-gdb"]')).toBeVisible();
+    await expect(page.getByText("Only the ones you have not solved.")).toBeVisible();
+    // a row that was just ticked stays where it is
+    await page.locator('[data-row="t-gdb"] button').first().click();
+    await expect(page.getByText("GDB: watch it run solved")).toBeVisible();
+    await expect(page.locator('[data-row="t-gdb"]')).toBeVisible();
+    await expect(page.locator("#res [role=status]")).toHaveText("0 challenges");
+    await box.fill("solved gdb: watch");
+    await expect(page.locator('[data-row="t-gdb"]')).toBeVisible();
+    await clear(page, "t-gdb");
+});
+
+test("the hex editor calls its output old only while the bytes differ, and nothing moves", async ({ page }) => {
+    for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/security/c/t-hex");
+        await page.getByRole("button", { name: "Run lock" }).click();
+        const out = page.locator(".hx-out");
+        await expect(out).toContainText("Ran with the bytes above.");
+        const tall = () => page.locator(".hx-run").evaluate((e) => (e as HTMLElement).offsetHeight);
+        const before = await tall();
+        await page.locator('[data-h="46"]').click();
+        await page.keyboard.type("41");
+        await expect(out).toContainText("You changed bytes since. Run it again.");
+        expect(await tall()).toBe(before);
+        await page.locator(".hx-dec").getByRole("button", { name: "Reset" }).click();
+        await expect(out).toContainText("Ran with the bytes above.");
+        await expect(out).not.toHaveClass(/old/);
+    }
+});
+
+test("while the code does not compile, each build keeps its place and shows what last compiled", async ({ page }) => {
+    await page.route("**/api/security/compile", (r) => {
+        const bad = (r.request().postDataJSON() as { source: string }).source.includes("oops");
+        return r.fulfill({ json: { ok: !bad, lines: bad ? [] : ["fine:", "        ret"], from: bad ? [] : [0, 1], messages: bad ? "<source>:1:1: error: unknown type name 'oops'" : "" } });
+    });
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    const code = bench.locator("textarea");
+    await code.fill("int a;");
+    await code.press("ControlOrMeta+Enter");
+    await expect(bench.getByText(/Compiled live with/)).toHaveCount(2);
+    const tall = () => bench.locator("#p0").evaluate((e) => (e.querySelector(".cout") as HTMLElement).offsetHeight);
+    const before = await tall();
+    await code.fill("oops a;");
+    await code.press("ControlOrMeta+Enter");
+    await expect(bench.getByText("Last that compiled")).toHaveCount(2);
+    await expect(bench.locator("#p0 .cout")).toContainText("fine:");
+    expect(Math.abs((await tall()) - before)).toBeLessThanOrEqual(2);
+});
+
+test("matching says how many lines are done, and marks them", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    const asm = bench.locator("#p0 .cl[data-c]");
+    await expect(asm.first()).toBeVisible();
+    const lines = await asm.evaluateAll((l) => [...new Set(l.map((e) => (e as HTMLElement).dataset.c!))].filter((c) => c !== "0"));
+    for (const [i, line] of lines.slice(0, 2).entries()) {
+        await bench.locator(`.csrc [data-c="${line}"]`).first().click();
+        await bench.locator(`#p0 .cl[data-c="${line}"]`).first().click();
+        await expect(bench.locator(".hx-cd")).toContainText(`${i + 1} of ${lines.length}`);
+        await expect(bench.locator(".csrc .cl.got")).toHaveCount(i + 1);
+    }
+});
+
+test("a page says what it is before its challenges are there", async ({ page }) => {
+    await page.route("**/api/security", () => undefined); // never answered
+    for (const [at, name] of [["path", "The path"], ["skills", "Skills"], ["tracks", "Tracks"], ["challenges", "Challenges"], ["lessons", "Lessons"]] as const) {
+        await page.goto(`/security/${at}`);
+        await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+        await expect(page.locator(".hx-sk").first()).toBeVisible();
+        await noSideways(page);
+    }
+});
+
+test("the search bar's preview of a skill says what it teaches, how far you are and how to open it", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const preview = page.locator(".pk-prev");
+    for (const [q, text] of [["heap basics", /Learn to .*Must-learns.*Solved.*Next/s], ["63", /The first digit is the topic, Exploitation.*Solved.*Next/s], ["crypto track", /CryptoHack.*Solved.*Next/s]] as const) {
+        await page.keyboard.press("ControlOrMeta+k");
+        await page.locator(".pk-in input").fill(q);
+        await expect(preview).toContainText(text);
+        await expect(preview.getByRole("button", { name: "Open in a new tab" })).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(page.locator(".pk-in")).toHaveCount(0);
+    }
+});
+
+test("a note of a challenge is a line of text, not squeezed by another rule", async ({ page }) => {
+    test.setTimeout(90_000);
+    for (const id of ["bandit", "lk01", "cc-sekai-e", "xdownunderctf-2024-co2"]) {
+        for (const width of [390, 1440]) {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto(`/security/c/${id}`);
+            const note = page.locator("p.hx-gp").first();
+            await expect(note).toBeVisible();
+            const [display, tall] = await note.evaluate((e) => [getComputedStyle(e).display, (e as HTMLElement).offsetHeight] as const);
+            expect(display, id).toBe("block");
+            expect(tall, id).toBeLessThan(120);
+        }
+    }
+});
+
+test("typing, or a failed compile, keeps the last listing in sight", async ({ page }) => {
+    let down = false;
+    await page.route("**/api/security/compile", (r) => (down ? r.abort() : r.fulfill({ json: { ok: true, lines: ["fine:", "        ret"], from: [0, 1], messages: "" } })));
+    await page.goto("/security/lessons/defences");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    const code = bench.locator("textarea");
+    await code.fill("int a;");
+    await code.press("ControlOrMeta+Enter");
+    await expect(bench.getByText(/Compiled live with/)).toHaveCount(2);
+    await expect(bench.getByText("Last that compiled")).toHaveCount(0);
+    await code.press("End");
+    await page.keyboard.type(" ");
+    for (const pane of ["#p0", "#p1"]) {
+        await expect(bench.locator(`${pane} .hx-lines.old`)).toContainText("fine:");
+        await expect(bench.locator(pane).getByText("Last that compiled")).toBeVisible();
+        await expect(bench.locator(pane)).toContainText("1 instruction, from the last code that compiled.");
+    }
+    down = true;
+    await code.press("ControlOrMeta+Enter");
+    await expect(bench.getByRole("alert").first()).toBeVisible();
+    await expect(bench.locator("#p0 .hx-lines.old")).toContainText("fine:");
+});
+
+test("the bench keeps the name it has in the lesson, and the sentence under it says what it compares", async ({ page }) => {
+    await page.goto("/security/lessons/defences");
+    const name = page.locator(".hx-bench.cmp h2");
+    const says = page.locator(".hx-bench.cmp .cld");
+    const pick = (pair: string) => page.locator(".hx-bench.cmp").getByRole("button", { name: pair }).click();
+    await expect(name).toHaveText("See the canary appear");
+    await pick("All three processors");
+    await expect(says).toContainText("The same C through three builds.");
+    await expect(name).toHaveText("See the canary appear");
+    await pick("GCC and Clang");
+    await expect(says).toContainText("The same C through two builds.");
+    await pick("Canary off and on");
+    await expect(name).toHaveText("See the canary appear");
+});
+
+test("a bench takes about the same room before and after it has loaded", async ({ page }) => {
+    for (const [width, at] of [[1440, "lessons/defences"], [1440, "c/hello"], [390, "c/hello"]] as const) {
+        await page.setViewportSize({ width, height: 900 });
+        let go = () => {};
+        const held = new Promise<void>((r) => (go = r));
+        await page.route("**/api/security/bench", async (r) => (await held, r.continue()));
+        await page.goto(`/security/${at}`);
+        const tall = () => page.locator(".hx-bench.cmp").evaluate((e) => (e as HTMLElement).offsetHeight);
+        await expect(page.locator(".hx-bg")).toBeVisible();
+        const before = await tall();
+        go();
+        await expect(page.locator(".hx-bg")).toHaveCount(0);
+        await expect(page.locator("#p0 .cl").first()).toBeVisible();
+        expect(Math.abs((await tall()) - before), `${at} at ${width}`).toBeLessThan(120);
+        await page.unroute("**/api/security/bench");
+    }
+});
+
+test("the real password opens the lock in green and offers to mark it solved; moving the target does not", async ({ page }) => {
+    await clear(page, "t-hex");
+    await page.goto("/security/c/t-hex");
+    const solved = page.getByRole("button", { name: "Mark solved" });
+    const said = page.locator(".hx-out b").first();
+    await expect(solved).toHaveClass(/hx-quiet/);
+    await page.locator('[data-h="46"]').click();
+    for (const k of "4f70656e6564") await page.keyboard.press(k);
+    await page.getByLabel("Password to try").fill("wrong");
+    await page.getByRole("button", { name: "Run lock" }).click();
+    await expect(said).toHaveText("Opened");
+    await expect(said).not.toHaveClass(/g/);
+    await expect(solved).toHaveClass(/hx-quiet/);
+    await page.getByLabel("Password to try").fill("rev3rse!");
+    await page.getByRole("button", { name: "Run lock" }).click();
+    await expect(said).toHaveClass(/g/);
+    await expect(solved).not.toHaveClass(/hx-quiet/);
+    expect((await stateOf(page, "t-hex")).solved_at).toBeNull();
+});
+
+test("on a phone what the lock printed comes up over the dock", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/c/t-hex");
+    const word = page.getByLabel("Password to try");
+    await word.evaluate((e) => scrollTo({ top: e.getBoundingClientRect().bottom + scrollY - innerHeight + 110, behavior: "instant" }));
+    await word.fill("abc");
+    await page.getByRole("button", { name: "Run lock" }).click();
+    const room = () => page.locator(".hx-out").evaluate((e) => innerHeight - parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dock-h")) - e.getBoundingClientRect().bottom);
+    await expect.poll(room).toBeGreaterThanOrEqual(0);
+});
+
+test("not yet puts the steps to redo first in their level, and leads back to the check", async ({ page }) => {
+    const g = guideOf(await guide(page));
+    for (const c of g.path.checks.filter((x) => x.steps.length)) {
+        await page.goto("/security/path");
+        const gate = page.locator(`.hx-gate[data-from="${c.before}"]`);
+        await gate.getByRole("button", { name: /^Not yet/ }).click();
+        const box = page.locator(`#level-${c.back} .hx-redo`);
+        await expect(box.locator("[data-row]")).toHaveCount(c.steps.length);
+        await expect(box.getByRole("heading")).toContainText(`Redo these ${c.steps.length} before`);
+        await expect(box.getByRole("heading")).toBeInViewport();
+        await box.getByRole("button", { name: "Back to the check" }).click();
+        await expect(gate.getByRole("button", { name: "I can do this" })).toBeFocused();
+        await expect(gate).toBeInViewport();
+    }
+    // still there after a look at one of them
+    const row = page.locator(".hx-redo [data-row] a").first();
+    await row.click();
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("The path");
+    await page.goBack();
+    await expect(row).toBeVisible();
+    // and gone once another level is asked for
+    await page.getByRole("button", { name: /^Level 1,/ }).click();
+    await expect(page.locator(".hx-redo")).toHaveCount(0);
+});
+
+test("in the editor the matching waits, and says what ends the wait", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    await expect(bench.locator("#p0").getByLabel("covered").first()).toBeVisible();
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    await expect(bench.locator(".hx-cd")).toHaveText("Press Done to match its lines.");
+    await expect(bench.getByLabel("covered")).toHaveCount(0);
+    await bench.locator("#p0 .cl").nth(5).click({ force: true });
+    await expect(bench.locator(".hx-cd")).toHaveText("Press Done to match its lines.");
+    await bench.getByRole("button", { name: "Done", exact: true }).click();
+    await expect(bench.locator(".hx-cd")).toContainText("lines became instructions");
+    await expect(bench.locator("#p0").getByLabel("covered").first()).toBeVisible();
+});
+
+test("the mark of a matched line stands clear of its number", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.locator('.csrc [data-c="12"]').click();
+    await bench.getByRole("button", { name: "Show this line" }).click();
+    const gap = await bench.locator(".csrc .cl.given i").first().evaluate((e) => {
+        const text = document.createRange();
+        text.selectNodeContents(e);
+        const mark = getComputedStyle(e, "::before");
+        return text.getBoundingClientRect().left - (e.getBoundingClientRect().left + e.clientLeft + parseFloat(mark.left) + parseFloat(mark.width));
+    });
+    expect(gap).toBeGreaterThanOrEqual(6);
+});
+
+test("who could not be reached is named right", async ({ page }) => {
+    let answer: "none" | "theirs" = "none";
+    await page.route("**/api/security/compile", (r) => (answer === "none" ? r.abort() : r.fulfill({ status: 502, json: { error: "explorer", message: "Compiler Explorer did not answer." } })));
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    await bench.locator("textarea").fill("int a;");
+    await bench.locator("textarea").press("ControlOrMeta+Enter");
+    await expect(bench.getByRole("alert")).toHaveText("Anneal could not be reached. Your code is kept. Try again in a moment.");
+    answer = "theirs";
+    await bench.locator("textarea").press("ControlOrMeta+Enter");
+    await expect(bench.getByRole("alert")).toHaveText("Compiler Explorer did not answer.");
+});
+
+test("on a phone the switch between the builds stays in sight, and the other build opens at the same line", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const bench = page.locator(".hx-bench.cmp");
+    const turn = bench.getByRole("group", { name: "Build to show" });
+    const under = () => turn.evaluate((e) => e.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")));
+    for (const at of ["lessons/asm", "c/threechips", "c/hello"]) {
+        await page.goto(`/security/${at}`);
+        await bench.locator("#p0 .cl").last().evaluate((e) => scrollTo({ top: e.getBoundingClientRect().bottom + scrollY - 700, behavior: "instant" }));
+        await expect(turn).toBeInViewport();
+        await expect.poll(under).toBeGreaterThanOrEqual(0);
+        await expect.poll(under).toBeLessThan(20);
+    }
+    await bench.locator('.csrc [data-c="13"]').click();
+    await bench.getByRole("button", { name: "Show this line" }).click();
+    await expect(bench.locator('#p0 [data-c="13"]').first()).toBeInViewport();
+    await turn.getByRole("button", { name: "-O2" }).click();
+    const row = bench.locator('#p1 [data-c="13"]').first();
+    await expect.poll(async () => (await row.boundingBox())!.y - (await turn.boundingBox())!.y).toBeGreaterThan(40);
+    await expect(row).toBeInViewport();
+});
+
+test("Pick one for me gives every challenge once before one comes again", async ({ page }) => {
+    await page.goto("/security/challenges?topic=7&diff=4&priority=must");
+    await expect(page.locator("[data-row]").first()).toBeVisible();
+    const seen: string[] = [];
+    for (let i = 0; i < 9; i++) {
+        await page.getByRole("button", { name: "Pick one for me" }).click();
+        await expect(page).toHaveURL(/\/security\/c\//);
+        seen.push(new URL(page.url()).pathname);
+        await page.goBack();
+        await expect(page.getByRole("button", { name: "Pick one for me" })).toBeVisible();
+    }
+    const all = new Set(seen).size;
+    expect(all).toBeGreaterThan(2);
+    expect(new Set(seen.slice(0, all)).size).toBe(all);
+    for (const [i, s] of seen.entries()) expect(s).not.toBe(seen[i - 1]);
+});
+
+test("the map has no holes while what is solved lights up", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.request.put("/api/security/steps/t-hex", { data: { solved: true } });
+    await page.addInitScript(() => {
+        const run = Element.prototype.animate;
+        const log = ((window as unknown as { log: string[] }).log = []) as string[];
+        Element.prototype.animate = function (this: Element, frames, options) {
+            if (this.matches(".hx-b.done")) log.push(JSON.stringify(frames));
+            return run.call(this, frames, options);
+        };
+    });
+    await page.goto("/security");
+    await expect(page.locator('[data-b="t-hex"]')).toHaveClass(/done/);
+    const log = await page.evaluate(() => (window as unknown as { log: string[] }).log);
+    expect(log.length).toBeGreaterThan(0);
+    for (const frames of log) expect(frames).not.toContain("opacity");
+    await clear(page, "t-hex");
+});
+
+test("your own long code keeps the two builds under it, and a line that outgrows its column sends them there", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/lessons/defences");
+    const bench = page.locator(".hx-bench.cmp");
+    const code = bench.locator("textarea");
+    await expect(bench).toHaveAttribute("data-beside", "");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    await expect(bench).toHaveAttribute("data-beside", "");
+    await code.press("ControlOrMeta+End");
+    await page.keyboard.type(`// ${"long ".repeat(30)}`);
+    await expect(bench).not.toHaveAttribute("data-beside", "");
+    await expect(code).toBeFocused();
+    expect(await code.evaluate((e: HTMLTextAreaElement) => e.selectionStart === e.value.length)).toBe(true);
+    // it does not jump back and forth while typing goes on
+    for (let i = 0; i < 150; i++) await page.keyboard.press("Backspace");
+    await expect(bench).not.toHaveAttribute("data-beside", "");
+    await page.keyboard.type("long ".repeat(30));
+    await bench.getByRole("button", { name: "Done", exact: true }).click();
+    await expect(bench).not.toHaveAttribute("data-beside", "");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    await expect(code).toBeFocused();
+    await expect(bench).not.toHaveAttribute("data-beside", "");
+});
+
+test("a jump to a part of the page takes the keyboard along", async ({ page }) => {
+    await page.goto("/security/lessons/defences");
+    const second = page.locator(".hx-info .hx-toc button").nth(1);
+    await second.press("Enter");
+    await expect(page.locator("h2:focus")).toHaveText((await second.textContent())!);
+    await page.goto("/security/tracks/games");
+    await page.getByRole("navigation", { name: "Jump to a stage" }).getByRole("button").nth(2).press("Enter");
+    await expect(page.locator("#stage-2 h2, h2#stage-2")).toBeFocused();
+    await expect(page.locator("h2:focus")).toBeInViewport();
+});
+
+test("Enter in the flags compiles with them at once", async ({ page }) => {
+    const sent: string[] = [];
+    await page.route("**/api/security/compile", (r) => {
+        sent.push(JSON.stringify(r.request().postDataJSON()));
+        return r.fulfill({ json: { ok: true, lines: ["fine:", "        ret"], from: [0, 1], messages: "" } });
+    });
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    const flags = bench.locator("#p0").getByLabel(/^More flags/);
+    if (!(await flags.isVisible())) await bench.locator("#p0 [aria-controls=cf0]").click();
+    await flags.fill("-fno-inline");
+    await flags.press("Enter");
+    await expect(bench.locator("#p0")).toContainText("fine:");
+    expect(sent.filter((s) => s.includes("-fno-inline"))).toHaveLength(1);
+    await flags.press("Enter");
+    await page.waitForTimeout(300);
+    expect(sent.filter((s) => s.includes("-fno-inline"))).toHaveLength(1);
+});
+
+test("what is not a byte stays out of the hex editor, and it says why", async ({ page }) => {
+    await page.goto("/security/c/t-hex");
+    await page.locator('[data-h="46"]').click();
+    const letter = page.locator(".hx-dec").getByLabel("Letter");
+    const before = await letter.inputValue();
+    const tall = () => page.locator(".hx-dec").evaluate((e) => (e as HTMLElement).offsetHeight);
+    const height = await tall();
+    await letter.fill("é");
+    await expect(page.locator("#hxbad")).toContainText("é is more than one byte.");
+    await expect(letter).toHaveValue(before);
+    await expect(letter).toHaveAttribute("aria-invalid", "true");
+    expect(await tall()).toBe(height);
+    await letter.fill("A");
+    await expect(page.locator("#hxbad")).toBeEmpty();
+    await expect(page.locator('[data-h="46"]')).toHaveText("41");
+    const byte = page.locator(".hx-dec").getByLabel("Hex");
+    await byte.fill("zz");
+    await expect(page.locator("#hxbad")).toContainText("0 to 9 and a to f");
+    await expect(byte).not.toHaveValue(/z/);
+});
+
+test("the packed bytes are walked with the arrows, and a press between two rows means the closest", async ({ page }) => {
+    await page.goto("/security");
+    const strip = page.locator("canvas[data-strip]").nth(2);
+    await strip.focus();
+    await page.keyboard.press("ArrowRight");
+    const title = page.locator(".hx-insp h2, .hx-insp h3").first();
+    const one = await title.textContent();
+    await expect(strip).toHaveAttribute("aria-valuetext", new RegExp(`^${one!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+    await page.keyboard.press("ArrowRight");
+    await expect(title).not.toHaveText(one!);
+    await page.keyboard.press("ArrowDown");
+    await expect(strip).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(title).toHaveText(one!);
+    // every height of the strip is a byte, the gaps between its rows too
+    const r = (await strip.boundingBox())!;
+    for (let y = 1; y < r.height - 1; y += 3) {
+        await strip.click({ position: { x: 21 + (y % 2), y } });
+        await expect(strip).not.toHaveAttribute("aria-valuetext", "none chosen");
+    }
+});
+
+test("the matching shows which covered line the keyboard is on", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    await expect(bench.locator("#p0 .cl").first()).toBeVisible();
+    await bench.locator('.csrc [data-c="1"], .csrc .cl.u').first().click();
+    await bench.locator("#p0 .hx-lines").focus();
+    await page.keyboard.press("Home");
+    const cur = bench.locator("#p0 .cl.cur");
+    await expect(cur).toHaveCount(1);
+    expect(await cur.evaluate((e) => getComputedStyle(e).boxShadow)).toContain("inset");
+    expect(await cur.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+});
+
+test("in high contrast what is not solved has no tick", async ({ page }) => {
+    await clear(page, "t-gdb");
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/security/challenges?q=gdb: watch");
+    const tick = page.locator('[data-row="t-gdb"] .hx-ck');
+    await expect(tick.locator("svg")).toBeHidden();
+    await tick.click();
+    await expect(tick.locator("svg")).toBeVisible();
+    await clear(page, "t-gdb");
+});
+
+test("a message with something to press stays while the pointer is on it", async ({ page }) => {
+    await clear(page, "t-gdb");
+    await page.clock.install();
+    await page.goto("/security/challenges?q=gdb: watch");
+    await page.locator('[data-row="t-gdb"] button').first().click();
+    const toast = page.locator(".k-tt", { hasText: "GDB: watch it run solved" });
+    await toast.hover();
+    await page.clock.runFor(20_000);
+    await expect(toast).toBeVisible();
+    await page.mouse.move(5, 500);
+    await page.clock.runFor(10_000);
+    await expect(toast).toHaveCount(0);
+    await clear(page, "t-gdb");
+});
+
+test("topic, difficulty and #63 can be typed like a level", async ({ page }) => {
+    await page.goto("/security/challenges?q=topic 6");
+    const first = page.locator("#res .hx-st").first();
+    await expect(first).toBeVisible();
+    const byTopic = await page.locator("#res [data-row]").first().getAttribute("data-row");
+    await page.goto("/security/challenges?q=6");
+    await expect(page.locator("#res [data-row]").first()).toHaveAttribute("data-row", byTopic!);
+    await page.goto("/security/challenges?q=%2363");
+    await expect(page.locator("#res [data-row]").first()).toBeVisible();
+    const byCode = await page.locator("#res [data-row]").first().getAttribute("data-row");
+    await page.goto("/security/challenges?q=63");
+    await expect(page.locator("#res [data-row]").first()).toHaveAttribute("data-row", byCode!);
+    await page.goto("/security/challenges?q=difficulty 5 xor");
+    await expect(page.locator("#res [data-row]").first()).toBeVisible();
+});
+
+test("a lesson that was read leads to the first challenge that uses it", async ({ page }) => {
+    await page.goto("/security/lessons/defences");
+    const mark = page.getByRole("button", { name: "Mark as read" });
+    if (await page.getByRole("button", { name: "Mark unread" }).isVisible()) await page.getByRole("button", { name: "Mark unread" }).click();
+    await expect(page.getByRole("link", { name: /^Try it: / })).toHaveCount(0);
+    await mark.click();
+    const go = page.getByRole("link", { name: /^Try it: / });
+    const name = (await go.textContent())!.replace("Try it: ", "");
+    await page.getByRole("button", { name: "Mark unread" }).focus();
+    await go.click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
+    await page.goBack();
+    await page.getByRole("button", { name: "Mark unread" }).click();
+});
+
+test("a part of a lesson is found from anywhere and opened at its heading", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.locator(".hx-insp")).toBeVisible();
+    await page.keyboard.press("Control+k");
+    await page.keyboard.type("canary in assembly");
+    const hit = page.getByRole("option", { name: /A canary in assembly/ });
+    await expect(hit).toContainText("The defences built into every program");
+    await hit.click();
+    await expect(page.locator("h2:focus")).toHaveText("A canary in assembly");
+    await page.waitForTimeout(900);
+    await expect(page.locator("h2:focus")).toBeInViewport();
+    await expect(page).toHaveURL(/\/security\/lessons\/defences$/);
+});
+
+test("Pick one for me keeps the results, and another comes from the same ones", async ({ page }) => {
+    await page.goto("/security/challenges?q=rsa&diff=3");
+    await page.getByRole("button", { name: "Pick one for me" }).click();
+    const back = page.getByRole("link", { name: /^Back to \d+ results$/ });
+    await expect(back).toBeVisible();
+    const ids = new Set([page.url()]);
+    for (let i = 0; i < 2; i++) {
+        const was = page.url();
+        await page.getByRole("button", { name: "Pick another" }).click();
+        await expect(page).not.toHaveURL(was);
+        ids.add(page.url());
+    }
+    expect(ids.size, "none comes twice").toBe(3);
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Pick another" })).toBeVisible();
+    await back.click();
+    await expect(page).toHaveURL(/challenges\?.*q=rsa/);
+    await expect(page).toHaveURL(/diff=3/);
+    // one that was opened by hand was not picked
+    await page.locator("#res .hx-st a").first().click();
+    await expect(back).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pick another" })).toHaveCount(0);
+});
+
+test("your notes are found by search and by the filter, and marked on their row", async ({ page }) => {
+    await clear(page, "t-hex");
+    await page.goto("/security/c/t-hex");
+    await page.getByLabel("Your notes").fill("first thing to try\nthe zorkmid at 0x1139 decides");
+    await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+    await page.getByRole("link", { name: "Challenges", exact: true }).first().click();
+    await page.getByLabel("Search challenges").fill("zorkmid");
+    const row = page.locator('[data-row="t-hex"]');
+    await expect(page.locator("#res .hx-st")).toHaveCount(1);
+    await expect(row).toContainText("Your note: the zorkmid at 0x1139 decides");
+    await expect(row.locator("mark")).toHaveText("zorkmid");
+    await page.getByLabel("Search challenges").fill("");
+    await page.getByRole("combobox", { name: "Progress" }).selectOption("note");
+    await expect(page).toHaveURL(/state=note/);
+    await expect(row).toContainText("Your note: first thing to try");
+    await clear(page, "t-hex");
+    await page.goto("/security/challenges?state=note");
+    await expect(row).toHaveCount(0);
+});
+
+test("a level opened at the bottom of a phone shows its first rows, one in view stays put", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/security/path");
+    const head = page.locator("#level-4>button");
+    await head.evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 620));
+    await head.click();
+    for (const i of [0, 1]) await expect(page.locator("#level-4 .hx-st").nth(i)).toBeInViewport({ ratio: 1 });
+    await expect(head).toBeInViewport({ ratio: 1 });
+    await head.click();
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await head.evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 300));
+    const y = await page.evaluate(() => scrollY);
+    await head.click();
+    await expect(page.locator("#level-4 .hx-st").first()).toBeVisible();
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+});
+
+test("a short bar in the balance of topics leads to what is left there", async ({ page }) => {
+    await page.goto("/security/path");
+    await page.getByRole("link", { name: /^Crypto: 0 of \d+ solved\. Show the rest\.$/ }).click();
+    await expect(page).toHaveURL(/topic=5/);
+    for (const name of ["Remove Crypto", "Remove Not solved"]) await expect(page.getByRole("button", { name })).toBeVisible();
+});
+
+test("on a phone Run brings up what it moves", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/security/lessons/keygen");
+    const bench = page.locator(".hx-bench.cpu");
+    await bench.evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 420));
+    await expect(bench.locator(".regs")).not.toBeInViewport({ ratio: 1 });
+    await bench.getByRole("button", { name: "Step forward" }).click();
+    for (const part of ["#ba", ".regs", "#bp"]) await expect(bench.locator(part)).toBeInViewport({ ratio: 1 });
+    const y = await page.evaluate(() => scrollY);
+    await bench.getByRole("button", { name: "Step forward" }).click();
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+});
+
+test("on a phone the line to match is shown whole, in a bar that keeps its height", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    const asm = bench.locator("#p0 .cl[data-c]");
+    await expect(asm.first()).toBeVisible();
+    const lines = await asm.evaluateAll((l) => [...new Set(l.map((e) => (e as HTMLElement).dataset.c!))].filter((c) => c !== "0"));
+    const tall = new Set<number>();
+    for (const line of lines.slice(0, 4)) {
+        await bench.locator(`.csrc [data-c="${line}"]`).first().click();
+        const code = bench.locator(".hx-cd .ask code");
+        await expect(code).toBeVisible();
+        expect(await code.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+        tall.add(Math.round((await bench.locator(".hx-cd").boundingBox())!.height));
+        await bench.locator(`#p0 .cl[data-c="${line}"]`).first().click();
+        await expect(bench.locator(".hx-cd")).toContainText("Right.");
+        tall.add(Math.round((await bench.locator(".hx-cd").boundingBox())!.height));
+    }
+    expect(tall.size).toBe(1);
+    // the last of these has more instructions than the screen shows
+    await bench.getByRole("button", { name: /^\d+ more below$/ }).click();
+    await expect(bench.locator(`#p0 .cl[data-c="${lines[3]}"]`).last()).toBeInViewport();
+});
+
+test("a server's error is not blamed on the connection, and the page keeps its title", async ({ page }) => {
+    await page.route("**/api/security", (r) => r.fulfill({ status: 500, contentType: "application/json", body: '{"error":"internal","message":"no"}' }));
+    await page.goto("/security/tracks");
+    await expect(page.getByRole("alert")).toContainText("Anneal had a problem", { timeout: 20_000 });
+    await expect(page.getByRole("heading", { level: 1, name: "Tracks" })).toBeVisible();
+    await expect(page.getByText("keeps trying")).toHaveCount(0);
+    await page.unroute("**/api/security");
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.locator(".hx-trk")).toBeVisible();
+});
+
+test("an unknown address in the section stays in the section", async ({ page }) => {
+    await page.goto("/security/skils");
+    await expect(page.getByRole("heading", { name: "Nothing lives at this address." })).toBeVisible();
+    await expect(page.locator("header").getByRole("link", { name: "Lessons" })).toBeVisible();
+    await page.getByRole("link", { name: "Open the Security map" }).click();
+    await expect(page).toHaveURL(/\/security$/);
+});
+
+test("what solves a challenge for you waits with the write-ups", async ({ page }) => {
+    const links = page.locator(".hx-links");
+    const box = page.locator(".hx-wri");
+    // the official solutions stood beside the download
+    await page.goto("/security/c/fl-2016-challenges-1-to-5");
+    await expect(links.getByRole("link")).toHaveCount(1);
+    await expect(links).not.toContainText(/solution/i);
+    await box.locator("summary").click();
+    await expect(box.getByRole("link")).toHaveCount(1);
+    // only a walkthrough is known
+    await page.goto("/security/c/lo-pwn-adventure-3-pirate-s-treasure-keygen-series");
+    await expect(page.getByText("The only source we know is a walkthrough")).toBeVisible();
+    await expect(links).toHaveCount(0);
+    await expect(box.getByRole("link").first()).toBeHidden();
+    await box.locator("summary").click();
+    await expect(box.getByRole("link")).toHaveText([/part 1/, /part 2/, /part 3/, /part 4/, /part 5/]);
+    // the page with the file has its solution too, and the challenge's own folder is no write-up
+    await page.goto("/security/c/rustyrev");
+    await expect(page.getByText("That page shows the solution too.")).toBeVisible();
+    await page.goto("/security/c/xb01lers-ctf-2024-ghost-note");
+    await expect(links.getByRole("link", { name: "Open the challenge folder" })).toBeVisible();
+});
+
+test("ticking the first exercise of a skill moves no row", async ({ page }) => {
+    const rows = page.locator(".hx-exh ~ .hx-steps > li");
+    await page.goto("/security/skills/vm-simple");
+    const id = (await rows.first().locator("a").first().getAttribute("href"))!.split("/").pop()!;
+    await clear(page, id);
+    await page.reload();
+    const tick = rows.first().getByRole("button", { name: /solved|done/i }).first();
+    await tick.scrollIntoViewIfNeeded();
+    const y = (await rows.nth(1).boundingBox())!.y;
+    await tick.click();
+    await expect(page.locator(".k-tt")).toBeVisible();
+    expect((await rows.nth(1).boundingBox())!.y).toBe(y);
+    // on the next visit the card says where to go on
+    await page.reload();
+    await expect(page.locator(".hx-pick")).toContainText("Carry on with");
+    await clear(page, id);
+});
+
+test("learning a skill is said, with what it opens", async ({ page }) => {
+    const o = await guide(page);
+    const k = o.skills.find((x) => x.id === "pwn-fmt")!;
+    const musts = (id: string) => o.skills.find((x) => x.id === id)!.steps.filter((s) => o.groups.some((g) => g.steps.some((x) => x.id === s && x.priority === "must")));
+    // all that the stack skill leads to, but for its last must-learn
+    const last = musts("pwn-stack").at(-1)!;
+    // and one thing more on its level, which would be the bigger news
+    const level = o.groups.find((g) => g.kind === "level" && (g.path.includes(last) || g.steps.some((s) => s.id === last)))!;
+    const needed = new Set([...k.needs, "pwn-stack"].flatMap(musts));
+    const other = o.skills.flatMap((x) => musts(x.id)).find((s) => !needed.has(s) && (level.path.includes(s) || level.steps.some((x) => x.id === s)))!;
+    const solved = Object.fromEntries(o.skills.flatMap((x) => (x.id === "pwn-fmt" || x.id === "pwn-rop" ? [] : musts(x.id))).filter((s) => s !== last && s !== other).map((s) => [s, "2027-01-01T00:00:00Z"]));
+    await clear(page, last);
+    await page.route("**/api/security", (r) => r.fulfill({ json: { ...o, progress: { ...o.progress, solved } } }));
+    await page.route("**/api/security/progress", (r) => r.fulfill({ json: { ...o.progress, solved } }));
+    await page.goto(`/security/c/${last}`);
+    await expect(page.locator(".hx-sks1")).not.toContainText("Learned");
+    await page.getByRole("button", { name: "Mark solved" }).click();
+    const said = page.locator(".k-tt");
+    await expect(said.locator("b")).toHaveText(/learned$/);
+    await expect(said).toContainText("Opens the way to");
+    await expect(page.locator(".hx-sks1")).toContainText("Learned");
+    await said.getByRole("link", { name: k.name }).click();
+    await expect(page).toHaveURL(/\/skills\/pwn-fmt$/);
+    await expect(said).toHaveCount(0);
+    await clear(page, last);
+});
+
+test("what was matched belongs to its code, and is there again on coming back to it", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    const source = bench.locator(".csrc");
+    const got = source.locator(".cl.got");
+    const code = bench.locator(".hx-cmpt select");
+    for (const line of [8, 9]) {
+        await source.locator(`[data-c="${line}"]`).first().click();
+        await bench.locator(`#p0 .cl[data-c="${line}"]`).first().click();
+    }
+    await expect(got).toHaveCount(2);
+    const now = await code.inputValue();
+    await code.selectOption({ index: 3 });
+    await expect(got).toHaveCount(0);
+    await code.selectOption(now);
+    await expect(got).toHaveCount(2);
+    // another version has its own, and the covers come back where they were
+    await source.getByRole("button", { name: "Edit" }).click();
+    await source.locator("textarea").press("Control+Home");
+    await page.keyboard.type("// mine\n");
+    await source.getByRole("button", { name: "Done" }).click();
+    await expect(got).toHaveCount(0);
+    await source.getByRole("button", { name: "See the original" }).click();
+    await expect(got).toHaveCount(2);
+    await source.getByRole("button", { name: "Show all" }).click();
+    await source.getByRole("button", { name: "Cover again" }).click();
+    await expect(got).toHaveCount(2);
+    await page.reload();
+    await expect(got).toHaveCount(2);
+    // the way it was kept before
+    await page.evaluate(() => {
+        const key = Object.keys(localStorage).find((k) => k.startsWith("anneal.security.bench.") && localStorage[k].includes('"matches":{"'))!;
+        const { matches: _, ...old } = JSON.parse(localStorage[key]);
+        localStorage[key] = JSON.stringify({ ...old, seen: [8], shown: [] });
+    });
+    await page.reload();
+    await expect(got).toHaveCount(1);
+});
+
+test("a track's name is said once, and a missing page is titled as one", async ({ page }) => {
+    await page.goto("/security/path?level=2");
+    await expect(page.getByText("see the crypto track)")).toBeVisible();
+    await page.goto("/security/lessons/ciphers");
+    await expect(page.locator("main.hx")).toContainText("The crypto track pairs");
+    await expect(page.locator("main.hx")).not.toContainText(/track track|the the/i);
+    for (const [at, name] of [["c", "challenge"], ["skills", "skill"], ["tracks", "track"], ["lessons", "lesson"]]) {
+        await page.goto(`/security/${at}/nope`);
+        await expect(page).toHaveTitle(`No such ${name} · anneal`);
+    }
+});
+
+/** Where the chosen line of C and the first build stand, and how many instructions of it can be seen. */
+const benchNow = (page: Page) => page.evaluate(() => {
+    const px = (n: string) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)) || 0;
+    const list = document.querySelector("#p0 .hx-lines")!;
+    const r = list.getBoundingClientRect();
+    return {
+        line: document.querySelector(".csrc .cl[aria-selected=true]")!.getBoundingClientRect().top - px("--hdr-h"),
+        rows: (Math.min(innerHeight - px("--dock-h"), r.bottom) - r.top) / parseFloat(getComputedStyle(list).lineHeight),
+    };
+});
+
+test("choosing a line to match brings the instructions up, and keeps the line in sight", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    const asm = bench.locator("#p0 .cl[data-c]");
+    await expect(asm.first()).toBeVisible();
+    const lines = await asm.evaluateAll((l) => [...new Set(l.map((e) => (e as HTMLElement).dataset.c!))].filter((c) => c !== "0"));
+    // the code is in the window, the builds are not
+    await bench.locator(".csrc").evaluate((e) => scrollBy({ top: e.getBoundingClientRect().top - innerHeight + 420, behavior: "instant" }));
+    const ready = async () => {
+        await expect.poll(async () => (await benchNow(page)).rows).toBeGreaterThanOrEqual(10);
+        expect((await benchNow(page)).line).toBeGreaterThanOrEqual(0);
+    };
+    await bench.locator(`.csrc [data-c="${lines[0]}"]`).click();
+    await ready();
+    await bench.locator(`#p0 .cl[data-c="${lines[0]}"]`).first().click();
+    // from far down the page, the next line comes back with its instructions
+    await bench.getByRole("button", { name: "Next line" }).focus();
+    await bench.locator("#p0 .hx-lines").evaluate((e) => scrollBy({ top: e.getBoundingClientRect().top - 200, behavior: "instant" }));
+    await page.keyboard.press("Enter");
+    await expect.poll(async () => (await benchNow(page)).line).toBeGreaterThanOrEqual(0);
+    await ready();
+});
+
+test("on a phone the line to match says what to do with it", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    const asm = bench.locator("#p0 .cl[data-c]");
+    await expect(asm.first()).toBeVisible();
+    const lines = await asm.evaluateAll((l) => [...new Set(l.map((e) => (e as HTMLElement).dataset.c!))].filter((c) => c !== "0"));
+    await bench.locator(`.csrc [data-c="${lines[0]}"]`).first().click();
+    const says = bench.locator(".hx-cd .cho");
+    await expect(says).toHaveText("Press an instruction it became.");
+    await expect(says).toBeInViewport();
+    await bench.locator(`#p0 .cl[data-c="${lines[1]}"]`).first().click();
+    await expect(says).toHaveText("Press another.");
+});
+
+test("search says how many challenges there are, and opens them all", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.locator(".hx-dump")).toBeVisible();
+    await page.keyboard.press("ControlOrMeta+k");
+    await page.keyboard.type("heap");
+    const all = page.getByText(/^See all \d+ in Challenges$/);
+    await expect(all).toBeVisible();
+    const n = /\d+/.exec((await all.textContent())!)![0];
+    await expect(page.locator(".hd-grp", { hasText: "SECURITY CHALLENGES" })).toContainText(`of ${n}`);
+    await all.click();
+    await expect(page).toHaveURL(/\/security\/challenges\?q=heap$/);
+    await expect(page.getByText(`${n} challenges`, { exact: true })).toBeVisible();
+});
+
+test("the topics stay over a long list of skills and mark the one you are in", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/skills");
+    const parts = page.locator(".hx-sks");
+    await expect(parts.nth(3)).toBeAttached();
+    const here = page.locator(".hx-tp[aria-current]");
+    await expect(here).toHaveCount(0);
+    await parts.nth(3).evaluate((e) => scrollBy({ top: e.getBoundingClientRect().top - 120, behavior: "instant" }));
+    await expect(here).toHaveAttribute("aria-label", await page.locator(".hx-tp").nth(3).getAttribute("aria-label") ?? "");
+    await expect(here).toBeInViewport();
+    // the next topic is one press away, and its list is shown from the start
+    await page.locator(".hx-tp").nth(6).click();
+    await expect(parts).toHaveCount(1);
+    await expect(parts.locator("h2")).toBeInViewport();
+    await expect(parts.locator("li").first()).toBeInViewport();
+});
+
+test("the other view of the map opens at the chosen byte, above its card", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security");
+    const byte = page.locator("[data-b]").nth(150);
+    await byte.click();
+    const card = page.locator(".hx-sheet");
+    await expect(card).toBeVisible();
+    const id = (await byte.getAttribute("data-b"))!;
+    for (const name of ["Names", "Digits"]) {
+        await page.getByRole("button", { name, exact: true }).evaluate((e: HTMLElement) => e.click());
+        await expect.poll(async () => {
+            const b = (await page.locator(`[data-b="${id}"]`).boundingBox())!;
+            const c = (await card.boundingBox())!;
+            return b.y > 110 && b.y + b.height < c.y;
+        }).toBe(true);
+    }
+});
+
+test("the message that says solved leaves the way to the next one free", async ({ page }) => {
+    await clear(page, "t-gdb");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/c/t-gdb");
+    const mark = page.getByRole("button", { name: "Mark solved" }).last();
+    await mark.evaluate((e) => scrollBy({ top: e.getBoundingClientRect().bottom - innerHeight + 150, behavior: "instant" }));
+    await mark.click();
+    const said = page.locator(".k-tt");
+    await expect(said).toBeVisible();
+    await expect.poll(async () => {
+        const t = (await said.boundingBox())!;
+        const b = (await page.locator("main [data-next]").last().boundingBox())!;
+        return b.y > 56 && b.y + b.height <= t.y;
+    }).toBe(true);
+    await clear(page, "t-gdb");
+});
+
+test("after Compile the keyboard goes on at the answer, not in the code above it", async ({ page }) => {
+    await page.route("**/api/security/compile", (r) => r.fulfill({ json: { ok: true, lines: ["main:", "        mov     eax, 3", "        ret"], from: [0, 1, 1], messages: "" } }));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    await bench.getByRole("textbox", { name: /^C source/ }).fill("int main(void) { return 3; }\n" + "\n".repeat(30));
+    await bench.getByRole("button", { name: "Compile both" }).click();
+    await expect(bench.getByText("Compiled", { exact: true })).toBeVisible();
+    await expect(bench.getByRole("button", { name: /^Assembly/ }).filter({ visible: true })).toBeFocused();
+    await expect(page.locator(":focus")).toBeInViewport();
+});
+
+test("only the open tab is called the current page", async ({ page }) => {
+    for (const [path, tab] of [["/security/lessons/asm", "Lessons"], ["/security/skills/set-site", "Skills"], ["/security/c/hello", "Challenges"]] as const) {
+        await page.goto(path);
+        await expect(page.locator("main h1")).toBeVisible();
+        await expect(page.locator(".hd-tabs [aria-current]")).toHaveText([tab]);
+        await expect(page.locator("main [aria-current=page]")).toHaveCount(0);
+    }
+});
+
+test("practice is only called more where something must be learnt first", async ({ page }) => {
+    await page.goto("/security/skills/set-site?show=all");
+    await expect(page.getByRole("group", { name: "Show" }).getByRole("button")).toHaveText([/^Practice\s*\d+$/, /^Everything/]);
+});
+
+test("the first press of Down chooses a line that became instructions", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    const code = page.getByRole("listbox", { name: /^C source/ });
+    await code.focus();
+    await page.keyboard.press("ArrowDown");
+    const first = await code.locator(".cl.u").first().getAttribute("id");
+    await expect(code).toHaveAttribute("aria-activedescendant", first!);
+    await page.keyboard.press("ArrowUp");
+    await expect(code).not.toHaveAttribute("aria-activedescendant", first!);
+});
+
+test("solving on the map leaves the button where it was pressed", async ({ page }) => {
+    for (const width of [1440, 1024]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/security");
+        const card = page.locator(".hx-insp");
+        const mark = card.getByRole("button", { name: "Mark solved" });
+        const was = (await mark.boundingBox())!;
+        const id = (await card.locator("h3 a").getAttribute("href"))!.split("/").at(-1)!;
+        await mark.click();
+        await expect(card.locator(".hx-where")).toContainText("Solved");
+        const now = (await card.getByRole("button", { name: "Mark unsolved" }).boundingBox())!;
+        expect(Math.abs(now.y - was.y)).toBeLessThan(1);
+        await expect(page.locator(".k-tt")).toBeVisible();
+        await clear(page, id);
+    }
+});
+
+test("search fills up with challenges that are about the words", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.locator(".hx-dump")).toBeVisible();
+    await page.keyboard.press("ControlOrMeta+k");
+    await page.keyboard.type("canary");
+    await expect(page.getByText(/^See all \d+ in Challenges$/)).toBeVisible();
+    await expect(page.locator(".pk-opt small mark").first()).toHaveText(/canary/i);
+    expect(await page.locator(".pk-opt", { has: page.locator("em", { hasText: /^challenge$/i }) }).count()).toBeGreaterThanOrEqual(6);
 });

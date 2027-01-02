@@ -2,13 +2,13 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Header } from "../components/Header";
-import type { SecLessonRow, SecPriority } from "../api";
+import { ApiError, type SecLessonRow, type SecPriority } from "../api";
 import { useArrival } from "./arrive";
 import { useFreshMarks, useProgress } from "./data";
 import { Digits } from "./digits";
 import { Marked, Txt } from "./html";
-import { Book, Left, Right, TickMark } from "./icons";
-import { DIFFICULTY, PRIORITY, after, because, byteOf, done, home, mastered, notesOf, platformOf, tone, type Group, type Model, type Skill, type Step } from "./model";
+import { Book, Left, Pen, Right, TickMark } from "./icons";
+import { DIFFICULTY, PRIORITY, after, because, byteOf, done, home, mastered, noteLine, notesOf, platformOf, tone, type Group, type Model, type Skill, type Step } from "./model";
 import { canMorph, morph } from "./morph";
 import { useReload } from "./reload";
 import { useFollow } from "./trail";
@@ -33,8 +33,8 @@ export function Page({ children, title }: { children: ReactNode; title?: string 
     );
 }
 
-/** What a page shows until its data is there, or that it could not be loaded. */
-export function Waiting({ failed, retry, what = "The challenge list", shape }: { failed: boolean; retry: () => void; what?: string; shape?: "map" | "step" | "body" | "lesson" }) {
+/** What a page shows until its data is there, or that it could not be loaded. `failed` is why, or nothing. */
+export function Waiting({ failed, retry, what = "The challenge list", shape, title }: { failed: unknown; retry: () => void; what?: string; shape?: "map" | "step" | "body" | "lesson" | keyof typeof GHOSTS; title?: keyof typeof ABOUT | "Challenges" }) {
     // a load is tried a few times before it counts as failed, which takes a while
     const [slow, setSlow] = useState(false);
     useEffect(() => {
@@ -42,14 +42,17 @@ export function Waiting({ failed, retry, what = "The challenge list", shape }: {
         const t = setTimeout(() => setSlow(true), 3000);
         return () => clearTimeout(t);
     }, [failed]);
-    if (failed)
-        return (
+    const name = title && (title === "Challenges" ? <h1 className="hx-h1 sm">Challenges</h1> : <Intro title={title} />);
+    if (failed) {
+        const sorry = (
             <div className="hx-empty" role="alert">
-                <p>{what} did not load. Check the connection, then try again.</p>
+                <p>{failed instanceof ApiError ? `Anneal had a problem, so ${what[0]!.toLowerCase()}${what.slice(1)} did not load. Try again in a moment.` : `${what} did not load. Check the connection, then try again.`}</p>
                 <button type="button" className="hx-btn" onClick={retry}>Try again</button>
             </div>
         );
-    const late = slow && <p className="hx-slow">Still loading. It keeps trying by itself.</p>;
+        return shape === "map" ? <div className="hx-top"><MapName />{sorry}</div> : title ? <div className="hx-top">{name}{sorry}</div> : sorry;
+    }
+    const late = slow && <p className="hx-slow">This takes longer than usual.</p>;
     const body = (
         <>
             <Sk h={46} w="220px" />
@@ -89,6 +92,11 @@ export function Waiting({ failed, retry, what = "The challenge list", shape }: {
                     </div>
                     <div>{[1, 2, 3, 4, 5, 6].map((i) => <Sk key={i} h={18} />)}<Sk h={130} /></div>
                 </div>
+            ) : title ? (
+                <>
+                    {name}
+                    {GHOSTS[shape as keyof typeof GHOSTS]}
+                </>
             ) : (
                 <>
                     <Sk h={38} w="min(520px,80%)" />
@@ -109,7 +117,34 @@ export const MapName = () => (
     </div>
 );
 
+/** What the pages of the section are for, known before the challenges are there. */
+const ABOUT = {
+    "The path": "Eight levels drawn the way a disassembler draws a program. Most hard jumps have a check before them: pass it and go on, or go back to the steps to redo.",
+    Skills: "Every challenge again, sorted by what it trains. Each skill starts easy, climbs, and says what to learn before it.",
+    Tracks: "One subject at a time, beside the path. Dip in when you want a change, or follow one to the end.",
+    Lessons: "The ideas behind the challenges, explained here. Lectures and books are extra depth, and you never need them to go on.",
+};
+export const Intro = ({ title }: { title: keyof typeof ABOUT }) => (
+    <>
+        <h1 className="hx-h1 sm">{title}</h1>
+        <p className="hx-sub">{ABOUT[title]}</p>
+    </>
+);
+
 const Sk = ({ h, w, top }: { h?: number; w?: string; top?: number }) => <div className="hx-sk" style={{ height: h, width: w, marginTop: top }} />;
+
+/** The rough shape of each page's own content: words as bars, in the frames they will stand in. */
+const some = (n: number, of: (i: number) => ReactNode) => Array.from({ length: n }, (_, i) => <Fragment key={i}>{of(i)}</Fragment>);
+const row = (i: number) => <div className="hx-gr"><Sk h={20} w="20px" /><Sk h={20} w="26px" /><div><Sk h={14} w={`${[24, 31, 19, 27][i % 4]}%`} /><Sk h={12} w={`${[62, 48, 70, 55][i % 4]}%`} top={8} /></div></div>;
+const chips = <div className="hx-topics">{some(12, (i) => <Sk h={36} w={`${[118, 78, 104, 112, 122, 88][i % 6]}px`} />)}</div>;
+const stages = (n: number) => some(2, () => <div className="hx-stage"><div><Sk h={20} w="60%" /><Sk h={13} w="40%" top={12} /></div><div>{some(n, row)}</div></div>);
+const GHOSTS = {
+    path: <div className="hx-two"><div className="hx-flow">{some(6, () => <div className="hx-pn hx-gc"><Sk h={34} w="28px" /><div><Sk h={18} w="34%" /><Sk h={13} w="86%" top={14} /><Sk h={13} w="52%" top={8} /></div></div>)}</div><div className="hx-rail"><div>{some(7, () => <Sk h={14} top={16} />)}</div></div></div>,
+    skills: <>{chips}<div style={{ marginTop: 112 }}>{stages(6)}</div></>,
+    tracks: <div className="hx-trk">{some(6, () => <div className="hx-pn hx-gt"><Sk h={20} w="36%" /><Sk h={13} w="88%" top={16} /><Sk h={13} w="64%" top={8} /><Sk h={54} top={20} /><Sk h={8} top={24} /></div>)}</div>,
+    list: <><div className="hx-find"><div className="hx-sk" style={{ flex: 1, height: 46 }} /></div><div className="hx-fp">{some(5, () => <Sk h={46} w="150px" top={22} />)}</div>{chips}<div style={{ marginTop: 40 }}>{some(9, row)}</div></>,
+    lessons: <div style={{ marginTop: 110 }}>{stages(5)}</div>,
+};
 
 export const byteClass = (s: Step, solved: boolean) => `hx-b${solved ? " done" : ""}${s.priority === "optional" ? " opt" : ""}`;
 
@@ -124,7 +159,7 @@ export function Byte({ m, s, big }: { m: Model; s: Step; big?: boolean }) {
 }
 
 /** The link to a challenge: it remembers the list it was opened from and turns the pressed byte into the next page's opcode. */
-export function StepLink({ id, children, within = "li", ...rest }: { id: string; children: ReactNode; within?: string; className?: string; style?: CSSProperties; "aria-label"?: string }) {
+export function StepLink({ id, children, within = "li", ...rest }: { id: string; children: ReactNode; within?: string; className?: string; style?: CSSProperties; "aria-label"?: string; "data-next"?: boolean }) {
     const follow = useFollow();
     const press = (e: MouseEvent<HTMLAnchorElement>) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -149,23 +184,28 @@ export const PriorityTag = ({ p }: { p: SecPriority }) => <span className={`hx-p
 
 /** A challenge in a list. `where` also says what it belongs to; `text` replaces the sentence under the title, and an empty one drops it.
  *  `marks`: the words of a search, which are marked, and when the row does not show one, what has it is said.
+ *  `note`: your own note is shown although nothing in it was searched for.
  *  `hit`: a jump landed here, so it stands out for a moment. `bare`: every row here runs on the same system, which is said once above. */
-export function StepRow({ m, s, where, text, marks, hit, bare = false, onTick }: { m: Model; s: Step; where?: boolean; text?: string; marks?: readonly RegExp[]; hit?: boolean; bare?: boolean; onTick?: () => void }) {
+export function StepRow({ m, s, where, text, marks, hit, bare = false, note = false, onTick }: { m: Model; s: Step; where?: boolean; text?: string; marks?: readonly RegExp[]; hit?: boolean; bare?: boolean; note?: boolean; onTick?: () => void }) {
     const solved = m.solved.has(s.id);
     const notes = [...(s.own ? [solved ? "Stand-in done" : "Stand-in for now"] : []), ...notesOf(m, s)];
     // a rough step only says its skill, unless the search was answered by its own sentence
     const answers = marks?.some((re) => s.title.search(re) < 0 && s.new.search(re) >= 0);
     const about = text ?? (s.estimated && where && !answers ? `${s.subtopic} task` : s.new);
-    const why = marks?.length ? because(m, s, marks, `${s.title} ${about} ${home(s)} ${platformOf(s)} ${PRIORITY[s.priority]}`) : [];
+    const row = `${s.title} ${about} ${home(s)} ${platformOf(s)} ${PRIORITY[s.priority]}`;
+    const why = marks?.length ? because(m, s, marks, row) : [];
+    const own = m.notes.get(s.id);
+    const line = own && (note || marks?.length) ? noteLine(own, marks ?? [], row, note) : undefined;
     // only a name: on a phone its priority then stands beside it
     const slim = bare && text === "" && !notes.length;
     return (
-        <li className={`hx-st${solved ? " ok" : ""}${hit ? " hit" : ""}${slim ? " slim" : ""}`}>
+        <li className={`hx-st${solved ? " ok" : ""}${hit ? " hit" : ""}${slim ? " slim" : ""}`} data-row={s.id}>
             <Tick m={m} s={s} onTick={onTick} />
             <Byte m={m} s={s} />
             <StepLink id={s.id}>
-                <strong><Marked text={s.title} by={marks} />{notes.map((n) => <Fragment key={n}>{"\u2002"}<em className="hx-own">{n}</em></Fragment>)}</strong>
+                <strong><Marked text={s.title} by={marks} />{notes.map((n) => <Fragment key={n}>{"\u2002"}<em className="hx-own">{n}</em></Fragment>)}{own && <span className="hx-nm" title="You wrote a note">{"\u2002"}<Pen /><span className="vh">, with your note</span></span>}</strong>
                 {text !== "" && <span><Txt marks={marks}>{about}</Txt>{why.map((w) => <small key={w}> <Marked text={w} by={marks} />.</small>)}</span>}
+                {line && <span className="hx-nl"><b>Your note:</b> <Marked text={line} by={marks} /></span>}
             </StepLink>
             <div className="hx-tags">
                 {where && <span className="tw">{home(s)}</span>}
@@ -240,7 +280,7 @@ export function Actions({ m, s, ids, open = false, small = false, quiet = false 
             ) : null}
             <button type="button" className={`hx-btn${on || open || quiet ? " hx-quiet" : ""}`} onClick={() => p.solve(s, !on)}><span>{say[Number(on)]}</span></button>
             {/* after the button, which stays where it was pressed */}
-            {!open && go && <StepLink id={go.step.id} className="hx-btn"><span>{go.label}: {go.step.title}</span></StepLink>}
+            {!open && go && <StepLink id={go.step.id} className="hx-btn" data-next><span>{go.label}: {go.step.title}</span></StepLink>}
             {open && !small && go && <StepLink id={go.step.id} within=".hx-insp" className="hx-lk hx-nxl">{go.label}: {go.step.title}</StepLink>}
         </>
     );
@@ -263,7 +303,7 @@ export const stepTurn = (s: Step | undefined): Turn | undefined => s && { title:
 
 /** Back to where a page belongs. */
 export const Back = ({ children, ...to }: { children: ReactNode } & Pick<LinkProps, "to" | "params" | "search" | "hash">) => (
-    <Link className="hx-back" {...to}><Left />{children}</Link>
+    <Link className="hx-back" activeOptions={{ exact: true }} {...to}><Left />{children}</Link>
 );
 
 /** A skill's name, which leads to its exercises. */

@@ -35,9 +35,11 @@ function keep(t: Trail | null) {
 /** The list a page shows, for the challenges opened from it. Null on a page that is not a list. */
 export const TrailContext = createContext<Omit<Trail, "steps"> | null>(null);
 
-/** Called when a challenge is opened: from a list, the list is remembered; from another challenge, it is one page further on. */
-export function useFollow() {
-    const list = useContext(TrailContext);
+/** Called when a challenge is opened: from a list, the list is remembered; from another challenge, it is one page further on.
+ *  `own`: the list of the page itself, which stands above what it gives to its rows. */
+export function useFollow(own?: Omit<Trail, "steps">) {
+    const around = useContext(TrailContext);
+    const list = own ?? around;
     return (id: string) => {
         if (list) keep({ ...list, steps: 1 });
         else if (trail?.ids.includes(id)) keep({ ...trail, steps: trail.steps + 1 });

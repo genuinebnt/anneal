@@ -1,7 +1,7 @@
 // The lessons, by subject, and how many are read.
 import { Link } from "@tanstack/react-router";
 import type { SecLessonRow } from "../../api";
-import { Bar, Page, PickLesson, ReadTick, Waiting } from "../../security/bits";
+import { Bar, Intro, Page, PickLesson, ReadTick, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Txt } from "../../security/html";
 import { subjectOf, tonight, type Model } from "../../security/model";
@@ -9,7 +9,7 @@ import { INTERACTIVE } from "./benches";
 
 export function SecurityLessons() {
     const { model: m, failed, retry } = useSecurity();
-    return <Page title="Lessons">{m ? <Lessons m={m} /> : <Waiting failed={failed} retry={retry} what="The lessons" />}</Page>;
+    return <Page title="Lessons">{m ? <Lessons m={m} /> : <Waiting failed={failed} retry={retry} what="The lessons" shape="lessons" title="Lessons" />}</Page>;
 }
 
 function Lessons({ m }: { m: Model }) {
@@ -18,8 +18,7 @@ function Lessons({ m }: { m: Model }) {
     for (const l of m.lessons) by.set(subjectOf(l), [...(by.get(subjectOf(l)) ?? []), l]);
     return (
         <div className="hx-top">
-            <h1 className="hx-h1 sm">Lessons</h1>
-            <p className="hx-sub">The ideas behind the challenges, explained here. Lectures and books are extra depth, and you never need them to go on.</p>
+            <Intro title="Lessons" />
             <div className="hx-way">
                 <div className="hx-tkf"><Bar value={m.read.size} of={m.lessons.length} /><span>{m.read.size} of {m.lessons.length} read</span></div>
                 {lesson && <PickLesson l={lesson} why={due ? "Read first, for your next challenge" : "Read next"} />}

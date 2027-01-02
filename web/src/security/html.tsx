@@ -9,13 +9,14 @@ import type { Model } from "./model";
 
 const KEEP = new Set(["STRONG", "EM", "SUP", "P", "UL", "OL", "LI", "THEAD", "TBODY", "TR", "TH", "TD"]);
 
-/** A link to a step (`id`), a lesson (`#id`) or a track (`#id` of a group), named after it. */
-function Ref({ to, m }: { to: string; m: Model | undefined }) {
+/** A link to a step (`id`), a lesson (`#id`) or a track (`#id` of a group), named after it. `before` and `after`: the text around it, which
+ *  can have a track's "the" and "track" already. */
+function Ref({ to, m, before, after }: { to: string; m: Model | undefined; before: string; after: string }) {
     const id = to.replace(/^#/, "");
     const lesson = to[0] === "#" ? m?.lesson.get(id) : undefined;
     if (lesson) return <Link className="hx-x" to="/security/lessons/$id" params={{ id }}>{lesson.title}</Link>;
     const group = to[0] === "#" ? m?.group.get(id) : undefined;
-    if (group) return <Link className="hx-x" to="/security/tracks/$id" params={{ id }}>the {group.name.toLowerCase()} track</Link>;
+    if (group) return <Link className="hx-x" to="/security/tracks/$id" params={{ id }}>{/\bthe\s+$/i.test(before) ? "" : "the "}{group.name.toLowerCase().replace(/ track$/, "")}{/^\s+tracks?\b/i.test(after) ? "" : " track"}</Link>;
     return <Link className="hx-x" to="/security/c/$id" params={{ id }}>{m?.step.get(id)?.title ?? id}</Link>;
 }
 
@@ -52,7 +53,7 @@ function toReact(nodes: NodeListOf<ChildNode> | ChildNode[], m: Model | undefine
                 return <summary key={i}>{inner()}<Chevron /></summary>;
             case "A": {
                 const ref = n.getAttribute("ref");
-                if (ref) return <Ref key={i} to={ref} m={m} />;
+                if (ref) return <Ref key={i} to={ref} m={m} before={list[i - 1]?.textContent ?? ""} after={list[i + 1]?.textContent ?? ""} />;
                 const href = n.getAttribute("href") ?? "";
                 return /^https?:\/\//.test(href) ? <a key={i} className="hx-x" href={href} target="_blank" rel="noopener">{inner()}</a> : <Fragment key={i}>{inner()}</Fragment>;
             }

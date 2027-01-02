@@ -9,13 +9,16 @@ the date below. Do not let it drift: a wrong line here costs the next agent more
 
 Last updated: **2027-01-02** (the Security section, see below; before it, 2026-12-13: Underrated Vim, Vim speed tests and the M4 database runs; before it, Vim Power sections 1 and 2 and Power Jungle, see its section below; before it, 2026-12-11: cookbook database internals P1, P2 and P3 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
 
-## Security section (2027-01-01, PR open)
+## Security section (2027-01-01, merged 2027-01-02)
 
 Reverse engineering and infosec as a part of anneal: [SECURITY.md](SECURITY.md) says how it is built and how to take in a new version of
 the guide.
 
 - Done: content (2,354 challenges in 90 groups and 135 skills, 27 lessons), importer (one command, repeatable) and checks, progress in
   four new tables (in the backup file), all pages (map, path, skills, tracks, challenges with papers and write-ups, lessons), CPU stepper, hex editor, compiler bench with live compiling, search, ⌘K, browser and screenshot tests.
+- Design review by a fresh critic on the real pages, until nothing is left: rounds 1 to 18 came with the section, the later ones
+  in the PR after it. A tick that could not be saved no longer looks saved (`web/src/security/data.tsx`).
+- Waiting for the owner: a mockup of a calm home, a one-screen challenge page and a solve moment. Do not build them before a yes.
 - Done 2027-01-02: every task of Root-Me (608, and its practice machines), RingZer0 (452), CryptoHack (324), PortSwigger (279), Flare-On
   (137) and Cryptopals (66) has a place, checked name by name against the sites' own lists. Also all guide content added since the merge:
   2,697 challenges in 117 groups, 37 lessons.
@@ -28,7 +31,6 @@ the guide.
   have no known topic and say so. CodeEngn (53) and CodeShell.kr (52) are complete, crackmy.app has five steps (4,160 user-made crackmes,
   2,978 of them copied from crackmes.de). HackThisSite and Mr.Radio are partial: like WeChall they ask AI tools to stay out. Now 3,155
   challenges in 140 groups.
-- In flight: design review rounds by a fresh critic on the real pages, until nothing is left.
 - Next, one PR each: what SECURITY.md lists under "Next, agreed with the owner", starting with the loader for our own challenges.
 - Not tried: live compiling against the real Compiler Explorer (the tests use a stand-in), Safari, a real phone.
 

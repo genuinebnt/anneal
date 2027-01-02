@@ -1,12 +1,14 @@
 // What several Security pages use beside the small parts in security/bits.tsx.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { tone, type Model } from "../../security/model";
+import { calm } from "../../security/morph";
 
 /** Long topic names drop their second half where the row is tight. */
 const split = (name: string): [string, string] => (name.length > 14 && name.includes(" and ") ? [name.slice(0, name.indexOf(" and ")), name.slice(name.indexOf(" and "))] : [name, ""]);
 
 /** One chip for each topic, in the order of its digit. The chosen one stays in sight on a phone, where the row scrolls. */
-export function Topics({ m, value, onChange }: { m: Model; value: number | undefined; onChange: (t: number | undefined) => void }) {
+/** `here`: the topic the reader has scrolled to, where nothing is chosen. */
+export function Topics({ m, value, here, onChange }: { m: Model; value: number | undefined; here?: number; onChange: (t: number | undefined) => void }) {
     const row = useRef<HTMLDivElement>(null);
     useLayoutEffect(() => {
         const r = row.current!;
@@ -20,7 +22,7 @@ export function Topics({ m, value, onChange }: { m: Model; value: number | undef
             {m.topics.map((t, i) => {
                 const [a, b] = split(t);
                 return (
-                    <button key={t} type="button" className="hx-tp" style={tone(i)} aria-pressed={value === i} aria-label={t} onClick={() => onChange(value === i ? undefined : i)}>
+                    <button key={t} type="button" className="hx-tp" style={tone(i)} aria-pressed={value === i} aria-current={here === i ? "location" : undefined} aria-label={t} onClick={() => onChange(value === i ? undefined : i)}>
                         <b>{i.toString(16).toUpperCase()}</b>
                         <span>{a}{b && <span>{b}</span>}</span>
                     </button>
@@ -28,6 +30,43 @@ export function Topics({ m, value, onChange }: { m: Model; value: number | undef
             })}
         </div>
     );
+}
+
+/** Arrives at a challenge's row in a long list: in the middle of the window, with the keyboard on it and lit for a moment. */
+export function landOn(id: string): (() => void) | undefined {
+    const row = document.querySelector<HTMLElement>(`[data-row="${CSS.escape(id)}"]`);
+    if (!row) return;
+    const land = () => {
+        const r = row.getBoundingClientRect();
+        scrollTo({ top: r.top + scrollY - (innerHeight - r.height) / 2, behavior: "instant" });
+    };
+    land();
+    row.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
+    row.classList.add("hit");
+    // letters that arrive later change the lines above it
+    let mine = document.fonts.status === "loading";
+    const free = () => (mine = false);
+    const kinds = ["wheel", "touchstart", "pointerdown", "keydown"];
+    kinds.forEach((k) => addEventListener(k, free, { passive: true }));
+    void document.fonts.ready.then(() => mine && land());
+    const t = setTimeout(() => row.classList.remove("hit"), 4000);
+    return () => {
+        free();
+        clearTimeout(t);
+        row.classList.remove("hit");
+        kinds.forEach((k) => removeEventListener(k, free));
+    };
+}
+
+/** Goes to a part of the page from a list of them, `room` under the header, and takes the keyboard along: the next Tab goes on from there. */
+export function jumpTo(id: string, room: number) {
+    const e = document.getElementById(id);
+    if (!e) return;
+    const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
+    scrollTo({ top: e.getBoundingClientRect().top + scrollY - hdr - room, behavior: calm() ? "instant" : "smooth" });
+    const title = e.matches("h2") ? e : e.querySelector<HTMLElement>("h2");
+    title?.setAttribute("tabindex", "-1");
+    title?.focus({ preventScroll: true });
 }
 
 /** The index of the last of `elements()` that has scrolled past the top, following the scroll. `hold(i)` keeps one marked that was

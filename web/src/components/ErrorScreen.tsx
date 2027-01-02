@@ -67,17 +67,23 @@ function likeness(a: string, b: string): number {
     return total ? (2 * both) / total : 0;
 }
 
-const AREA = (path: string) => (path.startsWith("/sd") ? "sd" : path.startsWith("/courses") ? "courses" : path.startsWith("/t/") || path.startsWith("/rust") ? "rust" : "dsa");
+const AREA = (path: string) => (path.startsWith("/sd") ? "sd" : /^\/security(\/|$)/.test(path) ? "sec" : path.startsWith("/courses") ? "courses" : path.startsWith("/t/") || path.startsWith("/rust") ? "rust" : "dsa");
 
 /** An address the app does not know: the address itself, the pages it most likely meant, and ways out. */
 export function NotFound() {
     const path = useRouterState({ select: (s) => s.location.pathname });
     const dsa = useQuery({ queryKey: ["dsa"], queryFn: api.dsa, staleTime: 60_000 });
     const sd = useQuery({ queryKey: ["sd"], queryFn: api.sd, staleTime: 60_000 });
+    const sec = useQuery({ queryKey: ["security"], queryFn: api.security, staleTime: 5 * 60_000, enabled: AREA(path) === "sec" });
     const asked = decodeURIComponent(path.split("/").filter(Boolean).pop() ?? "");
     const guesses = useMemo(() => {
         if (!asked) return [];
         const all: { label: string; kind: string; to: string; tone?: string }[] = [
+            ...(AREA(path) === "sec" && sec.data ? [
+                ...sec.data.groups.flatMap((g) => g.steps).map((s) => ({ label: s.title, kind: "security challenge", to: `/security/c/${s.id}` })),
+                ...sec.data.skills.map((s) => ({ label: s.name, kind: "security skill", to: `/security/skills/${s.id}` })),
+                ...sec.data.lessons.map((l) => ({ label: l.title, kind: "security lesson", to: `/security/lessons/${l.id}` })),
+            ] : []),
             ...(dsa.data?.problems ?? []).map((p) => ({ label: p.title, kind: `problem · ${p.difficulty}`, to: `/d/${p.slug}`, tone: p.difficulty })),
             ...(dsa.data?.patterns ?? []).map((p) => ({ label: p.name, kind: "pattern", to: `/dsa/patterns/${p.code}` })),
             ...(sd.data?.concepts ?? []).map((c) => ({ label: c.title, kind: "system design page", to: `/sd/learn/${c.id}` })),
@@ -89,7 +95,8 @@ export function NotFound() {
             .sort((a, b) => b.s - a.s)
             .slice(0, 3)
             .map((x) => x.g);
-    }, [asked, dsa.data, sd.data]);
+    }, [asked, path, dsa.data, sd.data, sec.data]);
+    const home = { sd: ["/sd", "Go to System design"], sec: ["/security", "Open the Security map"] }[AREA(path) as string] ?? ["/dsa", "Go to the DSA home"];
     useEffect(() => {
         document.title = "Not found · anneal";
     }, []);
@@ -115,7 +122,7 @@ export function NotFound() {
                             </div>
                         )}
                         <div className="es-acts">
-                            <Link className="es-go" to={(AREA(path) === "sd" ? "/sd" : "/dsa") as never}>{AREA(path) === "sd" ? "Go to System design" : "Go to the DSA home"}</Link>
+                            <Link className="es-go" to={home[0] as never}>{home[1]}</Link>
                             <button onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true, bubbles: true }))}>Search <kbd>⌘K</kbd></button>
                             <button className="es-quiet" onClick={() => history.back()}>← Back</button>
                         </div>

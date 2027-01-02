@@ -67,7 +67,7 @@ the backup file of `/api/export`.
 
 ## API
 
-`crates/api/src/security.rs`: `GET /api/security` (everything the lists need, with progress), `/count`, `/bench`,
+`crates/api/src/security.rs`: `GET /api/security` (everything the lists need, with progress and your notes), `/count`, `/bench`,
 `GET` and `PUT /steps/:id` and `/lessons/:id`, `PUT /checks/:level`, `POST /compile`.
 
 `/compile` sends code to [Compiler Explorer](https://godbolt.org), and only when the owner presses Compile. It accepts the compilers in
@@ -81,7 +81,8 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - Nothing that was just pressed may move: what appears after solving comes after the button, and the write-ups stay shut.
 - "What is next" in a topic (`nextAbout`) is the first unsolved must-learn on the path, then practice, then optional; the map's panel, its
   address and "A change of topic" all use it. "Pick one for me" draws from what can be started now (`within`), unless a difficulty is set,
-  and never offers a challenge whose "Solve first" is still open (`free`).
+  never offers a challenge whose "Solve first" is still open (`free`), and without filters leaves out repeats, the optional and what needs
+  a contest's server (`worth`).
 - A page for reading has two widths: everything that is read (`--read`), and the benches, which take the whole column.
 - A track counts the same on the map as on its own page: with the steps it borrows.
 - The C of the compiler bench stands beside two builds only when its longest line fits there; otherwise it goes above them. Three builds
@@ -106,7 +107,8 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - The page has `scroll-padding` for the header and the dock, so a `scroll-margin-top` here leaves the header's height out.
 - Topics stand in the order of their digits everywhere, the sections of the skills page included.
 - A challenge has one priority everywhere; "Warm-up" and "Repeat" are notes beside it (`notesOf`).
-- What a page shows while it loads has the shape of what comes, so nothing moves when it does.
+- What a page shows while it loads has the shape of what comes, so nothing moves when it does. Its classes are its own:
+  a class the real page uses brings that page's rules to both (`hx-gc`, `hx-bg`).
 - A search (`how`, `inText`) puts a word of its own before the start of a word, that before the inside of one, and a title before the rest.
   Up to three letters the inside of a word does not count, unless nothing else is found. The words are marked in the rows, and a row that
   does not show one says which field has it (`because`).
@@ -114,12 +116,32 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - "Run" in the CPU stepper leaves each sentence its reading time the first time; "Fast" shows only which letter it is at. On a phone its
   buttons stick above the dock, and everything from the name to the sentence fits over them.
 - When no build compiles, the compiler's message stands once, under the code, and its places lead into the editor.
+  Each build keeps its place and shows, dimmed, what last compiled: from the first key typed until there is something new.
+- The name over a bench is the exercise's only while it still shows that exercise; else it says what is compared.
+- A bench says how much room it will take (`size` in `benches.tsx`), so the page below it stays where it is.
 - The ring of a link that stretches over a card is drawn around the card.
 - A reload keeps the place (`reload.ts`): the router's own way back runs before the challenges are there. What the address does not say
   (open levels, rows shown) is kept with it. The stage of a track is in its address, as the level is on the path.
 - In the code editor the coloured code and the field over it are one sheet, and only the box around them scrolls.
 - What a button turned into keeps the keyboard: one button that changes its words, or the focus is handed on.
 - Every list says what to open next (`.hx-way`), chosen as its card on the tracks page or the map chooses it.
+- A contest or library without a route goes from the easiest up inside each part (`shelves` in `model.ts`), a must-learn first among equals,
+  and its card names the easiest must-learn that is left. Tracks and routes keep the order the guide gives them.
+- A skill's page is one sequence: how far it is, what to learn first, what to read, the exercises; the one to open has a card when it is not the first row.
+- The way back from a challenge names it (`?step=`), and the list lands on its row (`landOn`).
+- What can't be saved goes back to what the server has (`change` in `data.tsx`), without asking it: there may be no connection.
+- A message that something was not saved names it, and goes once it is saved.
+- Solving changes the big byte's fill, never its size. What floats over the map stands beside the block it is about, not on it.
+- An answer without a sentence of ours (a proxy's 502) is put in words, never shown.
+- `level 3`, `must learn`, `solved` and `unsolved` are one term each in a search and join other words (`PHRASES`, `STATES` in `model.ts`).
+- A page shows its name and what it is for at once, and the shape of its own content until that comes (`Intro`, `GHOSTS` in `bits.tsx`).
+- In the search bar, levels, lists and skills with the words in their name come before challenges and are never cut off.
+- "Not yet" puts the steps a check asks for first in their level (`Redo`), with the way back to the check; they stay until another level is asked for.
+- On a phone the switch between the builds stays under the header, and the other build opens at the chosen line.
+- While the code is edited "Match the lines" waits: its marks are gone and the text says what ends the wait.
+- A failure names who failed: no answer, or one without a sentence of ours, is Anneal's; Compiler Explorer's failures come in Anneal's words.
+- "Pick one for me" gives every challenge of its set once before one comes again.
+- What was compiled live is kept on the device (`anneal.security.built`, the last six) and shown as compiled earlier.
 
 ## Tests
 

@@ -23,6 +23,8 @@ interface Tip {
     x: number;
     y: number;
     s: Step;
+    /** The square that is pointed at, when it is too small to show it by itself, and where the block it is in ends. */
+    at?: { x: number; y: number; size: number; end: number };
 }
 
 export function SecurityMap() {
@@ -71,7 +73,7 @@ function Dump({ m }: { m: Model }) {
         reveal(to, sheet);
     };
     /** Keeps a byte in sight, above the sheet on a phone. */
-    const reveal = (to: Step, sheet: boolean) =>
+    const reveal = (to: Step, sheet: boolean, middle = false) =>
         requestAnimationFrame(() => {
             const el = byteEl(to.id);
             const strip = dump.current?.querySelector<HTMLElement>(`[data-strip="${to.topic}"]`);
@@ -80,7 +82,7 @@ function Dump({ m }: { m: Model }) {
             const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
             const low = hdr + 30;
             const high = innerHeight - (sheet ? 300 : 80);
-            if (top < low || top > high) scrollBy({ top: top - (low + high) / 2, behavior: calm() ? "instant" : "smooth" });
+            if (middle || top < low || top > high) scrollBy({ top: top - (low + high) / 2, behavior: calm() ? "instant" : "smooth" });
         });
     const tap = (id: string) => {
         pick(id);
@@ -89,21 +91,24 @@ function Dump({ m }: { m: Model }) {
     };
     const shut = () => {
         if (sheet) setSheet(false);
-        byteEl(s.id)?.focus({ preventScroll: true });
+        (byteEl(s.id) ?? dump.current?.querySelector<HTMLElement>(`[data-strip="${s.topic}"]`))?.focus({ preventScroll: true });
     };
     const keys = (e: KeyboardEvent<HTMLElement>) => {
         setTip(null);
         if (e.key === "Escape" && (sheet || (e.target as Element).closest(".hx-insp"))) return shut();
-        const b = (e.target as Element).closest<HTMLElement>("[data-b]");
+        const b = (e.target as Element).closest<HTMLElement>("[data-b], [data-strip]");
         if (!b) return;
+        const packed = b.dataset.strip !== undefined;
         if (e.key === "Enter") {
+            if (packed && String(s.topic) !== b.dataset.strip) return;
             // the challenge's own buttons are the next stop
             e.preventDefault();
             const phone = innerWidth <= 980;
-            pick(b.dataset.b!, phone);
+            pick(b.dataset.b ?? s.id, phone);
             requestAnimationFrame(() => document.querySelector<HTMLElement>(phone ? ".hx-sheet .hx-btn" : ".hx-insp .hx-btn")?.focus({ preventScroll: true }));
             return;
         }
+        if (packed) return; // a strip moves its own squares
         const all = [...dump.current!.querySelectorAll<HTMLElement>("[data-b]")].filter((x) => x.offsetParent);
         const at = all.indexOf(b);
         let to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];
@@ -140,8 +145,9 @@ function Dump({ m }: { m: Model }) {
         if (lit) return;
         lit = true;
         if (calm()) return;
+        // what is solved starts as a byte to do, so the grid has no holes, and only its fill goes over it
         const on = [...(dump.current?.querySelectorAll(".hx-b.done[data-b]") ?? [])];
-        on.forEach((b, i) => b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: (i * 400) / on.length, fill: "backwards", easing: "ease-out" }));
+        on.forEach((b, i) => b.animate([{ background: "transparent", color: "color-mix(in oklab,var(--t) 55%,var(--dim))" }, {}], { duration: 200, delay: (i * 400) / on.length, fill: "backwards", easing: "ease-out" }));
     }, []);
 
     const choose = (t: number | undefined) => {
@@ -153,7 +159,12 @@ function Dump({ m }: { m: Model }) {
         const top = dump.current!.getBoundingClientRect().top;
         setNames(on);
         setPref(NAMES, on);
-        requestAnimationFrame(() => dump.current && scrollBy({ top: dump.current.getBoundingClientRect().top - top, behavior: "instant" }));
+        requestAnimationFrame(() => {
+            if (!dump.current) return;
+            scrollBy({ top: dump.current.getBoundingClientRect().top - top, behavior: "instant" });
+            // a card that is open stays with its byte, wherever the other view has put it
+            if (sheet) reveal(s, true, true);
+        });
     };
 
     let offset = 0;
@@ -165,6 +176,11 @@ function Dump({ m }: { m: Model }) {
     const level = path.map((g) => row(g, g.steps));
     const track = tracks.map((t) => row(t.g, t.steps));
     const has = (l: { steps: Step[] }[]) => l.some((g) => g.steps.some(shown));
+    /** How much of a part is lit, of what the chosen topic leaves. */
+    const solvedOf = (l: { steps: Step[] }[]) => {
+        const all = l.flatMap((g) => g.steps.filter(shown));
+        return `${count(done(m, all))} of ${count(all.length)} solved`;
+    };
     const more = strips.reduce((n, l, i) => n + (topic === undefined || topic === i ? l.length : 0), 0);
     return (
         <TrailContext value={{ to: topic === undefined ? "/security" : `/security?topic=${topic}`, label: "the map", within: " on the map", ids: order.map((x) => x.id) }}>
@@ -189,19 +205,19 @@ function Dump({ m }: { m: Model }) {
                                 <button type="button" aria-pressed={names} onClick={() => show(true)}>Names</button>
                             </div>
                         </div>
-                        {has(path) && <div className="hx-seg"><h2>The path</h2><small>eight levels, in order</small></div>}
+                        {has(path) && <div className="hx-seg"><h2>The path</h2><small>{topic === undefined && "eight levels, "}{solvedOf(path)}</small></div>}
                         {!names && has(path) && (
                             <div className="hx-ln hx-cols" aria-hidden="true"><i>offset</i><div>{[..."0123456789ABCDEF"].map((c) => <span key={c}>{c}</span>)}</div><span /></div>
                         )}
                         {level}
                         {has(tracks) && <div className="hx-seg"><h2>Tracks</h2><small>beside the path, one subject each</small></div>}
                         {track}
-                        {more > 0 && <div className="hx-seg"><h2>Libraries and contests</h2><small>{count(more)} more for practice. Each row is one difficulty, the easiest first</small></div>}
+                        {more > 0 && <div className="hx-seg"><h2>Libraries and contests</h2><small>{solvedOf(strips.map((steps) => ({ steps })))}. Each row is one difficulty, the easiest first</small></div>}
                         {strips.map((l, i) => {
                             const at = offset;
                             offset += l.length;
                             if (!l.length || !(topic === undefined || topic === i)) return null;
-                            return <StripRow key={i} m={m} topic={i} strip={l} offset={at} picked={s.topic === i ? s.id : null} onPick={tap} onTip={setTip} />;
+                            return <StripRow key={i} m={m} topic={i} strip={l} offset={at} picked={s.topic === i ? s.id : null} onPick={tap} onMove={(x) => (pick(x.id, false), reveal(x, false))} onTip={setTip} />;
                         })}
                     </div>
                     <Inspector m={m} s={s} why={m.solved.has(s.id) ? undefined : topic !== undefined && s === start(topic) ? `Next in ${m.topics[topic]}` : s === next ? "Next for you" : undefined} then={topic === undefined ? next : start(topic)} thenIs={topic === undefined ? "Next for you" : `Next in ${m.topics[topic]}`} onMove={move} />
@@ -237,7 +253,7 @@ const Row = memo(function Row({ m, g, steps, offset, names, topic, next, picked,
                 })}
             </div>
             <Link {...(g.kind === "level" ? { to: "/security/path", search: { level: g.number ?? undefined } } : { to: "/security/tracks/$id", params: { id: g.id } })}>
-                <b>{g.kind === "level" && `${g.number}. `}{g.name}{away > 0 && <small>{steps.length} here, {away} elsewhere</small>}</b>
+                <b>{g.kind === "level" && `${g.number}. `}{g.name}{away > 0 && <small>{away} more in other rows</small>}</b>
                 <span>{done(m, all)}/{all.length}</span>
                 <Right />
             </Link>
@@ -248,7 +264,7 @@ const Row = memo(function Row({ m, g, steps, offset, names, topic, next, picked,
 /** Room for a row's byte beside its squares. */
 const LABEL = 28;
 /** One topic's packed squares, on a canvas: full colour is solved, pale is not. Each difficulty starts a row, named by its byte. */
-function StripRow({ m, topic, strip, offset, picked, onPick, onTip }: { m: Model; topic: number; strip: Step[]; offset: number; picked: string | null; onPick: (id: string) => void; onTip: (t: Tip | null) => void }) {
+function StripRow({ m, topic, strip, offset, picked, onPick, onMove, onTip }: { m: Model; topic: number; strip: Step[]; offset: number; picked: string | null; onPick: (id: string) => void; onMove: (s: Step) => void; onTip: (t: Tip | null) => void }) {
     const canvas = useRef<HTMLCanvasElement>(null);
     const sets = useMemo(() => [1, 2, 3, 4, 5].map((d) => strip.filter((s) => s.difficulty === d)).filter((l) => l.length), [strip]);
     /** Squares in a row, their size, and where each set begins. */
@@ -307,14 +323,45 @@ function StripRow({ m, topic, strip, offset, picked, onPick, onTip }: { m: Model
             dark.removeEventListener("change", draw);
         };
     }, [sets, m.solved, picked]);
-    const at = (e: { clientX: number; clientY: number }) => {
+    /** The square under the pointer; a press beside one means the closest, as the squares are smaller than a finger. */
+    const at = (e: { clientX: number; clientY: number }, press = false): { s: Step; x: number; y: number } | undefined => {
         const r = canvas.current!.getBoundingClientRect();
         const { n, size, tops } = grid.current;
         const y = e.clientY - r.top;
-        const col = Math.floor((e.clientX - r.left - LABEL) / size);
-        const k = tops.findLastIndex((t) => t <= y);
-        return col < 0 || col >= n ? undefined : sets[k]?.[Math.floor((y - tops[k]!) / size) * n + col];
+        let col = Math.floor((e.clientX - r.left - LABEL) / size);
+        let k = Math.max(0, tops.findLastIndex((t) => t <= y));
+        let line = Math.floor((y - tops[k]!) / size);
+        if (press) {
+            const lines = Math.ceil(sets[k]!.length / n);
+            if (line >= lines && tops[k + 1] !== undefined && tops[k + 1]! - y < 2) [k, line] = [k + 1, 0];
+            line = Math.max(0, Math.min(line, Math.ceil(sets[k]!.length / n) - 1));
+            const end = Math.min(n, sets[k]!.length - line * n) - 1;
+            if (col > end && col - end < 2) col = end;
+            if (col === -1) col = 0;
+        }
+        const s = col < 0 || col >= n ? undefined : sets[k]?.[line * n + col];
+        return s && { s, x: r.left + LABEL + col * size, y: r.top + tops[k]! + line * size };
     };
+    /** The arrows walk the squares as they walk the bytes above: left and right through all of them, up and down by rows. */
+    const walk = (e: KeyboardEvent<HTMLCanvasElement>) => {
+        if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+        e.preventDefault();
+        const all = sets.flat();
+        const now = all.findIndex((s) => s.id === picked);
+        if (now < 0) return onMove(all[0]!);
+        let to = { ArrowLeft: now - 1, ArrowRight: now + 1, Home: 0, End: all.length - 1 }[e.key];
+        if (to === undefined) {
+            const { n } = grid.current;
+            const lines = sets.flatMap((l) => Array.from({ length: Math.ceil(l.length / n) }, (_, i) => l.slice(i * n, i * n + n)));
+            const row = lines.findIndex((l) => l.includes(all[now]!));
+            const next = lines[row + (e.key === "ArrowDown" ? 1 : -1)];
+            to = next ? all.indexOf(next[Math.min(lines[row]!.indexOf(all[now]!), next.length - 1)]!) : now;
+        }
+        if (all[to] && to !== now) onMove(all[to]!);
+    };
+    const order = sets.flat();
+    const at1 = order.findIndex((s) => s.id === picked);
+    const chosen = at1 < 0 ? undefined : { s: order[at1]!, at: at1 + 1 };
     return (
         <div className="hx-ln hx-rows hx-stp" style={tone(topic)}>
             <i>{offset.toString(16).padStart(8, "0")}</i>
@@ -322,16 +369,25 @@ function StripRow({ m, topic, strip, offset, picked, onPick, onTip }: { m: Model
                 ref={canvas}
                 data-strip={topic}
                 style={{ color: "var(--t)" }}
-                role="img"
+                role="slider"
+                aria-roledescription="strip of bytes"
+                aria-valuemin={1}
+                aria-valuemax={strip.length}
+                aria-valuenow={chosen ? chosen.at : 1}
+                aria-valuetext={chosen ? `${chosen.s.title}, ${m.solved.has(chosen.s.id) ? "solved" : "not solved"}` : "none chosen"}
+                tabIndex={0}
+                onKeyDown={walk}
                 aria-label={`${strip.length} ${m.topics[topic]} challenges, ${solved} solved. ${sets.map((l) => `${DIFFICULTY[l[0]!.difficulty]}: ${l.length}`).join(", ")}`}
                 onClick={(e) => {
-                    const s = at(e);
-                    if (s) onPick(s.id);
+                    const b = at(e, true);
+                    if (b) onPick(b.s.id);
                 }}
                 onPointerMove={(e) => {
                     e.stopPropagation();
-                    const s = e.pointerType === "touch" ? null : at(e);
-                    onTip(s ? { x: e.clientX, y: e.clientY, s } : null);
+                    const b = e.pointerType === "touch" ? undefined : at(e);
+                    const block = canvas.current!.getBoundingClientRect();
+                    // over the whole block, so the rows that are compared stay in sight
+                    onTip(b ? { x: b.x + grid.current.size / 2, y: block.top, s: b.s, at: { x: b.x, y: b.y, size: grid.current.size, end: block.bottom } } : null);
                 }}
             />
             <Link to="/security/challenges" search={{ topic, from: "more" }}>
@@ -357,7 +413,7 @@ function Inspector({ m, s, why, then, thenIs, onMove }: { m: Model; s: Step; why
         <aside className="hx-pn hx-insp" style={tone(s.topic)} aria-label="The chosen byte">
             <div className="hx-insp-in">
                 <div className="hx-row">
-                    <span className="hx-where">{why && <><b>{why}</b><br /></>}{g.kind === "level" ? `Level ${g.number}, ${g.name}` : capital(g.name)}</span>
+                    <span className="hx-where">{m.solved.has(s.id) ? <><span className="hx-sv"><TickMark />Solved</span><br /></> : why && <><b>{why}</b><br /></>}{g.kind === "level" ? `Level ${g.number}, ${g.name}` : capital(g.name)}</span>
                     <span className="hx-nav"><MoveButtons onMove={onMove} /></span>
                 </div>
                 <div aria-live="polite">
@@ -371,7 +427,7 @@ function Inspector({ m, s, why, then, thenIs, onMove }: { m: Model; s: Step; why
                         </div>
                         <h3><StepLink id={s.id} within=".hx-insp">{s.title}</StepLink></h3>
                         <p><Txt>{s.new}</Txt></p>
-                        <ul className="hx-facts">{m.solved.has(s.id) && <li className="hx-sv"><TickMark />Solved</li>}<li><b>{PRIORITY[s.priority]}</b></li>{[...notesOf(m, s), ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
+                        <ul className="hx-facts"><li><b>{PRIORITY[s.priority]}</b></li>{[...notesOf(m, s), ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
                     </div>
                 </div>
                 <div className="hx-row hx-act"><Actions m={m} s={s} open />{then && then !== s && !m.solved.has(s.id) && <StepLink id={then.id} within=".hx-insp" className="hx-lk hx-nxl">{thenIs}: {then.title}</StepLink>}</div>
@@ -402,9 +458,16 @@ function ByteTip({ m, tip }: { m: Model; tip: Tip | null }) {
         const e = el.current;
         if (!e || !tip) return;
         const over = tip.y - e.offsetHeight - 12;
+        if (tip.at) {
+            const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
+            const below = tip.at.end + 10;
+            const y = over > hdr ? over + 4 : below + e.offsetHeight < innerHeight ? below : tip.at.y - e.offsetHeight - 12;
+            e.style.transform = `translate(${Math.max(8, Math.min(innerWidth - e.offsetWidth - 8, tip.x - e.offsetWidth / 2))}px,${y}px)`;
+            return;
+        }
         e.style.transform = `translate(${Math.max(8, Math.min(innerWidth - e.offsetWidth - 8, tip.x - e.offsetWidth / 2))}px,${over < 4 ? tip.y + 22 : over}px)`;
     }, [tip]);
-    return <div ref={el} className={`hx-tip${tip ? " on" : ""}`} role="tooltip">{shown && <><b>{shown.s.title}</b><span>{label(m, shown.s).slice(shown.s.title.length + 2)}</span></>}</div>;
+    return <>{tip?.at && <i className="hx-tipb" aria-hidden="true" style={{ width: tip.at.size, height: tip.at.size, transform: `translate(${tip.at.x}px,${tip.at.y}px)` }} />}<div ref={el} className={`hx-tip${tip ? " on" : ""}`} role="tooltip">{shown && <><b>{shown.s.title}</b><span>{label(m, shown.s).slice(shown.s.title.length + 2)}</span></>}</div></>;
 }
 
 /** Three ways to start tonight. */

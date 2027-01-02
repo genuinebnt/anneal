@@ -463,7 +463,8 @@ function SubTabs({ tabs, later, color, path, due }: { tabs: Tab[]; later: string
             {tabs.map((t) => {
                 const on = t.match(path);
                 return (
-                    <Link key={t.label} to={t.to} className={on ? "on" : ""} aria-current={on ? "page" : undefined} onPointerEnter={() => warm(t.to)} onTouchStart={() => warm(t.to)} onFocus={() => warm(t.to)}>
+                    // the router would call every tab current whose address this one starts with
+                    <Link key={t.label} to={t.to} activeOptions={{ exact: true }} className={on ? "on" : ""} aria-current={on ? "page" : undefined} onPointerEnter={() => warm(t.to)} onTouchStart={() => warm(t.to)} onFocus={() => warm(t.to)}>
                         {t.label}
                         {t.badge === "due" && due > 0 && <span className="hd-n hd-hot">{due}</span>}
                     </Link>

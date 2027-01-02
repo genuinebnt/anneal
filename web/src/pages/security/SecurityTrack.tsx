@@ -7,16 +7,15 @@ import { Back, Page, PickStep, Progress, ReadTick, StepRow, Waiting } from "../.
 import { useSecurity } from "../../security/data";
 import { Rich, Txt } from "../../security/html";
 import { Book, TickMark } from "../../security/icons";
-import { capital, done, listed, nextIn, platformOf, type Group, type Model, type Step } from "../../security/model";
-import { calm } from "../../security/morph";
+import { capital, done, listed, nextIn, platformOf, shelves, type Group, type Model, type Step } from "../../security/model";
 import { TrailContext } from "../../security/trail";
-import { useSpy } from "./shared";
+import { jumpTo, landOn, useSpy } from "./shared";
 
 export function SecurityTrack({ id }: { id: string }) {
     const { model: m, failed, retry } = useSecurity();
     const g = m?.group.get(id);
     return (
-        <Page title={g && capital(g.name)}>
+        <Page title={m && !g ? "No such track" : g && capital(g.name)}>
             {!m ? <Waiting failed={failed} retry={retry} /> : g ? <Track key={id} m={m} g={g} /> : <div className="hx-empty"><h1>There is no track called {id}</h1><Link className="hx-btn" to="/security/tracks">See all tracks</Link></div>}
         </Page>
     );
@@ -26,10 +25,22 @@ const stepsOf = (m: Model, items: string[]) => items.flatMap((i) => m.step.get(i
 
 function Track({ m, g }: { m: Model; g: Group }) {
     const route = m.routes[g.id];
-    const all = listed(m, g);
     const next = nextIn(m, g);
     const inRoute = new Set(route?.stages.flatMap((s) => s.items));
     const rest = g.steps.filter((s) => !inRoute.has(s.id));
+    const parts = route ? [] : shelves(m, g, rest);
+    // in the order of the page, which is the order the arrows of a challenge follow
+    const all = route ? listed(m, g) : parts.flatMap(([, l]) => l);
+    // a challenge's way back names its row
+    const { step } = useSearch({ strict: false }) as { step?: string };
+    const navigate = useNavigate();
+    const { history } = useRouter();
+    useEffect(() => {
+        if (!step || (history.location.state as { landed?: boolean }).landed) return;
+        void navigate({ to: "/security/tracks/$id", params: { id: g.id }, replace: true, resetScroll: false, state: (s) => ({ ...s, landed: true }) });
+        return landOn(step);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     // a sentence most of its steps share is said once, above them
     const times = new Map<string, number>();
     rest.forEach((s) => times.set(s.new, (times.get(s.new) ?? 0) + 1));
@@ -47,7 +58,7 @@ function Track({ m, g }: { m: Model; g: Group }) {
                     {next && <PickStep s={next} why={done(m, all) ? "Carry on with" : "Start with"} />}
                 </div>
                 {all.length > g.steps.length && <p className="hx-n2">{g.steps.length} belong to this track. The other {all.length - g.steps.length} are borrowed from the path and other tracks, and count in both places.</p>}
-                {route ? <Route m={m} id={g.id} route={route} rest={rest} /> : <List m={m} g={g} steps={rest} common={common} bare={!!system} />}
+                {route ? <Route m={m} id={g.id} route={route} rest={rest} step={step} /> : <List m={m} parts={parts} common={common} bare={!!system} />}
             </div>
         </TrailContext>
     );
@@ -55,33 +66,28 @@ function Track({ m, g }: { m: Model; g: Group }) {
 
 const Solved = ({ m, steps }: { m: Model; steps: Step[] }) => <p className="hx-n">{done(m, steps)} of {steps.length} solved</p>;
 
-function List({ m, g, steps, common, bare }: { m: Model; g: Group; steps: Step[]; common: string | undefined; bare: boolean }) {
-    const by = new Map<string, Step[]>();
-    for (const s of steps) {
-        const kind = g.kind === "contest" ? m.topics[s.topic]! : s.subtopic;
-        by.set(kind, [...(by.get(kind) ?? []), s]);
-    }
-    // the topics as they are numbered, the skills as they are learned
-    const place = (l: Step[]) => (g.kind === "contest" ? l[0]!.topic : Math.min(...l.map((s) => (s.skill ? m.skills.indexOf(s.skill) : m.skills.length))));
-    const kinds = [...by].sort((a, b) => place(a[1]) - place(b[1]));
-    const split = steps.length > 9 && by.size > 1;
+function List({ m, parts, common, bare }: { m: Model; parts: [string, Step[]][]; common: string | undefined; bare: boolean }) {
+    const split = parts.length > 1;
     const rows = (l: Step[]) => l.map((s) => <StepRow key={s.id} m={m} s={s} bare={bare} text={s.new !== common && !/ task from /.test(s.new) ? undefined : split || s.new === common ? "" : `${s.subtopic} task`} />);
     return (
         <div style={{ marginTop: 30 }}>
-            {split ? kinds.map(([kind, l]) => (
+            {split ? parts.map(([kind, l]) => (
                 <section key={kind} className="hx-stage"><div><h2>{kind}</h2><Solved m={m} steps={l} /></div><ol className="hx-steps">{rows(l)}</ol></section>
-            )) : <ol className="hx-steps">{rows(steps)}</ol>}
+            )) : <ol className="hx-steps">{rows(parts[0]![1])}</ol>}
         </div>
     );
 }
 
-function Route({ m, id, route, rest }: { m: Model; id: string; route: SecRoute; rest: Step[] }) {
+function Route({ m, id, route, rest, step }: { m: Model; id: string; route: SecRoute; rest: Step[]; step: string | undefined }) {
     const left = (items: string[]) => stepsOf(m, items).some((s) => !m.solved.has(s.id));
     const now = Math.max(0, route.stages.findIndex((s) => left(s.items)));
     // on a phone one stage is open at a time
     const { stage } = useSearch({ strict: false }) as { stage?: number };
     const asked = stage && stage <= route.stages.length + Number(rest.length > 0) ? stage - 1 : undefined;
-    const [open, setOpen] = useState(asked ?? now);
+    const [open, setOpen] = useState(() => {
+        const has = step ? route.stages.findIndex((s) => s.items.includes(step)) : -1;
+        return asked ?? (has >= 0 ? has : step && rest.some((s) => s.id === step) ? route.stages.length : now);
+    });
     // the address names the stage that was chosen, so a reload or a copied address opens it again
     const navigate = useNavigate();
     const { history } = useRouter();
@@ -95,11 +101,7 @@ function Route({ m, id, route, rest }: { m: Model; id: string; route: SecRoute; 
         setOpen(i);
         name(i);
         hold(i);
-        requestAnimationFrame(() => {
-            const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
-            const top = document.getElementById(`stage-${i}`)?.getBoundingClientRect().top;
-            if (top !== undefined) scrollTo({ top: top + scrollY - hdr - 6, behavior: calm() ? "instant" : "smooth" });
-        });
+        requestAnimationFrame(() => jumpTo(`stage-${i}`, 6));
     };
     const fold = (i: number) => <button type="button" className="hx-lk hx-fo" aria-expanded={open === i} onClick={() => (setOpen(open === i ? -1 : i), name(open === i ? undefined : i))}>{open === i ? "Hide the steps" : "Show the steps"}</button>;
     return (

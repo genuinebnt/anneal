@@ -1,0 +1,30 @@
+// "Pick one for me": what it chose from and gave last, so the next pick is another one. It lives as long as the tab.
+const KEY = "anneal.security.pick";
+let last: { from: string[]; ids: string[] } = (() => {
+    try {
+        return JSON.parse(sessionStorage.getItem(KEY) ?? "null") as typeof last | null;
+    } catch {
+        return null;
+    }
+})() ?? { from: [], ids: [] };
+
+/** One of these at random. The same one comes again only when every other has been. */
+export function pick(from: string[]): string {
+    const ids = last.ids.filter((id) => from.includes(id));
+    const seen = from.every((id) => ids.includes(id)) ? ids.slice(-1).filter(() => from.length > 1) : ids;
+    const left = from.filter((id) => !seen.includes(id));
+    const id = left[Math.floor(Math.random() * left.length)]!;
+    last = { from, ids: [...seen, id] };
+    try {
+        sessionStorage.setItem(KEY, JSON.stringify(last));
+    } catch {
+        // storage can be refused; after a reload the same one may then come again
+    }
+    return id;
+}
+
+/** What the next pick can be from, if this challenge is the one picked last: the rest of what it was chosen from, and after that `all`. */
+export function others(id: string, all: string[]): string[] | null {
+    if (last.ids.at(-1) !== id || all.length < 2) return null;
+    return last.from.some((x) => !last.ids.includes(x)) ? last.from : all;
+}

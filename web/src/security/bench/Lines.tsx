@@ -47,6 +47,9 @@ export function missing(b: HTMLElement, line: number): number {
     return Math.max(0, Math.max(lowest, Math.min(end, 6 * row)) + 12 - (sight()[1] - b.getBoundingClientRect().top));
 }
 
+/** How far the page has to scroll so a list shows this many of the rows it starts with; 0 when it does already. */
+export const below = (b: HTMLElement, rows: number) => Math.max(0, Math.min(rows * rowOf(b) + 8, b.clientHeight) + 12 - (sight()[1] - b.getBoundingClientRect().top));
+
 export function Lines({ name, label, rows, hue, follow, marks = false, onPin, onHover, under }: {
     name: string;
     label: string;
@@ -71,9 +74,8 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
     const measure = () => {
         const b = box.current;
         if (!b) return;
-        // on a phone the answer stands under the line, so only a list that scrolls by itself has to say where the rest is
-        const [start, end] = innerWidth > 720 ? seenOf(b) : [0, b.clientHeight];
-        const t = name !== "source" && end - start > 40 && (innerWidth > 720 || b.scrollHeight > b.clientHeight + 2) ? tops() : [];
+        const [start, end] = seenOf(b);
+        const t = name !== "source" && end - start > 40 ? tops() : [];
         b.parentElement!.style.setProperty("--lift", `${b.clientHeight - end}px`);
         const next = {
             right: b.scrollWidth - b.scrollLeft - b.clientWidth > 4,
@@ -120,7 +122,9 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
         first.current = false;
     }, [rows, name]);
     useEffect(() => {
-        if (!pinned) setCursor(null);
+        // a line chosen elsewhere: what was pressed here belongs to the one before
+        if (!pinned || from !== name) setCursor(null);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pinned]);
     useEffect(() => {
         if (cursor) document.getElementById(cursor)?.scrollIntoView({ block: "nearest" });
@@ -144,7 +148,7 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
         if (!live.length) return;
         const at = live.findIndex((r) => r.id === (active ?? was.current));
         const n = live.length;
-        const to = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : e.key === "ArrowDown" ? (at + 1) % n : at < 0 ? n - 1 : (at - 1 + n) % n;
+        const to = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : e.key === "ArrowDown" ? (at < 0 ? Math.max(0, live.findIndex((r) => r.tinted)) : (at + 1) % n) : at < 0 ? n - 1 : (at - 1 + n) % n;
         setCursor(live[to]!.id);
         if (!live[to]!.asks) onPin(live[to]!.line, true, live[to]!.id);
     };

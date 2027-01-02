@@ -247,6 +247,11 @@ impl Lesson {
     pub fn minutes(&self) -> u32 {
         (strip_tags(&self.html).split_whitespace().count() as u32).div_ceil(220).max(1)
     }
+
+    /// The HTML of each of its headings, in order, so a search can find a part of it.
+    pub fn parts(&self) -> Vec<&str> {
+        self.html.split("<h2>").skip(1).filter_map(|t| t.split("</h2>").next()).collect()
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

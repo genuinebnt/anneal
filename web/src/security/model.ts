@@ -1,6 +1,6 @@
 // The Security section in memory (docs/SECURITY.md): the guide as the API sends it, indexed, with what is solved, and the few rules the
 // pages share. A step is a byte: its first hex digit is the topic, its second the difficulty.
-import type { SecGroup, SecLessonRow, SecOverview, SecPriority, SecRoute, SecSkill, SecStep } from "../api";
+import type { SecGroup, SecLessonRow, SecOverview, SecPriority, SecRoute, SecSkill, SecStep, SecStepFull } from "../api";
 
 export interface Step extends SecStep {
     /** Where it comes from: a level, a track, a library or a contest. */
@@ -44,6 +44,8 @@ export interface Guide {
 }
 export interface Model extends Guide {
     solved: Set<string>;
+    /** Your own notes, by step. */
+    notes: Map<string, string>;
     read: Set<string>;
     passed: Set<number>;
 }
@@ -56,7 +58,7 @@ export const PLATFORM: Record<string, string> = {
 };
 export const RELEVANCE = { core: "Core", support: "Supporting", separate: "Separate skill" };
 /** The lessons page's subjects, in order; one that is not here comes last. */
-const SUBJECTS = ["Setup", "Reading code", "Crackmes and keygens", "Languages", "Protections", "Crypto", "Exploitation", "Kernel", "Malware", "Games and anti-cheat", "Networks", "Web", "Lectures"];
+const SUBJECTS = ["Setup", "Reading code", "Crackmes and keygens", "Tools", "Languages", "Protections", "Crypto", "Exploitation", "Kernel", "Malware", "Forensics", "Games and anti-cheat", "Networks", "Web", "Lectures"];
 
 export const platformOf = (s: SecStep) => PLATFORM[s.platform] ?? s.platform;
 export const subjectOf = (l: SecLessonRow) => l.topic.split(" / ")[0]!;
@@ -65,7 +67,7 @@ export const byteOf = (s: SecStep) => `${s.topic.toString(16)}${s.difficulty}`;
 /** The topic's colour, as the style that sets `--t`. */
 export const tone = (topic: number) => ({ "--t": `var(--tp${topic})` }) as React.CSSProperties;
 /** A name as a heading; not for names like b01lers. */
-export const capital = (s: string) => (/^[a-z]\w*\d/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1));
+export const capital = (s: string) => (/^[a-z]\w*[\dA-Z]/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1));
 /** The site an address is on. */
 export const host = (url: string) => (URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, "") : "");
 export const count = (n: number) => n.toLocaleString("en");
@@ -91,6 +93,8 @@ export function guideOf(o: SecOverview): Guide {
             G.steps.push(S);
             step.set(s.id, S);
         }
+        // a list nobody put in an order goes from the easiest up, a must-learn before the rest
+        if ((g.kind === "contest" || g.kind === "library") && !o.routes[g.id]) G.steps.sort((a, b) => a.difficulty - b.difficulty || Number(b.priority === "must") - Number(a.priority === "must"));
         group.set(g.id, G);
     }
     for (const k of o.skills) skill.get(k.id)!.steps = k.steps.flatMap((id) => step.get(id) ?? []);
@@ -126,6 +130,9 @@ export const notesOf = (g: Guide, s: Step): string[] => {
 export const done = (m: Model, l: readonly { id: string }[]) => l.reduce((n, s) => n + (m.solved.has(s.id) ? 1 : 0), 0);
 /** Every must-learn of a level or a skill is solved. */
 export const mastered = (m: Model, g: { steps: Step[]; once?: Step[] }) => (g.once ?? g.steps).every((s) => s.priority !== "must" || m.solved.has(s.id));
+
+/** Whether a skill has must-learns and all of them are solved. */
+export const learned = (m: Model, k: Skill) => k.once.some((s) => s.priority === "must") && mastered(m, k);
 
 /** The next thing on the path: its first must-learn that is not solved, then whatever else is left. Nothing once it is all done. */
 export function nextUp(m: Model): Step | undefined {
@@ -164,6 +171,13 @@ export function within(m: Model, all: Step[]): Step[] {
     return ready.length ? ready : near;
 }
 
+/** What "Pick one for me" leaves out when nothing was asked for: tasks met elsewhere, those whose server may be gone, and the optional ones. */
+export const worth = (all: Step[]) => {
+    const l = all.filter((s) => !s.repeats && !s.server);
+    const main = l.filter((s) => s.priority !== "optional");
+    return main.length ? main : l.length ? l : all;
+};
+
 /** A track with the steps its route borrows from the path and other tracks. */
 export function listed(g: Guide, group: Group): Step[] {
     const route = g.routes[group.id];
@@ -171,6 +185,19 @@ export function listed(g: Guide, group: Group): Step[] {
     const all = new Set(route.stages.flatMap((s) => s.items.flatMap((i) => g.step.get(i) ?? [])));
     group.steps.forEach((s) => all.add(s));
     return [...all];
+}
+
+/** The parts a library or a contest is shown in, each from the easiest up: a contest by topic as they are numbered, a library by skill as
+ *  they are learned. One part without a name when it is short. */
+export function shelves(g: Guide, group: Group, steps: Step[]): [string, Step[]][] {
+    const by = new Map<string, Step[]>();
+    for (const s of steps) {
+        const kind = group.kind === "contest" ? g.topics[s.topic]! : s.subtopic;
+        by.set(kind, [...(by.get(kind) ?? []), s]);
+    }
+    if (steps.length < 10 || by.size < 2) return [["", steps]];
+    const place = (l: Step[]) => (group.kind === "contest" ? l[0]!.topic : Math.min(...l.map((s) => (s.skill ? g.skills.indexOf(s.skill) : g.skills.length))));
+    return [...by].sort((a, b) => place(a[1]) - place(b[1]));
 }
 
 /** A skill that still has must-learns and is under way: one of them is solved, or the path asks for it next. */
@@ -187,7 +214,7 @@ export function nextOf(m: Model, k: Skill): Step | undefined {
 }
 
 /** The next step of a track, library or contest: in the first stage that isn't finished, its first must-learn that is not solved, then
- *  whatever else is left there. The track's page says "you are here" at the same stage. */
+ *  whatever else is left there. Where there are no stages that is the easiest one. The track's page says "you are here" at the same stage. */
 export function nextIn(m: Model, g: Group): Step | undefined {
     const open = (l: Step[]) => l.filter((s) => !m.solved.has(s.id));
     const stages = m.routes[g.id]?.stages.map((s) => open(s.items.flatMap((i) => m.step.get(i) ?? []))) ?? [];
@@ -238,8 +265,29 @@ export interface Filters {
     priority?: SecPriority;
     platform?: string;
     from?: From;
-    state?: "todo" | "done";
+    state?: "todo" | "done" | "note";
     sort?: "easy" | "hard";
+}
+
+type Link = [label: string, url: string];
+/** A challenge's links, apart: where to get it, and what solves it for you. The guide lists some walkthroughs among the first. When nothing
+ *  else is known and the challenge doesn't ask to be solved without them, they stay where they were.
+ *  `both`: the page that has the challenge also has its solution. */
+export function sources(s: Pick<SecStepFull, "links" | "writeups" | "done_when">): { open: Link[]; solutions: Link[]; both: boolean } {
+    const at = (u: string) => u.replace(/\/$/, "");
+    const named = new Map(s.writeups.map((w) => [at(w[1]), w]));
+    const alone = /without a write-?up/i.test(s.done_when ?? "");
+    const has = ([label]: Link) => /^(open the challenge|get the )/i.test(label);
+    const solves = (l: Link) => !has(l) && (named.has(at(l[1])) || /\b(write-?ups?|solutions?|walkthrough)\b/i.test(l[0]) || (alone && /(^|\.)(rosetta\.to|youtube\.com|youtu\.be)$/.test(host(l[1]))));
+    const moved = s.links.filter(solves);
+    if (moved.length === s.links.length && !s.writeups.length && !alone) return { open: s.links, solutions: [], both: false };
+    const taken = new Set(moved.map((l) => at(l[1])));
+    return {
+        open: s.links.filter((l) => !solves(l)),
+        // in the order of the links, which has the parts of a series in turn, under the names the write-ups have
+        solutions: [...moved.map((l) => named.get(at(l[1])) ?? l), ...s.writeups.filter((w) => !taken.has(at(w[1])))],
+        both: s.links.some((l) => /^get the /i.test(l[0]) && named.has(at(l[1]))),
+    };
 }
 
 /** The filters as the address holds them: a number stands there as it is, where the router would write `"3"` as `%223%22`. */
@@ -255,7 +303,7 @@ export function readFilters(s: Record<string, unknown>): Filters {
         priority: one(s.priority, ["must", "practice", "optional"]),
         platform: one(s.platform, Object.keys(PLATFORM)),
         from: one(s.from, Object.keys(FROM) as From[]),
-        state: one(s.state, ["todo", "done"]),
+        state: one(s.state, ["todo", "done", "note"]),
         sort: one(s.sort, ["easy", "hard"]),
     };
     return Object.fromEntries(Object.entries(f).filter(([, v]) => v !== undefined)) as Filters;
@@ -297,7 +345,9 @@ const has = (text: string, w: string) => (how(text, w) ?? 9) < (w.length > 3 ? 3
 
 /** One thing a search asks for: how well a step answers it (0 is best), or null for not at all. A word of its own comes before the start
  *  of a word, that before the inside of one, and a title before what a step teaches and the topic it is in. */
-type Ask = (s: Step) => number | null;
+type Ask = (s: Step, note?: string) => number | null;
+/** After everything the guide itself says. */
+const IN_NOTE = 12;
 /** `stack 0` also finds Stack Zero. */
 const SPELLED = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 /** `inside`: whether the inside of another word counts. */
@@ -315,12 +365,15 @@ const inText = (s: Step, w: string, inside = w.length > 3): number | null => {
 };
 /** Something the page itself shows, or the same words in a text. */
 const either = (test: (s: Step) => boolean, words: string): Ask => (s) => (test(s) ? 0 : words.split(" ").every((w) => inText(s, w) !== null) ? 1 : null);
-/** What the page itself shows can be typed: `level 3`, `must learn`, `very easy`. */
+/** What the page itself shows can be typed: `level 3`, `topic 6`, `difficulty 3`, `must learn`, `very easy`. */
 const PHRASES: [RegExp, (m: RegExpMatchArray) => Ask][] = [
     [/ level ([1-8]) /, (m) => either((s) => s.level === Number(m[1]), m[0].trim())],
     [/ very (easy|hard) /, (m) => either((s) => s.difficulty === (m[1] === "easy" ? 1 : 5), m[0].trim())],
+    [/ topic (?:0x)?([0-9a-f]) /, (m) => either((s) => s.topic === parseInt(m[1]!, 16), m[0].trim())],
+    [/ difficulty ([1-5]) /, (m) => either((s) => s.difficulty === Number(m[1]), m[0].trim())],
     [/ must learn /, (m) => either((s) => s.priority === "must", m[0].trim())],
 ];
+const STATES = / (not solved|unsolved|solved) /;
 /** What people write for short, and the words the challenges use. */
 const SHORT: Record<string, string> = {
     uaf: "use after free", bof: "buffer overflow", oob: "out of bounds", fmt: "format string", fsb: "format string", rop: "return oriented",
@@ -344,12 +397,18 @@ export function because(g: Guide, s: Step, marks: readonly RegExp[], row: string
 }
 
 /** Reads a search. `codes` are its words that mean a topic (`6`, on its own) or a byte of the map (`63`); `level` is set when a level
- *  (`level 3`) is all that was typed. `marks` find each word in a text as it is written. */
-export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes: string[]; marks: RegExp[]; level?: number } {
-    const text = simple(q);
+ *  (`level 3`) is all that was typed. `marks` find each word in a text as it is written.
+ *  `state`: solved or unsolved was typed among them. */
+export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes: string[]; marks: RegExp[]; level?: number; state?: Filters["state"] } {
+    const all = simple(q);
+    // the two choices of Progress can be typed too, unless the words are from the name of a challenge
+    const state = STATES.exec(` ${all} `);
+    if (state && (state[0].trim() === all || !g.steps.some((s) => s.hay[0].includes(all)))) return { ...readSearch(g, ` ${all} `.replace(state[0], " ")), state: state[1] === "solved" ? "done" : "todo" };
+    const text = all;
     const level = Number(/^level ([1-8])$/.exec(text)?.[1]);
     if (level) return { text, asks: [(s) => (s.level === level ? 0 : has(s.hay[0], text) ? 1 : null)], codes: [], marks: [], level };
-    if (/^(0x)?[0-9a-f]$/.test(text) && parseInt(text, 16) < g.topics.length) return { text, asks: [(s) => (s.topic === parseInt(text, 16) ? 0 : null)], codes: [text.at(-1)!], marks: [] };
+    const topic = /^(?:0x|#|topic (?:0x)?)?([0-9a-f])$/.exec(text)?.[1];
+    if (topic && parseInt(topic, 16) < g.topics.length) return { text, asks: [(s) => (s.topic === parseInt(topic, 16) ? 0 : null)], codes: [topic], marks: [] };
     const asks: Ask[] = [];
     const codes = new Set<string>();
     const marks: RegExp[] = [];
@@ -358,29 +417,48 @@ export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes
         const m = rest.match(phrase);
         if (!m) continue;
         asks.push(ask(m));
+        if (m[0].startsWith(" topic") && parseInt(m[1]!, 16) < g.topics.length) codes.add(m[1]!);
         rest = rest.replace(m[0], " ");
     }
     for (const w of rest.split(" ").filter(Boolean)) {
-        const code = w.replace(/^0x/, "");
+        const code = w.replace(/^(0x|#)/, "");
         const byte = /^[0-9a-f][1-5]$/.test(code) && g.steps.some((s) => byteOf(s) === code);
         if (byte) codes.add(code);
         // `rsa` inside `universal` is not meant, unless there is nothing else
         const inside = w.length > 3 || (w.length > 1 && !g.steps.some((s) => inText(s, w) !== null));
         marks.push(marking(w, inside));
-        asks.push((s) => {
+        asks.push((s, note) => {
             if (byte && byteOf(s) === code) return 0;
             const long = SHORT[w] ? s.hay.findIndex((h) => h.includes(SHORT[w]!)) : -1;
             const r = Math.min(inText(s, w, inside) ?? 9, long < 0 ? 9 : long + 1, DIFFICULTY_WORD[w] === s.difficulty ? 2 : 9);
-            return r === 9 && inText(s, w, inside) === null ? null : r;
+            if (r < 9 || inText(s, w, inside) !== null) return r;
+            const t = note ? how(note, w) : null;
+            return t === null || (t === 2 && !inside) ? null : IN_NOTE;
         });
     }
     return { text, asks, codes: [...codes], marks };
 }
 
+/** Whether a step is among those that a choice of Progress shows. */
+export const isIn = (m: Model, s: Step, state: NonNullable<Filters["state"]>) => (state === "note" ? m.notes.has(s.id) : (state === "done") === m.solved.has(s.id));
+
+/** The line of a note to show under its step: the one with a word of the search that the row does not show, or the first when `any`. */
+export function noteLine(note: string, marks: readonly RegExp[], row: string, any: boolean): string | undefined {
+    const lines = note.split("\n").map((l) => l.trim()).filter(Boolean);
+    const sought = marks.filter((re) => row.search(re) < 0);
+    const line = lines.find((l) => sought.some((re) => l.search(re) >= 0)) ?? (any ? lines[0] : undefined);
+    if (!line || line.length <= 120) return line;
+    // a long line is cut around what was searched for
+    const at = Math.max(0, Math.min(...sought.map((re) => line.search(re)).filter((i) => i >= 0), line.length) % line.length - 40);
+    const from = at ? line.indexOf(" ", at) + 1 || at : 0;
+    const to = line.length - from > 120 ? line.lastIndexOf(" ", from + 120) : line.length;
+    return `${from ? "… " : ""}${line.slice(from, to > from ? to : from + 120)}${(to > from ? to : from + 120) < line.length ? " …" : ""}`;
+}
+
 /** The steps that pass every filter, those that answer the search best first. `keep`: steps that stay although their state no longer
  *  fits, because they were just ticked. */
 export function find(m: Model, f: Filters, keep: ReadonlySet<string> = new Set()): Step[] {
-    const { text, asks, level } = readSearch(m, f.q);
+    const { text, asks, level, state } = readSearch(m, f.q);
     const from = (s: Step) => !f.from || (f.from === "own" ? s.own : f.from === "level" ? !!s.level : f.from === "more" ? !s.level && (s.group.kind === "library" || s.group.kind === "contest") : s.group.kind === f.from);
     const rank = new Map<Step, number>();
     for (const s of m.steps) {
@@ -389,13 +467,15 @@ export function find(m: Model, f: Filters, keep: ReadonlySet<string> = new Set()
             (f.diff && !f.diff.includes(String(s.difficulty))) ||
             (f.priority && s.priority !== f.priority) ||
             (f.platform && s.platform !== f.platform) ||
-            (f.state && !keep.has(s.id) && (f.state === "done") !== m.solved.has(s.id)) ||
+            [f.state, state].some((x) => x && !keep.has(s.id) && !isIn(m, s, x)) ||
             !from(s)
         )
             continue;
         let sum: number | null = 0;
+        const note = asks.length ? m.notes.get(s.id) : undefined;
+        const noted = note && simple(note);
         for (const ask of asks) {
-            const r = ask(s);
+            const r = ask(s, noted);
             sum = r === null ? null : sum + r;
             if (sum === null) break;
         }
@@ -444,9 +524,16 @@ export function meant(m: Model, q: string): string | undefined {
 
 /** For a search that finds nothing: its words that do find something, put right where they are misspelt, the rarest first, and the skills and lessons named after one of them. */
 export function instead(m: Model, f: Filters): { words: [string, number][]; skills: Skill[]; lessons: SecLessonRow[] } {
-    const all = [...new Set(simple(f.q ?? "").split(" "))].filter((w) => w.length > 1);
-    const words = all.length < 2 ? [] : all.map((w) => meant(m, w) ?? w).map((w): [string, number] => [w, find(m, { ...f, q: w }).length]).filter(([, n]) => n).sort((a, b) => a[1] - b[1]).slice(0, 4);
-    const named = (t: string) => all.some((w) => w.length > 2 && (has(simple(t), w) || (SHORT[w] && simple(t).includes(SHORT[w]!))));
+    // `level 3` is one thing to ask for, and so is `must learn`
+    let rest = ` ${simple(f.q ?? "")} `;
+    const phrases = [...PHRASES.map(([p]) => p), STATES].flatMap((p) => {
+        const found = rest.match(p)?.[0];
+        if (found) rest = rest.replace(found, " ");
+        return found ? [found.trim()] : [];
+    });
+    const all = [...new Set([...phrases, ...rest.split(" ").filter((w) => w.length > 1)])];
+    const words = all.length < 2 ? [] : all.map((w) => (phrases.includes(w) ? w : (meant(m, w) ?? w))).map((w): [string, number] => [w, find(m, { ...f, q: w }).length]).filter(([, n]) => n).sort((a, b) => a[1] - b[1]).slice(0, 4);
+    const named = (t: string) => all.some((w) => w.length > 2 && !phrases.includes(w) && (has(simple(t), w) || (SHORT[w] && simple(t).includes(SHORT[w]!))));
     return { words, skills: m.skills.filter((k) => k.kind !== "list" && named(k.name)).slice(0, 3), lessons: m.lessons.filter((l) => named(l.title)).slice(0, 2) };
 }
 

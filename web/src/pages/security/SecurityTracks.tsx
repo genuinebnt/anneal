@@ -1,6 +1,6 @@
 // Everything beside the path: the tracks, one subject each; the libraries, by source; and the contests, by name and year.
 import { Link } from "@tanstack/react-router";
-import { Byte, Page, Progress, StepLink, Waiting, Bar } from "../../security/bits";
+import { Byte, Intro, Page, Progress, StepLink, Waiting, Bar } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Right } from "../../security/icons";
 import { capital, count, done, listed, nextIn, ofKind, type Group, type Model } from "../../security/model";
@@ -8,7 +8,7 @@ import { TrailContext } from "../../security/trail";
 
 export function SecurityTracks() {
     const { model: m, failed, retry } = useSecurity();
-    return <Page title="Tracks">{m ? <Tracks m={m} /> : <Waiting failed={failed} retry={retry} />}</Page>;
+    return <Page title="Tracks">{m ? <Tracks m={m} /> : <Waiting failed={failed} retry={retry} shape="tracks" title="Tracks" />}</Page>;
 }
 
 /** Contests by name, newest first: `CSAW Quals 2023` is the year 2023 of CSAW Quals. */
@@ -25,10 +25,9 @@ function Tracks({ m }: { m: Model }) {
     const contests = ofKind(m, "contest");
     return (
         <div className="hx-top">
-            <h1 className="hx-h1 sm">Tracks</h1>
-            <p className="hx-sub">One subject at a time, beside the path. Dip in when you want a change, or follow one to the end.</p>
+            <Intro title="Tracks" />
             <div className="hx-trk">{ofKind(m, "track").map((g) => <Card key={g.id} m={m} g={g} />)}</div>
-            <h2 className="hx-h2">Libraries<small>more of the same kind, by source</small></h2>
+            <h2 className="hx-h2">Libraries<small>by source, counted in entries; one entry can hold several tasks</small></h2>
             <div className="hx-lib">
                 {ofKind(m, "library").map((g) => {
                     // counted as its own page counts it

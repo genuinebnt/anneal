@@ -10,7 +10,7 @@ import { Chevron, Out, Small, TickMark } from "../icons";
 import { calm } from "../morph";
 import { useNarrow } from "../narrow";
 import { scrollPage, sight } from "../sight";
-import { Lines, missing, type Follow, type Row } from "./Lines";
+import { Lines, below, missing, type Follow, type Row } from "./Lines";
 import { ARCH, CC, OPT, OS, PAIRS, align, archs, became, buildCommand, change, compilerOf, decompiled, differs, flagsOf, full, hues, instructions, isInstruction, linesOf, optFlag, parts, recorded, letterOf, same, say, short, side, systems, why, type Aligned, type Arch, type Build, type Cc, type Listing, type Opt, type Os, type Pair, type Recorded } from "./compare";
 
 /** What a bench shows first. */
@@ -19,11 +19,22 @@ export interface Setup {
     id: string;
     program: string;
     pair: Pair;
+    /** How many lines its C has, and how tall its assembly is on a phone: the room it takes until it has loaded. */
+    size: [number, number];
     title: string;
     lead: string;
     /** Start with the pairs of lines covered, to guess first. */
     covered?: boolean;
 }
+
+/** The lines whose instructions are open, and those of them that were shown rather than matched. They count for the code they were matched
+ *  in, `of`: another text has other lines under the same numbers. */
+interface Matches {
+    seen: number[];
+    shown: number[];
+    of: string;
+}
+const NONE: Matches = { seen: [], shown: [], of: "" };
 
 interface State {
     program: string;
@@ -36,9 +47,8 @@ interface State {
     tab: number;
     open: boolean;
     covered: boolean;
-    /** The lines whose instructions are open, and those of them that were shown rather than matched. */
-    seen: number[];
-    shown: number[];
+    /** What was matched, for each program and each version of it: `swap`, `swap.own`. */
+    matches: Record<string, Matches>;
     /** Versions that were cleared, kept until the next edit. */
     cleared: Record<string, string>;
     /** The program to go back to after the canary pair, which needs one with an array. */
@@ -48,12 +58,17 @@ interface State {
 const lead = (n: number) => `The same C through ${n > 2 ? "three" : "two"} builds. Choose a line to see what it became in each.`;
 const MATCH = "Pick a line of C, then press an instruction it became.";
 const KEY = "anneal.security.bench.";
+const textOf = (s: State, r: Recorded) => (s.mine ? s.own[s.program] : undefined) ?? r.prog[s.program]!.c;
+const version = (s: State) => `${s.program}${s.mine ? ".own" : ""}`;
 
 function load(s: Setup, r: Recorded): State {
-    const first: State = { program: s.program, builds: PAIRS[s.pair].of.map((x) => ({ ...x })), views: ["asm", "asm", "asm"], own: {}, cleared: {}, mine: false, tab: 0, open: false, covered: !!s.covered, seen: [], shown: [], back: "" };
+    const first: State = { program: s.program, builds: PAIRS[s.pair].of.map((x) => ({ ...x })), views: ["asm", "asm", "asm"], own: {}, cleared: {}, mine: false, tab: 0, open: false, covered: !!s.covered, matches: {}, back: "" };
     try {
-        const kept = { ...first, ...(JSON.parse(localStorage.getItem(KEY + s.id) ?? "{}") as Partial<State>) };
-        return kept.program in r.prog ? kept : first;
+        // before, one list was kept, for the code on the page
+        const { seen, shown, ...stored } = JSON.parse(localStorage.getItem(KEY + s.id) ?? "{}") as Partial<State & Matches>;
+        const kept = { ...first, ...stored };
+        if (!(kept.program in r.prog)) return first;
+        return seen?.length && !stored.matches ? { ...kept, matches: { [version(kept)]: { seen, shown: shown ?? [], of: textOf(kept, r) } } } : kept;
     } catch {
         return first;
     }
@@ -72,20 +87,60 @@ export function CompilerBench({ setup, end }: { setup: Setup; end?: ReactNode })
                             <p>The compiler output did not load. Check the connection, then try again.</p>
                             <button type="button" className="hx-btn" onClick={() => void q.refetch()}>Try again</button>
                         </div>
-                    ) : <div className="hx-sk" style={{ height: 320, margin: "16px 20px 20px" }} />}
+                    ) : (
+                        <div className={`hx-bg${setup.size[0] < 10 ? " bes" : ""}`} role="status" aria-label="Loading" style={{ "--ln": setup.size[0], "--ph": `${setup.size[1]}px` } as CSSProperties}>
+                            <div className="tln"><i className="hx-sk" /><i className="hx-sk" /></div>
+                            <div className="sr"><i className="hx-sk" /></div>
+                            <div className="pa"><i className="hx-sk" /></div>
+                            <div className="pa"><i className="hx-sk" /></div>
+                        </div>
+                    )}
                 </div>
             )}
         </div>
     );
 }
 
+/** The last listings that were compiled live, kept on this device, so that coming back to your version sends nothing anew. */
+const BUILT = "anneal.security.built";
+interface Built {
+    /** What was sent: the compiler, its flags and the code. */
+    of: string;
+    at: number;
+    listing: SecListing;
+}
+function built(): Built[] {
+    try {
+        const l = JSON.parse(localStorage.getItem(BUILT) ?? "[]") as unknown;
+        return Array.isArray(l) ? (l as Built[]) : [];
+    } catch {
+        return [];
+    }
+}
+function keepBuilt(b: Built) {
+    try {
+        localStorage.setItem(BUILT, JSON.stringify([b, ...built().filter((x) => x.of !== b.of)].slice(0, 6)));
+    } catch {
+        // without storage it is compiled again
+    }
+}
+
 /** A build on Compiler Explorer. Nothing is sent until `refetch`, which is the Compile button. */
 function useLive(source: string, x: Build, data: SecBench) {
     const k = compilerOf(data.compilers, x);
     const flags = flagsOf(x, k?.flags);
+    const of = JSON.stringify([k?.id, flags, source]);
+    // looked up once for each build, not on every key that is typed elsewhere on the page
+    const last = useMemo(() => built().find((b) => b.of === of), [of]);
     return useQuery({
         queryKey: ["security-compile", k?.id, flags, source],
-        queryFn: () => api.securityCompile({ compiler: k!.id, flags, source }),
+        queryFn: async () => {
+            const listing = await api.securityCompile({ compiler: k!.id, flags, source });
+            if (listing.ok) keepBuilt({ of, at: Date.now(), listing });
+            return listing;
+        },
+        initialData: last?.listing,
+        initialDataUpdatedAt: last?.at,
         enabled: false,
         retry: false,
         staleTime: Infinity,
@@ -93,8 +148,10 @@ function useLive(source: string, x: Build, data: SecBench) {
     });
 }
 
-/** How wide the C is beside its two builds, when its longest line fits there and leaves each of them enough; 0 when it goes above them. */
-function useBeside(bench: RefObject<HTMLElement | null>, code: string): number {
+/** How wide the C is beside its two builds, when its longest line fits there and leaves each of them enough; 0 when it goes above them.
+ *  While it is being edited the column keeps its width, and the C goes above for good once a line outgrows it. */
+function useBeside(bench: RefObject<HTMLElement | null>, code: string, covered: boolean, edit: boolean): number {
+    const held = useRef<number | null>(null);
     const [width, setWidth] = useState(0);
     const [letter, setLetter] = useState(7.8);
     useLayoutEffect(() => {
@@ -117,9 +174,16 @@ function useBeside(bench: RefObject<HTMLElement | null>, code: string): number {
             document.fonts.removeEventListener("loadingdone", measure);
         };
     }, [bench]);
-    // the line numbers and the space around them take 64
-    const need = Math.ceil(Math.max(...code.split("\n").map((l) => l.length)) * letter) + 64;
-    return width - need >= 640 ? Math.max(need, Math.round(width / 3)) : 0;
+    // the line numbers and the space around them take 64, and 10 more with room for the marks of what was matched
+    const need = Math.ceil(Math.max(...code.split("\n").map((l) => l.length)) * letter) + (covered ? 74 : 64);
+    const fits = (w: number) => (width - w >= 640 ? w : 0);
+    const own = fits(Math.max(need, Math.round(width / 3)));
+    useLayoutEffect(() => {
+        if (!edit) held.current = null;
+        else if (width && (held.current === null || need > held.current)) held.current = held.current === null ? own : 0;
+    });
+    if (!edit || held.current === null) return own;
+    return need > held.current ? 0 : fits(held.current);
 }
 
 /** An instruction with the operands that differ underlined, and the letter a byte is compared with beside it. */
@@ -159,7 +223,11 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
 
     const p = s.builds;
     const original = r.prog[s.program]!.c;
-    const code = s.mine ? (s.own[s.program] ?? original) : original;
+    const code = textOf(s, r);
+    const matches = s.matches[version(s)];
+    const { seen, shown } = matches?.of === code ? matches : NONE;
+    const match = (now: Omit<Matches, "of">) => setS((o) => ({ ...o, matches: { ...o.matches, [version(o)]: { ...now, of: textOf(o, r) } } }));
+    const again = () => (unpin(), match(NONE));
     const sides = p.map((_, i) => i);
     // hooks are never called a varying number of times: with two builds the third asks for the second again
     const live = [useLive(code, p[0]!, data), useLive(code, p[1]!, data), useLive(code, p[2] ?? p[1]!, data)] as const;
@@ -168,6 +236,12 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         const l: SecListing | undefined = live[i]!.data;
         return kept[i] ?? (l?.ok ? [l.lines, l.from] : undefined);
     });
+    /** What each build last became, to compare with while the code does not compile. */
+    const good = useRef(new Map<string, Listing>());
+    const buildKey = (i: number) => `${s.program} ${JSON.stringify(p[i])}`;
+    useEffect(() => {
+        lists.forEach((l, i) => l && good.current.set(buildKey(i), l));
+    });
     const [left, right, third] = lists;
     // a line of C keeps its colour whatever it is compiled with: the colours are given out per program, not per pair of builds
     const colours = useMemo(() => hues(s.mine ? code.split("\n").map((t, i) => (t.trim() ? i + 1 : 0)) : linesOf(r, s.program)), [s.mine, s.program, s.mine ? code : "", r]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -175,9 +249,11 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     const used = useMemo(() => [...new Set([left, right, third].flatMap((l) => (l ? l[1] : [])))].filter(Boolean).sort((a, b) => a - b), [left, right, third]);
     const aligned = useMemo(() => (p.length === 2 && left && right && p[0]!.a === p[1]!.a && !same(p[0]!, p[1]!) ? align(left[0], right[0]) : null), [left, right, p]);
     const hue = (line: number): CSSProperties | undefined => (colours.has(line) ? ({ "--c": `oklch(var(--tpl) var(--tpc) ${colours.get(line)})` } as CSSProperties) : undefined);
-    const open = (line: number) => !s.covered || s.seen.includes(line);
+    const open = (line: number) => !s.covered || seen.includes(line);
     const follow: Follow = { lit: pin.line || (open(hover.line) ? hover.line : 0), pinned: pin.line, from: pin.line ? pin.from : hover.from, shift };
 
+    /** In the editor no line can be chosen, so the matching waits. */
+    const paused = s.covered && edit;
     /** A line whose instructions are still to be found. */
     const asks = (line: number) => !open(line) && used.includes(line);
 
@@ -186,19 +262,37 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     const seek = (line: number) => {
         setAnswer(null);
         setPin({ line, from: "source" });
+        if (!line) return;
         // what to do next stands below the code, over the builds
-        if (phone && line) requestAnimationFrame(come);
+        if (phone) return void requestAnimationFrame(come);
+        // the instructions to choose from come up as far as the line lets them, and a line that was scrolled past comes back
+        const row = bench.current!.querySelector<HTMLElement>(`.csrc [data-c="${line}"]`)!;
+        const code = row.closest<HTMLElement>(".hx-lines")!;
+        if (row.offsetTop < code.scrollTop || row.offsetTop + row.offsetHeight > code.scrollTop + code.clientHeight) code.scrollTop = row.offsetTop - code.clientHeight / 2;
+        const lists = [...bench.current!.querySelectorAll<HTMLElement>(".cpane .hx-lines[role=listbox]")].filter((b) => b.offsetParent);
+        scrollPage(Math.min(Math.max(0, ...lists.map((b) => below(b, 12))), row.getBoundingClientRect().top - sight()[0] - 12));
     };
-    const reveal = (line: number, shown: boolean) => set({ seen: [...s.seen, line], shown: shown ? [...s.shown, line] : s.shown.filter((l) => l !== line) });
+    const reveal = (line: number, given: boolean) => match({ seen: [...seen, line], shown: given ? [...shown, line] : shown.filter((l) => l !== line) });
     /** Gives the line away. Its instructions can be anywhere in a long list, which on a phone scrolls with the page. */
     const show = () => {
         setAnswer("shown");
         reveal(pin.line, true);
-        requestAnimationFrame(() => {
-            const row = phone && bench.current?.querySelector(`#p${s.tab} .hx-lines .cl[data-c="${pin.line}"]`)?.getBoundingClientRect();
-            const strip = bench.current?.querySelector(".hx-cd")?.getBoundingClientRect().bottom ?? 0;
-            if (row && (row.top < strip || row.bottom > sight()[1])) scrollPage(row.top - strip - 48);
-        });
+        if (phone) follows(s.tab);
+    };
+    /** Brings the first instruction of the chosen line in a build under the strip that stays in sight. */
+    const follows = (i: number) => requestAnimationFrame(() => {
+        const row = bench.current?.querySelector(`#p${i} .hx-lines .cl[data-c="${pin.line}"]`);
+        if (!row) return;
+        if (!phone) return row.scrollIntoView({ block: "nearest" });
+        const r = row.getBoundingClientRect();
+        // where the strip stands once it sticks: its own place is a frame late when the build above changes its length
+        const under = sight()[0] + strip.current!.offsetHeight;
+        if (r.top < under || r.bottom > sight()[1]) scrollPage(r.top - under - 48);
+    });
+    /** On a narrow page one build is shown at a time: the other one opens at the same line of C. */
+    const turn = (i: number) => {
+        set({ tab: i });
+        if (pin.line && open(pin.line)) follows(i);
     };
     const choose = (from: string) => (line: number, keep: boolean, id: string) => {
         // the arrows pass over what is open without leaving the line that is being matched
@@ -232,8 +326,8 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
 
     const pair = (k: Pair) => {
         const next: Partial<State> = { builds: PAIRS[k].of.map((x) => ({ ...x })), tab: Math.min(s.tab, PAIRS[k].of.length - 1) };
-        if (k === "can" && !s.mine && s.program !== "greet") Object.assign(next, { back: s.program, program: "greet", seen: [], shown: [] });
-        else if (k !== "can" && s.back) Object.assign(next, { back: "", ...(s.program === "greet" && !s.mine ? { program: s.back, seen: [], shown: [] } : {}) });
+        if (k === "can" && !s.mine && s.program !== "greet") Object.assign(next, { back: s.program, program: "greet" });
+        else if (k !== "can" && s.back) Object.assign(next, { back: "", ...(s.program === "greet" && !s.mine ? { program: s.back } : {}) });
         // the chosen line stays as long as the code does: what it becomes in the next builds is the question
         if (next.program) (setEdit(false), unpin());
         else if (pin.line) setPin({ line: pin.line, from: "source" });
@@ -292,20 +386,29 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     const source = useMemo(() => codeLines(code), [code]);
     const plain = code.split("\n");
     const sourceRows = useMemo(
-        (): Row[] => source.map((html, i) => ({ id: `cs${i + 1}`, line: i + 1, mark: i + 1, html: html || " ", live: !!plain[i]!.trim(), tinted: used.includes(i + 1) })),
+        (): Row[] => source.map((html, i) => ({ id: `cs${i + 1}`, line: i + 1, mark: i + 1, html: html || " ", live: !!plain[i]!.trim(), tinted: used.includes(i + 1), extra: s.covered && seen.includes(i + 1) ? shown.includes(i + 1) ? " given" : " got" : "" })),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [source, used],
+        [source, used, s.covered, seen, shown],
     );
     const waiting = sides.filter((i) => !lists[i] && !live[i]!.data);
     const busy = waiting.some((i) => live[i]!.isFetching);
     /** Where Compile was pressed: a side, or -1 for the button over the code. */
     const pressed = useRef<number | null>(null);
     const compile = (at: number | null = null) => {
+        if (!waiting.length) return;
         pressed.current = at;
         if (!busy) waiting.forEach((i) => void live[i]!.refetch());
     };
     const bench = useRef<HTMLDivElement>(null);
-    const beside = useBeside(bench, edit ? original : code);
+    /** How tall the text over the switch is: it goes under the header while the switch stays. */
+    const strip = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        const e = strip.current!;
+        const ro = new ResizeObserver(() => e.style.setProperty("--cdh", `${(e.firstElementChild as HTMLElement).offsetHeight}px`));
+        ro.observe(e.firstElementChild!);
+        return () => ro.disconnect();
+    }, []);
+    const beside = useBeside(bench, code, s.covered, edit);
     /** What the compiler answered can come below the fold: it is brought between the header and the dock. */
     const come = () => {
         const said = bench.current?.querySelector<HTMLElement>(".csay:is([role=status],:has([role=alert]))");
@@ -329,11 +432,11 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         const at = pressed.current;
         pressed.current = null;
         if (at < 0) come();
-        // a button that has just been switched off can still hold the focus for a moment
         const held = document.activeElement;
         if (held && held !== document.body && !held.matches(":disabled")) return;
         const find = (q: string) => [...(bench.current?.querySelectorAll<HTMLElement>(q) ?? [])].find((e) => e.offsetParent);
-        (find(at < 0 ? ".ccp:not(:disabled)" : `#p${at} .cno .hx-btn`) ?? (at < 0 ? text.current : null) ?? find(`#p${at < 0 ? s.tab : at} .cvw [aria-pressed=true]`) ?? find(`#p${at < 0 ? s.tab : at} .cbt`))?.focus({ preventScroll: true });
+        // on a wide page the code is still in sight, on a phone the page has moved on to the answer
+        (find(at < 0 ? ".ccp" : `#p${at} .cno .hx-btn`) ?? (at >= 0 ? undefined : phone ? (find(".csay .cer button") ?? find(".csay .cer")) : text.current) ?? find(`#p${at < 0 ? s.tab : at} .cvw [aria-pressed=true]`) ?? find(`#p${at < 0 ? s.tab : at} .cbt`))?.focus({ preventScroll: true });
     }, [busy, waiting.length]); // eslint-disable-line react-hooks/exhaustive-deps
     // more than one side to compile: one button for them all, over the code
     const central = data.live && waiting.length > 1;
@@ -359,8 +462,11 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         e.closest(".ced")!.querySelector(`[data-n="${line}"]`)?.scrollIntoView({ block: "nearest" });
     } : undefined;
 
-    /** The code this bench was made for. */
-    const first = s.program === setup.program && !s.mine;
+    /** What a build became before the code was changed, while nothing newer can be shown. */
+    const old = (i: number) => (complaint || central ? good.current.get(buildKey(i)) : undefined);
+    /** The code this bench was made for, in the builds it was made for. */
+    const asked = s.program === setup.program && !s.mine && PAIRS[setup.pair].of.length === p.length && PAIRS[setup.pair].of.every((x, i) => same(x, p[i]!));
+    const { title } = setup;
     /** Escape closes the pickers it is pressed in, and lets go of the chosen line anywhere else. */
     const escape = (e: KeyboardEvent<HTMLElement>) => {
         if (e.key !== "Escape") return;
@@ -373,10 +479,10 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     };
 
     return (
-        <div className="hx-bench cmp" role="group" aria-label={setup.title} data-tab={s.tab} data-n={p.length} data-bad={complaint ? "" : undefined} data-beside={p.length === 2 && beside ? "" : undefined} style={{ "--cw": `${beside || 0}px` } as CSSProperties} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={escape}>
+        <div className="hx-bench cmp" role="group" aria-label={title} data-tab={s.tab} data-n={p.length} data-bad={complaint ? "" : undefined} data-covered={s.covered ? "" : undefined} data-beside={p.length === 2 && beside ? "" : undefined} style={{ "--cw": `${beside || 0}px` } as CSSProperties} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={escape}>
             <header>
-                <h2>{setup.title}</h2>
-                <p className="cld"><Txt>{first && (s.covered || (!setup.covered && PAIRS[setup.pair].of.length === p.length && PAIRS[setup.pair].of.every((x, i) => same(x, p[i]!)))) ? setup.lead : s.covered ? MATCH : lead(p.length)}</Txt></p>
+                <h2>{title}</h2>
+                <p className="cld"><Txt>{(s.covered ? s.program === setup.program && !s.mine : asked && !setup.covered) ? setup.lead : s.covered ? MATCH : lead(p.length)}</Txt></p>
             </header>
             <div className="hx-cmpb">
                 <div className="hx-cmpt">
@@ -389,7 +495,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                     const [program, own] = e.target.value.split(".");
                                     unpin();
                                     setEdit(false);
-                                    set({ program: program!, mine: !!own, back: "", seen: [], shown: [] });
+                                    set({ program: program!, mine: !!own, back: "" });
                                 }}
                             >
                                 {Object.entries(r.prog).flatMap(([k, v]) => [
@@ -409,9 +515,9 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                         <div className="bar">
                             <b>C</b>
                             <span>
-                                {send && <button type="button" className="hx-btn ccp" disabled={busy} onClick={() => compile(-1)}>{send}</button>}
+                                {send && <button type="button" className="hx-btn ccp" aria-disabled={busy || undefined} onClick={() => busy || compile(-1)}>{send}</button>}
                                 {went !== null && <span className={`cwt${went ? " ok" : ""}`}>{went ? <TickMark /> : <Small />}{outcome}</span>}
-                                {setup.covered && !edit && lists.some(Boolean) && <button type="button" className="hx-copy" onClick={() => (unpin(), set({ covered: !s.covered, seen: [], shown: [] }))}>{s.covered ? "Show all" : "Cover again"}</button>}
+                                {setup.covered && !edit && lists.some(Boolean) && <button type="button" className="hx-copy" onClick={() => (unpin(), set({ covered: !s.covered }), !s.covered && used.every((l) => seen.includes(l)) && match(NONE))}>{s.covered ? "Show all" : "Cover again"}</button>}
                                 <Copy text={code} />
                                 <button type="button" className="hx-copy" ref={editButton} onClick={startEdit}>{edit ? "Done" : "Edit"}</button>
                             </span>
@@ -444,9 +550,12 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                         {complaint && <div className="csay" role="status"><b className={went === null ? undefined : "vh"}>It does not compile</b><Complaint text={complaint} goTo={goTo} /></div>}
                     </section>
                     {/* while lines are matched, what to find and how the last guess went stay in sight over the instructions */}
-                    <div className={`hx-cd${s.covered && (pin.line || answer) ? " on" : ""}`}><div><Tell s={s} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} code={plain} answer={answer} asks={asks(pin.line)} left={next(pin.line)} end={end} onNext={seek} onShow={show} onAgain={() => (unpin(), set({ seen: [], shown: [] }))} /></div></div>
-                    <div className="hx-segm ctab" role="group" aria-label="Build to show">
-                        {sides.map((i) => <button key={i} type="button" aria-pressed={s.tab === i} onClick={() => set({ tab: i })}>{short(p, i)}</button>)}
+                    {/* and where one build is shown at a time, the switch between them always */}
+                    <div className="hx-cdw" ref={strip}>
+                        <div className={`hx-cd${s.covered && (pin.line || answer) ? " on" : ""}`}><div><Tell s={s} seen={seen} shown={shown} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} code={plain} answer={answer} asks={asks(pin.line)} paused={paused} left={next(pin.line)} end={end} onNext={seek} onShow={show} onAgain={again} /></div></div>
+                        <div className="hx-segm ctab" role="group" aria-label="Build to show">
+                            {sides.map((i) => <button key={i} type="button" aria-pressed={s.tab === i} onClick={() => turn(i)}>{short(p, i)}</button>)}
+                        </div>
                     </div>
                     {sides.map((i) => {
                         const x = p[i]!;
@@ -463,7 +572,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                     <Choice name={`Processor, ${where}`} value={x.a} of={archs(all, x).map((a) => [a, ARCH[a]])} onChange={(a) => build(i, { a: a as Arch })} />
                                     <Choice name={`System, ${where}`} value={x.o} of={systems(all, x).map((o) => [o, OS[o]])} onChange={(o) => build(i, { o: o as Os })} />
                                     <Choice name={`Optimisation, ${where}`} value={x.l} of={Object.entries(OPT).map(([l, t]) => [l, t.replace(/^\S+(?=,)/, optFlag({ ...x, l: l as Opt }))])} onChange={(l) => build(i, { l: l as Opt })} />
-                                    <Flags name={`More flags, ${where}`} value={x.x} onChange={(f) => build(i, { x: f })} />
+                                    <Flags name={`More flags, ${where}`} value={x.x} onChange={(f) => build(i, { x: f })} onSend={() => data.live && compile(central ? -1 : i)} />
                                     <button type="button" className="hx-tp" aria-pressed={x.g} onClick={() => build(i, { g: !x.g })}>Stack canary<span className="vh">, {where}</span></button>
                                 </div>
                                 <div className="bar">
@@ -472,6 +581,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                         <button type="button" aria-pressed={s.views[i] === "dec"} onClick={() => view(i, "dec")}>Decompiled<span className="vh">, {where}</span></button>
                                     </div>
                                     {(s.views[i] === "dec" ? dec : list) && <Copy text={s.views[i] === "dec" ? dec! : list![0].join("\n")} label={`Copy the ${where} side`} />}
+                                    {s.views[i] === "asm" && !list && old(i) && <span className="cold">{busy ? "Compiling…" : "Last that compiled"}</span>}
                                 </div>
                                 <div className="cout">
                                     {s.views[i] === "dec" ? (
@@ -487,16 +597,17 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                             </div>
                                         )
                                     ) : list ? (
-                                        <Assembly name={`r${i}`} label={`Assembly, ${where}. Up and down follow the instructions.${s.covered ? " Enter matches one with the chosen line." : ""}`} list={list} marks={aligned?.near ? aligned.marks[i as 0 | 1] : undefined} open={open} covered={s.covered} seen={s.seen} wrong={answer && typeof answer === "object" && asks(answer.from) ? answer.id : undefined} hue={hue} follow={follow} onPin={choose(`r${i}`)} onHover={point(`r${i}`)} />
+                                        <Assembly name={`r${i}`} label={`Assembly, ${where}. Up and down follow the instructions.${s.covered && !paused ? " Enter matches one with the chosen line." : ""}`} list={list} marks={aligned?.near ? aligned.marks[i as 0 | 1] : undefined} open={open} covered={s.covered} paused={paused} seen={seen} wrong={answer && typeof answer === "object" && asks(answer.from) ? answer.id : undefined} hue={hue} follow={follow} onPin={choose(`r${i}`)} onHover={point(`r${i}`)} />
                                     ) : (
-                                        <Ask q={live[i]!} x={x} data={data} code={code} central={central ? name : undefined} said={!!complaint} goTo={goTo} compile={() => compile(i)} mine={s.mine} />
+                                        <Ask q={live[i]!} x={x} data={data} code={code} central={central ? name : undefined} said={!!complaint} last={old(i)} goTo={goTo} compile={() => compile(i)} mine={s.mine} />
                                     )}
                                 </div>
                                 <p className="cft">
                                     {s.views[i] === "dec" && dec && pin.line > 0 && <span className="cfd">Decompiled code isn't tied to lines. <button type="button" className="hx-lk" onClick={(e) => (view(i, "asm"), e.currentTarget.closest(".cpane")?.querySelector<HTMLElement>(".cvw button")?.focus({ preventScroll: true }))}>Open the assembly</button> to follow line {pin.line}.</span>}
                                     {s.views[i] === "dec" ? dec && `Decompiled by ${r.dec.by}. ` : list && `${instructions(list)} ${count(instructions(list))}. `}
                                     {(s.views[i] === "dec" ? dec : kept[i]) && `Recorded with ${CC[x.c]} ${r.ver[x.c]}${x.o === "macos" ? ", using Clang's macOS target" : ""}.`}
-                                    {s.views[i] === "asm" && !kept[i] && list && `Compiled live with ${compilerOf(all, x)?.name}.`}
+                                    {s.views[i] === "asm" && !list && old(i) && `${instructions(old(i)!)} ${count(instructions(old(i)!))}, from the last code that compiled.`}
+                                    {s.views[i] === "asm" && !kept[i] && list && `Compiled ${live[i]!.isFetchedAfterMount ? "live" : "earlier"} with ${compilerOf(all, x)?.name}.`}
                                 </p>
                             </section>
                         );
@@ -517,9 +628,17 @@ function Choice({ name, value, of, onChange }: { name: string; value: string; of
     );
 }
 
-/** Typed flags take effect a moment after the last key, so half a flag is never a build. */
-function Flags({ name, value, onChange }: { name: string; value: string; onChange: (v: string) => void }) {
+/** Typed flags take effect a moment after the last key, so half a flag is never a build. Enter takes them at once and compiles. */
+function Flags({ name, value, onChange, onSend }: { name: string; value: string; onChange: (v: string) => void; onSend: () => void }) {
     const [text, setText] = useState(value);
+    const [send, setSend] = useState(false);
+    useEffect(() => {
+        if (!send || text !== value) return;
+        setSend(false);
+        // after the effects of the page around it: until then the query still has the flags of before
+        queueMicrotask(onSend);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [send, text, value]);
     useEffect(() => {
         setText(value);
     }, [value]);
@@ -529,7 +648,12 @@ function Flags({ name, value, onChange }: { name: string; value: string; onChang
         return () => clearTimeout(t);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [text, value]);
-    return <label className="cfl"><span className="vh">{name}</span><input value={text} maxLength={200} placeholder="More flags" autoCapitalize="off" autoComplete="off" spellCheck={false} onChange={(e) => setText(e.target.value)} /></label>;
+    return <label className="cfl"><span className="vh">{name}</span><input value={text} maxLength={200} placeholder="More flags" autoCapitalize="off" autoComplete="off" spellCheck={false} enterKeyHint="go" onChange={(e) => (setSend(false), setText(e.target.value))} onKeyDown={(e) => {
+        if (e.key !== "Enter" || e.repeat) return;
+        e.preventDefault();
+        if (text !== value) onChange(text);
+        setSend(true);
+    }} /></label>;
 }
 
 function Copy({ text, label }: { text: string; label?: string }) {
@@ -543,19 +667,19 @@ function Copy({ text, label }: { text: string; label?: string }) {
     return <button type="button" className="hx-copy" aria-label={said ? undefined : label} aria-live="polite" onClick={copy}>{said ? "Copied" : "Copy"}</button>;
 }
 
-function rowsOf(name: string, list: Listing, marks: Aligned["marks"][number] | undefined, open: (line: number) => boolean, wrong?: string): Row[] {
+function rowsOf(name: string, list: Listing, marks: Aligned["marks"][number] | undefined, open: (line: number) => boolean, wrong?: string, paused = false): Row[] {
     return list[0].map((l, n) => {
         const line = list[1][n] ?? 0;
         const ok = open(line);
         const id = `${name}-${n}`;
         // a wrong guess says on the spot which line it is from
-        return { id, line, mark: line ? (ok ? line : id === wrong ? <b className="no">{line}</b> : <span aria-label="covered">?</span>) : "", html: instruction(l, marks?.get(n), ok), live: line > 0, asks: line > 0 && !ok, tinted: line > 0 && ok, extra: marks?.get(n) === "only" ? " hx-add" : "" };
+        return { id, line, mark: line ? (ok ? line : id === wrong ? <b className="no">{line}</b> : !paused && <span aria-label="covered">?</span>) : "", html: instruction(l, marks?.get(n), ok), live: line > 0 && (ok || !paused), asks: line > 0 && !ok && !paused, tinted: line > 0 && ok, extra: marks?.get(n) === "only" ? " hx-add" : "" };
     });
 }
 
-function Assembly({ name, label, list, marks, open, covered, seen, wrong, ...rest }: { name: string; label: string; list: Listing; marks: Aligned["marks"][number] | undefined; open: (line: number) => boolean; covered: boolean; seen: number[]; wrong: string | undefined } & Pick<Parameters<typeof Lines>[0], "hue" | "follow" | "onPin" | "onHover">) {
+function Assembly({ name, label, list, marks, open, covered, paused, seen, wrong, ...rest }: { name: string; label: string; list: Listing; marks: Aligned["marks"][number] | undefined; open: (line: number) => boolean; covered: boolean; paused: boolean; seen: number[]; wrong: string | undefined } & Pick<Parameters<typeof Lines>[0], "hue" | "follow" | "onPin" | "onHover">) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    const rows = useMemo(() => rowsOf(name, list, marks, open, wrong), [name, list, marks, covered, seen, wrong]);
+    const rows = useMemo(() => rowsOf(name, list, marks, open, wrong, paused), [name, list, marks, covered, paused, seen, wrong]);
     return <Lines name={name} label={label} rows={rows} marks={!!marks} {...rest} />;
 }
 
@@ -602,7 +726,9 @@ function Answer({ line, builds, lists, aligned, hue }: { line: number; builds: r
     );
 }
 
-const reason = (e: Error | null) => (e instanceof ApiError ? e.message : "Compiler Explorer could not be reached. Try again in a moment.");
+/** An answer without a sentence of ours comes from something between here and Anneal, and no answer at all from nobody: neither is
+ *  about Compiler Explorer, whose failures Anneal puts in words itself. */
+const reason = (e: Error | null) => (e instanceof ApiError && e.status === 429 ? "That was a lot of builds at once. Wait a minute, then try again." : e instanceof ApiError && e.code !== "unknown" ? e.message : "Anneal could not be reached. Your code is kept. Try again in a moment.");
 
 /** Where a letter of a text stands in the window. */
 function spot(of: HTMLElement, at: number): DOMRect {
@@ -636,11 +762,16 @@ function Complaint({ text, goTo }: { text: string; goTo?: GoTo }) {
 }
 
 /** A build that is not recorded: what would be sent where, and the button that sends it, unless one over the code does (`central`). */
-function Ask({ q, x, data, code, central, said, goTo, compile, mine }: { q: ReturnType<typeof useLive>; x: Build; data: SecBench; code: string; central: string | undefined; said: boolean; goTo: GoTo | undefined; compile: () => void; mine: boolean }) {
+function Ask({ q, x, data, code, central, said, last, goTo, compile, mine }: { q: ReturnType<typeof useLive>; x: Build; data: SecBench; code: string; central: string | undefined; said: boolean; last: Listing | undefined; goTo: GoTo | undefined; compile: () => void; mine: boolean }) {
     const k = compilerOf(data.compilers, x)!;
     const flags = flagsOf(x, k.flags);
     const link = <a className={`hx-btn${data.live ? " hx-quiet" : ""}`} href={explorerLink(code, [{ id: k.id, options: flags }])} target="_blank" rel="noopener">Open in Compiler Explorer<Out /></a>;
     // the message under the code is for every build
+    // what there was before stays until there is something new to compare it with
+    if (last && (said || central))
+        return (
+            <div className="hx-lines old" tabIndex={0} role="region" aria-label="From the last code that compiled">{last![0].map((l, n) => <div key={n} className="cl"><i /><code dangerouslySetInnerHTML={{ __html: instruction(l, undefined, false) }} /></div>)}</div>
+        );
     if (said) return <div className="cno">Nothing to show until it compiles.</div>;
     if (q.data && !q.data.ok)
         return (
@@ -653,7 +784,7 @@ function Ask({ q, x, data, code, central, said, goTo, compile, mine }: { q: Retu
     const failed = q.isError && !q.isFetching;
     return (
         <div className="cno" role="status">
-            <p><b>{k.name}</b><code>{flags}</code></p>
+            <p><b>{k.name}</b><code>{whole(flags)}</code></p>
             {failed && !central && <p className="cer">{reason(q.error)}</p>}
             {central && q.isFetching ? <p>Compiling…</p> : central ? (
                 <p>{mine ? "Your own code" : "This build"} is not recorded here. Press {central} over the code to see what it becomes.</p>
@@ -675,8 +806,11 @@ const capital = (t: string) => t && t[0]!.toUpperCase() + t.slice(1);
 const count = (n: number) => `instruction${n === 1 ? "" : "s"}`;
 
 /** What the sides say about the chosen line, or about the whole function. */
-function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, end, onNext, onShow, onAgain }: {
+function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answer, asks, paused, left, end, onNext, onShow, onAgain }: {
     s: State;
+    /** What was matched in this code, and what of it was shown. */
+    seen: number[];
+    shown: number[];
     r: Recorded;
     pin: number;
     lists: readonly (Listing | undefined)[];
@@ -686,6 +820,7 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, end,
     answer: Guess;
     /** The chosen line's instructions are still to be found. */
     asks: boolean;
+    paused: boolean;
     /** The line to match after this one. */
     left: number | undefined;
     end: ReactNode;
@@ -699,6 +834,7 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, end,
     let more: ReactNode = null;
     /** What to press next. One button whatever it says, so the keyboard stays on it from line to line. */
     let press: [string, () => void] | null = null;
+    const how = answer ? "Press another." : "Press an instruction it became.";
     const foot = useRef<HTMLParagraphElement>(null);
     const pressed = useRef(false);
     useEffect(() => {
@@ -706,8 +842,8 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, end,
         if (pressed.current && document.activeElement === document.body) foot.current?.querySelector<HTMLElement>("button,a")?.focus({ preventScroll: true });
         pressed.current = false;
     });
-    const seen = lines.filter((l) => s.seen.includes(l));
-    const given = seen.filter((l) => s.shown.includes(l)).length;
+    const seen = lines.filter((l) => found.includes(l));
+    const given = seen.filter((l) => shown.includes(l)).length;
     /** How the matching went so far; empty before the first line. */
     const score = seen.length ? `You matched ${seen.length - given} of ${lines.length} line${lines.length === 1 ? "" : "s"}.${given ? ` ${given} ${given === 1 ? "was" : "were"} shown.` : ""}` : "";
     /** `At -O0: 12 instructions. At -O2: 3.` */
@@ -717,7 +853,7 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, end,
         head = (
             <>
                 {answer && typeof answer === "object" && <strong className="no">No, that one came from line {answer.from}. </strong>}
-                <strong>Line {pin}</strong> <code>{code[pin - 1]!.trim()}</code> {answer ? "Press another." : "Press an instruction it became."}
+                <strong>Line {pin}</strong> <code>{code[pin - 1]!.trim()}</code> <span className="how">{how}</span>
             </>
         );
         press = ["Show this line", onShow];
@@ -731,8 +867,9 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, end,
             if (gone >= 0) more = `No instruction carries this line's number ${say(p, there[gone]!.i)}. The compiler merged it into other lines or dropped it.`;
         }
         if (s.covered) more = <>{more}{more && " "}{!left && <>{score} {end} <button type="button" className="hx-lk" onClick={onAgain}>Match them again</button></>}</>;
-        if (s.covered && left) press = ["Next line", () => onNext(left)];
-    } else if (s.covered) {
+        if (s.covered && left && !paused) press = ["Next line", () => onNext(left)];
+    } else if (paused) head = "Press Done to match its lines.";
+    else if (s.covered) {
         head = answer === "first" ? "Choose a line of C first, then press an instruction it became." : score || `${lines.length === 1 ? "One line" : `${lines.length} lines`} became instructions. Choose one, then press an instruction it became.`;
         if (!left && score) more = <>{end} <button type="button" className="hx-lk" onClick={onAgain}>Match them again</button></>;
     } else if (p.length === 2 && same(p[0]!, p[1]!)) head = "Both sides are the same build. Change one of them.";
@@ -748,8 +885,8 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, end,
     }
     return (
         <>
-            <p role="status">{head}</p>
-            {(more || press || s.back) && <p ref={foot}>{s.back && <>Switched to <b>{r.prog[s.program]!.t}</b>, because <code>{s.back}</code> has no array to protect. </>}{more}{more && press && " "}{press && <button type="button" className="hx-lk" onClick={() => ((pressed.current = true), press![1]())}>{press[0]}</button>}</p>}
+            <p role="status" className={asks ? "ask" : undefined}>{head}</p>
+            {(more || press || s.back) && <p ref={foot}>{s.back && <>Switched to <b>{r.prog[s.program]!.t}</b>, because <code>{s.back}</code> has no array to protect. </>}{more}{more && press && " "}{press && <>{s.covered && seen.length > 0 && <span className="csc">{seen.length} of {lines.length} </span>}{asks && <span className="cho" aria-hidden="true">{how}</span>}<button type="button" className="hx-lk" onClick={() => ((pressed.current = true), press![1]())}>{press[0]}</button></>}</p>}
         </>
     );
 }
