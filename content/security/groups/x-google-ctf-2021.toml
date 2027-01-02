@@ -123,6 +123,7 @@ feel = "Stretch"
 platform = "py"
 format = "Script"
 kind = "CTF"
+lessons = ["solvers"]
 links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/pwn-atheris"]]
 done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"

@@ -35,6 +35,10 @@ def text(v):
     return json.dumps(v, ensure_ascii=False).replace("\x7f", "\\u007f")
 
 
+# Articles the guide hides as steps, and where each one is: a text that points at one links straight to it.
+READING = {}
+
+
 class Clean(html.parser.HTMLParser):
     """The HTML the app shows: a short list of tags, links as `<a href="https://…">` or `<a ref="step id or #lesson">`, nothing else."""
 
@@ -48,6 +52,8 @@ class Clean(html.parser.HTMLParser):
         a = dict(attrs)
         if tag == "button":
             self.drop += 1
+        elif tag == "a" and a.get("data-ref") in READING:
+            self.out.append(f'<a href="{html.escape(READING[a["data-ref"]])}">')
         elif tag == "a" and a.get("data-ref"):
             self.out.append(f'<a ref="{html.escape(a["data-ref"].replace("#lesson-", "#"))}">')
         elif tag == "a":
@@ -146,6 +152,8 @@ def main():
     ids = [s["id"] for s in every]
     hidden = {s["id"] for s in every if s.get("hidden")}
     shown = set(ids) - hidden
+    READING.update({s["id"]: s["urls"][0][1] for s in every if s["id"] in hidden and s["urls"]})
+    groups = [g for g in groups if any(s["id"] in shown for s in g["steps"])]  # a list of articles only has nothing to solve
     lessons = {k.removeprefix("lesson-"): v for k, v in d["lessons"].items()}
     bad = [f"step {i} is used twice" for i in sorted({i for i in ids if ids.count(i) > 1})]
     bad += [f"step {i} disappeared: its saved progress would be lost" for i in sorted(old_steps - set(ids) - gone)]
@@ -168,13 +176,14 @@ def main():
         write(ROOT / f"skills/{k['id']}.toml", table({"name": k["name"], "kind": k["kind"], "topic": areas.index(k["area"]), "level": k["level"], "goal": k["goal"], "intro": k["intro"], "needs": [n for n in k["needs"] if inside[n]], "learn": learn, "steps": inside[k["id"]]}))
     for k, l in lessons.items():
         write(ROOT / f"lessons/{k}.toml", table({"title": l["title"], "summary": l["sum"], "topic": l["topic"], "next": [i for i in l["next"] if i in shown], "html": clean(l["html"]) + "\n"}))
-    for k, r in d["routes"].items():
+    routes = {k: r for k, r in d["routes"].items() if k in {g["id"] for g in groups}}
+    for k, r in routes.items():
         keep = [(s, [i.replace("#lesson-", "#") for i in s["items"] if i not in hidden]) for s in r["stages"]]
         stages = "".join("\n[[stages]]\n" + table({"title": s["title"], "text": clean(s["text"]), "items": items, "links": s.get("links")}) for s, items in keep if items or s.get("links"))
         write(ROOT / f"routes/{k}.toml", table({"title": r["title"], "summary": clean(r["desc"]), "note": clean(r.get("note"))}) + stages)
     for k, body in d["sessions"].items():
         write(ROOT / f"snippets/{k}.toml", table({"html": clean(body) + "\n"}))
-    for folder, used in {"groups": {g["id"] for g in groups}, "skills": {k["id"] for k in skills}, "routes": set(d["routes"])}.items():
+    for folder, used in {"groups": {g["id"] for g in groups}, "skills": {k["id"] for k in skills}, "routes": set(routes)}.items():
         for f in sorted((ROOT / folder).glob("*.toml")):
             if f.stem not in used:
                 print("no longer in the guide, and not shown:", f.relative_to(ROOT))

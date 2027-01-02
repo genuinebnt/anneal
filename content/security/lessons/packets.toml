@@ -1,0 +1,70 @@
+title = "How a packet travels"
+summary = "Follow one web request from a name to bytes on the wire and back, using a real capture."
+topic = "Networks / Foundations"
+next = ["n-wireshark", "nt-nmap-first-scan", "pc-intercepting-communication-29-challenges"]
+html = '''
+<p>Every program you reverse that talks to a server, every piece of malware that calls home and every cheat that fakes a packet depends on a few layers of addressing. If you can read those layers in a capture, you can tell what a program said, to whom, and whether the other side believed it. This page follows one real request all the way through, then shows how to watch your own.</p>
+<h2>Three addresses, three jobs</h2>
+<p>A packet carries three kinds of address, and each one answers a different question.</p>
+<p>The <strong>MAC address</strong> (six bytes, such as <code>3c:22:fb:10:4e:91</code>) says which network card on this wire should pick the frame up. It changes at every hop, because each router rewrites it for the next link.</p>
+<p>The <strong>IP address</strong> (such as <code>192.168.1.20</code>, or <code>127.0.0.1</code> for your own machine) says which computer the packet is for, end to end. Routers read it to decide where to send the packet next. It stays the same for the whole trip, unless something in between rewrites it on purpose, as a home router does with NAT.</p>
+<p>The <strong>port</strong> (a number from 1 to 65535) says which program on that computer gets the data. A web server usually listens on 80 or 443, SSH on 22, DNS on 53. The side that starts the connection picks a random high port for itself, so the server knows where to answer.</p>
+<h2>Before the first byte: ARP and DNS</h2>
+<p>Your program knows a name, such as <code>example.org</code>. It needs an IP address, so it asks <strong>DNS</strong>. The question usually goes to port 53 over UDP, one small packet out ("what is the A record for example.org?") and one back with the address. <a ref="nt-implement-dns">nt-implement-dns</a> has you build that packet by hand, byte by byte.</p>
+<p>Your computer now knows the IP address, but it can only put frames on the local wire, and frames need a MAC address. If the target is on another network, the frame goes to the router, so the computer needs the router's MAC. It asks with <strong>ARP</strong>, a broadcast to every card on the wire. Wireshark shows it almost word for word: <code>Who has 192.168.1.1? Tell 192.168.1.20</code>. The router answers with its MAC, and your computer keeps the answer in a table for a few minutes. <code>ip neigh</code> on Linux and <code>arp -a</code> on Windows and macOS show that table.</p>
+<h2>One real request, packet by packet</h2>
+<p>The lines below are a real capture, taken on a Linux machine while <code>curl</code> fetched a page from Python's built-in web server. Both ends were on the same machine, so the traffic never touched a wire and there is no ARP or Ethernet header: this is the IP and TCP part alone. It is printed the way <code>tcpdump -n</code> prints it, with times counted from the first packet, sequence numbers counted from the start of each side's stream, and each line trimmed to the fields used here.</p>
+<pre>0.000000 IP 127.0.0.1.59766 &gt; 127.0.0.1.8000: Flags [S],  seq 1759436164, length 0
+0.000026 IP 127.0.0.1.8000 &gt; 127.0.0.1.59766: Flags [S.], seq 455276129, ack 1759436165, length 0
+0.000045 IP 127.0.0.1.59766 &gt; 127.0.0.1.8000: Flags [.],  ack 1, length 0
+0.000062 IP 127.0.0.1.59766 &gt; 127.0.0.1.8000: Flags [P.], seq 1:78, ack 1, length 77: HTTP: GET / HTTP/1.1
+0.000070 IP 127.0.0.1.8000 &gt; 127.0.0.1.59766: Flags [.],  ack 78, length 0
+0.001892 IP 127.0.0.1.8000 &gt; 127.0.0.1.59766: Flags [P.], seq 1:157, ack 78, length 156: HTTP: HTTP/1.0 200 OK
+0.001906 IP 127.0.0.1.59766 &gt; 127.0.0.1.8000: Flags [.],  ack 157, length 0
+0.001918 IP 127.0.0.1.8000 &gt; 127.0.0.1.59766: Flags [P.], seq 157:467, ack 78, length 310: HTTP
+0.001926 IP 127.0.0.1.59766 &gt; 127.0.0.1.8000: Flags [.],  ack 467, length 0
+0.001934 IP 127.0.0.1.8000 &gt; 127.0.0.1.59766: Flags [F.], seq 467, ack 78, length 0
+0.001979 IP 127.0.0.1.59766 &gt; 127.0.0.1.8000: Flags [F.], seq 78, ack 468, length 0
+0.002007 IP 127.0.0.1.8000 &gt; 127.0.0.1.59766: Flags [.],  ack 79, length 0</pre>
+<p>Read the first three lines as a conversation. The client (port 59766, picked at random) sends <strong>SYN</strong>: "I want to talk, and I will number my bytes from 1759436164". The server answers <strong>SYN-ACK</strong> (<code>S.</code>): "agreed, I number mine from 455276129, and the next byte I expect from you is 1759436165". The client's plain <strong>ACK</strong> closes the <strong>three-way handshake</strong>. No data has moved yet, and it took 45 microseconds.</p>
+<p>From here <code>tcpdump</code> counts from zero on each side, which is easier to read. The fourth line carries the request itself: 77 bytes, numbered 1 to 77 (<code>seq 1:78</code> means "from 1 up to, not including, 78"). Those 77 bytes are plain text:</p>
+<pre>GET / HTTP/1.1
+Host: 127.0.0.1:8000
+User-Agent: curl/8.5.0
+Accept: */*</pre>
+<p>followed by an empty line, which is how HTTP marks the end of the headers. The server acknowledges with <code>ack 78</code>: "I have everything up to byte 77, send 78 next". Each side's <code>ack</code> is always the next byte it expects from the other.</p>
+<p>About 1.8 milliseconds later the server answers in two pieces: 156 bytes of headers starting <code>HTTP/1.0 200 OK</code>, then 310 bytes of HTML. The client acknowledges each one, up to byte 466.</p>
+<p>The last three lines close the connection. The server sends <strong>FIN</strong> first, because it answered with HTTP/1.0, which closes after every response. A FIN uses up one sequence number, which is why the client acknowledges 468, not 467. The client then sends its own FIN, and the server's final ACK of 79 ends it. Twelve packets carried 543 bytes of real content.</p>
+<h2>What a capture tells a reverser</h2>
+<p>Look at what you learned without any source code: which program started the talk, which port the server uses, the exact request, how long the server took, and who closed first. For a program you are reversing, that is a map of where to look: find the code that builds the 77 bytes, and the code that reads the first line of the answer. <a ref="#protocols">#lesson-protocols</a> takes this further with a protocol nobody has documented, and <a ref="#http">#lesson-http</a> goes deeper into the web part.</p>
+<h2>Watch your own</h2>
+<p>On Linux, start a server in one terminal, capture in a second and make a request in a third:</p>
+<pre>python3 -m http.server 8000 --bind 127.0.0.1
+sudo tcpdump -i lo -n -A port 8000
+curl http://127.0.0.1:8000/</pre>
+<p><code>-i lo</code> listens on the loopback interface, <code>-n</code> stops <code>tcpdump</code> from looking up names, and <code>-A</code> prints the bytes as text. On macOS the loopback interface is <code>lo0</code>. On Windows, install Wireshark with its Npcap driver and pick the "Adapter for loopback traffic capture". To keep a capture for Wireshark, add <code>-w first.pcap</code>.</p>
+<h2>Asking every door: a port scan</h2>
+<p>A port scanner sends the first packet of a handshake to many ports and sorts the answers. A SYN-ACK back means a program is listening, so the port is <strong>open</strong>. A reset (<code>R</code>) means the computer is there but nothing listens, so it is <strong>closed</strong>. No answer at all usually means a firewall dropped the packet, and Nmap calls that <strong>filtered</strong>.</p>
+<p>Scan only machines you own or have written permission to test. Your own machine is the right first target:</p>
+<pre>nmap -sT -p 8000,8001 127.0.0.1</pre>
+<p>With the Python server still running, Nmap should report 8000 open and 8001 closed. <code>-sT</code> completes each handshake the ordinary way and needs no special rights; <code>-sS</code>, the default when you run Nmap as root, sends the SYN and never finishes the handshake. Run the scan with <code>tcpdump</code> open and you can watch both kinds of reply arrive.</p>
+<h2>Practice</h2>
+<p>Read <a href="https://wizardzines.com/zines/tcpdump/">nt-tcpdump-zine</a>, then do <a ref="n-wireshark">n-wireshark</a> and <a ref="nt-nmap-first-scan">nt-nmap-first-scan</a>. <a ref="pc-intercepting-communication-29-challenges">pc-intercepting-communication-29-challenges</a> has you sniff, spoof and take over real connections in a safe lab.</p>
+<h2>Check yourself</h2>
+<ol><li>Why does the client's port number change every time you run <code>curl</code>, while the server's stays 8000?</li></ol>
+<details><summary>Show the answer</summary>
+<p>The server has to be somewhere known, so it listens on a fixed port. The client only needs a return address, so the operating system hands it a free high port for each new connection. That also keeps two connections from the same machine apart.</p>
+</details>
+<ol><li>A capture shows a SYN to port 443, then nothing. What are the likely reasons?</li></ol>
+<details><summary>Show the answer</summary>
+<p>A firewall dropped the SYN or the answer, the address is wrong, or the machine is off. If the port were simply closed and reachable, a reset would have come back. Nmap would call this port filtered.</p>
+</details>
+<ol><li>The server's last packet says <code>ack 79</code>, but the client only sent 77 bytes. Where did the other two numbers go?</li></ol>
+<details><summary>Show the answer</summary>
+<p>The SYN and the FIN each use one sequence number although they carry no data. So the client used one for its SYN, 77 for the request and one for its FIN, and the next number would have been 79.</p>
+</details>
+<ol><li>Your computer can reach <code>192.168.1.1</code> but the ARP table shows no entry for <code>8.8.8.8</code>, which you also reached. Why?</li></ol>
+<details><summary>Show the answer</summary>
+<p>ARP only works on the local wire. Packets for <code>8.8.8.8</code> go to the router, so the only MAC address needed is the router's. The far address never appears in the ARP table.</p>
+</details>
+'''

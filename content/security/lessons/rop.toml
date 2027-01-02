@@ -1,0 +1,54 @@
+title = "Return-oriented programming"
+summary = "When the stack won't run your code, borrow the program's own instructions and chain them through the return address."
+topic = "Exploitation / ROP"
+next = ["ropemp", "phx345", "rop-callme", "pc-return-oriented-programming-30-challenges"]
+html = '''
+<p>Once you can overwrite a return address, the obvious next move is to point it at shellcode you left on the stack. Modern systems stop that: the stack is marked <strong>no-execute</strong>, so the processor refuses to run bytes there. That defence, covered in <a ref="#defences">#lesson-defences</a>, does not stop you redirecting execution. It only stops you supplying new code. So instead you build what you need out of code that is already in the program, and <strong>return-oriented programming</strong> is how you stitch those pieces together. Every example here was built and run against a real binary.</p>
+<h2>The idea: the return address is a program counter</h2>
+<p>When a function runs <code>ret</code>, it pops the top of the stack into the instruction pointer and jumps there. You control the stack, so you control where each <code>ret</code> goes. Put one address on the stack and <code>ret</code> runs it; end that snippet with its own <code>ret</code> and it pops the next address you planted, and so on. The stack becomes a list of addresses, and the program walks down it. A short run of instructions that ends in <code>ret</code> is called a <strong>gadget</strong>, and a sequence of gadget addresses is a <strong>ROP chain</strong>.</p>
+<h2>The simplest case: return to a function</h2>
+<p>Sometimes the program already contains exactly the code you want. Here is a small vulnerable program with a function that is never called:</p>
+<pre>void win(void) { puts("win() reached"); system("/bin/sh"); }
+void vuln(void) { char buf[32]; gets(buf); }
+int main(void) { setbuf(stdout, 0); vuln(); return 0; }</pre>
+<p><code>gets</code> reads without limit, so you can overflow <code>buf</code>. The layout, from <a ref="#x86-32">#lesson-x86-32</a> applied to 64-bit, is 32 bytes of buffer, then 8 bytes of saved <code>rbp</code>, then the return address. So 40 bytes of padding put your next bytes exactly on the return address. Overwrite it with the address of <code>win</code>, compiled here at <code>0x401196</code>:</p>
+<pre>import struct
+win = 0x401196
+ret = 0x40101a                 # a plain `ret` instruction in the binary
+payload  = b"A" * 40
+payload += struct.pack("&lt;Q", ret)    # one alignment gadget
+payload += struct.pack("&lt;Q", win)    # then jump to win()</pre>
+<p>Feed that to the program and it prints <code>win() reached</code> and drops you into a shell. This is the first challenge in ROP Emporium, <a ref="ropemp">ropemp</a>, and it is the whole idea in miniature: you did not inject code, you reused a function the program already had.</p>
+<h2>Why the extra <code>ret</code>?</h2>
+<p>Notice the lone <code>ret</code> before <code>win</code>. The 64-bit calling convention wants the stack 16-byte aligned when a <code>call</code> happens, and <code>system</code> internally uses an instruction that faults if it is not. Your overflow can leave the stack off by 8. A single <code>ret</code> gadget, which does nothing but pop one slot and jump, nudges the alignment back before <code>win</code> runs. When a ret2win "should" work but crashes inside <code>system</code> or a library call, this is almost always why: add one <code>ret</code> gadget and try again.</p>
+<h2>Passing an argument: pop gadgets</h2>
+<p><code>win</code> took no arguments, so returning to it was enough. Usually you need to set a register first, for example to call <code>system("/bin/sh")</code> yourself. You cannot write a <code>mov</code> in the middle of a chain, because you can only jump to code that already exists. So you look for a gadget shaped like this:</p>
+<pre>pop rdi
+ret</pre>
+<p>It pops the next stack slot into <code>rdi</code>, then returns to the slot after that. On 64-bit Linux <code>rdi</code> is the first argument, so to call <code>system("/bin/sh")</code> your chain becomes: the address of <code>pop rdi; ret</code>, then the address of the string <code>"/bin/sh"</code>, then the address of <code>system</code>. When the first gadget returns, <code>rdi</code> holds the string pointer and execution lands in <code>system</code>. <a ref="rop-callme">rop-callme</a> has you set three arguments this way, with <code>pop rdi; pop rsi; pop rdx</code> gadgets.</p>
+<h2>Finding gadgets</h2>
+<p>You do not read the whole binary looking for these. A gadget finder scans for every <code>ret</code> and shows you the bytes before it. The common tool is <code>ROPgadget</code> or <code>ropper</code>:</p>
+<pre>ROPgadget --binary vuln | grep "pop rdi ; ret"</pre>
+<p>Gadgets can also appear in the middle of other instructions, because x86 is a variable-length encoding: jump one byte into a longer instruction and the processor decodes something entirely different. That is why even small binaries yield a surprising number of gadgets, and why stripping functions does not remove them. When the program itself is too small, you pull gadgets from the C library it loads, which is the subject of <strong>ret2libc</strong> and is where a leak of libc's address becomes the key that unlocks everything.</p>
+<h2>Reading a chain</h2>
+<p>To recognise ROP in someone else's exploit, or in a crash, read the stack at the crash as a list of addresses rather than data. If each 8-byte value points just after a <code>ret</code> somewhere in the binary or in libc, you are looking at a chain, and you can annotate it gadget by gadget: this one sets <code>rdi</code>, this is the string, this is the call. The same reading works on a malicious document's payload once you have found where it pivots the stack.</p>
+<h2>Practice</h2>
+<p>Do <a ref="ropemp">ropemp</a> in order: <code>ret2win</code> is the example above, then <code>split</code> and <code>callme</code> add argument-passing, and the later ones build full chains and pivots. <a ref="phx345">phx345</a> and pwn.college's <a ref="pc-return-oriented-programming-30-challenges">pc-return-oriented-programming-30-challenges</a> drill the same skills with different guards in the way. Build the example above yourself first, with <code>gcc -fno-stack-protector -no-pie</code>, so you see a chain work end to end before a challenge adds obstacles.</p>
+<h2>Check yourself</h2>
+<ol><li>NX (no-execute) is on. Why does that stop classic shellcode but not ROP?</li></ol>
+<details><summary>Show the answer</summary>
+<p>NX marks writable memory, like the stack, as non-executable, so bytes you inject there cannot run. ROP never runs injected bytes: it only jumps to code already marked executable, the program's own instructions, so NX does not apply to it.</p>
+</details>
+<ol><li>You have a <code>pop rdi; ret</code> gadget and the addresses of <code>system</code> and a <code>"/bin/sh"</code> string. In what order do you place them on the stack to call <code>system("/bin/sh")</code>?</li></ol>
+<details><summary>Show the answer</summary>
+<p>The gadget address first, then the address of <code>"/bin/sh"</code>, then the address of <code>system</code>. The gadget pops the string pointer into <code>rdi</code>, then returns into <code>system</code>, which reads its first argument from <code>rdi</code>.</p>
+</details>
+<ol><li>Your ret2win sets the return address to <code>win</code> and the function starts running, but it crashes inside <code>system</code>. The address is right. What is the usual fix?</li></ol>
+<details><summary>Show the answer</summary>
+<p>A stack-alignment fault: 64-bit code expects 16-byte alignment at a call, and the overflow left the stack off by 8. Put one extra <code>ret</code> gadget before <code>win</code> so the alignment is corrected before <code>system</code> runs.</p>
+</details>
+<ol><li>Why does a gadget finder report gadgets that the compiler never emitted as whole instructions?</li></ol>
+<details><summary>Show the answer</summary>
+<p>x86 instructions are variable length and not aligned, so jumping into the middle of a longer instruction makes the processor decode a different, valid instruction from the remaining bytes. The finder tries these offsets too, which is why even small binaries expose many gadgets.</p>
+</details>
+'''

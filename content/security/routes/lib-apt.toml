@@ -1,0 +1,7 @@
+title = "In order"
+note = "Every loader runs on your own benign EXE. Chapter 10 (UAC bypass) stays reading. The official companion code is in the Packt GitHub repo; confirm the exact URL before relying on a link."
+
+[[stages]]
+title = "Chapter by chapter"
+text = "From source-to-binary to your own packer."
+items = ["apt-ch2", "apt-ch3", "apt-ch4", "apt-ch5", "apt-ch6", "apt-ch7", "apt-ch8", "apt-ch9"]

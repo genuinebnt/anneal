@@ -3,9 +3,9 @@ kind = "level"
 number = 5
 name = "Protections"
 summary = "Packers, anti-debugging and hidden ciphers. The malware track opens alongside this level."
-read = "OST2 Reverse Engineering 2102. Paar lectures 5 to 9. <a href=\"https://github.com/RPISEC/Malware\">RPISEC Malware</a> slides on packing and anti-analysis. Practical Malware Analysis, chapters 15 to 18. Your 0ffset lectures."
+read = "<a ref=\"reb-reverse-engineering-2001-and-later\">reb-reverse-engineering-2001-and-later</a>. Paar lectures 5 to 9. <a href=\"https://github.com/RPISEC/Malware\">RPISEC Malware</a>, its <a ref=\"rpi-lab-9-packing-and-unpacking\">rpi-lab-9-packing-and-unpacking</a> and <a ref=\"rpi-lab-8-anti-analysis\">rpi-lab-8-anti-analysis</a> labs. <a ref=\"m-anti\">m-anti</a>. Your 0ffset lectures."
 extra = "Tuts4you's UnPackMe forum, Malwarebytes CrackMe 2, <a href=\"https://rerange.org/\">ReRange</a>"
-path = ["xuiuctf-2023-corny-kernel", "xdicectf-2023-provably-secure", "xdownunderctf-2024-emuc2", "xuiuctf-2025-x-ray", "xla-ctf-2025-broken-ships", "xcsaw-quals-2024-diffusion-pop-quiz", "lo-protostar-heap0", "xla-ctf-2026-not-just-a-hobby", "m-known", "chk-modular-maths", "xla-ctf-2026-the-three-sat-problem", "mbcrackme1", "xdicectf-2024-rps-casino", "pico-riscy", "reb-lessons-20-to-23", "pals-set-2-block-crypto", "xcrackmes-one-ctf-2026-cryptpad", "xgoogle-ctf-2021-hexagon", "chk-bad-public-exponents", "xsekaictf-2024-x64-extension", "reb-lessons-18-and-19", "chk-collisions", "xdownunderctf-2025-mary-had-a-little-lambda", "xsekaictf-2025-sekai-craft", "reb-tools-case-studies-and-proprietary-file-formats", "xla-ctf-2026-spreading-secrets", "fl-2016-challenges-1-to-5", "fl-reloaderd", "xb01lers-ctf-2025-runes", "xb01lers-ctf-2025-provisioned-secret-sharing", "ps-sql-injection", "pc-reverse-engineering-36-challenges", "xcsaw-quals-2023-double-zer0-dilemma", "xcsaw-quals-2023-cookie-injection", "chk-man-in-the-middle", "xuiuctf-2023-geoguesser", "rkr-direct3d-fps-140", "ps-authentication", "pma-14-malware-focused-network-signatures", "orw", "xuiuctf-2023-vmwhere2", "ps-dom-based-flaws", "g-pwn3", "xuiuctf-2023-crack-the-safe", "mac-1-8-debugging", "w-auth", "g-bots", "xgoogle-ctf-2017-ascii-art", "ropemp", "ps-jwt", "gameboy", "n-tls", "xgoogle-ctf-2021-raid", "fl-sshd", "ps-race-conditions", "ad-goad-minilab", "pk-packing-box", "xgoogle-ctf-2023-oldschool", "ad-goad-light"]
+path = ["xuiuctf-2023-corny-kernel", "xdicectf-2023-provably-secure", "xdownunderctf-2024-emuc2", "xuiuctf-2025-x-ray", "xla-ctf-2025-broken-ships", "xcsaw-quals-2024-diffusion-pop-quiz", "lo-protostar-heap0", "xla-ctf-2026-not-just-a-hobby", "m-known", "adv-cyberdefenders-sigma-101", "adv-flaws-cloud", "chk-modular-maths", "xla-ctf-2026-the-three-sat-problem", "mbcrackme1", "xdicectf-2024-rps-casino", "pico-riscy", "reb-lessons-20-to-23", "pals-set-2-block-crypto", "xcrackmes-one-ctf-2026-cryptpad", "xgoogle-ctf-2021-hexagon", "chk-bad-public-exponents", "xsekaictf-2024-x64-extension", "reb-lessons-18-and-19", "chk-collisions", "xdownunderctf-2025-mary-had-a-little-lambda", "xsekaictf-2025-sekai-craft", "reb-tools-case-studies-and-proprietary-file-formats", "xla-ctf-2026-spreading-secrets", "fl-2016-challenges-1-to-5", "fl-reloaderd", "xb01lers-ctf-2025-runes", "xb01lers-ctf-2025-provisioned-secret-sharing", "ps-sql-injection", "pc-reverse-engineering-36-challenges", "xcsaw-quals-2023-double-zer0-dilemma", "xcsaw-quals-2023-cookie-injection", "chk-man-in-the-middle", "xuiuctf-2023-geoguesser", "rkr-direct3d-fps-140", "ps-authentication", "pma-14-malware-focused-network-signatures", "orw", "xuiuctf-2023-vmwhere2", "ps-dom-based-flaws", "g-pwn3", "xuiuctf-2023-crack-the-safe", "mac-1-8-debugging", "w-auth", "g-bots", "xgoogle-ctf-2017-ascii-art", "ropemp", "ps-jwt", "gameboy", "n-tls", "xgoogle-ctf-2021-raid", "fl-sshd", "ps-race-conditions", "rmx-forensics-one-memory-dump-five-questions", "ad-goad-minilab", "pk-packing-box", "xgoogle-ctf-2023-oldschool", "ad-goad-light", "pk-flare-on-9-2022-confuserex-challenge", "pk-kiteshield"]
 
 [[steps]]
 id = "upx"
@@ -20,7 +20,7 @@ feel = "Easy"
 platform = "lin64"
 format = "ELF"
 kind = "Lab"
-lessons = ["protections"]
+lessons = ["protections", "unpacking"]
 tasks = ["Build <code>lock.c</code> from <a ref=\"t-hex\">t-hex</a> with <code>gcc -static -O2 -o packme lock.c</code>, then run <code>upx packme</code>.", "Compare the two files in <a ref=\"t-pe\">t-pe</a>'s tools: sections, strings and entropy.", "Find the jump to the original code in a debugger, then check yourself with <code>upx -d</code>."]
 done_when = "You can list three signs of packing without running the file."
 hint = "After packing, <code>readelf -S packme</code> reports that there are no sections, and the usage message is gone from <code>strings</code>."
@@ -45,7 +45,7 @@ format = "ELF"
 kind = "Crackme"
 own = true
 builds = "A, C, D"
-lessons = ["protections"]
+lessons = ["protections", "unpacking"]
 tasks = ["Unpack the one-layer version, then the two-layer version."]
 done_when = "Your dump runs on its own."
 alternative = "Root-Me \"ELF x86 - Packed\", or any UnPackMe on <a href=\"https://forum.tuts4you.com\">Tuts4you</a>."
@@ -94,9 +94,10 @@ platform = "win"
 format = "PE"
 kind = "Crackme"
 lessons = ["protections"]
-links = [["Get the crackme and step-by-step solution", "https://www.malwarebytes.com/blog/news/2017/11/how-to-solve-the-malwarebytes-crackme-a-step-by-step-tutorial"]]
-tasks = ["List every anti-analysis check before you bypass any.", "Read the tutorial one section at a time, only after trying that section."]
+tasks = ["List every anti-analysis check before you bypass any."]
 done_when = "You have a table of each check, how it works and how you beat it."
+hint = "The <a href=\"https://www.malwarebytes.com/blog/news/2017/11/how-to-solve-the-malwarebytes-crackme-a-step-by-step-tutorial\">Malwarebytes step-by-step solution</a> and <a href=\"https://mauronz.github.io\">mauronz's write-up</a> are full walkthroughs; the write-up also links the binary. Open them only after you try each section yourself."
+gap = "The Malwarebytes page links a step-by-step solution, not the binary; the original file is only linked from the community write-ups, such as mauronz.github.io. Find it there first."
 language = "C++"
 tags = ["vm detection", "process hollowing", "xor decryption"]
 also = ["cm-staged", "mal-load", "mal-evade"]
@@ -140,7 +141,7 @@ feel = "Easy"
 platform = "lin64"
 format = "ELF"
 kind = "Wargame"
-lessons = ["bugs"]
+lessons = ["bugs", "format-strings"]
 links = [["Get the Phoenix VM", "https://exploit.education/downloads"]]
 tasks = ["Read a value from the stack, then write one."]
 done_when = "You can explain what <code>%n</code> does to somebody else."
@@ -212,7 +213,7 @@ kind = "Lab"
 own = true
 builds = "A, C"
 lessons = ["traffic"]
-tasks = ["Write a script that turns the hashes back into API names.", "Extract the settings without running the program."]
+tasks = ["Write a script that turns the hashes back into API names.", "Do one hash by hand first, then let <a href=\"https://github.com/OALabs/hashdb\">HashDB</a> name the rest (plugins for <a href=\"https://github.com/OALabs/hashdb-ida\">IDA</a> and <a href=\"https://github.com/OALabs/hashdb-ghidra\">Ghidra</a>); its lookups hit an online service, so use the <a href=\"https://github.com/GDATAAdvancedAnalytics/hashdb-local\">offline build</a> on real samples.", "Extract the settings without running the program."]
 done_when = "Your script works on a second build with different hashes."
 alternative = "<a href=\"https://hacs408e.umd.edu/labs/week-07/lab-2\">University of Maryland's function-hashing lab</a>, safe to run."
 language = "C"
@@ -234,8 +235,8 @@ feel = "Steady"
 platform = "macho"
 format = "Mach-O"
 kind = "Keygenme"
-links = [["Open the deck", "https://giuliano108.github.io/reverse-engineering-intro/"]]
-tasks = ["Stop before the solver slides and try to write the constraints yourself."]
+links = [["Open the deck", "https://giuliano108.github.io/reverse-engineering-intro/"], ["Get the files from the repo", "https://github.com/giuliano108/reverse-engineering-intro"]]
+tasks = ["The deck explains the target but does not attach it; the binary is in the linked repo.", "Stop before the solver slides and try to write the constraints yourself."]
 done_when = "You have a generated key and a Z3 version of the check."
 language = "C"
 tags = ["md5", "z3", "angr"]
@@ -257,7 +258,7 @@ platform = "win"
 format = "PE"
 kind = "Crackme"
 links = [["Get the crackme", "https://www.malwarebytes.com/blog/threat-intel/2021/10/the-return-of-the-malwarebytes-crackme"]]
-tasks = ["Keep a running diagram of the stages as you find them."]
+tasks = ["The download is the \"You can download it here\" link on that page, hosted on Malwarebytes' Box share; grab it early in case the share is retired.", "Keep a running diagram of the stages as you find them."]
 done_when = "You reach the flag and can explain each stage in one sentence."
 language = "C++"
 tags = ["api hashing", "hidden image data", "function hooks", "exception handlers"]

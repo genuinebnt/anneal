@@ -1,0 +1,17 @@
+title = "In order"
+note = "Every exercise is on a binary you compiled or a provided sample, in the book's Linux VM. The \"principles\" chapters are reading; the rest build a tool."
+
+[[stages]]
+title = "Part I. Binary formats and tools"
+text = "What a binary is, and the standard workflow."
+items = ["pba-ch2", "pba-ch3", "pba-ch4", "pba-ch5", "pba-ch6"]
+
+[[stages]]
+title = "Part II. Building your own tools"
+text = "Injection, custom disassembly, instrumentation."
+items = ["pba-ch7", "pba-ch8", "pba-ch9"]
+
+[[stages]]
+title = "Part III. Advanced analysis"
+text = "Taint and symbolic execution."
+items = ["pba-ch11", "pba-ch13"]

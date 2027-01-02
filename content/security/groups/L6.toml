@@ -3,9 +3,9 @@ kind = "level"
 number = 6
 name = "Machines inside machines"
 summary = "Solvers, virtual machines, heaps and obfuscation. Scripting stops being optional."
-read = "OST2 Reverse Engineering 3201, Vulnerabilities 1002 and Fuzzing 1001. Paar lectures 10 to 17. Practical Reverse Engineering, chapter 5. LiveOverflow bin 0x14 to 0x18, on the heap."
+read = "<a ref=\"reb-reverse-engineering-2001-and-later\">reb-reverse-engineering-2001-and-later</a>, <a ref=\"reb-vulnerabilities-1001-and-1002-c-family-flaws\">reb-vulnerabilities-1001-and-1002-c-family-flaws</a> and OST2 Fuzzing 1001. Paar lectures 10 to 17. <a ref=\"reb-5-obfuscation\">reb-5-obfuscation</a>. LiveOverflow bin 0x14 to 0x18, on the heap."
 extra = "<a href=\"https://github.com/JonathanSalwan/Tigress_protection\">Tigress VM-0 to VM-6</a>, picoCTF \"Virtual Machine 1\" and \"Rolling My Own\", <a href=\"https://guyinatuxedo.github.io\">Nightmare</a>"
-path = ["rmx-pe32-stack-buffer-overflow-basic", "xdicectf-2025-vorpal-sword", "xgoogle-ctf-2017-moon", "xgoogle-ctf-2023-zermatt", "xdicectf-2025-ono", "chk-curves-starter", "xdef-con-quals-2024-libprce3", "m-rw1", "xuiuctf-2024-snore-signatures", "xdicectf-2025-pyramid", "xdownunderctf-2025-fishy-website", "chk-lattice-starter", "ps-server-side-request-forgery", "mac-2-2-parsing-binaries", "xuiuctf-2024-naptime", "xgoogle-ctf-2018-feel-it", "xuiuctf-2024-log-action", "lo-protostar-format2", "xla-ctf-2025-crypto-civilization", "w-server2", "fl-bloke2", "pc-fuzz-dojo-80-challenges", "ps-server-side-template-injection", "xsekaictf-2023-guardians-of-the-kernel", "m-pmat", "xla-ctf-2023-california-state-police", "fl-fullspeed", "m-inject", "ps-csrf", "xdicectf-2024-spellbound", "pmat-shellcode-analysis", "ps-http-host-header", "xgoogle-ctf-2018-js-safe-2", "seh", "xdownunderctf-2024-dungeon", "xgoogle-ctf-2024-rustyschool", "xcrackmes-one-ctf-2026-fatmike", "xdicectf-2022-cable-management", "xdownunderctf-2025-swiftpasswordmanager-crackme", "pma-18-packers-and-unpacking", "xsekaictf-2023-sahuang-flag-checker", "xdicectf-2026-interpreter-required", "fl-magic", "xgoogle-ctf-2024-ieee", "fl-clearly-fake", "xsekaictf-2023-conquest-of-camelot", "xb01lers-ctf-2025-labyrinth", "xgoogle-ctf-2019-finals-sc", "cm-rerange", "ps-web-cache-deception", "df-how2rev-obfuscation-course"]
+path = ["rmx-pe32-stack-buffer-overflow-basic", "xdicectf-2025-vorpal-sword", "adv-lkt-kernel-modules", "xgoogle-ctf-2017-moon", "xgoogle-ctf-2023-zermatt", "xdicectf-2025-ono", "chk-curves-starter", "xdef-con-quals-2024-libprce3", "m-rw1", "xuiuctf-2024-snore-signatures", "xdicectf-2025-pyramid", "xdownunderctf-2025-fishy-website", "chk-lattice-starter", "ps-server-side-request-forgery", "mac-2-2-parsing-binaries", "xuiuctf-2024-naptime", "xgoogle-ctf-2018-feel-it", "xuiuctf-2024-log-action", "lo-protostar-format2", "xla-ctf-2025-crypto-civilization", "w-server2", "fl-bloke2", "pc-fuzz-dojo-80-challenges", "ps-server-side-template-injection", "xsekaictf-2023-guardians-of-the-kernel", "m-pmat", "xla-ctf-2023-california-state-police", "fl-fullspeed", "m-inject", "ps-csrf", "xdicectf-2024-spellbound", "pmat-shellcode-analysis", "ps-http-host-header", "xgoogle-ctf-2018-js-safe-2", "seh", "xdownunderctf-2024-dungeon", "xgoogle-ctf-2024-rustyschool", "xcrackmes-one-ctf-2026-fatmike", "xdicectf-2022-cable-management", "xdownunderctf-2025-swiftpasswordmanager-crackme", "pma-18-packers-and-unpacking", "xsekaictf-2023-sahuang-flag-checker", "xdicectf-2026-interpreter-required", "fl-magic", "xgoogle-ctf-2024-ieee", "fl-clearly-fake", "xsekaictf-2023-conquest-of-camelot", "xb01lers-ctf-2025-labyrinth", "xgoogle-ctf-2019-finals-sc", "cm-rerange", "ps-web-cache-deception", "df-how2rev-obfuscation-course", "gf-how2rev-diffing", "gf-wpictf-2020-notwannasigh", "adv-crackmes-toomanychecks"]
 
 [[steps]]
 id = "threeboxes"
@@ -45,7 +45,7 @@ feel = "Steady"
 platform = "lin64"
 format = "ELF"
 kind = "Wargame"
-lessons = ["bugs"]
+lessons = ["bugs", "heap"]
 links = [["Get the Phoenix VM", "https://exploit.education/downloads"]]
 tasks = ["Draw the heap before and after the overflow."]
 done_when = "You control a function pointer, then a write address."
@@ -115,7 +115,7 @@ feel = "Stretch"
 platform = "web"
 format = "ELF"
 kind = "Course"
-lessons = ["bugs"]
+lessons = ["bugs", "heap"]
 links = [["Open pwn.college", "https://pwn.college/dojos"]]
 tasks = ["Keep <a href=\"https://github.com/shellphish/how2heap\">how2heap</a> open beside it."]
 done_when = "You can draw the free list after each step."
@@ -229,6 +229,7 @@ feel = "Easy"
 platform = "lin32"
 format = "ELF"
 kind = "CTF"
+lessons = ["shellcode"]
 links = [["Open pwnable.tw", "https://pwnable.tw"]]
 tasks = ["Write the shellcode by hand, not from a generator."]
 done_when = "You read the flag file."
@@ -250,9 +251,10 @@ feel = "Steady"
 platform = "lin64"
 format = "ELF"
 kind = "CTF"
-links = [["Writeup, which links the task", "https://fascinating-confusion.io/posts/2020/04/plaid20-reee-writeup/"], ["Find the file in the CTF archive", "https://github.com/sajjadium/ctf-archives"]]
+links = [["Find the file in the CTF archive", "https://github.com/sajjadium/ctf-archives"]]
 tasks = ["Dump the decoded code at run time, then clean up the fake branches."]
 done_when = "Z3 gives you the flag from your own constraints."
+hint = "The <a href=\"https://fascinating-confusion.io/posts/2020/04/plaid20-reee-writeup/\">PlaidCTF reee write-up</a> is a full solution and also links the file; open it only when you are stuck."
 language = "C"
 tags = ["opaque predicates", "runtime decoding", "z3"]
 also = ["self-modify", "tool-solve", "cm-equations"]
@@ -261,24 +263,23 @@ writeups = [["PlaidCTF 2020 reee write-up (fascinating-confusion)", "https://fas
 
 [[steps]]
 id = "lockmaster"
-title = "C27 Lockmaster"
-new = "Lift a virtual machine that guards a licence, and find out how weak its public key is."
+title = "Level 6 boss: FlipVM"
+new = "A virtual machine with encrypted registers and signed bytecode: lift it, learn how it checks the signature, then make it run your own code."
 topic = 4
 subtopic = "Hard virtual machines"
 difficulty = 5
 priority = "practice"
 relevance = "core"
 feel = "Stretch"
-platform = "lin64"
-format = "ELF"
-kind = "Keygenme"
-own = true
-builds = "C"
-tasks = ["Lift the machine, recognise the crypto, break the key, forge a licence."]
-done_when = "The program accepts your forged licence."
-alternative = "pwn.college's archive of CSAW reversing tasks. Choose one that builds its own virtual machine."
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/crackmesone/ctf-2026-challenges-public/tree/HEAD/FlipVM"]]
+tasks = ["Lift the machine first, then read how it checks the signature on its bytecode."]
+done_when = "The machine runs bytecode that you wrote and signed yourself."
+alternative = "<a ref=\"xgoogle-ctf-2022-eldar\">xgoogle-ctf-2022-eldar</a>, a check run by the dynamic linker, with equations and randomness."
 language = "C"
 tags = ["bytecode lifting", "weak rsa key", "licence forgery"]
 also = ["cr-rsa", "cm-keygen"]
 needs = ["xcrackmes-one-ctf-2026-flipvm"]
 related = ["xsekaictf-2024-sekai-licensing", "rm-machokg", "capstone", "xcrackmes-one-ctf-2026-flipvm", "xla-ctf-2026-smol-cat"]
+repeats = "xcrackmes-one-ctf-2026-flipvm"

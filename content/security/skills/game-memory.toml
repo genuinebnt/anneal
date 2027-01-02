@@ -5,5 +5,5 @@ level = 3
 goal = "find and freeze a value, then the code behind it"
 intro = "Starts with one value in one program, then pointers, then a whole structure."
 needs = ["structs"]
-learn = [["Memory, pointers and structures in a running program", "#memory"], ["Windows and Linux APIs for reversers", "#apis"], ["Pointer scanning in the Cheat Engine tutorial (ret2basic)", "https://ret2basic.gitbook.io/ctfwriteup/game-hacking/cheat-engine-tutorial/step-6-pointer-scanning"]]
-steps = ["g-ce", "g-assault", "g-viewer", "mines", "xdicectf-2024-dicequest", "g-ptr"]
+learn = [["Memory, pointers and structures in a running program", "#memory"], ["Windows and Linux APIs for reversers", "#apis"], ["Pointer scanning in the Cheat Engine tutorial (ret2basic)", "https://ret2basic.gitbook.io/ctfwriteup/game-hacking/cheat-engine-tutorial/step-6-pointer-scanning"], ["4. From code to memory", "https://nostarch.com/gamehacking"]]
+steps = ["ll-thm-thegame", "g-ce", "g-assault", "cano-ch1", "g-viewer", "mines", "xdicectf-2024-dicequest", "g-ptr", "cano-ch5"]

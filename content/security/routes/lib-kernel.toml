@@ -1,0 +1,52 @@
+title = "In order"
+note = "Challenge write-ups are kept behind each step's hint; reading steps link the material itself. Built on the expert-track plan; PAWNYABLE module names are from pawnyable.cafe and the HEVD bug list is copied from the project's own README, both read 2027-01-01."
+
+[[stages]]
+title = "3.0 Internals before exploits"
+text = "You cannot exploit what you cannot picture. Learn paging, segments, interrupts and the system-call path, on Linux and Windows, then add system calls and copy-on-write to a teaching kernel so the abstractions become code you have written."
+items = ["reb-architecture-2001-x86-64-os-internals", "reb-3-the-windows-kernel", "cc-xv6"]
+
+[[stages]]
+title = "3.1 Meet the kernel: modules, ioctl, reversing a driver"
+text = "Before any bug, learn to load a module, send it one request from user space, and read a driver's ioctl handler the way you read any binary."
+items = ["xuiuctf-2023-corny-kernel", "ring0", "xsekaictf-2023-guardians-of-the-kernel", "xdicectf-2026-explorer", "xhitcon-ctf-2024-penguin-and-crab", "rkr-windowskernel-220"]
+
+[[stages]]
+title = "3.2 First Linux kernel exploits: stack, null pointer, ret2usr"
+text = "Build the QEMU and initramfs lab, overflow a stack buffer in a module, return to your own user code, then turn each mitigation on one at a time (SMEP, SMAP, KPTI, KASLR) and watch what it costs you."
+items = ["lk01", "kx-lkmidas-learning-linux-kernel-exploitation-parts-1-3", "pwnkern", "rmx-linkern-x86-buffer-overflow-basic-1", "rmx-linkern-x86-null-pointer-dereference", "rmx-linkern-arm-vulnerable-syscall", "rpi-lab-10-linux-kernel", "pwnc-kernel"]
+
+[[stages]]
+title = "3.3 Kernel ROP and mitigations in depth"
+text = "Chain gadgets inside kernel text, then understand SMEP, SMAP, KPTI, KASLR and CFI well enough to say which one each step of your chain defeats."
+items = ["rmx-linkern-x86-basic-rop", "rmx-linkern-arm-stack-overflow"]
+
+[[stages]]
+title = "3.4 Kernel heap: SLUB, use-after-free, cross-cache"
+text = "Learn the slab caches, spray with the well-known objects (msg_msg, pipe_buffer, tty_struct), and turn a use-after-free or an off-by-one into a read and a write. Then walk the rest of the PAWNYABLE modules in site order."
+items = ["kx-pawnyable-lk02", "kx-pawnyable-lk03", "kx-pawnyable-lk04", "kx-pawnyable-lk05", "kx-pawnyable-lk06", "slab", "rmx-linkern-x64-slub-off-by-one", "xuiuctf-2025-baby-kernel", "xla-ctf-2025-messenger", "pc-kernel-exploitation-8-challenges", "xdownunderctf-2024-faulty-kernel", "xgoogle-ctf-2023-kconcat"]
+
+[[stages]]
+title = "3.5 Races, logic and unusual kernel bugs"
+text = "Not every kernel bug is a memory corruption. Win a race, abuse reentrancy, and exploit the eBPF verifier, where a logic slip becomes a read-write primitive."
+items = ["rmrace", "rmx-linkern-x64-reentrant-code", "xdicectf-2021-hashbrown", "xgoogle-ctf-2021-ebpf", "xdownunderctf-2025-rolling-around", "xgoogle-ctf-2020-gatekey", "xgoogle-ctf-2024-fasterbox", "xuiuctf-2023-yifeis-pwns", "xuiuctf-2023-zapping-setuid-2", "xdicectf-2026-cornelslop", "xdownunderctf-2025-backdoor", "rmx-linkern-x64-memory-exploration", "rmx-linkern-x64-rowhammer", "rmx-linkern-mipsel-vulnerable-ioctl"]
+
+[[stages]]
+title = "3.6 Full chains and no-hint targets"
+text = "Put it together: start from a user-space bug, reach the kernel, and finish with no hand-holding."
+items = ["pc-system-exploitation-16-challenges", "xhitcon-ctf-2023-full-chain-wall-rose", "xdicectf-2025-oboe"]
+
+[[stages]]
+title = "3.8 Windows kernel: the HEVD ladder"
+text = "HackSys Extreme Vulnerable Driver implements more than a dozen bug classes in one driver; work every one, in the project's order. Do G08's Windows user-mode track (Corelan, FuzzySecurity) first, since Windows shellcode and ROP come from there."
+items = ["hevd", "kx-hevd-early", "kx-hevd-pool", "kx-hevd-writes", "rmx-winkern-x64-advanced-stack-buffer-overflow-rop", "rmx-winkern-x64-use-after-free", "xsekaictf-2024-process-flipper", "xhitcon-ctf-2023-crazyarcade"]
+
+[[stages]]
+title = "3.10 Mac and Android kernels"
+text = "XNU's Mach messages, IOKit and pointer authentication, then the Android kernel: build it, find a bug, and exploit the Binder use-after-free that was used in the wild."
+items = ["xnu", "pwnc-xnu", "xuiuctf-2023-mock", "kx-android-lab"]
+
+[[stages]]
+title = "3.11 Hypervisors and escapes"
+text = "The last layer: break out of a custom device model or a small hypervisor and reach the host."
+items = ["xhitcon-ctf-2023-full-chain-wall-maria", "xdicectf-2023-dicer-visor", "xdicectf-2025-bassoon", "xhitcon-ctf-2024-reescape", "fl-golf", "fl-hvm"]

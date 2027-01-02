@@ -31,6 +31,7 @@ feel = "Stretch"
 platform = "winlin"
 kind = "Lab"
 links = [["Open", "https://orange-cyberdefense.github.io/GOAD/labs/GOAD-Light/"]]
+tasks = ["The lab page asks for \"min ~20GB\" and does not say whether that means memory or disk, so check your machine and do MINILAB first."]
 done_when = "Solved without a writeup, and you can say what it taught you."
 
 [[steps]]

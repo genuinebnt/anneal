@@ -1,0 +1,228 @@
+id = "lib-evasive"
+kind = "library"
+name = "Evasive Malware, chapter by chapter"
+summary = "Kyle Cucci (No Starch, 2024, paid). Evasion from the analyst's side: recognise and analyse the tricks, never weaponise them. Chapter 8 and Appendix A are free. Exercises use benign samples and your own analysis VM."
+
+[[steps]]
+id = "evm-ch2"
+title = "2. Malware triage and behavioral analysis"
+new = "Triage a benign packed sample."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/evasive-malware"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "evm-ch3"
+title = "3. Static and dynamic code analysis"
+new = "Static- and dynamic-analyse the same sample."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/evasive-malware"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "evm-ch4"
+title = "4. Enumerating operating system artifacts"
+new = "Script the same artifact checks on your VM to understand them."
+topic = 8
+subtopic = "Evasion and sandbox checks"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/evasive-malware"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "evm-ch5"
+title = "5. User environment and interaction detection"
+new = "Spot the human-presence checks in a sample."
+topic = 8
+subtopic = "Evasion and sandbox checks"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/evasive-malware"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "evm-ch6"
+title = "6. Hardware and network configuration detection"
+new = "Find the hardware and network fingerprinting."
+topic = 8
+subtopic = "Evasion and sandbox checks"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/evasive-malware"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "evm-ch7"
+title = "7. Runtime and virtual-processor anomalies"
+new = "Run pafish in your VM and explain each check."
+topic = 8
+subtopic = "Evasion and sandbox checks"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/evasive-malware"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "evm-ch8"
+title = "8. Evading sandboxes (free)"
+new = "Harden your sandbox against those checks."
+topic = 8
+subtopic = "Evasion and sandbox checks"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/evasive-malware"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "evm-ch9"
+title = "9. Anti-disassembly"
+new = "Repair a lying disassembly listing."
+topic = 4
+subtopic = "Scrambled code and flattening"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/evasive-malware"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "evm-ch10"
+title = "10. Anti-debugging"
+new = "Find each anti-debug check in a sample."
+topic = 4
+subtopic = "Anti-debugging"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/evasive-malware"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "evm-ch12"
+title = "12. Process injection, manipulation and hooking"
+new = "Detect injection with Process Hacker on a benign injector you build."
+topic = 8
+subtopic = "Evasion and sandbox checks"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/evasive-malware"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "evm-ch16"
+title = "16. Malware encoding and encryption"
+new = "Find the home-made crypto in a sample."
+topic = 2
+subtopic = "Crypto inside programs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/evasive-malware"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "evm-ch17"
+title = "17. Packers and unpacking"
+new = "Unpack a packed sample."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/evasive-malware"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "evm-ch18"
+title = "18. Building an anti-evasion lab"
+new = "Build the analysis lab."
+topic = 8
+subtopic = "Evasion and sandbox checks"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/evasive-malware"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "evm-appa"
+title = "A. Lab setup (free)"
+new = "Stand up the appendix lab."
+topic = 8
+subtopic = "Evasion and sandbox checks"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/evasive-malware"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

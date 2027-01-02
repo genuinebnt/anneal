@@ -1,7 +1,7 @@
 id = "lib-ringzer0"
 kind = "library"
 name = "RingZer0, the full list by topic"
-summary = "More than 300 short tasks. Each step is one topic in point order, so you can stop a list when it gets too hard and come back a level later."
+summary = "All 452 tasks. Each step is one topic in point order, so you can stop a list when it gets too hard and come back a level later."
 
 [[steps]]
 id = "rz-reversing-2-to-3-points"
@@ -36,7 +36,7 @@ platform = "win"
 format = "PE"
 kind = "CTF"
 links = [["Open", "https://ringzer0ctf.com/challenges"]]
-tasks = ["Do all 22, in this order: See No Evil 4 (4), See No Evil 5 (4), Old School (4), Power to the people (4), Let's take a detour (4), Altera? (4), ASM Lovers (4), Wrong byte! (4), I love tea! (4), Space Invaders (4), Introduction to ARM (4), Windows API for the win (4), WASM 1 (5), The MI7 password prompt (5), Phenix Golgoth (5), Can I speak with the kernel? (5), Reindeer Game (5), Back to our roots (5), Virtual World (5), Smart enough? (5), Pwndr3 Authenticator (5), RingZer0 Authenticator (5)."]
+tasks = ["Do all 22, in this order: See No Evil 4 (4), See No Evil 5 (4), Old School (4), Power to the people (4), Let's take a detour (4), Altera? (4), ASM Lovers (4), Wrong byte! (4), I love tea! (4), Space Invaders (4), Introduction to ARM (4), Windows API for the win (4), WASM 1 (5), The MI7 password prompt (5), Phenix Golgoth (5), Can I speak with the kernel? (5), Reindeer Game (5), Back to our roots (5), Virtual World (5), Smart enough? (5), Pwndr3 Authenticator (5), RingZer0 Authenticator (5).", "Skip what the site has switched off right now: Virtual World."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 tags = ["hooks", "detours", "winapi"]
 also = ["pwn-win"]
@@ -56,7 +56,7 @@ feel = "Stretch"
 platform = "multi"
 kind = "CTF"
 links = [["Open", "https://ringzer0ctf.com/challenges"]]
-tasks = ["Do all 13, in this order: Need a client (6), I Think I forgot to take out the garbage! (6), Flag stealer (6), Update Manager (6), Buggy Bunny (7), Cappin' (7), The supreme bash (7), Armed and ready (7), SOS Lib (7), WASM 2 (8), You're not welcome (8), License to kill (8), Rebate As A Service (8)."]
+tasks = ["Do all 13, in this order: Need a client (6), I Think I forgot to take out the garbage! (6), Flag stealer (6), Update Manager (6), Buggy Bunny (7), Cappin' (7), The supreme bash (7), Armed and ready (7), SOS Lib (7), WASM 2 (8), You're not welcome (8), License to kill (8), Rebate As A Service (8).", "Skip what the site has switched off right now: Update Manager."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 tags = ["keygen", "unpacker", "client"]
 also = ["unpack", "tool-script"]
@@ -114,7 +114,7 @@ platform = "lin64"
 format = "ELF"
 kind = "CTF"
 links = [["Open", "https://ringzer0ctf.com/challenges"]]
-tasks = ["Do all 8, in this order: Level1 Pwnage Linux Level Up (1), Level2 (2), Level3 (3), Level4 (5), Level1 Pwnage Linux x86_64 (3), Level2 (4), Level3 (7), Level4 (7)."]
+tasks = ["Do all 8, in this order: Level1 Pwnage Linux Level Up (1), Level2 (2), Level3 (3), Level4 (5), Level1 Pwnage Linux x86_64 (3), Level2 (4), Level3 (7), Level4 (7).", "Skip what the site has switched off right now: Level Up levels 1 to 4."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 tags = ["overflow", "x64"]
 also = ["pwn-rop"]
@@ -134,7 +134,7 @@ platform = "lin64"
 format = "Service"
 kind = "CTF"
 links = [["Open", "https://ringzer0ctf.com/challenges"]]
-tasks = ["Do all 13, in this order: Remote Auth (2), The Vault (3), Can you get the service password (4), Sometime there is no buffer overflow (4), Friendly race (5), RPCFTW! (6), Jack the heaper (6), Just another useless service (8), Take over the Virtual World (8), Base64 As A Service (8), All You Need Is a Client (8), Base64 As A Service Reloaded (9), Delivery As A Service (10)."]
+tasks = ["Do all 13, in this order: Remote Auth (2), The Vault (3), Can you get the service password (4), Sometime there is no buffer overflow (4), Friendly race (5), RPCFTW! (6), Jack the heaper (6), Just another useless service (8), Take over the Virtual World (8), Base64 As A Service (8), All You Need Is a Client (8), Base64 As A Service Reloaded (9), Delivery As A Service (10).", "Skip what the site has switched off right now: Take over the Virtual World."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 tags = ["remote", "services"]
 also = ["net-proto"]
@@ -198,6 +198,92 @@ done_when = "Every task in the list is solved, with one line in your notes on wh
 tags = ["maldoc", "webshell", "mbr"]
 also = ["mal-script", "mal-boot"]
 related = ["m-mbr", "pmat-gone-phishing-documents", "xsekaictf-2023-infected"]
+
+[[steps]]
+id = "rz-forensics-1-to-3-points"
+title = "RingZer0: Forensics, 1 to 3 points"
+new = "Recover files, metadata and traces from small pieces of evidence."
+topic = 11
+subtopic = "Forensics"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ringzer0ctf.com/challenges"]]
+tasks = ["Do all 15, in this order: I made a dd of Agent Smith usb key (1), Who I am part 2 (1), 1 / 3 Do not waste the environment (2), Attention Dinosaure Survive (2), Dr. Pouce (2), Hey Chuck where is the flag? (2), Hide my ass in my home! (2), I love cat (2), Meat Loaf (2), The good, the bad and the ugly (2), Who I am? (2), 2 / 3 Did you see my desktop? (3), Are you Twisted Insane? (3), Someone steal my flag! (3), The words flew but writing remains (3)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rmx-forensics-28-tasks", "pc-intro-to-forensics-17-challenges"]
+
+[[steps]]
+id = "rz-forensics-4-points-and-up"
+title = "RingZer0: Forensics, 4 points and up"
+new = "Follow a break-in from its first trace to its end."
+topic = 11
+subtopic = "Forensics"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ringzer0ctf.com/challenges"]]
+tasks = ["Do all 8, in this order: 3 / 3 Suspicious account password? (4), Agent Smith reloaded (4), R.I.P MsPaint (4), Someone steal my flag again (5), Spy my girl (5), We got breached (5), Russian Crypto Roulette (6), We got breached again (6)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rmx-forensics-28-tasks"]
+
+[[steps]]
+id = "rz-forensics-captures"
+title = "RingZer0: Forensics, captures"
+new = "Read protocols that give away more than they should, up to a recorded remote desktop."
+topic = 10
+subtopic = "Reading traffic"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ringzer0ctf.com/challenges"]]
+tasks = ["Do all 5, in this order: 802.1X Part 1 (4), Poor internet connection (4), Ping pong (5), Really Depressed Protocol (7), 802.1X Part 2 (8)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-forensics"]
+related = ["rz-traffic-captures"]
+
+[[steps]]
+id = "rz-steganography-1-to-2-points"
+title = "RingZer0: Steganography, 1 to 2 points"
+new = "Look at a picture or a sound in every tool you have."
+topic = 11
+subtopic = "Hidden data"
+difficulty = 2
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ringzer0ctf.com/challenges"]]
+tasks = ["Do all 12, in this order: Victor you're hidding me something (1), You're lost? Use the map (1), A ghost sound (2), Brainsick (2), Hidden In Plain Sight (2), I'm Goronyo Babad Nigerian prince (2), Look inside the house (2), Missing Pieces (2), Pixel Everywhere (2), The Sloth (2), The vestige of dial-up Internet (2), Victor reloaded (2)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rmx-steganography-23-tasks"]
+
+[[steps]]
+id = "rz-steganography-3-points-and-up"
+title = "RingZer0: Steganography, 3 points and up"
+new = "Write your own extractor when no tool finds the message."
+topic = 11
+subtopic = "Hidden data"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ringzer0ctf.com/challenges"]]
+tasks = ["Do all 13, in this order: 5 beautiful colors (3), Can you see through the matrix! (3), Crazy Cat Lady (3), Love Letter (3), Your old friend Orloge Simard (3), Can you see through the matrix reloaded! (4), Even the Odds (4), Not just 64 (4), Stay Classy! (4), Hidden out of sight (5), Stop the violence (5), Stop the violence 2 (5), Walk the line! (5)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rmx-steganography-inside-the-format"]
 
 [[steps]]
 id = "rz-javascript"
@@ -319,6 +405,40 @@ also = ["web-access"]
 related = ["ps-sql-injection", "pc-sql-playground-10-challenges", "ps-authentication"]
 
 [[steps]]
+id = "rz-sql-injection-1-to-4-points"
+title = "RingZer0: SQL injection, 1 to 4 points"
+new = "Get past a login, then read other tables on three kinds of database."
+topic = 12
+subtopic = "Database injection"
+difficulty = 2
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://ringzer0ctf.com/challenges"]]
+tasks = ["Do all 14, in this order: Most basic SQLi pattern. (1), ACL rulezzz the world. (2), Login portal 1 (2), Po po po po postgresql (2), Random Login Form (2), 0 Day Store (3), Don't mess with Noemie, she hates admin! (3), Login portal 2 (3), What's the definition of NULL (3), Brain Teaser 1 (4), Don't Stumble in the Process (4), No more hacking for me! (4), Quote of the day (4), Thinking outside the box is the key (4)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-sql-injection", "rmx-web-server-sql-injection"]
+
+[[steps]]
+id = "rz-sql-injection-5-points-and-up"
+title = "RingZer0: SQL injection, 5 points and up"
+new = "Work with no output, a length limit and a filter that removes what you need."
+topic = 12
+subtopic = "Database injection"
+difficulty = 4
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://ringzer0ctf.com/challenges"]]
+tasks = ["Do all 18, in this order: Quote of the day reloaded (5), Hot Single Mom (6), Login portal 3 (6), When it's lite it's not necessarily easy (6), /etc/passwd (7), Brain Teaser 2 (7), Groups of hacker (7), Internet As A Service (7), Login portal 4 (7), Size DOES matter (7), Login portal 5 (8), The useless search tool (8), Doctor Who ? (9), stackoverflow.com lied to me... again (9), Login portal 6 (10), SQHell (11), Don't Stumble in the Process Reloaded (12), !Mysql + Brain fart (13)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-sql-injection"]
+
+[[steps]]
 id = "rz-web-1-to-2-points"
 title = "RingZer0: Web, 1 to 2 points"
 new = "Find hidden pages and loose checks."
@@ -351,7 +471,7 @@ platform = "web"
 format = "Service"
 kind = "CTF"
 links = [["Open", "https://ringzer0ctf.com/challenges"]]
-tasks = ["Do all 26, in this order: XSS Challenge 3 (3), XSS Challenge 4 (3), Password reset reloaded (3), Captcha IV (3), PHP feature or 0day? (3), Serial killer! (3), JWT pitfall 1 (3), REST in peace (3), NeuroSoft (3), Beyond Reality 1 (3), Facebook will never forget this one (3), UploadStar (3), Gift as a Service 1 (3), Looking for the flag? (3), Captcha II (4), Captcha III (4), Propaganda mail (4), Beyond Reality 2 (5), UploadStar Reloaded (5), Read the unreadable (5), Freedom Firewall (5), Timesheet As a Service (5), Password Reset As a Service (5), Super Lottery (5), The archive (5), Lost API (5)."]
+tasks = ["Do all 26, in this order: XSS Challenge 3 (3), XSS Challenge 4 (3), Password reset reloaded (3), Captcha IV (3), PHP feature or 0day? (3), Serial killer! (3), JWT pitfall 1 (3), REST in peace (3), NeuroSoft (3), Beyond Reality 1 (3), Facebook will never forget this one (3), UploadStar (3), Gift as a Service 1 (3), Looking for the flag? (3), Captcha II (4), Captcha III (4), Propaganda mail (4), Beyond Reality 2 (5), UploadStar Reloaded (5), Read the unreadable (5), Freedom Firewall (5), Timesheet As a Service (5), Password Reset As a Service (5), Super Lottery (5), The archive (5), Lost API (5).", "Skip what the site has switched off right now: UploadStar and UploadStar Reloaded."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 tags = ["php juggling", "unserialize"]
 also = ["web-deser", "web-token"]
@@ -379,20 +499,172 @@ needs = ["rz-web-3-to-5-points"]
 related = ["rmx-realist-44-tasks"]
 
 [[steps]]
-id = "rz-everything-else"
-title = "RingZer0: Everything else"
-new = "Hidden data, radio signals, a mainframe and the NorthSec sets."
-topic = 11
-subtopic = "Whole sites and contests"
+id = "rz-software-defined-radio"
+title = "RingZer0: Software defined radio"
+new = "Identify a signal from how it looks, then decode it."
+topic = 7
+subtopic = "Captures, buses and radio"
 difficulty = 3
-priority = "optional"
-relevance = "separate"
+priority = "practice"
+relevance = "core"
 feel = "Steady"
 platform = "any"
 kind = "CTF"
 links = [["Open", "https://ringzer0ctf.com/challenges"]]
-done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "Steganography (25), SigID (2), the mainframe (4) and the NorthSec sets are not named one by one."
-tags = ["stego", "radio", "mainframe"]
-also = ["misc-stego", "hardware"]
-related = ["rmx-steganography-23-tasks"]
+tasks = ["Do all 5, in this order: SigID Level 1 (1), You Turn Me On And Off (3), Let's Get Scwhifty! (5), SigID Level 2 (6), Don't flip out, Thomas! (7)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rmx-network-radio"]
+
+[[steps]]
+id = "rz-the-nc8-mainframe"
+title = "RingZer0: The NC8 mainframe"
+new = "Reverse an invented computer in six steps, part by part."
+topic = 4
+subtopic = "Hard virtual machines"
+difficulty = 5
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ringzer0ctf.com/challenges"]]
+tasks = ["Do all 6, in this order: Part 1 (7), Part 2 Flag 1 (3), Part 2 Flag 2 (7), Part 2 Flag 3 (10), Part 3 (5), Part 4 (15)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["odd-arch"]
+related = ["fl-suspicious-floppy-disk"]
+
+[[steps]]
+id = "rz-everything-else"
+title = "RingZer0: NorthSec 2021 and 2022"
+new = "Work through small applications with a story behind them."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ringzer0ctf.com/challenges"]]
+tasks = ["Do all 14, in this order: Knight Portal (1/3) (2), Knight Portal (2/3) (2), Knight Portal (3/3) (5), Farmer Search (1/3) (3), Farmer Search (2/3) (2), Farmer Search (3/3) (4), Crapto Century (3), Reading Through the Cloud (4), Scammed again (3), The Cabal (2), Email Template (1/3) (2), Email Template (2/3) (5), Email Template (3/3) (4), Stock Options Portal (6)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "rz-northsec-2023-ask-g-o-d"
+title = "RingZer0: NorthSec 2023, Ask G.O.D"
+new = "Take eighteen flags from one connected world."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ringzer0ctf.com/challenges"]]
+tasks = ["Do all 18, in this order: Ask G.O.D (01/18) (3), Ask G.O.D (02/18) (1), Ask G.O.D (03/18) (2), Ask G.O.D (04/18) (5), Ask G.O.D (05/18) (3), Ask G.O.D (06/18) (1), Ask G.O.D (07/18) (1), Ask G.O.D (08/18) (3), Ask G.O.D (09/18) (7), Ask G.O.D (10/18) (2), Ask G.O.D (11/18) (2), Ask G.O.D (12/18) (2), Ask G.O.D (13/18) (1), Ask G.O.D (14/18) (2), Ask G.O.D (15/18) (1), Ask G.O.D (16/18) (2), Ask G.O.D (17/18) (2), Ask G.O.D (18/18) (2)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "rz-northsec-2023-the-other-nine"
+title = "RingZer0: NorthSec 2023, the other nine"
+new = "Take two short series, then two hard single tasks."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ringzer0ctf.com/challenges"]]
+tasks = ["Do all 9, in this order: Orchestry (1/3) (1), Orchestry (2/3) (4), Orchestry (3/3) (2), We Call it Spring (1/4) (1), We Call it Spring (2/4) (1), We Call it Spring (3/4) (5), We Call it Spring (4/4) (2), Corporate Cafeteria Menu (6), The G.O.D Archive (12)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "rz-northsec-2024"
+title = "RingZer0: NorthSec 2024"
+new = "Work through systems named after parts of a body."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ringzer0ctf.com/challenges"]]
+tasks = ["Do all 7, in this order: Appendix System (2), Integumentary System (1/2) (3), Integumentary System (2/2) (5), Photographic Memory System (1/2) (3), Photographic Memory System (2/2) (3), Anti-Allergens Immune System (4), Linguistic Memory System (5)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "rz-northsec-2025-controllers-and-cameras"
+title = "RingZer0: NorthSec 2025, controllers and cameras"
+new = "Attack cameras, displays and motor controllers."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ringzer0ctf.com/challenges"]]
+tasks = ["Do all 19, in this order: Disabling the camera operator (1/4) (1), Disabling the camera operator (2/4) (3), Disabling the camera operator (3/4) (4), Disabling the camera operator (4/4) (4), LED Display Controller (1/3) (4), LED Display Controller (2/3) (2), LED Display Controller (3/3) (3), Motor Sensors - Agent 1 (1/3) (1), Motor Sensors - Agent 1 (2/3) (5), Motor Sensors - Agent 1 (3/3) (2), Motor Sensors - Agent 2 (1/3) (4), Motor Sensors - Agent 2 (2/3) (2), Motor Sensors - Agent 2 (3/3) (3), Motor Sensors - Agent 3 (1/2) (5), Motor Sensors - Agent 3 (2/2) (4), Motor Sensors - Controller (1/4) (3), Motor Sensors - Controller (2/4) (3), Motor Sensors - Controller (3/4) (6), Motor Sensors - Controller (4/4) (2)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "rz-northsec-2025-the-office"
+title = "RingZer0: NorthSec 2025, the office"
+new = "Attack a passenger list and a purser's desk."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ringzer0ctf.com/challenges"]]
+tasks = ["Do all 9, in this order: Passenger Manifesto (1/2) (5), Passenger Manifesto (2/2) (4), Purser's Desk (1/4) (1), Purser's Desk (2/4) (3), Purser's Desk (3/4) (2), Purser's Desk (4/4) (4), Purser's Desk - Database (1/1) (4), Purser's Desk - Help Desk (1/2) (2), Purser's Desk - Help Desk (2/2) (2)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "rz-northsec-2026-monsatan"
+title = "RingZer0: NorthSec 2026, Monsatan"
+new = "Break into one invented company from four sides."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ringzer0ctf.com/challenges"]]
+tasks = ["Do all 12, in this order: Monsatan Defacing (1/6) (2), Monsatan Defacing (2/6) (1), Monsatan Defacing (3/6) (3), Monsatan Defacing (4/6) (5), Monsatan Defacing (5/6) (3), Monsatan Defacing (6/6) (7), Monsatan Impact Study (1/4) (1), Monsatan Impact Study (2/4) (4), Monsatan Impact Study (3/4) (6), Monsatan Impact Study (4/4) (3), Monsatan Mailserver (1/2) (8), Monsatan Mailserver (2/2) (7)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "rz-northsec-2026-power-and-mobility"
+title = "RingZer0: NorthSec 2026, power and mobility"
+new = "Attack a notice board, a mobility service and a solar grid."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://ringzer0ctf.com/challenges"]]
+tasks = ["Do all 14, in this order: Announcement Board (1/4) (1), Announcement Board (2/4) (2), Announcement Board (3/4) (3), Announcement Board (4/4) (5), Renewable Energy Mobility (REM) (1/7) (2), Renewable Energy Mobility (REM) (2/7) (2), Renewable Energy Mobility (REM) (3/7) (2), Renewable Energy Mobility (REM) (4/7) (2), Renewable Energy Mobility (REM) (5/7) (2), Renewable Energy Mobility (REM) (6/7) (3), Renewable Energy Mobility (REM) (7/7) (5), Solar Grid Network (1/3) (1), Solar Grid Network (2/3) (2), Solar Grid Network (3/3) (4)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."

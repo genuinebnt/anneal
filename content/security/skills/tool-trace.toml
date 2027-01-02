@@ -5,5 +5,5 @@ level = 4
 goal = "watch or change a program from outside"
 intro = "Starts with one hooked function, then the Windows calls worth watching, then programs that are easier to record than to read."
 needs = ["tool-debug"]
-learn = [["the system calls and functions to watch", "#apis"], ["Frida: Functions", "https://frida.re/docs/functions"], ["Frida: JavaScript API", "https://frida.re/docs/javascript-api/"], ["Linux tracing systems and how they fit together (Julia Evans)", "https://jvns.ca/blog/2017/07/05/linux-tracing-systems"], ["Learn eBPF Tracing (Brendan Gregg)", "https://brendangregg.com/blog/2019-01-01/learn-ebpf-tracing.html"]]
-steps = ["t-frida", "g-apis", "xdicectf-2025-dicetok", "pico-bi3", "xgoogle-ctf-2023-totallynotbruteforce", "pico-jitfp"]
+learn = [["the system calls and functions to watch", "#apis"], ["Frida: Functions", "https://frida.re/docs/functions"], ["Frida: JavaScript API", "https://frida.re/docs/javascript-api/"], ["Linux tracing systems and how they fit together (Julia Evans)", "https://jvns.ca/blog/2017/07/05/linux-tracing-systems"], ["Learn eBPF Tracing (Brendan Gregg)", "https://brendangregg.com/blog/2019-01-01/learn-ebpf-tracing.html"], ["10. Principles of dynamic taint analysis", "https://nostarch.com/binaryanalysis"]]
+steps = ["t-frida", "g-apis", "xdicectf-2025-dicetok", "rht-apimonitor", "cano-ch3", "pico-bi3", "wi-ch10", "xgoogle-ctf-2023-totallynotbruteforce", "pico-jitfp", "pba-ch9", "pba-ch11"]

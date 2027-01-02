@@ -245,6 +245,7 @@ feel = "Stretch"
 platform = "lin32"
 format = "ELF"
 kind = "CTF"
+lessons = ["heap"]
 links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/open-house"]]
 done_when = "Solved without a writeup, and you can say what it taught you."
 language = "C"

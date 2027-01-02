@@ -39,7 +39,7 @@ items = ["cm-tigress", "df-uva-cs4630-obfuscate", "df-grenoble-obfuscation-lab"]
 [[stages]]
 title = "2.8 Hard and commercial virtualisation"
 text = "Lift handlers to an IR, simplify handler semantics symbolically, devirtualise a whole function. Reading: Rolf Rolles, \"Unpacking Virtualization Obfuscators\" (shared with Track 1 stage 1.8). Paid, optional: <a href=\"https://recon.cx/2025/trainingSoftwareDeobfuscationTechniques.html\">Blazytko, Software Deobfuscation Techniques</a>; <a href=\"https://ringzer0.training/an-analytical-approach-to-modern-binary-deobfuscation-2\">RingZer0, Modern Binary Deobfuscation</a> (the HITB workshop in 2.5 is the free part of the first)."
-items = ["xgoogle-ctf-2017-finals-vectoring", "xdicectf-2022-breach", "xcrackmes-one-ctf-2026-flipvm", "fl-suspicious-floppy-disk", "xsekaictf-2024-secure-computing", "xla-ctf-2026-reflection", "lockmaster", "df-vmprotect-devirtualization-samples"]
+items = ["xgoogle-ctf-2017-finals-vectoring", "xdicectf-2022-breach", "xcrackmes-one-ctf-2026-flipvm", "fl-suspicious-floppy-disk", "xsekaictf-2024-secure-computing", "xla-ctf-2026-reflection", "df-vmprotect-devirtualization-samples"]
 
 [[stages]]
 title = "2.9 Self-modifying and layered code"

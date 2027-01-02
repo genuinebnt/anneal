@@ -1,0 +1,22 @@
+title = "In order"
+note = "STANDING means playable now; ARCHIVE means one-off but the binary or a write-up is downloadable. Anti-cheat has no reputable CTF task - it stays book-and-talk based (Cano ch12 plus the anti-cheat talks), composed from game-hacking, kernel and anti-debug tasks."
+
+[[stages]]
+title = "Game hacking"
+text = "Reverse and bend real game binaries."
+items = ["ll-htb-gamepwn", "ll-godot", "ll-thm-thegame"]
+
+[[stages]]
+title = "Evasion and shellcode"
+text = "The closest playable evasion tasks."
+items = ["ll-mt-shellcode"]
+
+[[stages]]
+title = "Rootkits"
+text = "Reverse and detect rootkit behaviour."
+items = ["ll-getdents", "ll-drivers-shadow"]
+
+[[stages]]
+title = "Windows kernel"
+text = "The richest new ground."
+items = ["ll-pwncollege-win", "ll-j00ru", "ll-steam-driver", "ll-kernel-shield"]

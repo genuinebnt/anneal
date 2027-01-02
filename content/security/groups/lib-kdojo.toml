@@ -1,0 +1,68 @@
+id = "lib-kdojo"
+kind = "library"
+name = "Kernel-Exploit-Dojo, the archive"
+summary = "A curated archive (github.com/mito753/Kernel-Exploit-Dojo) of 200+ Linux kernel CTF tasks, already indexed by bug class, primitive, final technique, difficulty and solve count. Use its own Challenge List as the ladder: it is sorted for you. The steps below are a short curated pull of tasks the rest of the guide does not already have; for everything else, follow the archive's index in its own order. Learn the kern-linux skill's early stages first."
+
+[[steps]]
+id = "kd-defcon-2020-ooofs"
+title = "DEF CON Quals 2020: ooofs"
+new = "An early, much-solved task, good as a first archive pick."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "kern"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://github.com/mito753/Kernel-Exploit-Dojo/tree/main/2020"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "kd-corctf-2021-salvation"
+title = "corCTF 2021: the salvation/perdition pair"
+new = "Two well-known tasks that teach one of the most used kernel heap-spray objects."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://github.com/mito753/Kernel-Exploit-Dojo/tree/main/2021"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "kd-corctf-2022-castaways"
+title = "corCTF 2022: Cache of Castaways"
+new = "The cross-cache task the rest of the track only mentions."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://github.com/mito753/Kernel-Exploit-Dojo/tree/main/2022"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "kd-d3ctf-2023-d3kcache"
+title = "D3CTF 2023: d3kcache"
+new = "A hard, modern cache task for the end of the ladder."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "kern"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://github.com/mito753/Kernel-Exploit-Dojo/tree/main/2023"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

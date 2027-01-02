@@ -1,0 +1,196 @@
+id = "lib-ghidra"
+kind = "library"
+name = "The Ghidra Book 2e, chapter by chapter"
+summary = "Chris Eagle and Kara Nance (No Starch, 2026, paid). The free-tool parallel to The IDA Pro Book: analysis, structures, PyGhidra scripting, headless mode, the decompiler, emulation, patching and binary diffing. Chapter 2 is free. Exercises run on a binary you own or an offline sample."
+
+[[steps]]
+id = "ghid-ch3"
+title = "3. Meet Ghidra"
+new = "Create and open a project."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/GhidraBook"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ghid-ch4"
+title = "4. Getting started with Ghidra"
+new = "Analyze a binary and read the results."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/GhidraBook"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ghid-ch6"
+title = "6. Making sense of a Ghidra disassembly"
+new = "Clean up a messy listing."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/GhidraBook"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ghid-ch7"
+title = "7. Disassembly manipulation"
+new = "Retype and annotate."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/GhidraBook"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ghid-ch8"
+title = "8. Datatypes and data structures"
+new = "Recover a struct."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/GhidraBook"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ghid-ch9"
+title = "9. Cross-references"
+new = "Follow and read cross-references."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/GhidraBook"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ghid-ch14"
+title = "14. Scripting Ghidra with PyGhidra"
+new = "A PyGhidra script over your binary."
+topic = 1
+subtopic = "Scripting"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/GhidraBook"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ghid-ch16"
+title = "16. Headless Ghidra"
+new = "Batch-analyze a folder of binaries."
+topic = 1
+subtopic = "Scripting"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/GhidraBook"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ghid-ch19"
+title = "19. The Ghidra decompiler"
+new = "Clean a decompiled function until it reads."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/GhidraBook"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ghid-ch21"
+title = "21. Obfuscation and Ghidra's emulator"
+new = "Emulate an obfuscated routine."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/GhidraBook"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ghid-ch22"
+title = "22. Patching with Ghidra"
+new = "Patch a binary and export it."
+topic = 1
+subtopic = "Decompilers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/GhidraBook"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ghid-ch23"
+title = "23. Binary differencing with BSim"
+new = "Diff two builds of the same program."
+topic = 4
+subtopic = "Patches and diffing"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://nostarch.com/GhidraBook"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

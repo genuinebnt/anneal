@@ -1,5 +1,5 @@
 title = "In order"
-note = "The task names come from a player's tracking page, because Root-Me blocks automated readers. Newer tasks may be missing, so check the site's own list for anything added since."
+note = "Names checked on 2027-01-02 against Root-Me's sitemap, a player's tracking page and the counts on the site's front page. The category pages themselves block automated readers, so for most tasks in sections 7 to 16 we know the name but haven't read the task. Their difficulty is our estimate: trust the site's own points where the two differ."
 
 [[stages]]
 title = "1. Cracking, first steps"
@@ -17,6 +17,11 @@ text = "Nanomites, packers, virtual machines and hidden control flow."
 items = ["rmx-elf-x64-nanomites-introduction", "rmx-elf-x86-anti-debug", "rm-dnkg", "rm-pe32kg", "rmx-pe-x86-autope", "rmx-elf-x86-keygenme", "rmx-wasm-find-the-npc", "rmx-bash-vm", "rm-elfkg2", "rmx-elf-x64-anti-debug-and-equations", "nanomites", "rmx-elf-x86-packed", "rmx-pe-x86-runpe", "rmx-elf-x86-vm", "rmx-elf-x64-hidden-control-flow", "rmx-ringgit", "rmx-white-box-cryptography-2"]
 
 [[stages]]
+title = "3b. Cracking, the newer tasks"
+text = "Phones, Rust, Python, a games console and a blockchain contract. Added to the site since the list above was written, so they aren't in its order."
+items = ["rmx-basic-crackme", "rmx-apk-introduction", "rmx-pyc-snakeygen", "rmx-elf-x64-rust-crackme", "rmx-hackerman", "rmx-insomni-droid", "rmx-root-my-droid", "rmx-apk-flutter-debug", "rmx-evm-bytecode", "rmx-pe-dotnet-memory-protect", "rmx-pyc-self-modifying-byte-code", "rmx-elf-x64-rust-backdoor", "rmx-pe-x64-tables-in-shambles", "rmx-nro-arm-switch-homebrew", "rmx-voracious-nanomites", "rmx-pe-x64-uefi-secure-boot"]
+
+[[stages]]
 title = "4. App-System, the basics"
 text = "Memory bugs with the source code given. This is the longest gentle exploitation ladder online."
 items = ["rmx-elf-x86-stack-buffer-overflow-basic-1", "rmx-elf-x86-stack-buffer-overflow-basic-2", "rmx-pe32-stack-buffer-overflow-basic", "rmx-elf-x86-format-string-bug-basic-1", "rmx-elf-x64-stack-buffer-overflow-basic", "rmx-elf-x86-format-string-bug-basic-2", "rmx-elf-x86-race-condition", "rmx-elf-arm-stack-buffer-overflow-basic", "rmx-elf-mips-stack-buffer-overflow-no-nx", "rmx-elf-x64-double-free", "rmx-elf-x86-stack-buffer-overflow-basic-3", "rmx-elf-x86-use-after-free-basic", "rmx-elf-arm-stack-spraying", "rmx-elf-x64-stack-buffer-overflow-pie", "rmx-elf-x86-bss-buffer-overflow", "rmx-elf-x86-stack-buffer-overflow-basic-4", "rmx-elf-x86-stack-buffer-overflow-basic-6", "rmx-elf-x86-format-string-bug-basic-3"]
@@ -32,6 +37,56 @@ text = "The Linux and Windows kernel, and programs with every protection on."
 items = ["rmx-linkern-arm-vulnerable-syscall", "rmx-linkern-x86-buffer-overflow-basic-1", "rmx-linkern-x86-null-pointer-dereference", "rmrace", "rmx-elf-arm-alphanumeric-shellcode", "rmx-elf-mips-urlencoded-format-string-bug", "rmx-elf-x86-hardened-binary-1-to-4", "rmx-linkern-mipsel-vulnerable-ioctl", "rmx-linkern-x64-reentrant-code", "rmx-elf-arm-heap-format-string-bug", "rmx-elf-x64-sigreturn-oriented-programming", "rmx-elf-arm-format-string-bug", "rmx-elf-arm-use-after-free", "rmx-elf-x64-file-structure-hijacking", "rmx-elf-x64-heap-feng-shui", "rmx-elf-x64-off-by-one-bug", "rmx-elf-x86-hardened-binary-5", "rmx-linkern-arm-stack-overflow", "rmx-linkern-x86-basic-rop", "rmx-elf-arm-heap-off-by-one", "rmx-elf-x64-remote-heap-buffer-overflow-1", "rmx-elf-x86-hardened-binary-6-and-7", "rmx-elf-x86-remote-stack-buffer-overflow-hardened", "rmx-linkern-x64-rowhammer", "rmx-linkern-x64-slub-off-by-one", "rmx-elf-arm-heap-buffer-overflow-wilderness", "rmx-elf-arm-heap-overflow", "rmx-elf-x64-seccomp-whitelist", "rmx-elf-x86-blind-rop", "rmx-linkern-x64-memory-exploration", "rmx-winkern-x64-advanced-stack-buffer-overflow-rop", "rmx-winkern-x64-use-after-free", "rmx-elf-x64-remote-heap-buffer-overflow-2", "rmx-elf-x64-advanced-heap-exploitation-heap-leakless-and-for", "rmx-elf-x64-blind-rop", "rmx-elf-x64-browser-exploit-bitstring"]
 
 [[stages]]
-title = "7. The other nine categories"
-text = "Each is a full ladder of its own. Work down it in the site's order. The task names aren't listed here yet."
-items = ["rmx-app-script-28-tasks", "rmx-cryptanalysis-60-tasks", "rmx-forensics-28-tasks", "rmx-network-26-tasks", "rmx-programming-18-tasks", "rmx-realist-44-tasks", "rmx-steganography-23-tasks", "rmx-web-client-33-tasks", "rmx-web-server-74-tasks"]
+title = "6b. App-System, the newer tasks"
+text = "More heap, more blind exploitation, and two processors that weren't there before."
+items = ["rmx-elf-x64-basic-heap-overflow", "rmx-elf-x64-stack-buffer-overflow-stack-pivot", "rmx-elf-x64-syscall-chaining", "rmx-elf-x64-buggy-vm", "rmx-elf-x64-heap-hop", "rmx-elf-x64-blind-srop", "rmx-elf-x64-advanced-blind-format-string-exploitation", "rmx-elf-arm64-multithreading", "rmx-elf-arm64-heap-underflow", "rmx-elf-risc-v-intro-let-s-do-the-rop"]
+
+[[stages]]
+title = "7. Web-Server, 97 tasks"
+text = "Every common server mistake, one small site at a time. Do a PortSwigger topic first, then come here to practise it without being told the topic."
+items = ["rmx-web-server-74-tasks", "rmx-web-server-files-and-paths", "rmx-web-server-uploads", "rmx-web-server-sql-injection", "rmx-web-server-ldap-xpath-and-nosql", "rmx-web-server-tokens-and-sessions", "rmx-web-server-apis-and-graphql", "rmx-web-server-commands-and-code", "rmx-web-server-templates", "rmx-web-server-deserialisation", "rmx-web-server-php-s-odd-comparisons", "rmx-web-server-node-js", "rmx-web-server-make-the-server-fetch-it"]
+
+[[stages]]
+title = "8. Web-Client, 42 tasks"
+text = "From reading JavaScript to attacking somebody else's browser."
+items = ["rmx-web-client-33-tasks", "rmx-web-client-scrambled-javascript", "rmx-web-client-cross-site-scripting", "rmx-web-client-content-security-policies", "rmx-web-client-browser-boundaries", "rmx-web-client-leaks-without-a-script"]
+
+[[stages]]
+title = "9. App-Script, 33 tasks"
+text = "Small mistakes in scripts and system settings. Each one gives you another user's rights."
+items = ["rmx-app-script-28-tasks", "rmx-app-script-input-that-becomes-code", "rmx-app-script-jails", "rmx-app-script-containers-and-apparmor"]
+
+[[stages]]
+title = "10. Cryptanalysis, 75 tasks"
+text = "From old ciphers to lattices. Do the matching CryptoHack stage first: these give you less help."
+items = ["rmx-cryptanalysis-60-tasks", "rmx-cryptanalysis-password-hashes", "rmx-cryptanalysis-weak-randomness-and-weak-storage", "rmx-cryptanalysis-aes-modes", "rmx-cryptanalysis-inside-the-cipher", "rmx-cryptanalysis-rsa", "rmx-cryptanalysis-discrete-logs-and-signatures", "rmx-cryptanalysis-secret-sharing", "rmx-cryptanalysis-lattices"]
+
+[[stages]]
+title = "11. Forensics, 48 tasks"
+text = "Evidence, sorted by where it came from. Open downloads in your isolated lab: some hold real malware."
+items = ["rmx-forensics-28-tasks", "rmx-forensics-one-memory-dump-five-questions", "rmx-forensics-phones", "rmx-forensics-data-leaving-the-network", "rmx-forensics-windows-domains", "rmx-forensics-malware-left-behind", "rmx-forensics-images-and-packages", "rmx-forensics-vaults-and-wallets"]
+
+[[stages]]
+title = "12. Network, 35 tasks"
+text = "Captures first, then live services that you attack yourself."
+items = ["rmx-network-26-tasks", "rmx-network-routing-and-filtering", "rmx-network-wi-fi", "rmx-network-windows-logins", "rmx-network-radio"]
+
+[[stages]]
+title = "13. Programming, 29 tasks"
+text = "Code against a clock, then shellcode, contracts and neural networks."
+items = ["rmx-programming-18-tasks", "rmx-programming-shellcode", "rmx-programming-smart-contracts", "rmx-programming-neural-networks"]
+
+[[stages]]
+title = "14. Steganography, 24 tasks"
+text = "Data hidden in pictures, sound and text. Good between two long steps."
+items = ["rmx-steganography-23-tasks", "rmx-steganography-inside-the-format"]
+
+[[stages]]
+title = "15. Realist, 62 tasks"
+text = "Whole targets with a story. Nobody tells you which bug to look for."
+items = ["rmx-realist-44-tasks", "rmx-realist-bigger-applications", "rmx-realist-machines-to-root", "rmx-realist-windows-networks", "rmx-realist-phone-apps", "rmx-realist-mixed-targets"]
+
+[[stages]]
+title = "16. CTF all the day, the practice machines"
+text = "Root-Me starts one of these on request and you race others to its flag. Most are VulnHub machines, so you can also download them and work alone. Machines that are also a task above aren't repeated here, and neither are course rooms and test machines."
+items = ["rmx-machines-start-here", "rmx-machines-middle", "rmx-machines-hard", "rmx-machines-web-applications-on-purpose", "rmx-machines-buffer-overflows-inside", "rmx-machines-phones-vpns-and-old-windows"]

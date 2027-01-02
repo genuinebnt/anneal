@@ -1,0 +1,12 @@
+title = "In order"
+note = "Free tool source at github.com/zodiacon/WindowsInternals. The exercises use Sysinternals tools on your own processes; nothing here touches another machine."
+
+[[stages]]
+title = "Part 1"
+text = "Processes, memory, security."
+items = ["wi-ch1", "wi-ch3", "wi-ch5", "wi-ch7"]
+
+[[stages]]
+title = "Part 2"
+text = "Mechanisms, virtualization, boot."
+items = ["wi-ch9", "wi-ch10", "wi-ch12"]

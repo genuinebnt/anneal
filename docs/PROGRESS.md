@@ -16,6 +16,9 @@ the guide.
 
 - Done: content (2,354 challenges in 90 groups and 135 skills, 27 lessons), importer (one command, repeatable) and checks, progress in
   four new tables (in the backup file), all pages (map, path, skills, tracks, challenges with papers and write-ups, lessons), CPU stepper, hex editor, compiler bench with live compiling, search, ⌘K, browser and screenshot tests.
+- Done 2027-01-02: every task of Root-Me (608, and its practice machines), RingZer0 (452), CryptoHack (324), PortSwigger (279), Flare-On
+  (137) and Cryptopals (66) has a place, checked name by name against the sites' own lists. Also all guide content added since the merge:
+  2,697 challenges in 117 groups, 37 lessons.
 - In flight: design review rounds by a fresh critic on the real pages, until nothing is left.
 - Next, one PR each: what SECURITY.md lists under "Next, agreed with the owner", starting with the loader for our own challenges.
 - Not tried: live compiling against the real Compiler Explorer (the tests use a stand-in), Safari, a real phone.

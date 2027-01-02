@@ -3,9 +3,9 @@ kind = "level"
 number = 2
 name = "Crackmes that compute"
 summary = "Programs stop comparing your input directly and start calculating with it. You write your first key generators."
-read = "Christof Paar lectures 1 to 3 (see <a ref=\"#crypto\">#crypto</a>). Lena151's early lessons. OST2 Reverse Engineering 2001 and Debuggers 1011 (WinDbg)."
+read = "Christof Paar lectures 1 to 3 (see <a ref=\"#crypto\">#crypto</a>). <a ref=\"reb-lessons-1-to-6\">reb-lessons-1-to-6</a>. <a ref=\"reb-reverse-engineering-2001-and-later\">reb-reverse-engineering-2001-and-later</a> and <a ref=\"reb-debuggers-1011-and-1012-windbg-and-gdb\">reb-debuggers-1011-and-1012-windbg-and-gdb</a>."
 extra = "<a href=\"https://crackmes.one\">crackmes.one</a> difficulty 2 on Windows, pwnable.kr \"collision\", <a href=\"https://reversing.kr\">Reversing.kr</a>"
-path = ["xcsaw-quals-2023-whataxor", "pc-pwntools-tutorials-12-challenges", "ch-xor", "xdownunderctf-2024-babys-first-forensics", "pc-talking-web-36-challenges", "rkr-easy-keygen-100", "t-python", "k-start", "xutctf-2024-pes128", "t-script", "pals-set-1-basics", "n-wireshark", "w-setup", "legacyy", "phx012", "w-server", "xcrackmes-one-ctf-2026-flrscrnsvr", "bomblab", "pma-5-ida-pro", "rm-elfx64kg", "phx345", "t-windbg", "pc-intercepting-communication-29-challenges"]
+path = ["xcsaw-quals-2023-whataxor", "pc-pwntools-tutorials-12-challenges", "ch-xor", "xdownunderctf-2024-babys-first-forensics", "pc-talking-web-36-challenges", "rkr-easy-keygen-100", "nt-sad-command-line-murders", "t-python", "k-start", "xutctf-2024-pes128", "t-script", "pals-set-1-basics", "n-wireshark", "w-setup", "legacyy", "phx012", "w-server", "nt-nmap-first-scan", "nt-linux-upskill", "adv-hackaday-ghidra", "xcrackmes-one-ctf-2026-flrscrnsvr", "bomblab", "pma-5-ida-pro", "rm-elfx64kg", "phx345", "t-windbg", "pc-intercepting-communication-29-challenges"]
 
 [[steps]]
 id = "rm-pe0"

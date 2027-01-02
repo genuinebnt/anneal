@@ -1,0 +1,7 @@
+title = "In order"
+note = "The notes are rough drafts that may contain errors, and many name real malware by hash; read them in the lab and practise on the paired task."
+
+[[stages]]
+title = "The whole index"
+text = "Work the note index so none is skipped."
+items = ["oan-research-index"]

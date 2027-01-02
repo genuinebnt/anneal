@@ -417,7 +417,7 @@ writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/
 [[steps]]
 id = "xgoogle-ctf-2020-avr"
 title = "avr"
-new = "Win against AVR code by using how its interrupts really fire when a timer has just been switched off."
+new = "Win against AVR code whose interrupts don't fire quite when you expect."
 topic = 7
 subtopic = "Boot code and firmware"
 difficulty = 4

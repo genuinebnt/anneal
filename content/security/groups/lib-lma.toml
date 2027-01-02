@@ -1,0 +1,132 @@
+id = "lib-lma"
+kind = "library"
+name = "Learning Malware Analysis, chapter by chapter"
+summary = "Monnappa K A (Packt, 2018, paid). The complement to Practical Malware Analysis, and its standout is the two memory-forensics chapters. Where it repeats PMA, cross-reference rather than re-do. Exercises use benign or provided samples in your lab."
+
+[[steps]]
+id = "lma-ch2"
+title = "2. Static analysis"
+new = "Fingerprint, read the PE header, pull strings from a benign sample."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.packtpub.com/product/learning-malware-analysis/9781788392501"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "lma-ch3"
+title = "3. Dynamic analysis"
+new = "Sandbox-monitor a benign sample."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.packtpub.com/product/learning-malware-analysis/9781788392501"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "lma-ch6"
+title = "6. Debugging malicious binaries"
+new = "x64dbg a sample."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.packtpub.com/product/learning-malware-analysis/9781788392501"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "lma-ch7"
+title = "7. Malware functionalities and persistence"
+new = "Enumerate persistence with Autoruns."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.packtpub.com/product/learning-malware-analysis/9781788392501"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "lma-ch8"
+title = "8. Code injection and hooking"
+new = "Detect injection and hooking in a sample."
+topic = 8
+subtopic = "Evasion and sandbox checks"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.packtpub.com/product/learning-malware-analysis/9781788392501"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "lma-ch9"
+title = "9. Malware obfuscation techniques"
+new = "Unpack and decode a sample."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.packtpub.com/product/learning-malware-analysis/9781788392501"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "lma-ch10"
+title = "10. Hunting malware using memory forensics"
+new = "Volatility triage of an image."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.packtpub.com/product/learning-malware-analysis/9781788392501"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "lma-ch11"
+title = "11. Detecting advanced malware using memory forensics"
+new = "Detect hollowing and SSDT/kernel hooks."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.packtpub.com/product/learning-malware-analysis/9781788392501"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

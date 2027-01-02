@@ -83,6 +83,7 @@ feel = "Easy"
 platform = "read"
 format = "Document"
 kind = "Reading"
+lessons = ["x86-32"]
 links = [["Open", "https://github.com/mikesiko/PracticalMalwareAnalysis-Labs"]]
 password = "malware"
 tasks = ["Read the chapter, then solve one 32-bit program straight away: <a ref=\"rm-elf0\">rm-elf0</a> or <a ref=\"phx012\">phx012</a> in its i486 form."]

@@ -1,0 +1,151 @@
+id = "lib-net"
+kind = "library"
+name = "Networks and servers from the ground up"
+summary = "How a request travels, how to watch and scan it, how protocols are built, and how a Linux server is put together and fixed. Start with the lessons How a packet travels and What a server is made of."
+
+[[steps]]
+id = "nt-nmap-first-scan"
+title = "Nmap: your first scan"
+new = "Scan your own machine and a VM you own, and say why each port shows open, closed or filtered."
+topic = 10
+subtopic = "Reading traffic"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+lessons = ["packets"]
+links = [["Open", "https://nmap.org/book/port-scanning-tutorial.html"]]
+tasks = ["Read <a href=\"https://nmap.org/book/intro.html\">Getting Started</a> and the Port Scanning Tutorial, which are in the free half of the book.", "Scan only 127.0.0.1 and machines you own, with tcpdump running, and match each reply to open, closed or filtered."]
+done_when = "You can predict Nmap's answer for a port before you run it, and show the packets that prove it."
+
+[[steps]]
+id = "nt-mess-with-dns"
+title = "Mess With DNS"
+new = "Get a free subdomain on a real DNS server, make records and watch the queries arrive."
+topic = 10
+subtopic = "Clients and unknown protocols"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://messwithdns.net"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "nt-implement-dns"
+title = "Implement DNS in a weekend"
+new = "Write a toy DNS resolver in Python, about 200 lines, from the query bytes to following referrals."
+topic = 10
+subtopic = "Clients and unknown protocols"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://implement-dns.wizardzines.com/book/intro"]]
+tasks = ["Three parts: build a query, parse the response, then write the resolver. Finish with the exercises page."]
+done_when = "Your resolver finds the address of a name by asking a root server first, and you can read each byte of a DNS packet in Wireshark."
+
+[[steps]]
+id = "nt-tcp-stack"
+title = "Let's code a TCP/IP stack"
+new = "Write a small TCP/IP stack in C on a Linux TAP device, starting with Ethernet and ARP."
+topic = 10
+subtopic = "Clients and unknown protocols"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://www.saminiir.com/lets-code-tcp-ip-stack-1-ethernet-arp/"]]
+tasks = ["Part 1 covers Ethernet and ARP; the next parts go on to ICMP and IPv4, then TCP. Check part 1 works with arping before you go on."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "Only part 1 was read here; the blog's index would not load, so the later parts are not linked yet."
+
+[[steps]]
+id = "nt-linux-upskill"
+title = "Linux Upskill Challenge"
+new = "A free course of about 20 short daily tasks on a Linux server: SSH, users, logs, a web server and a firewall."
+topic = 10
+subtopic = "Running a Linux server"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+kind = "Lab"
+lessons = ["linux-server"]
+links = [["Open", "https://linuxupskillchallenge.org/"]]
+tasks = ["Day 0 suggests a cloud server, but a local VM or WSL is fine. Start at <a href=\"https://linuxupskillchallenge.org/00/\">day 0</a>.", "The course installs Apache; do nginx too, as in the lesson What a server is made of."]
+done_when = "You can build a fresh server, reach it by SSH key only, serve a page through a web server and find any request in its log."
+
+[[steps]]
+id = "nt-sad-command-line-murders"
+title = "SadServers: The Command Line Murders"
+new = "Solve a murder mystery with grep and friends on a real server."
+topic = 10
+subtopic = "Running a Linux server"
+difficulty = 1
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+kind = "Lab"
+lessons = ["linux-server"]
+links = [["Open", "https://sadservers.com/scenario/command-line-murders"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "nt-sad-saint-john"
+title = "SadServers: Saint John"
+new = "Find the process that keeps writing to a log file, and stop it."
+topic = 10
+subtopic = "Running a Linux server"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+kind = "Lab"
+lessons = ["linux-server"]
+links = [["Open", "https://sadservers.com/scenario/saint-john"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "nt-sad-saskatoon"
+title = "SadServers: Saskatoon"
+new = "Find the address that sent the most requests in a web server's log."
+topic = 10
+subtopic = "Running a Linux server"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+kind = "Lab"
+links = [["Open", "https://sadservers.com/scenario/saskatoon"]]
+tasks = ["This scenario asks for an email sign-in before it starts."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "nt-sad-easy"
+title = "SadServers: the rest of the Easy list"
+new = "Fix more broken servers against the clock, one at a time."
+topic = 10
+subtopic = "Running a Linux server"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+kind = "Lab"
+links = [["Open", "https://sadservers.com/scenarios"]]
+tasks = ["Pick scenarios marked Public or Email. Those marked Paid or Pro need a plan."]
+done_when = "Solved without a writeup, and you can say what it taught you."

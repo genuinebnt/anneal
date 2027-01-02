@@ -201,7 +201,7 @@ related = ["pwnc-kernel", "drivertest"]
 [[steps]]
 id = "htb"
 title = "Hack The Box: reversing, pwn and game challenges"
-new = "Active challenges are free; retired ones need a subscription."
+new = "The free tier covers the active machines and challenges (about 20 at a time); retired ones need a VIP subscription."
 topic = 11
 subtopic = "Whole sites and contests"
 difficulty = 4
@@ -210,7 +210,7 @@ relevance = "separate"
 feel = "Steady"
 platform = "any"
 kind = "CTF"
-links = [["Open", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
+links = [["Browse the challenges", "https://app.hackthebox.com/challenges"], ["How the free labs work", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
 done_when = "Keep a list of what each task taught you."
 rest = ["lib-htb"]
 tags = ["wargame", "mixed categories"]

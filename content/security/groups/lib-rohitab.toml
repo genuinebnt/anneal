@@ -1,0 +1,20 @@
+id = "lib-rohitab"
+kind = "library"
+name = "Rohitab: API Monitor"
+summary = "Rohitab's forum is robots-blocked and could not be read, so the one thing worth taking from it is the free API Monitor tool. One step, under the tools skill."
+
+[[steps]]
+id = "rht-apimonitor"
+title = "API Monitor 2.0, your first application"
+new = "Monitor Notepad with API Monitor and list the calls it makes to open a file."
+topic = 1
+subtopic = "Tracing and instrumentation"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open", "http://www.rohitab.com/apimonitor"], ["The tutorial, monitoring your first application", "http://www.rohitab.com/api-monitor-tutorial-monitoring-your-first-application"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

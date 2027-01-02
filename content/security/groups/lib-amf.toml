@@ -1,0 +1,260 @@
+id = "lib-amf"
+kind = "library"
+name = "The Art of Memory Forensics, chapter by chapter"
+summary = "Ligh, Case, Levy and Walters (Wiley, 2014, paid). The defensive half of the low-level set: where the offence of the rootkit and kernel spines gets detected. Every exercise runs on your own RAM images and on MemLabs, with Volatility. Free tool: github.com/volatilityfoundation/volatility3."
+
+[[steps]]
+id = "amf-ch3"
+title = "3. The Volatility framework"
+new = "Install Volatility and list its plugins."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "amf-ch4"
+title = "4. Memory acquisition"
+new = "Acquire a clean VM's RAM."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "amf-ch5"
+title = "5. Windows objects and pool allocations"
+new = "Run a pool-tag scan."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "amf-ch6"
+title = "6. Processes, handles and tokens"
+new = "pslist and psscan a MemLabs image."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "amf-ch8"
+title = "8. Hunting malware in process memory"
+new = "Run malfind on a MemLabs image."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "amf-ch9"
+title = "9. Event logs"
+new = "Pull the event logs out of an image."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "amf-ch10"
+title = "10. Registry in memory"
+new = "hivelist and printkey an image."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "amf-ch11"
+title = "11. Networking"
+new = "netscan an image for connections."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "amf-ch13"
+title = "13. Kernel forensics and rootkits"
+new = "Detect the DKOM-hidden process and SSDT hook you built earlier."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "amf-ch17"
+title = "17. Event reconstruction"
+new = "Reconstruct what happened from one image."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "amf-ch18"
+title = "18. Timelining the past"
+new = "Build a timeline with timeliner."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "amf-ch19"
+title = "19. Linux acquisition"
+new = "Acquire a Linux VM's RAM."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "linux"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "amf-ch21"
+title = "21. Processes and process memory"
+new = "List processes from a Linux image."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "linux"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "amf-ch25"
+title = "25. Userland rootkits"
+new = "Detect an LD_PRELOAD rootkit in an image."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "linux"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "amf-ch26"
+title = "26. Kernel-mode rootkits"
+new = "Detect a Linux LKM rootkit (from the pwn.college kernel work)."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "linux"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "amf-ch28"
+title = "28. Mac acquisition and internals"
+new = "Acquire a Mac VM image."
+topic = 8
+subtopic = "Memory forensics"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "mac"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.wiley.com/en-us/The+Art+of+Memory+Forensics-p-9781118825099"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
