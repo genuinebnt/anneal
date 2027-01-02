@@ -256,8 +256,10 @@ test("a track's card and its page agree on where you are", async ({ page }) => {
     const g = guideOf(await guide(page));
     const games = g.group.get("games")!;
     const first = g.routes.games!.stages[0]!.items.flatMap((i) => g.step.get(i) ?? []);
-    const m = { ...g, solved: new Set(first.filter((s) => s.priority === "must").map((s) => s.id)), read: new Set<string>(), notes: new Map<string, string>(), passed: new Set<number>() };
-    expect(first).toContain(nextIn(m, games));
+    // one step of the first stage is left, and a later stage has must-learns
+    const left = first.filter((s) => s.priority !== "must").at(-1) ?? first.at(-1)!;
+    const m = { ...g, solved: new Set(first.filter((s) => s !== left).map((s) => s.id)), read: new Set<string>(), notes: new Map<string, string>(), passed: new Set<number>() };
+    expect(nextIn(m, games)?.id).toBe(left.id);
 });
 
 test("no stylesheet of another area reaches into the section", async ({ page }) => {
