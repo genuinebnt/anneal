@@ -8,7 +8,7 @@ import { useFreshMarks, useProgress } from "./data";
 import { Digits } from "./digits";
 import { Marked, Txt } from "./html";
 import { Book, Left, Pen, Right, TickMark } from "./icons";
-import { DIFFICULTY, PRIORITY, after, because, byteOf, done, home, mastered, noteLine, notesOf, platformOf, tone, type Group, type Model, type Skill, type Step } from "./model";
+import { PRIORITY, after, because, byteOf, done, gradeName, home, mastered, noteLine, notesOf, platformOf, tone, type Group, type Model, type Skill, type Step } from "./model";
 import { canMorph, morph } from "./morph";
 import { useReload } from "./reload";
 import { useFollow } from "./trail";
@@ -152,7 +152,7 @@ export const byteClass = (s: Step, solved: boolean) => `hx-b${solved ? " done" :
 export function Byte({ m, s, big }: { m: Model; s: Step; big?: boolean }) {
     const solved = m.solved.has(s.id);
     return (
-        <i className={byteClass(s, solved && !big)} style={tone(s.topic)} title={`${m.topics[s.topic]}, ${DIFFICULTY[s.difficulty]!.toLowerCase()}${solved ? ", solved" : ""}`}>
+        <i className={byteClass(s, solved && !big)} style={tone(s.topic)} title={`${m.topics[s.topic]}, ${gradeName(s).toLowerCase()}${solved ? ", solved" : ""}`}>
             <Digits code={byteOf(s)} lit={solved} />
         </i>
     );

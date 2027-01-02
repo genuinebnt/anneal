@@ -1,7 +1,7 @@
 id = "lib-deobf"
 kind = "library"
 name = "Deobfuscation"
-summary = "Given code hidden by junk, fake branches, flattening, mixed arithmetic, virtualisation or script tricks, get readable logic back, by hand first and then with your own scripts and the research tools. Existing challenges only. Do Track 1 stages 1.1 to 1.4 and the scripting and solver lessons first."
+summary = "Starts easy and ends at expert level. Given code hidden by junk, fake branches, flattening, mixed arithmetic, virtualisation or script tricks, get readable logic back, by hand first and then with your own scripts and the research tools. Existing challenges only. Do Track 1 stages 1.1 to 1.4 and the scripting and solver lessons first."
 
 [[steps]]
 id = "df-htb-javascript-deobfuscation"

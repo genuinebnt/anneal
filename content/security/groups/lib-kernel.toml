@@ -1,7 +1,7 @@
 id = "lib-kernel"
 kind = "library"
 name = "Kernel exploitation"
-summary = "Go from loading a module to reproducing a public kernel bug against current mitigations: Linux first, then Windows, then Mac and Android, with hypervisors last. Genuine's expert exit goal. Learn user-mode stack, ROP and heap exploitation first. Everything runs in a QEMU or VM lab, never on the host."
+summary = "Go from loading a module to reproducing a public kernel bug against current mitigations: Linux first, then Windows, then Mac and Android, with hypervisors last. Stages 3.0 and 3.1 are groundwork about the kernel itself, and the expert work starts after them. Learn stack, ROP and heap exploitation in ordinary programs first: no stage here teaches them. Everything runs in a QEMU or VM lab, never on the host."
 
 [[steps]]
 id = "kx-lkmidas-learning-linux-kernel-exploitation-parts-1-3"
@@ -140,7 +140,7 @@ title = "HEVD, part 3: write primitives and the rest"
 new = "Arbitrary Increment, Arbitrary Overwrite, Type Confusion, Integer Overflow (Arithmetic Overflow), and Insecure Kernel Resource Access."
 topic = 7
 subtopic = "Windows kernel exploitation"
-difficulty = 5
+difficulty = 4
 priority = "must"
 relevance = "core"
 feel = "Stretch"
@@ -157,7 +157,7 @@ title = "android-kernel-exploitation-lab"
 new = "A newer hands-on lab that follows the same workshop."
 topic = 7
 subtopic = "macOS kernel exploitation"
-difficulty = 5
+difficulty = 4
 priority = "optional"
 relevance = "core"
 feel = "Stretch"

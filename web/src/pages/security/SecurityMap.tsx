@@ -8,7 +8,7 @@ import { useSecurity } from "../../security/data";
 import { Digits } from "../../security/digits";
 import { Txt } from "../../security/html";
 import { Close, Left, Right, TickMark } from "../../security/icons";
-import { DIFFICULTY, PRIORITY, byteOf, capital, count, done, facts, label, levelOf, listed, nextAbout, nextUp, notesOf, ofKind, tone, tonight, type Group, type Model, type Step } from "../../security/model";
+import { PRIORITY, byteOf, capital, count, done, facts, gradeName, gradeOf, label, levelOf, listed, nextAbout, nextUp, notesOf, ofKind, tone, tonight, type Group, type Model, type Step } from "../../security/model";
 import { calm } from "../../security/morph";
 import { TrailContext } from "../../security/trail";
 import { Topics } from "./shared";
@@ -266,7 +266,7 @@ const LABEL = 28;
 /** One topic's packed squares, on a canvas: full colour is solved, pale is not. Each difficulty starts a row, named by its byte. */
 function StripRow({ m, topic, strip, offset, picked, onPick, onMove, onTip }: { m: Model; topic: number; strip: Step[]; offset: number; picked: string | null; onPick: (id: string) => void; onMove: (s: Step) => void; onTip: (t: Tip | null) => void }) {
     const canvas = useRef<HTMLCanvasElement>(null);
-    const sets = useMemo(() => [1, 2, 3, 4, 5].map((d) => strip.filter((s) => s.difficulty === d)).filter((l) => l.length), [strip]);
+    const sets = useMemo(() => [1, 2, 3, 4].map((d) => strip.filter((s) => gradeOf(s) === d)).filter((l) => l.length), [strip]);
     /** Squares in a row, their size, and where each set begins. */
     const grid = useRef({ n: 1, size: 1, tops: [] as number[] });
     const solved = done(m, strip);
@@ -377,7 +377,7 @@ function StripRow({ m, topic, strip, offset, picked, onPick, onMove, onTip }: { 
                 aria-valuetext={chosen ? `${chosen.s.title}, ${m.solved.has(chosen.s.id) ? "solved" : "not solved"}` : "none chosen"}
                 tabIndex={0}
                 onKeyDown={walk}
-                aria-label={`${strip.length} ${m.topics[topic]} challenges, ${solved} solved. ${sets.map((l) => `${DIFFICULTY[l[0]!.difficulty]}: ${l.length}`).join(", ")}`}
+                aria-label={`${strip.length} ${m.topics[topic]} challenges, ${solved} solved. ${sets.map((l) => `${gradeName(l[0]!)}: ${l.length}`).join(", ")}`}
                 onClick={(e) => {
                     const b = at(e, true);
                     if (b) onPick(b.s.id);
@@ -422,7 +422,7 @@ function Inspector({ m, s, why, then, thenIs, onMove }: { m: Model; s: Step; why
                             <b><Digits code={byteOf(s)} lit={m.solved.has(s.id)} /></b>
                             <dl>
                                 <div><dt>{s.topic.toString(16).toUpperCase()}</dt><dd>{m.topics[s.topic]}</dd></div>
-                                <div><dt>{s.difficulty}</dt><dd>{DIFFICULTY[s.difficulty]}</dd></div>
+                                <div><dt>{gradeOf(s)}</dt><dd>{gradeName(s)}</dd></div>
                             </dl>
                         </div>
                         <h3><StepLink id={s.id} within=".hx-insp">{s.title}</StepLink></h3>

@@ -2,12 +2,12 @@ title = "In order"
 note = "Challenge write-ups are kept behind each step's hint; reading steps link the material itself. Built on the expert-track plan; PAWNYABLE module names are from pawnyable.cafe and the HEVD bug list is copied from the project's own README, both read 2027-01-01."
 
 [[stages]]
-title = "3.0 Internals before exploits"
+title = "3.0 Groundwork: internals before exploits"
 text = "You cannot exploit what you cannot picture. Learn paging, segments, interrupts and the system-call path, on Linux and Windows, then add system calls and copy-on-write to a teaching kernel so the abstractions become code you have written."
 items = ["reb-architecture-2001-x86-64-os-internals", "reb-3-the-windows-kernel", "cc-xv6"]
 
 [[stages]]
-title = "3.1 Meet the kernel: modules, ioctl, reversing a driver"
+title = "3.1 Groundwork: modules, ioctl, reversing a driver"
 text = "Before any bug, learn to load a module, send it one request from user space, and read a driver's ioctl handler the way you read any binary."
 items = ["xuiuctf-2023-corny-kernel", "ring0", "xsekaictf-2023-guardians-of-the-kernel", "xdicectf-2026-explorer", "xhitcon-ctf-2024-penguin-and-crab", "rkr-windowskernel-220"]
 
@@ -38,7 +38,7 @@ items = ["pc-system-exploitation-16-challenges", "xhitcon-ctf-2023-full-chain-wa
 
 [[stages]]
 title = "3.8 Windows kernel: the HEVD ladder"
-text = "HackSys Extreme Vulnerable Driver implements more than a dozen bug classes in one driver; work every one, in the project's order. Do G08's Windows user-mode track (Corelan, FuzzySecurity) first, since Windows shellcode and ROP come from there."
+text = "HackSys Extreme Vulnerable Driver implements more than a dozen bug classes in one driver; work every one, in the project's order. Do the Windows user-mode track (Corelan, FuzzySecurity) first, since Windows shellcode and ROP come from there."
 items = ["hevd", "kx-hevd-early", "kx-hevd-pool", "kx-hevd-writes", "rmx-winkern-x64-advanced-stack-buffer-overflow-rop", "rmx-winkern-x64-use-after-free", "xsekaictf-2024-process-flipper", "xhitcon-ctf-2023-crazyarcade"]
 
 [[stages]]

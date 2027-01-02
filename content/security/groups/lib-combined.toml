@@ -1,7 +1,7 @@
 id = "lib-combined"
 kind = "library"
 name = "Combined: unpacking, reversing, crypto and exploitation together"
-summary = "Exercises that need two, three, then all of the skills at once. Each stage adds one skill family, and the last step of stages 4.4 to 4.6 is the boss of levels 6 to 8. Existing challenges only. Do the packers, deobfuscation and kernel tracks alongside."
+summary = "Starts with two easy skills at a time and ends at expert level. Exercises that need two, three, then all of the skills at once. Each stage adds one skill family, and the last step of stages 4.4 to 4.6 is the boss of levels 6 to 8. Existing challenges only. Do the packers, deobfuscation and kernel tracks alongside."
 
 [[steps]]
 id = "cx-patriotctf-2024-packed-full-of-surprises"

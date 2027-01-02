@@ -11,7 +11,7 @@ Design: [the approved mockup](https://claude.ai/artifact/Q2aQB2vgjUVaRLiJPUHqrQ)
 
 | Address | What it is |
 | --- | --- |
-| `/security` | The map: a hex dump where each byte is a challenge. First digit topic, second digit difficulty. Solved bytes light up |
+| `/security` | The map: a hex dump where each byte is a challenge. First digit topic, second digit grade (1 Easy, 2 Medium, 3 Hard, 4 Nightmare). Solved bytes light up |
 | `/security/path` | The eight levels, each a walk with the topics taking turns and then what else belongs to the level; the readiness checks between them, what to skip if you already know it |
 | `/security/skills`, `/skills/:id` | Every challenge by what it trains: topic, skill, exercises from the easiest up, with what to read and learn first |
 | `/security/tracks`, `/tracks/:id` | The tracks by job, then the tracks by subject (with stages from `routes/`), libraries, contests |
@@ -50,6 +50,9 @@ python3 tools/security/import.py <site_data.json>
 
 How a challenge is placed:
 
+- The pages show four grades, by how hard a challenge really is and not by where its skill stands: Easy has one idea and nothing in the way,
+  Medium one obstacle (basic ROP, ret2libc, a first heap or kernel bug), Hard several at once, and Nightmare is a real target or leaves little to go on.
+  The content keeps `difficulty` 1 to 5 for the order, and 1 and 2 are both Easy. Level 8 of the path holds only Hard and Nightmare.
 - A step belongs to one group (where it comes from), one skill (what it trains) and at most one level. `path` in `groups/L*.toml` is
   the level's walk, which borrows steps from any group; the level's own steps follow it. On the map a borrowed step stands on the path,
   and is left out of its track's or library's row.
@@ -58,6 +61,8 @@ How a challenge is placed:
   be missing from a third; progress is saved by step, so solving it ticks it in all of them. It names the original, never a repeat.
   What a track counts (its bar, its mix by topic, "Next") leaves the extras out. The guide builds them from `src/roles.txt`, a list of
   stages with skills and weights; nothing is saved against a role's id.
+- A stage of a track by job that only prepares for its subject is called "Groundwork": all its steps are `first`, and it has no extras. What is
+  `first` counts in the bar but not in the mix by topic, so the mix says what the track is about.
 - `tags` and `writeups` give the answer away: the app shows them only when asked or once the step is solved.
 - What the guide hides (surveys, files of other tasks, plain articles) is left out. It may come back later under its old id.
   A group that holds nothing else is left out too, and a text that points at a hidden article links straight to the article.

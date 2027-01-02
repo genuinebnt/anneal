@@ -7,7 +7,7 @@ import { Page, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Chevron, Small } from "../../security/icons";
 import { useNarrow } from "../../security/narrow";
-import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, instead, isIn, meant, readFilters, readSearch, tone, within, worth, type Filters, type From, type Model } from "../../security/model";
+import { FROM, GRADE, PLATFORM, PRIORITY, count, find, free, instead, isIn, meant, readFilters, readSearch, tone, within, worth, type Filters, type From, type Model } from "../../security/model";
 import { pick } from "../../security/pick";
 import { keep as note, kept } from "../../security/reload";
 import { TrailContext, useFollow } from "../../security/trail";
@@ -103,7 +103,7 @@ function List({ m }: { m: Model }) {
         requestAnimationFrame(() => (document.querySelector<HTMLElement>(".hx-rm") ?? box.current)?.focus({ preventScroll: true }));
     };
     const on: [string, Partial<Filters>][] = [
-        ...[...(f.diff ?? "")].map((d): [string, Partial<Filters>] => [DIFFICULTY[Number(d)]!, { diff: f.diff!.replace(d, "") }]),
+        ...[...(f.diff ?? "")].map((d): [string, Partial<Filters>] => [GRADE[Number(d)]!, { diff: f.diff!.replace(d, "") }]),
         ...(f.priority ? [[PRIORITY[f.priority], { priority: undefined }] as [string, Partial<Filters>]] : []),
         ...(f.platform ? [[PLATFORM[f.platform]!, { platform: undefined }] as [string, Partial<Filters>]] : []),
         ...(f.from ? [[FROM[f.from], { from: undefined }] as [string, Partial<Filters>]] : []),
@@ -120,11 +120,11 @@ function List({ m }: { m: Model }) {
     const filters = (
         <div className={`hx-fp${panel ? " on" : ""}`} id="filters">
             <div className="hx-lab">
-                <span>Difficulty<small>, 1 easy to 5 hard</small></span>
+                <span>Difficulty</span>
                 <div className="hx-segm" role="group" aria-label="Difficulty">
-                    {[1, 2, 3, 4, 5].map((d) => {
+                    {[1, 2, 3, 4].map((d) => {
                         const picked = !!f.diff?.includes(String(d));
-                        return <button key={d} type="button" aria-pressed={picked} aria-label={`${d}, ${DIFFICULTY[d]}`} title={DIFFICULTY[d]} onClick={() => set({ diff: picked ? f.diff!.replace(String(d), "") : [...(f.diff ?? ""), d].sort().join("") })}>{d}</button>;
+                        return <button key={d} type="button" aria-pressed={picked} onClick={() => set({ diff: picked ? f.diff!.replace(String(d), "") : [...(f.diff ?? ""), d].sort().join("") })}>{GRADE[d]}</button>;
                     })}
                 </div>
             </div>
@@ -157,7 +157,7 @@ function List({ m }: { m: Model }) {
                     {search.level && <p className="hx-code1">Level {search.level} is {m.groups.find((g) => g.kind === "level" && g.number === search.level)?.name}. Its challenges come first.</p>}
                     {search.state && !live.state && <p className="hx-code1">Only the ones you have {search.state === "done" ? "solved" : "not solved"}.</p>}
                     {codes.map((c) => (
-                        <p key={c} className="hx-code1" style={tone(parseInt(c[0]!, 16))}><b>{c}</b>means {m.topics[parseInt(c[0]!, 16)]}{c[1] && `, ${DIFFICULTY[Number(c[1])]!.toLowerCase()}`}</p>
+                        <p key={c} className="hx-code1" style={tone(parseInt(c[0]!, 16))}><b>{c}</b>means {m.topics[parseInt(c[0]!, 16)]}{c[1] && `, ${GRADE[Number(c[1])]!.toLowerCase()}`}</p>
                     ))}
                     {found.length ? (
                         <ol className="hx-steps">{found.slice(0, n).map((s) => <StepRow key={s.id} m={m} s={s} where marks={search.marks} note={state === "note"} onTick={() => state && setKeep(new Set([...keep, s.id]))} />)}</ol>

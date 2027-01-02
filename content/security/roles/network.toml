@@ -34,8 +34,9 @@ title = "4. The domain and the cloud"
 text = "Active Directory, unknown services, and accounts that own too much."
 main = ["net-ad", "misc-cloud"]
 lighter = ["net-proto", "cr-classic", "cr-hash"]
-items = ["ch-xor", "xla-ctf-2025-bit-by-bit", "k-hash", "xla-ctf-2023-new-challenge", "xla-ctf-2025-broken-ships", "lo-protostar-net0", "adv-flaws-cloud", "k-start", "rmx-forensics-windows-domains", "rmx-network-windows-logins", "ad-goad-minilab", "xgoogle-ctf-2017-ascii-art", "xdownunderctf-2025-mary-had-a-little-lambda", "xla-ctf-2024-my-smart-git", "chk-collisions", "rmx-app-script-containers-and-apparmor", "rmx-forensics-images-and-packages", "xgoogle-ctf-2018-finals-distributed", "adv-big-iam-challenge", "nt-implement-dns", "shl-cloud", "rmx-realist-windows-networks", "ad-goad-light", "wsi-ch11", "wsi-ch14"]
-extra = ["k-start", "xla-ctf-2024-my-smart-git", "chk-collisions", "rmx-forensics-images-and-packages", "xgoogle-ctf-2018-finals-distributed", "adv-big-iam-challenge", "wsi-ch14"]
+items = ["ch-xor", "xla-ctf-2025-bit-by-bit", "k-hash", "xla-ctf-2023-new-challenge", "xla-ctf-2025-broken-ships", "lo-protostar-net0", "adv-flaws-cloud", "rmx-forensics-windows-domains", "rmx-network-windows-logins", "ad-goad-minilab", "xgoogle-ctf-2017-ascii-art", "xdownunderctf-2025-mary-had-a-little-lambda", "xla-ctf-2024-my-smart-git", "rmx-app-script-containers-and-apparmor", "rmx-forensics-images-and-packages", "xgoogle-ctf-2018-finals-distributed", "adv-big-iam-challenge", "nt-implement-dns", "shl-cloud", "rmx-realist-windows-networks", "ad-goad-light", "wsi-ch11", "wsi-ch14"]
+extra = ["xla-ctf-2024-my-smart-git", "rmx-forensics-images-and-packages", "xgoogle-ctf-2018-finals-distributed", "adv-big-iam-challenge", "wsi-ch14"]
+first = ["ch-xor", "k-hash"]
 
 [[stages]]
 title = "5. Whole machines"
@@ -47,5 +48,5 @@ title = "6. What the other side sees"
 text = "The same attacks from the logs, and one look at writing an exploit."
 lighter = ["for-log", "for-net", "asm-read", "pwn-stack"]
 lessons = ["log-forensics"]
-items = ["shl-brutus", "pfo-pcap-start", "pc-nibbling-on-numbers", "phx012", "cdl-hammered", "reb-code-patterns", "cdl-hacked", "cdl-packetmaze", "phx345", "hkr-logs26", "dfc-hadi-linux"]
-extra = ["shl-brutus", "reb-code-patterns", "cdl-packetmaze", "phx345", "hkr-logs26"]
+items = ["shl-brutus", "pfo-pcap-start", "pc-nibbling-on-numbers", "phx012", "cdl-hammered", "reb-code-patterns", "phx345", "cdl-hacked", "cdl-packetmaze", "hkr-logs26", "dfc-hadi-linux"]
+extra = ["shl-brutus", "reb-code-patterns", "phx345", "cdl-packetmaze", "hkr-logs26"]

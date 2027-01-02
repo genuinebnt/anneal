@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import type { SecOverview } from "../src/api";
-import { find, free, guideOf, levels, meant, nextAbout, nextIn, nextUp, ofKind, within, worth } from "../src/security/model.ts";
+import { find, free, gradeName, guideOf, levels, meant, nextAbout, nextIn, nextUp, ofKind, within, worth } from "../src/security/model.ts";
 
 // The Security section (docs/SECURITY.md). Progress made here is undone at the end of each test.
 const guide = async (page: Page) => (await (await page.request.get("/api/security")).json()) as SecOverview;
@@ -62,7 +62,7 @@ test("every challenge is found by its own name, and codes still mean what the ma
     const g = guideOf(await guide(page));
     const m = { ...g, solved: new Set<string>(), read: new Set<string>(), notes: new Map<string, string>(), passed: new Set<number>() } as Parameters<typeof find>[0];
     expect(g.steps.filter((s) => !find(m, { q: s.title }).slice(0, 8).some((x) => x.title === s.title)).map((s) => s.title)).toEqual([]);
-    expect(find(m, { q: "63" }).filter((s) => s.topic === 6 && s.difficulty === 3).length).toBe(g.steps.filter((s) => s.topic === 6 && s.difficulty === 3).length);
+    expect(find(m, { q: "63" }).filter((s) => s.topic === 6 && s.difficulty === 4).length).toBe(g.steps.filter((s) => s.topic === 6 && s.difficulty === 4).length);
     expect(find(m, { q: "6" }).every((s) => s.topic === 6)).toBe(true);
     expect(find(m, { q: "level 3 must learn" }).some((s) => s.group.number === 3)).toBe(true);
     expect(find(m, { q: "rootme" })[0]!.title).toMatch(/^Root-Me/);
@@ -74,7 +74,7 @@ test("every challenge is found by its own name, and codes still mean what the ma
     await expect(page).toHaveURL(/q=keygen$/);
     await expect(page.locator("#res .hx-st").first()).toBeVisible();
     await page.goto("/security/challenges?q=63");
-    await expect(page.locator(".hx-code1")).toHaveText("63means Exploitation, medium");
+    await expect(page.locator(".hx-code1")).toHaveText("63means Exploitation, hard");
 });
 
 test("filters live in the address, and Back brings the same rows", async ({ page }) => {
@@ -261,6 +261,26 @@ test("a track's card and its page agree on where you are", async ({ page }) => {
     const first = stages[at]!;
     const m = { ...g, solved: new Set([...stages.slice(0, at).flat(), ...first.filter((s) => s.priority === "must")].map((s) => s.id)), read: new Set<string>(), notes: new Map<string, string>(), passed: new Set<number>() };
     expect(first).toContain(nextIn(m, games));
+});
+
+test("what an advanced track needs first is groundwork: marked so, and no part of what the track is made of", async ({ page }) => {
+    await page.goto("/security/roles/kernel?stage=2");
+    const ropemp = page.locator(".hx-steps li", { has: page.getByRole("link", { name: /ROP Emporium: ret2win/ }) });
+    await expect(ropemp).toContainText("Needed first");
+    await expect(page.locator(".hx-rt-how")).toContainText("Kernel and firmware");
+    await expect(page.locator(".hx-rt-how")).not.toContainText("Exploitation");
+});
+
+test("four grades say how hard a challenge is, and basic ROP is Medium", async ({ page }) => {
+    await page.goto("/security/challenges");
+    await expect(page.getByRole("group", { name: "Difficulty" }).getByRole("button")).toHaveText(["Easy", "Medium", "Hard", "Nightmare"]);
+    const m = guideOf(await guide(page));
+    const grade = (id: string) => gradeName(m.step.get(id)!);
+    expect(["ropemp", "rmx-elf-arm-basic-rop", "rmx-pe32-basic-rop", "rmx-linkern-x86-basic-rop", "hevd"].map(grade)).toEqual(Array(5).fill("Medium"));
+    expect(["rop-ret2csu", "rop-pivot", "rmx-elf-x86-blind-rop"].map(grade)).toEqual(["Hard", "Hard", "Nightmare"]);
+    const last = m.groups.find((g) => g.number === 8)!.path!.map(grade);
+    expect(last.length).toBeGreaterThan(40);
+    expect(last.filter((g) => g !== "Hard" && g !== "Nightmare")).toEqual([]);
 });
 
 test("no stylesheet of another area reaches into the section", async ({ page }) => {
@@ -547,7 +567,7 @@ test("Pick one for me draws from what can be started now, unless a difficulty is
     expect(Math.max(...within(model, heap).map((s) => s.difficulty))).toBeLessThan(Math.max(...heap.map((s) => s.difficulty)));
     // the last of them every time, so the test knows which
     await page.addInitScript(() => (Math.random = () => 0.9999));
-    for (const [search, from] of [["", near], ["?diff=5", free(model, open.filter((s) => s.difficulty === 5))]] as const) {
+    for (const [search, from] of [["", near], ["?diff=4", free(model, open.filter((s) => s.difficulty === 5))]] as const) {
         await page.goto(`/security/challenges${search}`);
         await page.getByRole("button", { name: "Pick one for me" }).click();
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(from.at(-1)!.title);
@@ -590,9 +610,9 @@ test("on a phone the filters open over the list wherever it is scrolled to", asy
     await page.evaluate(() => scrollTo(0, 2500));
     const button = page.getByRole("button", { name: /^Filters/ });
     await button.click();
-    await expect(page.getByRole("button", { name: "4, Hard" })).toBeInViewport();
+    await expect(page.getByRole("button", { name: "Hard", exact: true })).toBeInViewport();
     expect(await page.evaluate(() => scrollY)).toBe(2500);
-    await page.getByRole("button", { name: "4, Hard" }).click();
+    await page.getByRole("button", { name: "Hard", exact: true }).click();
     await page.getByRole("button", { name: /^Show [\d,]+ challenges$/ }).click();
     await expect(page.getByRole("button", { name: "Remove Hard" })).toBeInViewport();
     await expect(button).toBeFocused();
@@ -1014,7 +1034,7 @@ test("a byte in the search bar has the colour of its topic", async ({ page }) =>
     await page.keyboard.type("virtual machine");
     const colour = (glyph: string) => page.locator(".pk-opt", { has: page.locator(".pk-ico", { hasText: new RegExp(`^${glyph}$`) }) }).first().locator(".pk-ico").evaluate((e) => getComputedStyle(e).color);
     await expect(page.locator(".pk-ico", { hasText: /^81$/ }).first()).toBeVisible();
-    expect(await colour("81")).not.toBe(await colour("23"));
+    expect(await colour("81")).not.toBe(await colour("22"));
 });
 
 test("a search puts a word of its own before the inside of another, marks it, and says where it is when the row does not show it", async ({ page }) => {
@@ -1037,10 +1057,10 @@ test("the difficulty and a number that is searched for stand in the address as t
     await expect(page.locator("#res .hx-st").first()).toBeVisible();
     await expect(page).toHaveURL(/\?q=63$/);
     await page.goto("/security/challenges");
-    await page.getByRole("button", { name: /^3, / }).click();
+    await page.getByRole("button", { name: "Hard", exact: true }).click();
     await expect(page).toHaveURL(/\?diff=3$/);
     await page.goto("/security/challenges?diff=%223%22");
-    await expect(page.getByRole("button", { name: /^3, / })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "Hard", exact: true })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("code in a row stays in its sentence", async ({ page }) => {
@@ -1284,7 +1304,7 @@ test("a library, a contest and the lessons say what to open next", async ({ page
 
 test("a byte is found with 0x before it, and a misspelt word is put right", async ({ page }) => {
     await page.goto("/security/challenges?q=0x41");
-    await expect(page.locator(".hx-code1")).toHaveText("41means Protections, very easy");
+    await expect(page.locator(".hx-code1")).toHaveText("41means Protections, easy");
     await page.goto("/security/challenges?q=keygn");
     await expect(page.locator(".hx-empty p")).toHaveCount(1);
     await expect(page.locator(".hx-empty")).toContainText("Nothing has “keygn”. Did you mean keygen?");
@@ -1325,7 +1345,7 @@ test("the search bar finds levels, tracks and contests by name, and a byte of th
     await page.goto("/security");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const first = page.locator(".pk-opt").first();
-    for (const [q, name] of [["CSAW Quals 2023", "CSAW Quals 2023"], ["crypto track", "Crypto track"], ["level 3", "Level 3: "], ["other languages", "Level 4: Other languages"], ["63", "Exploitation, medium"]] as const) {
+    for (const [q, name] of [["CSAW Quals 2023", "CSAW Quals 2023"], ["crypto track", "Crypto track"], ["level 3", "Level 3: "], ["other languages", "Level 4: Other languages"], ["63", "Exploitation, hard"]] as const) {
         await page.keyboard.press("ControlOrMeta+k");
         await page.locator(".pk-in input").fill(q);
         await expect(first).toContainText(name);
@@ -1334,7 +1354,7 @@ test("the search bar finds levels, tracks and contests by name, and a byte of th
     }
     await page.keyboard.press("ControlOrMeta+k");
     await page.locator(".pk-in input").fill("63");
-    await expect(first).toContainText("Exploitation, medium");
+    await expect(first).toContainText("Exploitation, hard");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/security\/challenges\?q=63$/);
 });
@@ -1480,7 +1500,7 @@ test("the map says how much of it is solved, and its squares show which one is p
     await strip.scrollIntoViewIfNeeded();
     await page.evaluate(() => window.scrollBy(0, 200));
     const r = (await strip.boundingBox())!;
-    await page.mouse.move(r.x + 100, r.y + r.height / 2);
+    await page.mouse.move(r.x + 100, r.y + 6);
     const tip = (await page.locator(".hx-tip.on").boundingBox())!;
     const now = (await strip.boundingBox())!;
     expect(tip.y + tip.height <= now.y + 1 || tip.y >= now.y + now.height).toBe(true);
@@ -1812,7 +1832,7 @@ test("on a phone the switch between the builds stays in sight, and the other bui
 });
 
 test("Pick one for me gives every challenge once before one comes again", async ({ page }) => {
-    await page.goto("/security/challenges?topic=7&diff=4&priority=must");
+    await page.goto("/security/challenges?topic=7&diff=3&priority=must");
     await expect(page.locator("[data-row]").first()).toBeVisible();
     const seen: string[] = [];
     for (let i = 0; i < 9; i++) {
@@ -1995,7 +2015,7 @@ test("topic, difficulty and #63 can be typed like a level", async ({ page }) => 
     const byCode = await page.locator("#res [data-row]").first().getAttribute("data-row");
     await page.goto("/security/challenges?q=63");
     await expect(page.locator("#res [data-row]").first()).toHaveAttribute("data-row", byCode!);
-    await page.goto("/security/challenges?q=difficulty 5 xor");
+    await page.goto("/security/challenges?q=difficulty 4 xor");
     await expect(page.locator("#res [data-row]").first()).toBeVisible();
 });
 

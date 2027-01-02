@@ -123,7 +123,8 @@ test("a track by job counts its own part of the shared challenges, and one tick 
     const { overview } = JSON.parse(readFileSync(new URL("../e2e/fixtures/security.json", import.meta.url), "utf8")) as { overview: SecOverview };
     const g = guideOf(overview);
     for (const r of g.roles) {
-        assert.equal(r.core.length, r.mix.reduce((n, [, l]) => n + l.length, 0), r.id);
+        // what it needs first counts, but says nothing about what the track is made of
+        assert.equal([...r.mark.values()].filter((x) => x === "core").length, r.mix.reduce((n, [, l]) => n + l.length, 0), r.id);
         assert.ok(r.core.length < r.steps.length && r.steps.every((s) => g.step.get(s.id) === s), r.id);
     }
     const m = { ...g, solved: new Set<string>() } as Model;

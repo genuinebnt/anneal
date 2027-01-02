@@ -2,31 +2,31 @@ title = "In order"
 note = "Tutorial write-ups are the material itself, so they are linked openly on the reading steps; per-target solutions are kept behind each lab step's hint. vulnserver is a deliberately vulnerable practice server (BSD-3); run it only inside an isolated VM, as its own README warns. The Corelan and FuzzySecurity series lists and the vulnserver command map were read 2027-01-02. The secoats vulnserver write-ups cover TRUN and GMON; for KSTET, solve it on the same server without a linked solution."
 
 [[stages]]
-title = "G08.1 Set up and the first stack overwrite"
+title = "1. Set up and the first stack overwrite"
 text = "Build a Windows VM with a debugger and mona, then take the plainest overflow: reach the saved return address and redirect it, on the vulnserver practice server."
 items = ["winexp-vulnserver-trun", "rmx-pe32-stack-buffer-overflow-basic"]
 
 [[stages]]
-title = "G08.2 Structured exception handling"
+title = "2. Structured exception handling"
 text = "The Windows exception chain is a second way to take control. Learn it, then take it on the server's GMON command."
 items = ["winexp-vulnserver-gmon", "seh"]
 
 [[stages]]
-title = "G08.3 Egg hunters and Windows shellcode"
+title = "3. Egg hunters and Windows shellcode"
 text = "When the room for your payload is tiny, an egg hunter finds the rest elsewhere; and you should be able to write the Windows shellcode yourself. Practise on the server's small-buffer command."
 items = ["winexp-vulnserver-kstet"]
 
 [[stages]]
-title = "G08.4 Unicode, bad characters and encoding"
+title = "4. Unicode, bad characters and encoding"
 text = "Real input often mangles your bytes, or allows only a restricted set. Learn to work inside those limits."
 items = ["rmx-pe32-format-string-bug"]
 
 [[stages]]
-title = "G08.5 The mitigations, and ROP past DEP"
+title = "5. The mitigations, and ROP past DEP"
 text = "Stack cookies, SafeSEH, SEHOP, DEP and ASLR each block one step; learn what each one stops, then chain existing code to get past DEP."
 items = ["rmx-pe32-advanced-stack-buffer-overflow", "rmx-pe32-basic-rop"]
 
 [[stages]]
-title = "G08.7 A graded set, then the bridge to the kernel"
+title = "7. A graded set, then the bridge to the kernel"
 text = "Put it together on a browser-run graded set, then cross into the Windows kernel, where HEVD waits."
 items = ["pwnc-warzone", "hevd"]

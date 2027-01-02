@@ -38,6 +38,11 @@ the guide.
   with the same import, now in twelve stages with 17 new steps: 3,172 challenges.
 - Fixed 2027-01-02: ⌘K lost the keyboard focus when its results arrived after the first Tab, which also failed "⌘K keeps Tab inside" now
   and then and held back a deploy.
+- Changed 2027-01-02, after the owner asked why basic ROP stood in an expert track: what an advanced track needs first is now a stage
+  called "Groundwork", marked "Needed first", and no longer part of what the track is made of. The long tracks that start easy say so.
+  Then four grades, agreed with the owner: Easy, Medium, Hard, Nightmare, by how hard a challenge really is (docs/SECURITY.md). 121 were
+  graded again, nearly all exploitation and kernel, and level 8 of the path now holds only Hard and Nightmare. No challenge was added or
+  removed; the guide's newer ones come with the next import.
 - Next, one PR each: what SECURITY.md lists under "Next, agreed with the owner", starting with the loader for our own challenges.
 - Not tried: live compiling against the real Compiler Explorer (the tests use a stand-in), Safari, a real phone.
 
