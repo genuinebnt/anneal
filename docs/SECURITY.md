@@ -104,6 +104,9 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
   trail is noted for the whole tab (`watchWays` in `trail.ts`). Opened directly, it goes to the list's top.
 - The challenge a page recommends has the map's folded corner in the page's own list (`NextContext`).
 - In Ctrl K lessons, skills and tracks come before the challenges, of which five are shown and then the link to them all.
+- A track's stages: the tiles mark the stage you are in (`aria-current="step"`), and once they have scrolled away the same stages stand as
+  numbers above the title that sticks in the left column (`Numbers` in `SecurityTrack.tsx`), where the mark is the stage in view.
+- A challenge whose tool can be replaced by a bench on its page offers it beside the tool (`ON_PAGE` in `benches.tsx`), first on a phone.
 - A line of C has one colour per program, whatever it is compared with (`linesOf`, `hues`).
 - Code the owner wrote in a bench is changed only the way typing changes it, so the browser's undo works, and a cleared version is kept
   until the next edit.

@@ -3201,3 +3201,117 @@ test("the contests are in the order of the alphabet, those begun first", async (
     const rest = (await names.allTextContents()).slice(1);
     expect(rest).toEqual([...rest].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })));
 });
+
+test("the keyboard never stands behind the search field on its way up to the filters", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/challenges");
+    await page.locator("#res .hx-st a").nth(9).focus();
+    const seen: string[] = [];
+    for (let i = 0; i < 60; i++) {
+        await page.keyboard.press("Shift+Tab");
+        const [name, clear] = await page.evaluate(() => {
+            const e = document.activeElement!;
+            const r = e.getBoundingClientRect();
+            const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return [e.getAttribute("aria-label") ?? e.textContent ?? "", !!top && (e.contains(top) || top.contains(e))] as const;
+        });
+        expect(clear, name).toBe(true);
+        seen.push(name);
+        if (name === "Search challenges") break;
+    }
+    expect(seen).toContain("Forensics");
+    expect(seen.at(-1)).toBe("Search challenges");
+});
+
+test("a message with a long button keeps its words clear of it", async ({ page }) => {
+    await page.route("**/api/security/steps/*", (r) => (r.request().method() === "GET" ? r.continue() : r.abort()));
+    for (const [width, height] of [[360, 740], [390, 844], [820, 1100], [1440, 900]] as const) {
+        await page.setViewportSize({ width, height });
+        await page.goto("/security/c/t-pe");
+        await page.getByRole("button", { name: "Mark solved" }).first().click();
+        const lost = page.locator(".k-tt").filter({ hasText: "was not saved" }).last();
+        const again = lost.getByRole("button", { name: "Try again" });
+        await expect(again).toBeVisible();
+        const clear = await lost.evaluate((e) => {
+            const words = document.createRange();
+            words.selectNodeContents(e.querySelector("b")!);
+            const b = e.querySelector(".k-tact")!.getBoundingClientRect();
+            return [...words.getClientRects()].every((r) => r.right <= b.left || r.bottom <= b.top);
+        });
+        expect(clear, `${width}`).toBe(true);
+    }
+});
+
+test("one stage of a track is the current one, and the stages stay in reach on the way down", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.route("**/api/security", async (r) => {
+        const o = await (await r.fetch()).json();
+        const first = o.roles.find((x: { id: string }) => x.id === "malware").stages[0];
+        o.progress.solved = Object.fromEntries([...first.items, ...first.extra].map((id: string) => [id, "2026-01-01T00:00:00Z"]));
+        await r.fulfill({ json: o });
+    });
+    await page.goto("/security/roles/malware");
+    const tiles = page.getByRole("navigation", { name: "Jump to a stage" });
+    await expect(tiles.locator("[aria-current]")).toHaveCount(1);
+    await expect(tiles.locator("[aria-current]")).toContainText("you are here");
+    const nav = page.getByRole("navigation", { name: "Stages", exact: true });
+    await expect(nav).toBeHidden();
+    await page.evaluate(() => scrollTo(0, 2500));
+    await expect(nav).toBeVisible();
+    await expect(nav.getByRole("button").first()).toHaveAccessibleName(/all solved/);
+    await nav.getByRole("button").nth(4).click();
+    const title = page.locator(".hx-stage h2").nth(4);
+    await expect(title).toBeFocused();
+    await expect(nav.locator("[aria-current]")).toHaveText("5");
+    await expect(page).toHaveURL(/stage=5/);
+    // the title stands under the numbers
+    await expect.poll(async () => (await title.boundingBox())!.y - (await nav.boundingBox())!.y - (await nav.boundingBox())!.height).toBeGreaterThanOrEqual(-1);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(nav).toBeHidden();
+});
+
+test("the hex editor on the page is offered beside the tool, and first on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/c/t-hex");
+    const ways = page.locator(".hx-links .hx-btn");
+    await expect(ways).toHaveText([/Get ImHex/, /Change the bytes here/]);
+    await ways.nth(1).click();
+    await expect(page.getByRole("heading", { name: "The program's read-only data" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Run lock" })).toBeInViewport();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(ways).toHaveText([/Change the bytes here/, /Get ImHex/]);
+    await expect(ways.nth(1)).toHaveClass(/hx-quiet/);
+});
+
+test("the next challenge's name is never cut on the map's panel or a track's card", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/tracks");
+    await expect(page.locator(".hx-nx strong").first()).toBeVisible();
+    expect(await page.locator(".hx-nx strong").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).length)).toBe(0);
+    await page.route("**/api/security", async (r) => {
+        const o = await (await r.fetch()).json();
+        o.progress.solved = { "pc-nibbling-on-numbers": "2026-01-01T00:00:00Z", phx345: "2026-01-01T00:00:00Z" };
+        await r.fulfill({ json: o });
+    });
+    await page.goto("/security");
+    await page.locator('[data-b="phx345"]').click();
+    const next = page.locator(".hx-insp .hx-onto span");
+    await expect(next).toBeVisible();
+    expect(await next.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+    expect((await next.locator("small").boundingBox())!.y).toBeLessThan((await next.boundingBox())!.y + 20);
+});
+
+test("a lesson in the search says what it is, and Tab reaches its actions", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.locator(".hx-dump")).toBeVisible();
+    await page.keyboard.press("ControlOrMeta+k");
+    await page.keyboard.type("canary");
+    const preview = page.getByRole("complementary", { name: "Preview" });
+    await expect(preview).toContainText("Opens the lesson at this heading.");
+    await expect(preview).toContainText("min, interactive");
+    await expect(preview).toContainText("Use it in");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: /Open here/ })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/lessons\/defences\?part=\d/);
+});

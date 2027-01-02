@@ -147,7 +147,7 @@ export function ToastHost() {
         <div className="k-root">
             <div className="k-tstack" role="region" aria-label="Notifications" aria-live="polite">
                 {list.map((t) => (
-                    <div key={t.id} data-toast={t.id} className={`k-tt k-${t.kind}${t.leaving ? " k-out" : ""}${t.stays ? " k-stays" : ""}`} role="status" style={t.action || t.extra ? ({ "--stay": `${LONG}ms` } as CSSProperties) : undefined} 
+                    <div key={t.id} data-toast={t.id} className={`k-tt k-${t.kind}${t.leaving ? " k-out" : ""}${t.stays ? " k-stays" : ""}${(t.action?.label.length ?? 0) > 6 ? " k-long" : ""}`} role="status" style={t.action || t.extra ? ({ "--stay": `${LONG}ms` } as CSSProperties) : undefined} 
                         onPointerEnter={() => mouse() && hold(t.id)}
                         onPointerLeave={(e) => !e.currentTarget.contains(document.activeElement) && letGo(t.id)}
                         onFocus={() => hold(t.id)}

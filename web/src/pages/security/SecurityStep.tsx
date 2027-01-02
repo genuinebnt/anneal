@@ -8,13 +8,14 @@ import { restart, stepQuery, useProgress, useSecurity, useStep } from "../../sec
 import { dropDraft, keepDraft, noteOf, withDraft } from "../../security/drafts";
 import { Digits } from "../../security/digits";
 import { Rich, Txt } from "../../security/html";
-import { Chevron, Left, Out, TickMark } from "../../security/icons";
+import { Chevron, Down, Left, Out, TickMark } from "../../security/icons";
 import { DIFFICULTY, PRIORITY, RELEVANCE, after, alike, byteOf, capital, done, facts, host, learned, levelOf, notesOf, platformOf, sources, tone, type Group, type Model, type Step } from "../../security/model";
 import { useNarrow } from "../../security/narrow";
 import { InRoles, NextInRole } from "../../security/roles";
 import { others, pick, whyPicked } from "../../security/pick";
 import { TrailContext, trailTo, useFollow, type Trail } from "../../security/trail";
-import { stepBench } from "./benches";
+import { ON_PAGE, stepBench } from "./benches";
+import { jumpTo } from "./shared";
 
 export function SecurityStep({ id }: { id: string }) {
     const { model: m, failed, retry } = useSecurity();
@@ -43,6 +44,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
     const [proved, setProved] = useState(false);
     // what is written while working stands before the button that ends it
     const narrow = useNarrow(980);
+    const phone = useNarrow(720);
     const level = levelOf(m, s);
     const list = trail ? trail.ids.flatMap((id) => m.step.get(id) ?? []) : (level ?? s.group).steps;
     const at = list.indexOf(s);
@@ -70,6 +72,9 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
     const quiet = !proved && open.length > 0 && (full.tasks.length === 0 || ticked < full.tasks.length);
     const ids = trail && trail.to !== "/security" ? trail.ids : undefined;
     const bench = stepBench(s.id, <Onward m={m} s={s} ids={ids} />, () => setProved(true));
+    // where the tool is a desktop program, a phone does the work on the page
+    const here = bench && !s.own && open.length > 0 ? ON_PAGE[s.id] : undefined;
+    const toBench = here && <button type="button" className={`hx-btn two${phone ? "" : " hx-quiet"}`} onClick={() => jumpTo("bench", 14)}><span>{here}<small>on this page</small></span><Down /></button>;
     const task = (i: number) => p.task(s.id, i, tasks.map((t, j) => (i === j ? !t : t)));
     return (
         <TrailContext value={null}>
@@ -98,7 +103,9 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                     )}
                     {(open.length > 0 || full.password) && (
                         <div className="hx-links">
-                            {open.map(([label, url], i) => <a key={url} className={`hx-btn two${i ? " hx-quiet" : ""}`} href={url} target="_blank" rel="noopener"><span>{label}<small>{host(url)}</small></span><Out /></a>)}
+                            {phone && toBench}
+                            {open.map(([label, url], i) => <a key={url} className={`hx-btn two${i || (phone && here) ? " hx-quiet" : ""}`} href={url} target="_blank" rel="noopener"><span>{label}<small>{host(url)}</small></span><Out /></a>)}
+                            {!phone && toBench}
                             {full.password && <span>Zip password: <code>{full.password}</code></span>}
                         </div>
                     )}
@@ -115,12 +122,12 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                                     <div><Rich html={t} /></div>
                                 </div>
                             ))}
+                            {bench && <div id="bench">{bench}</div>}
                             {v.snippet && <div className="hx-body" style={{ marginTop: 22 }}><Rich html={v.snippet} /></div>}
                             {full.done_when && <div className="hx-goal"><b>You are done when</b><Rich html={full.done_when} /></div>}
                         </>
                     )}
                     {full.hint && !s.own && <details className="hx-hint"><summary>Show a hint<Chevron /></summary><p><Rich html={full.hint} /></p></details>}
-                    {!s.own && bench}
                     {full.lectures.length > 0 && (
                         <section>
                             <h2 className="hx-h2">Lectures that go with it</h2>

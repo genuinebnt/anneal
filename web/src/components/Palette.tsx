@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
-import { api, type DsaOverview, type DsaProblem, type Grade } from "../api";
+import { api, type DsaOverview, type DsaProblem, type Grade, type SecLessonRow } from "../api";
 import { counted, leetcode, newOn, niceDate, statusOf, WEEKDAYS } from "../dsa";
 import { getPref, setPref } from "../prefs";
 import { THEMES, applyTheme, storedTheme } from "../theme";
@@ -12,7 +12,7 @@ import { toast } from "./toasts";
 import { useDialog } from "./useDialog";
 import { plain } from "./InlineMd";
 import { useSecurity } from "../security/data";
-import { DIFFICULTY, byteOf, capital, count, done, find, home, listed, mastered, nextIn, nextInRole, nextOf, writeFilters, type Model, type Step } from "../security/model";
+import { DIFFICULTY, byteOf, capital, count, done, find, home, isInteractive, listed, mastered, nextIn, nextInRole, nextOf, writeFilters, type Model, type Step } from "../security/model";
 import { dropTrail } from "../security/trail";
 
 /** Something a result can do: the first runs on ↵, the second on ⌘↵, all of them from Tab. */
@@ -409,13 +409,24 @@ export function Palette({ onClose }: { onClose: () => void }) {
             const must = k.kind === "list" ? [] : k.once.filter((s) => s.priority === "must");
             hits.push({ key: `seck-${k.id}`, label: k.name, kind: "Skill", glyph: k.topic.toString(16).toUpperCase(), color: `var(--tp${k.topic})`, cls: " hx-ink", sub: `security · ${security!.topics[k.topic]} · ${k.once.length} challenges`, about: k.kind === "list" ? "A collection, in its own order." : `Learn to ${k.goal}.`, squares: must.map((s) => security!.solved.has(s.id)), rows: [...(must.length ? [["Must-learns", `${done(security!, must)} of ${must.length}`] as [string, string]] : []), ...solvedRows(security!, k.once, nextOf(security!, k)), ...(first.length ? [["Learn first", first.join(", ")] as [string, string]] : [])], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/skills/${k.id}`, "_blank", "noopener") }] });
         }
+        const lessonRows = (l: SecLessonRow): [string, string][] => {
+            const use = l.next.flatMap((id) => security!.step.get(id) ?? []);
+            const first = use.find((s) => !security!.solved.has(s.id)) ?? use[0];
+            return [["Time", `${l.minutes} min${isInteractive(l.id) ? ", interactive" : ""}`], ["Read", security!.read.has(l.id) ? "yes" : "not yet"], ...(first ? [["Use it in", first.title] as [string, string]] : [])];
+        };
         // what a lesson explains is found by its headings, but for those that many lessons have: Check yourself, Practice
         const html = new DOMParser();
         const parts = (security?.lessons ?? []).flatMap((l) => l.parts.map((t, part) => ({ l, part, title: html.parseFromString(t, "text/html").body.textContent ?? "" })));
         const said = new Map<string, number>();
         for (const x of parts) said.set(x.title, (said.get(x.title) ?? 0) + 1);
-        for (const { l, part, title } of parts) if (said.get(title) === 1) hits.push({ key: `secp-${l.id}-${part}`, label: title, kind: "Lesson", glyph: "§", color: "var(--lt)", sub: `security · in ${l.title}`, go: close(() => nav({ to: "/security/lessons/$id", params: { id: l.id }, search: { part } }), `secp-${l.id}-${part}`) });
-        for (const l of security?.lessons ?? []) hits.push({ key: `secl-${l.id}`, label: l.title, kind: "Lesson", glyph: "◆", color: "var(--lt)", sub: "security · lesson", go: close(() => nav({ to: "/security/lessons/$id", params: { id: l.id } }), `secl-${l.id}`) });
+        for (const { l, part, title } of parts) if (said.get(title) === 1) {
+            const go = close(() => nav({ to: "/security/lessons/$id", params: { id: l.id }, search: { part } }), `secp-${l.id}-${part}`);
+            hits.push({ key: `secp-${l.id}-${part}`, label: title, kind: "Lesson", glyph: "§", color: "var(--lt)", sub: `security · in ${l.title}`, about: "Opens the lesson at this heading.", rows: lessonRows(l), go, acts: [{ label: "Open here", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/lessons/${l.id}?part=${part}`, "_blank", "noopener") }] });
+        }
+        for (const l of security?.lessons ?? []) {
+            const go = close(() => nav({ to: "/security/lessons/$id", params: { id: l.id } }), `secl-${l.id}`);
+            hits.push({ key: `secl-${l.id}`, label: l.title, kind: "Lesson", glyph: "◆", color: "var(--lt)", sub: "security · lesson", about: l.summary, rows: lessonRows(l), go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/lessons/${l.id}`, "_blank", "noopener") }] });
+        }
         for (const s of security?.steps ?? []) {
             const go = close(() => {
                 dropTrail();

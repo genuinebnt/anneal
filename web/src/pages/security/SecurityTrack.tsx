@@ -1,6 +1,6 @@
 // One track, library or contest. A track with a route is walked in stages, which borrow steps from the path and from other tracks;
 // the rest are lists, split by kind when they are long.
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { Back, NextContext, Page, PickStep, Progress, ReadTick, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
@@ -116,19 +116,19 @@ export function Stages({ m, id, role = false, stages, rest = [], step, bar }: { 
         hold(i);
         requestAnimationFrame(() => jumpTo(`stage-${i}`, 6));
     };
+    const tiles = useRef<HTMLElement>(null);
     const fold = (i: number) => <button type="button" className="hx-lk hx-fo" aria-expanded={open === i} onClick={() => (setOpen(open === i ? -1 : i), name(open === i ? undefined : i))}>{open === i ? "Hide the steps" : "Show the steps"}</button>;
     return (
         <>
             {stages.length > 3 && (
-                <nav className="hx-js" aria-label="Jump to a stage">
+                <nav className="hx-js" aria-label="Jump to a stage" ref={tiles}>
                     {stages.map((s, i) => {
                         const { steps } = s;
                         const n = done(m, steps);
-                        // a title that brings its own number keeps that one
-                        const own = s.title.match(/^(\d+(?:\.\d+)+|\d+(?=\.))\.? /);
+                        const own = ownNumber(s);
                         const here = i === now && left(s);
                         return (
-                            <button key={s.title} type="button" className={`${at === i ? "on" : ""}${here ? " now" : ""}`} aria-current={at === i ? "true" : undefined} onClick={() => go(i)}>
+                            <button key={s.title} type="button" className={here ? "now" : undefined} aria-current={here ? "step" : undefined} onClick={() => go(i)}>
                                 <b>{own?.[1] ?? i + 1}{here && <em>you are here</em>}</b>
                                 <span>{s.title.slice(own?.[0].length ?? 0)}</span>
                                 {steps.length > 0 && n === steps.length ? <small className="ok" role="img" aria-label="All solved"><TickMark /></small> : <small>{n}/{steps.length}</small>}
@@ -139,7 +139,8 @@ export function Stages({ m, id, role = false, stages, rest = [], step, bar }: { 
                 </nav>
             )}
             {bar}
-            <div style={{ marginTop: bar ? 20 : 30 }}>
+            <div className="hx-sgs" style={{ marginTop: bar ? 20 : 30 }}>
+                {stages.length > 3 && <Numbers m={m} stages={stages} at={at} now={left(stages[now]!) ? now : -1} tiles={tiles} go={go} />}
                 {stages.map((s, i) => (
                     <section key={s.title} id={`stage-${i}`} className={`hx-stage fold${open === i ? " open" : ""}`}>
                         <div>
@@ -160,6 +161,41 @@ export function Stages({ m, id, role = false, stages, rest = [], step, bar }: { 
                 )}
             </div>
         </>
+    );
+}
+
+/** The number a title brings itself. */
+const ownNumber = (s: StageView) => s.title.match(/^(\d+(?:\.\d+)+|\d+(?=\.))\.? /);
+
+/** The stages as numbers, which stay above the title of the stage in view once the tiles are out of sight. */
+function Numbers({ m, stages, at, now, tiles, go }: { m: Model; stages: StageView[]; at: number; now: number; tiles: RefObject<HTMLElement | null>; go: (i: number) => void }) {
+    const box = useRef<HTMLElement>(null);
+    const [on, setOn] = useState(false);
+    useEffect(() => {
+        const hdr = Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0);
+        const seen = new IntersectionObserver(([e]) => setOn(!e!.isIntersecting && e!.boundingClientRect.bottom < innerHeight / 2), { rootMargin: `-${hdr}px 0px 0px` });
+        seen.observe(tiles.current!);
+        return () => seen.disconnect();
+    }, [tiles]);
+    // the titles stop under it, however many rows it takes
+    useLayoutEffect(() => {
+        const nav = box.current!;
+        const fit = () => nav.closest<HTMLElement>(".hx-sgs")?.style.setProperty("--sj", `${nav.offsetHeight}px`);
+        fit();
+        const ro = new ResizeObserver(fit);
+        ro.observe(nav);
+        return () => ro.disconnect();
+    }, []);
+    return (
+        <div className="hx-sgn">
+            <nav ref={box} className={`hx-jmp${on ? " on" : ""}`} aria-label="Stages">
+                {stages.map((s, i) => {
+                    const n = done(m, s.steps);
+                    const full = s.steps.length > 0 && n === s.steps.length;
+                    return <button key={s.title} type="button" className={`hx-ib${full ? " full" : i === now ? " cur" : ""}`} aria-current={i === at || undefined} title={s.title} aria-label={`Stage ${ownNumber(s)?.[1] ?? i + 1}, ${s.title}, ${full ? "all solved" : `${n} of ${s.steps.length} solved`}${i === now ? ", you are here" : ""}`} onClick={() => go(i)}>{ownNumber(s)?.[1] ?? i + 1}</button>;
+                })}
+            </nav>
+        </div>
     );
 }
 

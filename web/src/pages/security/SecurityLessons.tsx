@@ -6,9 +6,8 @@ import { Bar, Intro, Page, PickLesson, ReadTick, Waiting } from "../../security/
 import { useSecurity } from "../../security/data";
 import { Txt } from "../../security/html";
 import { Chevron } from "../../security/icons";
-import { subjectOf, tonight, type Model } from "../../security/model";
+import { isInteractive, subjectOf, tonight, type Model } from "../../security/model";
 import { useNarrow } from "../../security/narrow";
-import { INTERACTIVE } from "./benches";
 import { jumpTo } from "./shared";
 
 /** The subjects unfolded on a phone, so Back finds them as they were. */
@@ -52,7 +51,7 @@ function Lessons({ m }: { m: Model }) {
                                 <li key={x.id} className={`hx-ls${m.read.has(x.id) ? " ok" : ""}`}>
                                     <ReadTick m={m} l={x} />
                                     <Link to="/security/lessons/$id" params={{ id: x.id }}><strong>{x.title}</strong><span><Txt>{x.summary}</Txt></span></Link>
-                                    <div className="hx-tags">{INTERACTIVE.has(x.id) && <span className="hx-pr must">Interactive</span>}<span>{x.minutes} min</span></div>
+                                    <div className="hx-tags">{isInteractive(x.id) && <span className="hx-pr must">Interactive</span>}<span>{x.minutes} min</span></div>
                                 </li>
                             ))}
                         </ol>

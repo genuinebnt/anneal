@@ -168,6 +168,10 @@ export const notesOf = (g: Guide, s: Step): string[] => {
     return [...(warm ? ["Warm-up"] : []), ...(s.repeats ? ["Repeat"] : [])];
 };
 export const done = (m: Model, l: readonly { id: string }[]) => l.reduce((n, s) => n + (m.solved.has(s.id) ? 1 : 0), 0);
+/** Lessons with something to run in them. */
+export const INTERACTIVE = ["keygen", "asm", "defences"] as const;
+export const isInteractive = (id: string) => (INTERACTIVE as readonly string[]).includes(id);
+
 /** Every must-learn of a level or a skill is solved. */
 export const mastered = (m: Model, g: { steps: Step[]; once?: Step[] }) => (g.once ?? g.steps).every((s) => s.priority !== "must" || m.solved.has(s.id));
 
