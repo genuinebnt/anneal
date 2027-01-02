@@ -26,8 +26,8 @@ text = "Keep a shell, then climb from a user to root or SYSTEM."
 main = ["net-shell", "net-privesc", "net-privwin"]
 lighter = ["misc-jail"]
 lessons = ["shells", "shellcode", "linux-privesc", "windows-privesc"]
-items = ["px-first-reverse-shell", "rmx-app-script-28-tasks", "px-htb-starting-point", "xcsaw-quals-2024-diving-into-null", "px-thm-linux-privesc", "px-what-the-shell", "px-basic-pentesting", "px-web-shells", "px-thm-windows-privesc", "px-pwncollege-privesc", "px-thm-windows-arena", "xdicectf-2024-zshfuck", "px-linsecurity", "px-msfvenom-payloads", "px-potato-seimpersonate"]
-extra = ["xdicectf-2024-zshfuck"]
+items = ["px-first-reverse-shell", "rmx-app-script-28-tasks", "px-htb-starting-point", "xcsaw-quals-2024-diving-into-null", "px-thm-linux-privesc", "px-what-the-shell", "px-basic-pentesting", "px-web-shells", "px-thm-windows-privesc", "px-pwncollege-privesc", "px-thm-windows-arena", "xdicectf-2024-zshfuck", "px-linsecurity", "lnk-hackmyvm", "px-msfvenom-payloads", "px-potato-seimpersonate", "wch-attacks-on-the-box"]
+extra = ["xdicectf-2024-zshfuck", "lnk-hackmyvm", "wch-attacks-on-the-box"]
 
 [[stages]]
 title = "4. The domain and the cloud"

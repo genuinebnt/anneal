@@ -3,46 +3,85 @@ goal = "Change a game from outside and inside, then learn how anti-cheats watch 
 fit = "Everything runs offline or on your own server. It starts with the game hacking track, in that track's own order."
 
 [[stages]]
-title = "1. Find a value and the structure around it"
-text = "Book 1, lessons 1 to 8: Cheat Engine, pointers, pointer scans, ReClass."
-lessons = ["memory"]
-items = ["g-ce", "t-hex", "g-assault", "roster", "zoo", "g-mono"]
+title = "1. First contact with game memory"
+text = "Read one value from a game&#x27;s memory from outside it. The project starts here: Peek, a read-only memory viewer in Rust. Gate: find and read an unseen changing value, no hints."
+lessons = ["memory", "apis"]
+items = ["g-ce", "t-hex", "g-assault", "g-apis"]
 
 [[stages]]
-title = "2. Windows programs and the calls they make"
-text = "Book 1, lessons 9 to 20: C++, strings, module bases, multi-level pointers, external and internal programs."
-lessons = ["formats", "apis"]
-items = ["t-pe", "g-apis", "g-viewer", "calling", "g-guest"]
+title = "2. Pointers that survive a restart"
+text = "Why an address moves when you restart, and how a pointer chain off the module base pins it down. Gate: read the value again after a restart, through your own chain."
+lessons = ["formats"]
+items = ["t-pe"]
 
 [[stages]]
-title = "3. Reverse the game itself"
-text = "Book 2: registers, the stack, calling conventions, IDA, C++ classes and RTTI."
+title = "3. Build a trainer"
+text = "Grow Peek into a trainer in Rust: hotkeys, a small window, freeze and set values, and an AOB/pattern scan so your addresses survive a game update. (The build-your-own memory-scanner and trainer steps land here.) Gate: a trainer that freezes a value in an offline build you have not seen."
+items = ["g-viewer", "gh-scanner", "gh-trainer"]
+
+[[stages]]
+title = "4. Reverse the game's own binary"
+text = "Registers, the stack, calling conventions, x64dbg/IDA/Ghidra, C++ classes and RTTI, and ReClass for structures — so later stages find their own offsets and functions. Gate: recover a struct and a function offset unaided."
 lessons = ["classes"]
-items = ["t-x64dbg", "t-ida", "t-ghidra", "rm-cpp", "serial7", "vault", "il2cpp", "rm-godot1"]
+items = ["t-x64dbg", "t-ida", "t-ghidra", "rm-cpp", "roster", "zoo", "serial7", "vault", "gh-perf"]
 
 [[stages]]
-title = "4. Crypto and network traffic"
-text = "Games protect saves, strings, assets and packets with ciphers, and often get them wrong."
-lessons = ["ciphers"]
-items = ["ch-xor", "g-ptr", "constants", "unitysave", "k-stream", "k-rsa", "n-wireshark", "n-proto", "g-packet", "g-pwn3", "lo-pwn-adventure-3-pirate-s-treasure-keygen-series", "xsekaictf-2025-sekaibank-signature"]
+title = "5. Internal cheat"
+text = "Get inside the game: calling conventions, inject your own code, and call the game&#x27;s own functions. Project: an internal module — the DLL-injector and hooking crates, in Rust, land here. Gate: an internal mod that calls a game function."
+items = ["calling", "g-guest", "gh-inject", "gh-hook", "gh-internal"]
 
 [[stages]]
-title = "5. Protections"
-text = "The anti-debug half of book 4. The same tricks appear in crackmes, malware and anti-cheats."
-lessons = ["protections", "machines"]
-items = ["rm-ptrace", "onion", "mbcrackme1", "threeboxes", "tinycpu", "binaryshield", "m-anti", "g-aimbot"]
+title = "6. The 3D maths and an aimbot"
+text = "World-to-screen from the view matrix, an ESP overlay, and an aimbot — on our own target and offline bots only. Gate: world-to-screen that tracks a bot on our target."
+items = ["g-aimbot", "gh-w2s", "gh-aim"]
 
 [[stages]]
-title = "6. The kernel"
-text = "The kernel half of book 4. Everything here runs in a virtual machine."
-lessons = ["kernel"]
-items = ["t-windbg", "ring0", "rkbook", "hideseek", "g-obcb", "m-kernel"]
+title = "7. Automation and bots, MMO-style"
+text = "Read the game state, a behaviour tree (grind, gather, heal, flee, path to the next node) and map pathfinding, up to full play loops — on an offline or self-hosted open-source world, never a live one. (The build-your-own bot steps land here.) Gate: a bot that runs a grind-or-gather loop in our offline world."
+items = ["gh-bot", "gh-datalayer"]
 
 [[stages]]
-title = "7. Anti-cheat research"
-text = "You change sides: what can a watcher see, what does it miss, and what does it cost players?"
+title = "8. Modding"
+text = "Change a game&#x27;s assets and behaviour, including managed games (C#/Unity, IL2CPP, Godot). Gate: a working mod for an offline game."
+items = ["g-mono", "il2cpp", "rm-godot1", "gh-mod"]
+
+[[stages]]
+title = "9. Multiplayer on your own terms"
+text = "Your own local server with bots, or your own second client: read the protocol, write a custom client, and see why a server must check everything. Gate: a custom client that does something the server should reject — then write the server-side check that stops it."
+items = ["n-wireshark", "n-proto", "g-packet", "g-pwn3", "lo-pwn-adventure-3-pirate-s-treasure-keygen-series", "xsekaictf-2025-sekaibank-signature", "gh-client"]
+
+[[stages]]
+title = "10. Exploit dev, protections and the crypto games get wrong"
+text = "How games and anti-cheats protect themselves — anti-debug, packers, VMs — and the bug classes that matter, plus the ciphers games use on saves, strings and packets and often get wrong. Understand-and-reproduce on our own targets. Gate: reproduce a bug class, and break one home-made cipher, on our practice target."
+lessons = ["protections", "machines", "ciphers"]
+items = ["rm-ptrace", "onion", "mbcrackme1", "threeboxes", "tinycpu", "binaryshield", "m-anti", "ch-xor", "g-ptr", "constants", "unitysave", "k-stream", "k-rsa"]
+
+[[stages]]
+title = "11. Anti-cheat: understand, detect, harden"
+text = "You change sides. Design a small anti-cheat; add detection and telemetry for the cheats you built; write behavioural and signature detections; weigh what each costs honest players. Gate: your detection catches a cheat you built, and never fires on normal play."
 lessons = ["anticheat"]
-items = ["gm-sc-kernel", "g-referee", "g-uac", "g-howkernel", "g-acsource", "g-club", "gm-runescape", "g-bots", "gm-bedaisy", "g-watch", "g-compare", "g-note"]
+items = ["g-referee", "g-uac", "g-howkernel", "g-acsource", "g-club", "gm-sc-kernel", "gm-runescape", "g-bots", "gm-bedaisy", "g-watch", "g-compare", "g-note", "gh-detect"]
+
+[[stages]]
+title = "12. Kernel mode"
+text = "Drivers and kernel anti-cheat concepts, tested in a virtual machine first — both the read and the telemetry that spots it. Gate: a kernel-level read on our practice target, and a detection that catches it, in a VM."
+lessons = ["kernel"]
+items = ["t-windbg", "ring0", "rkbook", "hideseek", "g-obcb", "m-kernel", "gh-kernelread"]
+
+[[stages]]
+title = "13. Readiness gate: Windows internals and paging"
+text = "Before the hardest stages: virtual memory, page tables, CR3, and how Windows lays out a process, so a hypervisor&#x27;s view later makes sense. Everything runs in a VM. Gate: translate a virtual address to physical by hand and confirm it in WinDbg."
+items = ["gh-paging"]
+
+[[stages]]
+title = "14. Kernel driver techniques and their detection"
+text = "Deeper than stage 12: the driver techniques a kernel cheat or anti-cheat uses, each paired with the telemetry that spots it. Gate: your driver reads a value and your detection flags an unknown driver doing it, in the VM."
+items = ["gh-driver"]
+
+[[stages]]
+title = "15. A memory-introspection hypervisor"
+text = "The payoff, at secret.club level: a minimal Intel VT-x or AMD-V hypervisor that reads your target&#x27;s memory from outside the guest OS with EPT, in Rust where you can. Gate: read one value from outside the guest OS, and write it up."
+items = ["gh-hypervisor"]
 
 [[stages]]
 title = "More practice: memory and engines"

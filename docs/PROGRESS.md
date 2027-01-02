@@ -34,7 +34,8 @@ the guide.
 - Done 2027-01-02: thirteen tracks by job (reverse engineer, malware analyst, web tester and so on), which the owner asked for "HTB style": the
   same challenges in every track, more of some topics and less of others, and a tick counts in all of them (`/security/roles/:id`,
   `content/security/roles/`, no new table). Which jobs there are and what each holds was our choice: to change it, edit the guide's
-  `src/roles.txt` and import again. The 74 challenges the guide has gained since are not imported yet.
+  `src/roles.txt` and import again. The guide's game hacking track came in
+  with the same import, now in twelve stages with 17 new steps: 3,172 challenges.
 - Next, one PR each: what SECURITY.md lists under "Next, agreed with the owner", starting with the loader for our own challenges.
 - Not tried: live compiling against the real Compiler Explorer (the tests use a stand-in), Safari, a real phone.
 

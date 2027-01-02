@@ -448,3 +448,292 @@ done_when = "A friend can repeat your result from the note alone."
 tags = ["research writing", "false positives", "detection design"]
 needs = ["g-uac"]
 related = ["m-report", "g-compare"]
+
+[[steps]]
+id = "gh-scanner"
+title = "Build a memory scanner in Rust"
+new = "Grow Peek into a scanner: exact and range scans, refine passes, and an array-of-bytes pattern scan so a signature survives a rebuild."
+topic = 9
+subtopic = "Game memory"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+with = "Cheat Engine is the reference: do the same scan there first, then match its result with yours."
+tasks = ["Start from your Peek reader. Scan a region for a value, then refine: keep only addresses that still match after the value changes in game, until one is left.", "Add an AOB scan that finds a byte pattern with wildcards and returns every hit.", "Write it as a small Rust crate with tests: a known pattern in a fixed buffer is found at the right offset."]
+done_when = "Your scanner narrows an unknown value to one address, and your AOB test passes."
+
+[[steps]]
+id = "gh-trainer"
+title = "Build a trainer in Rust"
+new = "A real trainer: a hotkey, a tiny window, freeze and set a value, and a pointer chain plus AOB so the address survives a restart and an update."
+topic = 9
+subtopic = "Game memory"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+with = "Builds on <a ref=\"gh-scanner\">gh-scanner</a>."
+tasks = ["Add a freeze that rewrites the value every frame and a hotkey to toggle it.", "Resolve the value through a pointer chain off the module base so it survives a restart; fall back to an AOB scan when an update moves it.", "Give it a small window showing the current value and the freeze state."]
+done_when = "Your trainer freezes a value in an offline build you have not seen, and still works after you restart the game."
+
+[[steps]]
+id = "gh-perf"
+title = "Performance reverse engineering: the loading-screen method"
+new = "Reversing for speed, not cheating: profile a slow program you own, find the hot function, and prove a fix by hooking it, the way one researcher cut GTA Online load times by most of an hour."
+topic = 9
+subtopic = "Changing a game"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+with = "Uses your hooking crate from <a ref=\"gh-hook\">gh-hook</a>."
+links = [["How I cut GTA Online loading times by 70%", "https://nee.lv/2021/02/28/How-I-cut-GTA-Online-loading-times-by-70/"]]
+tasks = ["Pick a slow program you own. Profile it by sampling, and localise the hot function by reversing it.", "Hypothesise the cause, then prove it: hook or patch the function and measure before and after."]
+done_when = "You have a before-and-after number and a write-up a stranger could repeat. This is a portfolio piece."
+
+[[steps]]
+id = "gh-inject"
+title = "Build a DLL injector in Rust"
+new = "Put your own code inside a process, the textbook way first, then the quiet way, with the detection for each."
+topic = 9
+subtopic = "Changing a game"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+with = "Use an existing injector as the reference first; this is understand-and-reproduce on your own target only."
+tasks = ["First injector: OpenProcess, VirtualAllocEx, WriteProcessMemory, then CreateRemoteThread on LoadLibraryW, the classic loader-visible path.", "Then a manual map that copies the image and fixes imports and relocations yourself, so the module never appears in the loader's list. Write the check that still finds it.", "Off the path, for contrast: the same idea on Linux is LD_PRELOAD, or ptrace for a running process. Note what each leaves behind."]
+done_when = "Both injectors load a test module into your own program, and you can name what a detector would see for each."
+
+[[steps]]
+id = "gh-hook"
+title = "Build a hooking crate in Rust"
+new = "Take over a function three ways, so an internal cheat can later sit in the game's own calls."
+topic = 9
+subtopic = "Changing a game"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+with = "Builds on <a ref=\"gh-inject\">gh-inject</a>."
+tasks = ["IAT hook: swap an entry in the import table and log every call.", "Inline hook: overwrite the first bytes, save the originals, and call through a trampoline.", "VTable hook: swap a C++ virtual method pointer for a class you reversed in stage 4.", "One crate, a test for each: the hook fires, the original still runs, and unhooking restores the bytes exactly."]
+done_when = "All three hooks work on a test target and restore cleanly, and you can say what each changes in memory."
+
+[[steps]]
+id = "gh-internal"
+title = "Build an internal cheat"
+new = "Put it together: inject your module, call the game's own functions, and read its state from inside."
+topic = 9
+subtopic = "Changing a game"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+with = "Builds on <a ref=\"gh-hook\">gh-hook</a> and on <a ref=\"g-guest\">g-guest</a>."
+tasks = ["Inject with your injector, then call one of the functions you found in stage 4, using the right calling convention.", "Read the player structure from inside the process and print it, with no external reads."]
+done_when = "Your internal mod calls a game function and prints live state from inside an offline game."
+
+[[steps]]
+id = "gh-w2s"
+title = "World-to-screen and an ESP"
+new = "The 3D maths every visual cheat rests on: turn a world position into a screen pixel with the view matrix, then draw on top."
+topic = 9
+subtopic = "Game engines"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+tasks = ["Find the view or projection matrix in your target, multiply a world point by it, and divide by w for screen coordinates.", "Draw a box over an offline bot with a simple overlay, and handle points behind the camera."]
+done_when = "Your box tracks an offline bot as it moves, and vanishes when the bot is behind you."
+
+[[steps]]
+id = "gh-aim"
+title = "Build an aimbot on your own target"
+new = "Aim maths and smoothing, on your own target and offline bots only."
+topic = 9
+subtopic = "Game engines"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+with = "Builds on <a ref=\"gh-w2s\">gh-w2s</a>; you reversed a finished one in <a ref=\"g-aimbot\">g-aimbot</a>."
+tasks = ["From world-to-screen, pick the nearest bot, work out the angle or screen delta to it, and move toward it with smoothing rather than a snap.", "Drive it through your hooking crate, not by fighting the input system."]
+done_when = "Your aimbot tracks an offline bot smoothly, and you can turn smoothing up until it looks human."
+
+[[steps]]
+id = "gh-bot"
+title = "Build an MMO-style bot"
+new = "Classic MMO automation on an offline or self-hosted open-source world: read the state, decide, act, repeat."
+topic = 9
+subtopic = "Game engines"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "PE"
+kind = "Lab"
+with = "Detection is the other half; servers catch these by the statistics in <a ref=\"g-bots\">g-bots</a> and <a ref=\"gm-runescape\">gm-runescape</a>."
+tasks = ["Read position, health, mana and nearby mobs and nodes from memory.", "Write a behaviour tree (grind, gather, heal, flee, path to the next node) and add map pathfinding with A* over a node graph you build.", "Close the loop into an auto-grind or auto-gather run, with a panic key."]
+done_when = "Your bot runs a grind-or-gather loop unattended in your offline world for ten minutes."
+
+[[steps]]
+id = "gh-datalayer"
+title = "Build the world model like a database engineer"
+new = "Your scanner and bot share a live world model. Build it the way a database engineer would, so the track doubles as Rust systems practice."
+topic = 9
+subtopic = "Game memory"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "Lab"
+with = "Grows from <a ref=\"gh-scanner\">gh-scanner</a> and feeds <a ref=\"gh-bot\">gh-bot</a>."
+tasks = ["Arena-allocate the entity store, and add a spatial index (a quadtree or R-tree) for nearest and in-range queries.", "Give readers a consistent snapshot while the scanner writes (an MVCC read view), and share scanner to bot lock-free with atomics or a channel.", "Optional: a write-ahead log so you can record and replay a run."]
+done_when = "Your bot reads a consistent frame while the scanner writes, and a nearest-mob query returns in microseconds."
+
+[[steps]]
+id = "gh-mod"
+title = "Make a mod for an offline game"
+new = "Change a game's behaviour through the front door: its own mod or scripting support, or its asset files."
+topic = 9
+subtopic = "Game engines"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+with = "The injected path is <a ref=\"gh-internal\">gh-internal</a>; the managed-code path is <a ref=\"g-mono\">g-mono</a>."
+tasks = ["Pick an offline game with mod support or loadable assets. Change one behaviour or asset and load it the supported way.", "Where there is no mod support, use your internal module from stage 5 instead, and note the difference."]
+done_when = "A working mod runs in an offline game, and you can say whether you went through a supported path or an injected one."
+
+[[steps]]
+id = "gh-client"
+title = "Write your own client for your own server"
+new = "Stand up your own local server, or a second client, and talk to it, to see why a server must check everything."
+topic = 9
+subtopic = "Online games"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "Lab"
+with = "Grows from <a ref=\"g-packet\">g-packet</a>."
+tasks = ["Read the protocol with Wireshark and from the open-source server's code, then write a minimal Rust client that connects and does one normal action.", "Make your client send what the real client never would (move too far, buy with no gold), and watch it succeed.", "Add the server-side check that rejects it. That is the lesson: never trust the client."]
+done_when = "Your client does something the server should reject, and your added check stops it."
+
+[[steps]]
+id = "gh-detect"
+title = "Write detection for the cheats you built"
+new = "Turn around. For each cheat you built, write the detection, and prove it never fires on honest play."
+topic = 9
+subtopic = "Anti-cheat in depth"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Lab"
+with = "Turns <a ref=\"gh-hook\">gh-hook</a>, <a ref=\"gh-aim\">gh-aim</a> and <a ref=\"gh-bot\">gh-bot</a> around, and pairs with <a ref=\"g-note\">g-note</a>."
+tasks = ["Memory and integrity checks that catch your injector and hooks: changed bytes, unknown modules, a hooked IAT or VTable.", "Behavioural checks that catch your aimbot and bot: aim too tidy, timing too even, paths that repeat.", "Build a small telemetry sink and a rule set; run it against your own cheats and against a recording of normal play."]
+done_when = "Every cheat you built is caught and nothing fires on the normal-play recording. This is the start of your capstone."
+
+[[steps]]
+id = "gh-kernelread"
+title = "A kernel-mode read, and the detection that spots it"
+new = "The last rung: read a target's memory from a driver in a VM, then write the telemetry that notices."
+topic = 9
+subtopic = "Anti-cheat in depth"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "winkern"
+format = "PE"
+kind = "Lab"
+with = "Reads alongside <a ref=\"g-obcb\">g-obcb</a> and <a ref=\"g-acsource\">g-acsource</a>."
+tasks = ["In an x64 Windows VM, write a minimal driver that reads a value from your practice target's address space.", "Then add the detection: what a kernel anti-cheat would log to spot an unknown driver doing this."]
+done_when = "Your driver reads the value in the VM and your detection flags it. Everything stays in the VM."
+
+[[steps]]
+id = "gh-paging"
+title = "Windows internals and virtual memory, by hand"
+new = "The readiness gate for the top tier: virtual memory, page tables, CR3, and how Windows lays out a process, so the hypervisor's view later makes sense."
+topic = 9
+subtopic = "Anti-cheat in depth"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "winkern"
+format = "PE"
+kind = "Lab"
+with = "This gates the driver and hypervisor stages; everything runs in a VM."
+links = [["Windows Internals reference", "https://learn.microsoft.com/en-us/sysinternals/resources/windows-internals"]]
+tasks = ["In a VM with WinDbg, walk a virtual address down the four paging levels to its physical page, and find a process's CR3 (its DirectoryTableBase).", "Read the memory-management and address-translation chapters of Windows Internals (on your book spine) and draw the translation path."]
+done_when = "You can translate a virtual address to a physical one on paper and confirm it in WinDbg."
+
+[[steps]]
+id = "gh-driver"
+title = "Kernel driver techniques, and the detection for each"
+new = "Deeper than stage 12: the driver techniques a kernel cheat or anti-cheat uses, each with the telemetry that spots it."
+topic = 9
+subtopic = "Anti-cheat in depth"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "winkern"
+format = "PE"
+kind = "Lab"
+with = "Builds on <a ref=\"gh-kernelread\">gh-kernelread</a>; the readiness gate is <a ref=\"gh-paging\">gh-paging</a>."
+tasks = ["In a test-signed x64 VM, attach to a target and read its memory from a driver (KeStackAttachProcess, MmCopyVirtualMemory); then try a stealthier read and note the trade-off.", "For each technique write the detection: enumerate drivers and callbacks, spot the unknown one, and log the access. This is the defensive half."]
+done_when = "Your driver reads the value and your detection flags an unknown driver doing it, all in the VM."
+
+[[steps]]
+id = "gh-hypervisor"
+title = "Build a tiny memory-introspection hypervisor"
+new = "The payoff, at secret.club level: a minimal Intel VT-x or AMD-V hypervisor that reads your target's memory from outside the guest OS with EPT, in Rust where you can."
+topic = 9
+subtopic = "Anti-cheat in depth"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "winkern"
+format = "PE"
+kind = "Lab"
+with = "The hardest tier; reproduce and write up on your own target in a VM, never against a live commercial anti-cheat. Pairs with <a href=\"https://github.com/gmh5225/awesome-game-security\">gh-awesome</a> and <a ref=\"g-club\">g-club</a>."
+links = [["Hypervisor Development in Rust for Security Researchers", "https://www.levelblue.com/blogs/spiderlabs-blog/hypervisor-development-in-rust-for-security-researchers-part-1"], ["Daax, 7 Days to Virtualization", "https://secret.club/author/daax"], ["Hypervisor From Scratch (Sina Karvandi)", "https://github.com/SinaKarvandi/Hypervisor-From-Scratch"], ["tandasat, Hypervisor Development for Security Researchers", "https://tandasat.github.io/Hypervisor_Development_for_Security_Researchers.html"], ["libmem, a Rust memory library to read first", "https://github.com/rdbo/libmem"]]
+tasks = ["Read the Rust hypervisor series and one C reference first, then bring up VMX, launch the running OS as a guest, and use EPT to read one guest-physical page that holds your practice target's value.", "Build only the single read path you need, on your own target, in a VM, and write it up as a portfolio piece."]
+done_when = "Your hypervisor reads the value from outside the guest OS, and your write-up lets a peer rebuild it."
