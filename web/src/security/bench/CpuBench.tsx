@@ -5,6 +5,7 @@ import { toast } from "../../components/toasts";
 import { asmLine, highlight } from "../code";
 import { Left, Right } from "../icons";
 import { calm } from "../morph";
+import { useNarrow } from "../narrow";
 import { scrollPage, sight } from "../sight";
 import { PROGRAM, SOURCE, hex, printable, serial, trace, type Step } from "./cpu";
 
@@ -74,18 +75,20 @@ export function CpuBench() {
         if (pick) asm.current?.querySelector(`#pc${pick}`)?.scrollIntoView({ block: "nearest" });
     }, [pick]);
 
+    const phone = useNarrow(720);
     const bench = useRef<HTMLDivElement>(null);
-    /** On a phone Run and the steps stay at the bottom of the screen: pressing one brings up what they move, if it is out of sight. */
+    /** On a phone Run and the steps stay at the bottom of the screen: pressing one brings up what they move, if it is out of sight. Where
+     *  the whole machine has no room, that is the registers and the instructions over them. */
     const face = () => {
         const foot = bench.current!.querySelector<HTMLElement>(".hx-ctl")!;
         if (getComputedStyle(foot).position !== "sticky") return;
         const [top] = sight();
         const low = foot.getBoundingClientRect().top;
-        const out = (q: string) => {
-            const r = bench.current!.querySelector(q)!.getBoundingClientRect();
-            return r.top < top - 1 || r.bottom > low + 1;
-        };
-        if (out("#ba") || out(".regs")) scrollPage(bench.current!.getBoundingClientRect().top - top);
+        const asm = bench.current!.querySelector("#ba")!.getBoundingClientRect();
+        const regs = bench.current!.querySelector(".regs")!.getBoundingClientRect();
+        if (asm.top >= top - 1 && regs.bottom <= low + 1) return;
+        const head = bench.current!.getBoundingClientRect().top;
+        scrollPage(regs.bottom - head <= low - top ? head - top : regs.bottom - low);
     };
     const go = (n: number) => {
         setRunning(false);
@@ -115,6 +118,7 @@ export function CpuBench() {
     const at = bytes[now.i];
     /** The jump that just ran went to its target, not on to the next line. */
     const jumped = line.to !== undefined && steps[k + 1]?.pc === line.to;
+    const sentence = <p className="hx-say" aria-live="polite">{running && fast ? <><small>Running fast</small><span>{at === undefined ? "The end of the name" : <>Letter {now.i + 1} of {bytes.length}: {printable(at) ? String.fromCharCode(at) : `byte ${hex(at, 2)}`}</>}</span></> : <><small>Step {k + 1}, just ran</small><span>{said(step)}</span>{end && <span className="res" aria-hidden="true">{serial(h)} <b className={long ? "g" : "w"}>{long ? "Registered" : "Wrong serial"}</b></span>}</>}</p>;
     return (
         <div
             ref={bench}
@@ -149,7 +153,7 @@ export function CpuBench() {
                         <i className="hx-bar" />
                         {LINES.map((l, i) => <span key={i} className={i === line.source ? "hot" : undefined} dangerouslySetInnerHTML={{ __html: l }} />)}
                     </pre>
-                    <p className="hx-say" aria-live="polite">{running && fast ? <><small>Running fast</small><span>{at === undefined ? "The end of the name" : <>Letter {now.i + 1} of {bytes.length}: {printable(at) ? String.fromCharCode(at) : `byte ${hex(at, 2)}`}</>}</span></> : <><small>Step {k + 1}, just ran</small><span>{said(step)}</span>{end && <span className="res" aria-hidden="true">{serial(h)} <b className={long ? "g" : "w"}>{long ? "Registered" : "Wrong serial"}</b></span>}</>}</p>
+                    {!phone && sentence}
                     <div className="regs">
                         <h3>Registers</h3>
                         {REGISTERS.map((r) => (
@@ -189,6 +193,7 @@ export function CpuBench() {
                 </section>
             </div>
             <div className="hx-ctl">
+                {phone && sentence}
                 <button type="button" className="hx-btn" id="bp" onClick={() => (running ? setRunning(false) : (face(), setK(end ? 0 : k + 1), setRunning(true)))}>{running ? "Pause" : end ? "Run again" : "Run"}</button>
                 <button type="button" className="hx-ib" aria-label="Step back" aria-disabled={k === 0} onClick={() => (face(), go(k - 1))}><Left /></button>
                 <button type="button" className="hx-ib" aria-label="Step forward" aria-disabled={end} onClick={() => (face(), go(k + 1))}><Right /></button>

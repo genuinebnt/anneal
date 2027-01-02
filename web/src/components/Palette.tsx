@@ -41,6 +41,8 @@ type Hit = {
     problem?: DsaProblem;
     /** On the row that opens the whole list of its group: how many there are. */
     total?: number;
+    /** What it is, where its group does not say it. */
+    word?: string;
 };
 /** A view inside the bar that replaces the search: everything about one thing, what means the same as a problem, or this session's logs. */
 type Lens = { type: "about"; kind: "pro" | "tec" | "co"; id: string; title: string } | { type: "similar"; id: string; title: string } | { type: "did" };
@@ -409,10 +411,10 @@ export function Palette({ onClose }: { onClose: () => void }) {
             const must = k.kind === "list" ? [] : k.once.filter((s) => s.priority === "must");
             hits.push({ key: `seck-${k.id}`, label: k.name, kind: "Skill", glyph: k.topic.toString(16).toUpperCase(), color: `var(--tp${k.topic})`, cls: " hx-ink", sub: `security · ${security!.topics[k.topic]} · ${k.once.length} challenges`, about: k.kind === "list" ? "A collection, in its own order." : `Learn to ${k.goal}.`, squares: must.map((s) => security!.solved.has(s.id)), rows: [...(must.length ? [["Must-learns", `${done(security!, must)} of ${must.length}`] as [string, string]] : []), ...solvedRows(security!, k.once, nextOf(security!, k)), ...(first.length ? [["Learn first", first.join(", ")] as [string, string]] : [])], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/skills/${k.id}`, "_blank", "noopener") }] });
         }
-        const lessonRows = (l: SecLessonRow): [string, string][] => {
+        const lessonRows = (l: SecLessonRow, time = "Time"): [string, string][] => {
             const use = l.next.flatMap((id) => security!.step.get(id) ?? []);
             const first = use.find((s) => !security!.solved.has(s.id)) ?? use[0];
-            return [["Time", `${l.minutes} min${isInteractive(l.id) ? ", interactive" : ""}`], ["Read", security!.read.has(l.id) ? "yes" : "not yet"], ...(first ? [["Use it in", first.title] as [string, string]] : [])];
+            return [[time, `${l.minutes} min${isInteractive(l.id) ? ", interactive" : ""}`], ["Read", security!.read.has(l.id) ? "yes" : "not yet"], ...(first ? [["Use it in", first.title] as [string, string]] : [])];
         };
         // what a lesson explains is found by its headings, but for those that many lessons have: Check yourself, Practice
         const html = new DOMParser();
@@ -421,7 +423,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
         for (const x of parts) said.set(x.title, (said.get(x.title) ?? 0) + 1);
         for (const { l, part, title } of parts) if (said.get(title) === 1) {
             const go = close(() => nav({ to: "/security/lessons/$id", params: { id: l.id }, search: { part } }), `secp-${l.id}-${part}`);
-            hits.push({ key: `secp-${l.id}-${part}`, label: title, kind: "Lesson", glyph: "§", color: "var(--lt)", sub: `security · in ${l.title}`, about: "Opens the lesson at this heading.", rows: lessonRows(l), go, acts: [{ label: "Open here", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/lessons/${l.id}?part=${part}`, "_blank", "noopener") }] });
+            hits.push({ key: `secp-${l.id}-${part}`, label: title, kind: "Lesson", word: "section", glyph: "§", color: "var(--lt)", sub: `security · in ${l.title}`, about: "Opens the lesson at this heading.", rows: lessonRows(l, "Whole lesson"), go, acts: [{ label: "Open here", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/lessons/${l.id}?part=${part}`, "_blank", "noopener") }] });
         }
         for (const l of security?.lessons ?? []) {
             const go = close(() => nav({ to: "/security/lessons/$id", params: { id: l.id } }), `secl-${l.id}`);
@@ -600,7 +602,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
         }
         const total = wide.length;
         if (total > named.size + more.length) scored.push({ key: "sec-all", label: `See all ${total.toLocaleString()} in Challenges`, kind: "Security", total, glyph: "≡", color: "var(--lt)", sub: `security · everything its search finds for “${text}”`, go: close(() => void nav({ to: "/security/challenges", search: writeFilters({ q: text }) })) });
-        const of = (kinds: string[]) => kinds.filter((g) => g !== "Read" && g !== "Matching").flatMap((g) => scored.filter((h) => h.kind === g));
+        const of = (kinds: string[]) => kinds.filter((g) => g !== "Read" && g !== "Matching").flatMap((g) => scored.filter((h) => h.kind === g).sort((a, b) => Number(!!a.word) - Number(!!b.word)));
         return [...of(here), ...readHits, ...of(GROUPS.filter((g) => !here.includes(g)))];
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [all, raw, recent, o, lensHits, read, meaning.data, meaning.isError, meaningText, tilde, did, security]);
@@ -711,7 +713,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                                         <span className="hd-lab">{marked(h.label, words)}</span>
                                         {h.sub && <small>{h.found ? marked(h.sub, words) : h.sub}</small>}
                                     </span>
-                                    <em className="pk-kind">{h.total ? "list" : KIND_WORD[h.kind] ?? h.kind.toLowerCase()}</em>
+                                    <em className="pk-kind">{h.total ? "list" : h.word ?? KIND_WORD[h.kind] ?? h.kind.toLowerCase()}</em>
                                     {i === sel && <kbd className="hd-enter" aria-hidden="true">↵</kbd>}
                                 </div>
                             </li>
@@ -724,7 +726,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                     </ul>
                     {cur && (
                         <aside className={`hd-prev pk-prev${cur.cls ?? ""}`} aria-label="Preview" style={{ "--c": cur.color } as CSSProperties}>
-                            <span className="pk-pk">{cur.total ? "list" : KIND_WORD[cur.kind] || cur.kind.toLowerCase()}</span>
+                            <span className="pk-pk">{cur.total ? "list" : cur.word ?? (KIND_WORD[cur.kind] || cur.kind.toLowerCase())}</span>
                             <b className="t">{cur.label}</b>
                             {cur.sub && !cur.found && <p className="pk-sub">{cur.sub}</p>}
                             {cur.about && <p className="pk-about">{cur.about}</p>}

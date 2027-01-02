@@ -1,6 +1,6 @@
 // One track, library or contest. A track with a route is walked in stages, which borrow steps from the path and from other tracks;
 // the rest are lists, split by kind when they are long.
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { Back, NextContext, Page, PickStep, Progress, ReadTick, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
@@ -116,12 +116,11 @@ export function Stages({ m, id, role = false, stages, rest = [], step, bar }: { 
         hold(i);
         requestAnimationFrame(() => jumpTo(`stage-${i}`, 6));
     };
-    const tiles = useRef<HTMLElement>(null);
     const fold = (i: number) => <button type="button" className="hx-lk hx-fo" aria-expanded={open === i} onClick={() => (setOpen(open === i ? -1 : i), name(open === i ? undefined : i))}>{open === i ? "Hide the steps" : "Show the steps"}</button>;
     return (
         <>
             {stages.length > 3 && (
-                <nav className="hx-js" aria-label="Jump to a stage" ref={tiles}>
+                <nav className="hx-js" aria-label="Jump to a stage">
                     {stages.map((s, i) => {
                         const { steps } = s;
                         const n = done(m, steps);
@@ -140,7 +139,7 @@ export function Stages({ m, id, role = false, stages, rest = [], step, bar }: { 
             )}
             {bar}
             <div className="hx-sgs" style={{ marginTop: bar ? 20 : 30 }}>
-                {stages.length > 3 && <Numbers m={m} stages={stages} at={at} now={left(stages[now]!) ? now : -1} tiles={tiles} go={go} />}
+                {stages.length > 3 && <Numbers m={m} stages={stages} at={at} now={left(stages[now]!) ? now : -1} go={go} />}
                 {stages.map((s, i) => (
                     <section key={s.title} id={`stage-${i}`} className={`hx-stage fold${open === i ? " open" : ""}`}>
                         <div>
@@ -167,24 +166,37 @@ export function Stages({ m, id, role = false, stages, rest = [], step, bar }: { 
 /** The number a title brings itself. */
 const ownNumber = (s: StageView) => s.title.match(/^(\d+(?:\.\d+)+|\d+(?=\.))\.? /);
 
-/** The stages as numbers, which stay above the title of the stage in view once the tiles are out of sight. */
-function Numbers({ m, stages, at, now, tiles, go }: { m: Model; stages: StageView[]; at: number; now: number; tiles: RefObject<HTMLElement | null>; go: (i: number) => void }) {
+/** The stages as numbers, which stay above the title of the stage in view once the tiles are out of sight. The text of a first stage with
+ *  few rows cannot wait under them: then they come once it has scrolled away. */
+function Numbers({ m, stages, at, now, go }: { m: Model; stages: StageView[]; at: number; now: number; go: (i: number) => void }) {
     const box = useRef<HTMLElement>(null);
     const [on, setOn] = useState(false);
-    useEffect(() => {
-        const hdr = Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0);
-        const seen = new IntersectionObserver(([e]) => setOn(!e!.isIntersecting && e!.boundingClientRect.bottom < innerHeight / 2), { rootMargin: `-${hdr}px 0px 0px` });
-        seen.observe(tiles.current!);
-        return () => seen.disconnect();
-    }, [tiles]);
     // the titles stop under it, however many rows it takes
     useLayoutEffect(() => {
         const nav = box.current!;
-        const fit = () => nav.closest<HTMLElement>(".hx-sgs")?.style.setProperty("--sj", `${nav.offsetHeight}px`);
+        const all = nav.closest<HTMLElement>(".hx-sgs")!;
+        const first = all.querySelector<HTMLElement>(".hx-stage")!;
+        const [text, rows] = first.children as unknown as [HTMLElement, HTMLElement];
+        let seen: IntersectionObserver | undefined;
+        const fit = () => {
+            const tall = nav.offsetHeight;
+            all.style.setProperty("--sj", `${tall}px`);
+            const hdr = Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0);
+            const waits = rows.offsetHeight - text.offsetHeight > 2 * tall;
+            seen?.disconnect();
+            // on once the stages reach the header, or once the first one's text is under it
+            seen = new IntersectionObserver(([e]) => setOn(waits ? e!.isIntersecting : !e!.isIntersecting && e!.boundingClientRect.top < 0), { rootMargin: waits ? `-${hdr}px 0px ${hdr + 1 - innerHeight}px` : `-${hdr + tall}px 0px 0px` });
+            seen.observe(waits ? all : first);
+        };
         fit();
         const ro = new ResizeObserver(fit);
-        ro.observe(nav);
-        return () => ro.disconnect();
+        [nav, text, rows].forEach((e) => ro.observe(e));
+        addEventListener("resize", fit);
+        return () => {
+            removeEventListener("resize", fit);
+            ro.disconnect();
+            seen?.disconnect();
+        };
     }, []);
     return (
         <div className="hx-sgn">

@@ -3486,3 +3486,126 @@ test("the cards of the tracks by job line up in each row", async ({ page }) => {
     const cards = await page.locator(".hx-rt-grid .hx-tk").evaluateAll((l) => l.map((t) => [t.getBoundingClientRect().top, t.children[4]!.getBoundingClientRect().top].map(Math.round)));
     for (const [top, bar] of cards) expect(cards.filter((c) => c[0] === top).every((c) => c[1] === bar)).toBe(true);
 });
+
+test("the stage numbers come without covering the title of the first stage", async ({ page }) => {
+    test.slow();
+    for (const [width, height] of [[820, 1180], [1440, 900]] as const)
+        for (const path of ["/security/roles/malware", "/security/tracks/games"]) {
+            await page.setViewportSize({ width, height });
+            await page.goto(path);
+            await expect(page.locator(".hx-stage").first()).toBeVisible();
+            const seen = await page.evaluate(async () => {
+                const nav = document.querySelector(".hx-sgn .hx-jmp")!;
+                const title = document.querySelector(".hx-stage h2")!;
+                let covered = 0;
+                let shown = 0;
+                for (let y = 300; y < 1700; y += 20) {
+                    scrollTo({ top: y, behavior: "instant" });
+                    await new Promise((done) => setTimeout(done, 30));
+                    if (!nav.classList.contains("on")) continue;
+                    shown++;
+                    const [n, t] = [nav.getBoundingClientRect(), title.getBoundingClientRect()];
+                    if (t.top < n.bottom - 16 && t.bottom > n.top) covered++;
+                }
+                return { covered, shown };
+            });
+            expect(seen.covered, `${path} at ${width}`).toBe(0);
+            expect(seen.shown).toBeGreaterThan(5);
+        }
+});
+
+test("on a phone a step of the program shows what it did and what it changed", async ({ page }) => {
+    for (const height of [664, 844]) {
+        await page.setViewportSize({ width: 390, height });
+        await page.goto("/security/lessons/keygen");
+        const bench = page.locator(".hx-bench.cpu");
+        await bench.evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - 110, behavior: "instant" }));
+        await bench.getByRole("button", { name: "Step forward" }).click();
+        await page.waitForTimeout(600);
+        const box = (q: string) => bench.locator(q).evaluate((e) => [e.getBoundingClientRect().top, e.getBoundingClientRect().bottom]);
+        const [bar, regs, said] = [await box(".hx-ctl"), await box(".regs"), await box(".hx-ctl .hx-say")];
+        expect(regs[1]!).toBeLessThanOrEqual(bar[0]! + 1);
+        expect(regs[0]!).toBeGreaterThan(102);
+        expect(said[0]!).toBeGreaterThanOrEqual(bar[0]!);
+        await expect(bench.locator(".hx-say")).toHaveCount(1);
+        await expect(bench.locator(".hx-say")).toContainText("just ran");
+    }
+});
+
+test("a byte solved on a phone leads on to the next challenge", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security");
+    await page.locator("[data-b]:not(.done)").nth(4).click();
+    const sheet = page.locator(".hx-sheet.on");
+    const mark = sheet.getByRole("button", { name: "Mark solved" });
+    await page.waitForTimeout(400);
+    const before = (await mark.boundingBox())!.y;
+    await mark.click();
+    const undo = sheet.getByRole("button", { name: "Mark unsolved" });
+    await expect(undo).toBeVisible();
+    await expect(sheet.locator(".hx-onto")).toContainText(/Next .*: ./);
+    await expect(sheet.getByRole("link", { name: /^Open challenge/ })).toHaveClass(/hx-quiet/);
+    expect((await undo.boundingBox())!.y).toBe(before);
+    // a second press within half a second counts as a double click
+    await page.waitForTimeout(600);
+    await undo.click();
+    await expect(sheet.locator(".hx-onto")).toHaveCount(0);
+});
+
+test("the C goes above two builds whose instructions have no room beside it, and the pickers stay put", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/lessons/asm");
+    const bench = page.locator(".hx-bench.cmp");
+    await expect(bench).toHaveAttribute("data-beside", "");
+    await bench.locator(".cbt").first().click();
+    await page.waitForTimeout(500);
+    const top = async () => (await bench.locator("#p0 .cbt").boundingBox())!.y;
+    const before = await top();
+    await page.getByLabel("Compiler, left").selectOption("clang");
+    await expect(bench).not.toHaveAttribute("data-beside", "");
+    expect(Math.abs((await top()) - before)).toBeLessThan(3);
+    expect(await bench.locator("#p0 .hx-lines").evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThan(2);
+    await page.getByLabel("Compiler, left").selectOption("gcc");
+    await expect(bench).toHaveAttribute("data-beside", "");
+});
+
+test("the editor keeps the indent, shows the line being typed, and says what comes first", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    await expect(bench.locator(".cld")).toContainText("Pick a line of C");
+    const left = (q: string) => bench.locator(q).first().evaluate((e) => {
+        const r = document.createRange();
+        r.selectNodeContents(e);
+        return r.getBoundingClientRect().left;
+    });
+    const reading = await left(".csrc .cl code");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    expect(await left(".ced>div pre")).toBe(reading);
+    const text = bench.getByRole("textbox", { name: "C source, your version" });
+    await text.press("Control+End");
+    await page.keyboard.type("\nint f(int a) {\nif (a) {\nreturn 1;\n}\nreturn a;\n}");
+    expect(await text.inputValue()).toMatch(/\nint f\(int a\) \{\n {2}if \(a\) \{\n {4}return 1;\n {2}\}\n {2}return a;\n\}$/);
+    for (let i = 0; i < 20; i++) await page.keyboard.type("\n// more");
+    const box = bench.locator(".ced");
+    expect(await box.evaluate((e) => e.scrollHeight - e.scrollTop - e.clientHeight)).toBeLessThan(2);
+    expect((await box.boundingBox())!.height).toBeGreaterThan(500);
+    await expect(bench.locator(".cew")).toHaveClass("cew up");
+    await text.press("Control+Home");
+    await expect(bench.locator(".cew")).toHaveClass("cew dn");
+    await expect(bench.locator(".cld")).toHaveText("Compile both to match the lines of your version.");
+    await bench.getByRole("button", { name: "Done", exact: true }).click();
+    await bench.locator(".csrc .cl").nth(8).click({ force: true });
+    await expect(bench.locator(".csrc .cl.hot")).toHaveCount(0);
+});
+
+test("the command palette puts a lesson before a heading, and the long list marks the next challenge", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/challenges");
+    await expect(page.locator(".hx-steps .hx-b.next").first()).toBeVisible();
+    await page.keyboard.press("Control+k");
+    await page.keyboard.type("heap");
+    const kinds = page.locator(".pk-opt .pk-kind");
+    await expect(kinds.first()).toHaveText("lesson");
+    await expect(kinds.nth(1)).toHaveText("section");
+});

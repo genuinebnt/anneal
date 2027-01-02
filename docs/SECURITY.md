@@ -90,8 +90,10 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
   a contest's server (`worth`).
 - A page for reading has two widths: everything that is read (`--read`), and the benches, which take the whole column.
 - A track counts the same on the map as on its own page: with the steps it borrows.
-- The C of the compiler bench stands beside two builds only when its longest line fits there; otherwise it goes above them. Three builds
-  always go below it, and show whole functions.
+- The C of the compiler bench stands beside two builds only when its longest line fits there and leaves room for the longest instruction
+  of each; otherwise it goes above them. Three builds always go below it, and show whole functions.
+- The bench's editor keeps the indent on Enter, has the height a desktop gives it, and always shows the whole line being typed. Until a
+  build has become something, the bench says what has to come first, and no line can be picked.
 - A skill is "open to you now" when it is under way, when the path's next step trains it, or when what it needs is learned.
 - Lists start with the path, as it is walked. Inside a contest the topics follow their digits, inside a library the order of the skills.
 - A line chosen in the compiler bench and what it became are in the window together: the lists and the page scroll only as far as that
@@ -112,7 +114,8 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
   included, and the card for it is the same everywhere (`PickStep`).
 - In Ctrl K lessons, skills and tracks come before the challenges, of which five are shown and then the link to them all.
 - A track's stages: the tiles mark the stage you are in (`aria-current="step"`), and once they have scrolled away the same stages stand as
-  numbers above the title that sticks in the left column (`Numbers` in `SecurityTrack.tsx`), where the mark is the stage in view.
+  numbers above the title that sticks in the left column (`Numbers` in `SecurityTrack.tsx`), where the mark is the stage in view. They
+  never come up over the first title: when that stage is too short for its text to wait under them, they come after it.
 - A challenge whose tool can be replaced by a bench on its page offers it beside the tool (`ON_PAGE` in `benches.tsx`), first on a phone.
 - A line of C has one colour per program, whatever it is compared with (`linesOf`, `hues`).
 - Code the owner wrote in a bench is changed only the way typing changes it, so the browser's undo works, and a cleared version is kept
@@ -136,7 +139,7 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - Filters stand in the address through `writeFilters`, so a number is not written in quotes; read them with `readFilters`.
 - On a phone the filters shut when the keyboard leaves them, and the phone's Back shuts them before it leaves the page (`useBlocker`).
 - "Run" in the CPU stepper leaves each sentence its reading time the first time; "Fast" shows only which letter it is at. On a phone its
-  buttons stick above the dock, and everything from the name to the sentence fits over them.
+  buttons stick above the dock with the sentence of the step over them, and a step brings the registers above that bar.
 - When no build compiles, the compiler's message stands once, under the code, and its places lead into the editor.
   Each build keeps its place and shows, dimmed, what last compiled: from the first key typed until there is something new.
 - The name over a bench is the exercise's only while it still shows that exercise; else it says what is compared.

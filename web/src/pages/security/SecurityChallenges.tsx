@@ -3,11 +3,11 @@ import { Link, useBlocker, useNavigate, useSearch } from "@tanstack/react-router
 import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { SecPriority } from "../../api";
 import { toast } from "../../components/toasts";
-import { Page, StepRow, Waiting } from "../../security/bits";
+import { NextContext, Page, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Chevron, Small } from "../../security/icons";
 import { useNarrow } from "../../security/narrow";
-import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, instead, isIn, meant, readFilters, readSearch, skillsFor, tone, within, worth, type Filters, type From, type Model } from "../../security/model";
+import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, instead, isIn, meant, nextUp, readFilters, readSearch, skillsFor, tone, within, worth, type Filters, type From, type Model } from "../../security/model";
 import { pick } from "../../security/pick";
 import { keep as note, kept } from "../../security/reload";
 import { TrailContext, useFollow } from "../../security/trail";
@@ -167,7 +167,7 @@ function List({ m }: { m: Model }) {
                     ))}
                     {ways.length > 0 && <p className="hx-code1">In order, as {ways.length > 1 ? "skills" : "a skill"}: {ways.map((k, i) => <Fragment key={k.id}>{i > 0 && " and "}<Link className="hx-x" to="/security/skills/$id" params={{ id: k.id }}>{k.name}</Link> ({count(k.once.length)} challenges)</Fragment>)}.</p>}
                     {found.length ? (
-                        <ol className="hx-steps">{found.slice(0, n).map((s) => <StepRow key={s.id} m={m} s={s} where marks={search.marks} note={state === "note"} onTick={() => state && setKeep(new Set([...keep, s.id]))} />)}</ol>
+                        <NextContext value={nextUp(m)?.id}><ol className="hx-steps">{found.slice(0, n).map((s) => <StepRow key={s.id} m={m} s={s} where marks={search.marks} note={state === "note"} onTick={() => state && setKeep(new Set([...keep, s.id]))} />)}</ol></NextContext>
                     ) : (
                         <div className="hx-empty">
                             {guess && <p>Nothing has “{f.q}”. Did you mean <button type="button" className="hx-lk" onClick={() => (setText(guess), set({ q: guess }))}>{guess}</button>? {count(find(m, { ...f, q: guess }).length)} challenge{find(m, { ...f, q: guess }).length === 1 ? "" : "s"}.</p>}

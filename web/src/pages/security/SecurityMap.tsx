@@ -520,7 +520,7 @@ function Sheet({ m, s, open, small, onMove, onClose, onBack }: { m: Model; s: St
                 {small ? (
                     <>
                         <button type="button" className="bk" onClick={onBack} aria-label={`${s.title}, back to its byte`}><b>{byteOf(s)}</b><strong>{s.title}</strong></button>
-                        <StepLink id={s.id} within=".hx-sheet" className="hx-btn">Open</StepLink>
+                        <StepLink id={s.id} within=".hx-sheet" className={`hx-btn${m.solved.has(s.id) ? " hx-quiet" : ""}`}>Open</StepLink>
                     </>
                 ) : <StepLink id={s.id} within=".hx-sheet"><b>{byteOf(s)}</b><span><small className="wh">{label(m, s).slice(s.title.length + 2)}</small><strong>{s.title}</strong><small><Txt>{s.new}</Txt></small></span></StepLink>}
                 <button type="button" className="hx-ib" onClick={onClose} aria-label="Close"><Close /></button>

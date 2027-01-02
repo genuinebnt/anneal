@@ -326,7 +326,7 @@
     @supports (animation-timeline:scroll()){@media (min-width:981px){.hx-info,.hx-rail{animation:sxmore linear;animation-timeline:scroll(self block)}}}
     @media (max-width:1180px){.hx-map{grid-template-columns:minmax(0,1fr) 320px;gap:28px}.hx-ln{grid-template-columns:minmax(0,1fr) 198px}.hx-ln>i{display:none}.hx-two{gap:32px;grid-template-columns:minmax(0,1fr) 260px}.hx-pg{gap:36px;grid-template-columns:minmax(0,1fr) 260px}}
     .hx-cmpg{display:flex;flex-wrap:wrap}.csrc,.hx-cd{flex:0 0 100%;min-width:0}.cpane{flex:1 1 40%;min-width:0}.cmp[data-n="3"] .cpane{flex-basis:30%}.hx-cmpg>#p0{border-left:0}.hx-cd{border-bottom:1px solid var(--line2)}.cmp[data-beside] .hx-cmpg{display:grid;grid-template:auto 1fr/var(--cw) minmax(0,1fr) minmax(0,1fr)}.cmp[data-beside] :is(.csrc,.hx-cd){grid-column:1}.cmp[data-beside] .cpane{grid-area:1/2/3}.cmp[data-beside] #p1{grid-column:3}.cmp[data-beside] .hx-cd{border-bottom:0}.cmp[data-beside] .hx-cd>div{position:sticky;top:calc(var(--hdr-h) + 14px)}.cmp:not([data-beside]) .hx-cd.on{position:sticky;top:var(--hdr-h);z-index:5;box-shadow:0 14px 24px -20px var(--shadow)}.cmp:has(.hx-cd.on) .cpane .cl{scroll-margin-top:110px}.cmp[data-beside] .hx-cmpg>#p0{border-left:1px solid var(--line2)}.cout{display:flex;flex-direction:column;flex:1}.cmp:not([data-beside]) #cs :is(.hx-lines,.ced){max-height:340px}.cpane .hx-lines{height:auto;min-height:378px;max-height:640px}
-    .hx-cdw{display:contents}.cmp[data-covers] .csrc .cl i{width:48px}
+    .hx-cdw{display:contents}.cmp[data-covers] .csrc .cl i{width:48px}.cmp[data-covers] .ced{grid-template-columns:48px minmax(0,1fr)}
     @container (max-width:999px){.cmp[data-n="3"] .ctab{display:flex;margin:10px 20px}.cmp[data-n="3"] .hx-cdw{display:block;flex:0 0 100%;min-width:0;position:sticky;top:calc(var(--hdr-h) - var(--cdh,0px));z-index:5;background:var(--panel);border-bottom:1px solid var(--line2)}.cmp[data-n="3"] .hx-cdw:has(.hx-cd.on){top:var(--hdr-h)}.cmp[data-n="3"] .hx-cd{border-bottom:0}.cmp[data-n="3"] .hx-cd.on{position:static!important;box-shadow:none}.cmp[data-n="3"] .ctab button{flex:1}.cmp[data-n="3"][data-tab="0"] .cpane:not(#p0),.cmp[data-n="3"][data-tab="1"] .cpane:not(#p1),.cmp[data-n="3"][data-tab="2"] .cpane:not(#p2){display:none}.cmp[data-n="3"] .hx-cmpg>.cpane{border-left:0}}
     @container (min-width:1000px){.cmp[data-n="3"] .cpane .hx-lines{max-height:860px}}
     @media (max-width:980px){.hx-map,.hx-pg,.hx-two{grid-template-columns:minmax(0,1fr)}.hx-insp,.hx-fx{display:none}.hx-sum,.hx-otp{display:block}.hx-info nav{display:none}.hx-pg.one>*{grid-column:1!important;grid-row:auto!important}.hx-pg.one>.hx-info{margin-top:32px}.hx-info,.hx-rail{position:static;max-height:none}.hx-info{padding:0;overflow:visible}.hx-rail{order:-1}.hx-rail:not(.hx-ks) section:nth-child(3){display:none}
@@ -455,7 +455,7 @@
     .hx-tipb{position:fixed;left:0;top:0;z-index:49;box-sizing:border-box;border:2px solid var(--fg);pointer-events:none}
     .hx-dec input,.cfl input{outline-offset:-1px!important}.hx-dec label,.hx-dec>div:not(.ed){gap:6px}#hxbad{flex:1;margin-right:6px;color:var(--bad);font-size:14px;line-height:1.35}#hxbad:empty{display:none}#hn[hidden]{display:none}.hx-dec input[aria-invalid]{border-color:var(--bad)}
     /* round 21: the buttons of the stepper stay over the dock only where that leaves room for the program */
-    @media (max-width:720px) and (min-height:560px){.cpu .hx-ctl{position:sticky;bottom:var(--dock-h,0px);z-index:3}}
+    @media (max-width:720px) and (min-width:360px) and (min-height:600px),(max-width:359px) and (min-height:760px){.cpu .hx-ctl{position:sticky;bottom:var(--dock-h,0px);z-index:3}}
     .hx-say .res{display:none;font:500 14px/1.5 var(--code)}.hx-say .g{color:var(--grn)}.hx-say .w{color:var(--warn)}@media (max-width:720px){.hx-say .res{display:block}}
     .hx-sks h2 button small{white-space:nowrap}.cno{flex:1}.cold{margin-left:auto;padding-right:10px;font-size:13px;color:var(--warn);white-space:nowrap}.hx-lines.old code{opacity:.5}
     .hx-out .hx-sans:is(.at,.lt){flex:0 0 100%}.hx-out .at{color:var(--dim)}
@@ -501,6 +501,10 @@
     /* round 38 */
     .hx-sgn .cur::after{left:auto;right:4px;top:4px;bottom:auto;margin:0;width:5px;height:5px}
     .hx-stage .hx-read li{margin:0}.hx-stage .hx-read a{display:inline-block;padding-block:6px}
+    /* round 39: the editor says when it has more lines, and has the height of the page; on a phone a step's sentence stands over its buttons */
+    .cew{position:relative}.cew::before,.cew::after{content:"";position:absolute;left:2px;right:2px;height:28px;pointer-events:none;opacity:0;transition:opacity var(--m1) linear}.cew::before{top:2px;background:linear-gradient(var(--inset),transparent)}.cew::after{bottom:2px;background:linear-gradient(transparent,var(--inset))}.cew.up::before,.cew.dn::after{opacity:1}
+    @media (min-width:721px){.cmp #cs .ced{max-height:max(340px,60dvh)!important}}
+    @media (max-width:720px){.cpu .hx-ctl .hx-say{order:-2;flex:0 0 100%;min-height:70px;padding:4px 0 2px;border:0}.hx-s2 .hx-onto{order:-1;flex:1 0 100%;min-height:50px;padding:6px 14px;justify-content:flex-start;text-align:left}.hx-s2 .hx-onto small{color:inherit}}
 
     /* only here, not in the mockup: what React draws anew fades in, and what a live compiler says */
     .hx-drop{animation:hxdrop .2s cubic-bezier(.16,1,.3,1)}.hx-insp [aria-live],.hx-fade{display:grid;gap:inherit}.hx-fade{animation:hxfade .15s cubic-bezier(.16,1,.3,1)}

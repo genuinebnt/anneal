@@ -151,9 +151,12 @@ function useLive(source: string, x: Build, data: SecBench) {
 }
 
 /** How wide the C is beside its two builds, when its longest line fits there and leaves each of them enough; 0 when it goes above them.
- *  While it is being edited the column keeps its width, and the C goes above for good once a line outgrows it. */
-function useBeside(bench: RefObject<HTMLElement | null>, code: string, covered: boolean, edit: boolean): number {
+ *  `longest`: how many letters the longest instruction has, undefined while a build is missing, which changes nothing. While the C is being
+ *  edited the column keeps its width, and the C goes above for good once a line outgrows it. */
+function useBeside(bench: RefObject<HTMLElement | null>, code: string, covered: boolean, edit: boolean, longest: number | undefined): number {
     const held = useRef<number | null>(null);
+    const before = useRef(0);
+    if (longest !== undefined && !edit) before.current = longest;
     const [width, setWidth] = useState(0);
     const [letter, setLetter] = useState(7.8);
     useLayoutEffect(() => {
@@ -178,7 +181,9 @@ function useBeside(bench: RefObject<HTMLElement | null>, code: string, covered: 
     }, [bench]);
     // the line numbers and the space around them take 64, and 10 more with room for the marks of what was matched
     const need = Math.ceil(Math.max(...code.split("\n").map((l) => l.length)) * letter) + (covered ? 74 : 64);
-    const fits = (w: number) => (width - w >= 640 ? w : 0);
+    // beside an instruction 66: its line of C and the space around it
+    const room = Math.max(320, Math.ceil(before.current * letter) + 66);
+    const fits = (w: number) => (width - w >= 2 * room ? w : 0);
     const own = fits(Math.max(need, Math.round(width / 3)));
     useLayoutEffect(() => {
         if (!edit) held.current = null;
@@ -371,7 +376,8 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     };
     /** The coloured code and the field over it are one wide sheet, so neither can slide from the other; the box around them follows the caret. */
     const caret = () => {
-        const e = text.current!;
+        const e = text.current;
+        if (!e) return;
         const sheet = e.parentElement!;
         const box = sheet.parentElement!;
         const until = e.value.slice(0, e.selectionDirection === "backward" ? e.selectionStart : e.selectionEnd);
@@ -379,6 +385,37 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         const x = column ? spot(sheet.querySelector("pre")!, until.length - 1).right - sheet.getBoundingClientRect().left : 0;
         if (x < box.scrollLeft + 20) box.scrollLeft = Math.max(0, x - 40);
         else if (x > box.scrollLeft + box.clientWidth - 14) box.scrollLeft = x - box.clientWidth + 40;
+        // the line above and the one below stay in sight with it
+        const field = e.closest<HTMLElement>(".ced")!;
+        const row = parseFloat(getComputedStyle(field).lineHeight);
+        const y = (until.split("\n").length - 1) * row;
+        field.scrollTop = Math.max(Math.min(field.scrollTop, Math.max(0, y - row)), y + 2 * row + 16 - field.clientHeight);
+    };
+    /** Whether the editor has more lines above and below what it shows. */
+    const [hides, setHides] = useState("");
+    const edges = () => {
+        const b = text.current?.closest(".ced");
+        if (b) setHides(`${b.scrollTop > 4 ? " up" : ""}${b.scrollHeight - b.scrollTop - b.clientHeight > 4 ? " dn" : ""}`);
+    };
+    useLayoutEffect(edges);
+    /** Enter keeps the indent and goes one level deeper after a brace, and a closing brace comes back out. Undo takes it back like typing. */
+    const indents = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+        const t = e.currentTarget;
+        const [from, to] = [t.selectionStart, t.selectionEnd];
+        const line = t.value.slice(t.value.lastIndexOf("\n", from - 1) + 1, from);
+        const indent = line.match(/^[ \t]*/)![0];
+        const level = " ".repeat(Math.min(...t.value.split("\n").map((l) => l.search(/[^ ]/)).filter((n) => n > 1), 4));
+        const type = (words: string) => (e.preventDefault(), document.execCommand("insertText", false, words));
+        if (e.key === "Enter") {
+            const deeper = /\{\s*$/.test(line);
+            const closes = deeper && t.value[to] === "}";
+            if (!indent && !deeper) return;
+            type(`\n${indent}${deeper ? level : ""}${closes ? `\n${indent}` : ""}`);
+            if (closes) t.setSelectionRange(from + 1 + indent.length + level.length, from + 1 + indent.length + level.length);
+        } else if (e.key === "}" && from === to && line && line === indent && line.endsWith(level)) {
+            t.setSelectionRange(from - level.length, from);
+            type("}");
+        }
     };
     const gone = s.mine ? undefined : s.cleared[s.program];
     const bring = gone !== undefined && <button type="button" className="hx-lk" id="cb" onClick={() => (unpin(), replace(gone), text.current || editButton.current?.focus({ preventScroll: true }))}>Bring back your version</button>;
@@ -393,10 +430,12 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
 
     const source = useMemo(() => codeLines(code), [code]);
     const plain = code.split("\n");
+    /** Until something is built, no line of C became anything. */
+    const some = lists.some(Boolean);
     const sourceRows = useMemo(
-        (): Row[] => source.map((html, i) => ({ id: `cs${i + 1}`, line: i + 1, mark: i + 1, html: html || " ", live: !!plain[i]!.trim(), tinted: used.includes(i + 1), extra: s.covered && seen.includes(i + 1) ? shown.includes(i + 1) ? " given" : " got" : "" })),
+        (): Row[] => source.map((html, i) => ({ id: `cs${i + 1}`, line: i + 1, mark: i + 1, html: html || " ", live: some && !!plain[i]!.trim(), tinted: used.includes(i + 1), extra: s.covered && seen.includes(i + 1) ? shown.includes(i + 1) ? " given" : " got" : "" })),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [source, used, s.covered, seen, shown],
+        [source, used, s.covered, seen, shown, some],
     );
     const waiting = sides.filter((i) => !lists[i] && !live[i]!.data);
     const busy = waiting.some((i) => live[i]!.isFetching);
@@ -452,7 +491,15 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         const under = top + (phone ? strip.current!.offsetHeight : 0);
         scrollPage(Math.min(Math.max(0, pane.querySelector(".ccf")!.getBoundingClientRect().bottom - low + 8), pane.querySelector(".cbt")!.getBoundingClientRect().top - under - 8));
     }, [s.open]); // eslint-disable-line react-hooks/exhaustive-deps
-    const beside = useBeside(bench, code, s.covered, edit);
+    const longest = lists.every(Boolean) ? Math.max(...lists.map((l, i) => (s.views[i] === "dec" ? 0 : Math.max(0, ...l![0].map((t) => t.length))))) : undefined;
+    const beside = useBeside(bench, code, setup.covered ?? false, edit, longest);
+    // when another build sends the C above the builds or back, the pickers stay where they were pressed
+    const was = useRef({ beside, at: 0 });
+    useLayoutEffect(() => {
+        const at = bench.current!.querySelector("#p0")!.getBoundingClientRect().top + scrollY;
+        if (!!was.current.beside !== !!beside && s.open && !phone) scrollBy({ top: at - was.current.at, behavior: "instant" });
+        was.current = { beside, at };
+    });
     /** What the compiler answered can come below the fold: it is brought between the header and the dock. */
     const come = () => {
         const said = bench.current?.querySelector<HTMLElement>(".csay:is([role=status],:has([role=alert]))");
@@ -510,6 +557,9 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         e.closest(".ced")!.querySelector(`[data-n="${line}"]`)?.scrollIntoView({ block: "nearest" });
     } : undefined;
 
+    /** What to do with the lines; until something is built, what has to come first. */
+    const task = some ? undefined : `${data.live ? (waiting.length > 1 ? name : "Compile it") : "It has to be compiled"} to ${s.covered ? "match" : "see what became of"} the lines${s.mine ? " of your version" : ""}.`;
+
     /** What a build became before the code was changed, while nothing newer can be shown. */
     const old = (i: number) => (complaint || central ? good.current.get(buildKey(i)) : undefined);
     /** The code this bench was made for, in the builds it was made for. */
@@ -530,7 +580,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         <div className="hx-bench cmp" role="group" aria-label={title} data-tab={s.tab} data-n={p.length} data-bad={complaint ? "" : undefined} data-covers={setup.covered ? "" : undefined} data-beside={p.length === 2 && beside ? "" : undefined} style={{ "--cw": `${beside || 0}px` } as CSSProperties} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={escape}>
             <header>
                 <h2>{title}</h2>
-                <p className="cld"><Txt>{(s.covered ? s.program === setup.program && !s.mine : asked && !setup.covered) ? setup.lead : s.covered ? MATCH : lead(p.length)}</Txt></p>
+                <p className="cld"><Txt>{task ?? ((s.covered ? s.program === setup.program && !s.mine : asked && !setup.covered) ? setup.lead : s.covered ? MATCH : lead(p.length))}</Txt></p>
             </header>
             <div className="hx-cmpb">
                 <div className="hx-cmpt">
@@ -575,22 +625,23 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                         <div id="cs">
                             {edit ? (
                                 <>
-                                    <div className="ced">
+                                    <div className={`cew${hides}`}><div className="ced" onScroll={edges}>
                                         <pre className="cgt" aria-hidden="true">{plain.map((_, i) => <span key={i} data-n={i + 1} className={wrong.has(i + 1) ? "bad" : undefined}>{i + 1}{"\n"}</span>)}</pre>
                                         <div><div>
                                             <pre aria-hidden="true" dangerouslySetInnerHTML={{ __html: `${source.join("\n")}\n` }} />
                                             <textarea ref={text} value={code} wrap="off" spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" aria-label="C source, your version" onChange={(e) => write(e.target.value)} onSelect={caret} onKeyDown={(e) => {
-                                                if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey)) return;
+                                                if (e.nativeEvent.isComposing) return;
+                                                if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey)) return e.altKey || e.ctrlKey || e.metaKey ? undefined : indents(e);
                                                 e.preventDefault();
                                                 if (data.live) compile(-1);
                                             }} />
                                         </div></div>
-                                    </div>
+                                    </div></div>
                                     {s.mine ? <button type="button" className="hx-lk" id="cr" onClick={clear}>Start over from the original</button> : bring}
                                 </>
                             ) : (
                                 <>
-                                    <Lines name="source" label="C source. Up and down choose a line." rows={sourceRows} hue={hue} follow={follow} onPin={choose("source")} onHover={point("source")} under={phone && lists.some(Boolean) && !asks(pin.line) && !answer ? <Answer key={pin.line} line={pin.line} builds={p} lists={lists} aligned={aligned} hue={hue(pin.line)} /> : undefined} />
+                                    <Lines name="source" label={some ? "C source. Up and down choose a line." : "C source"} rows={sourceRows} hue={hue} follow={follow} onPin={choose("source")} onHover={point("source")} under={phone && lists.some(Boolean) && !asks(pin.line) && !answer ? <Answer key={pin.line} line={pin.line} builds={p} lists={lists} aligned={aligned} hue={hue(pin.line)} /> : undefined} />
                                     {s.mine && <button type="button" className="hx-lk" id="cm" onClick={() => (unpin(), set({ mine: false }), editButton.current?.focus({ preventScroll: true }))}>See the original</button>}
                                     {bring}
                                 </>
