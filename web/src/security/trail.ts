@@ -1,5 +1,6 @@
 // Where a challenge was opened from. The list stays with it, so its page can lead back to the same place and its Previous and Next
 // follow the map, the results or the track it came from. It lives as long as the tab.
+import type { AnyRouter } from "@tanstack/react-router";
 import { createContext, useContext } from "react";
 
 export interface Trail {
@@ -50,3 +51,36 @@ export function useFollow(own?: Omit<Trail, "steps">) {
 /** The trail that leads to this challenge, if it was opened from a list. */
 export const trailTo = (id: string) => (trail?.ids.includes(id) ? trail : null);
 export const dropTrail = () => keep(null);
+
+const CAME = "anneal.security.came";
+/** The address each page of this tab was opened from, by the page's place in the history. */
+let came: [place: string, from: string][] = (() => {
+    try {
+        return JSON.parse(sessionStorage.getItem(CAME) ?? "[]") as [string, string][];
+    } catch {
+        return [];
+    }
+})();
+interface Place { __TSR_index?: number; __TSR_key?: string }
+let watching = false;
+/** Notes from now on which page opens which, through the whole app. */
+export function watchWays(router: AnyRouter) {
+    if (watching) return;
+    watching = true;
+    router.subscribe("onResolved", ({ fromLocation, toLocation }) => {
+        const from = (fromLocation?.state ?? {}) as Place;
+        const to = toLocation.state as Place;
+        if (!fromLocation || !to.__TSR_key || from.__TSR_key === to.__TSR_key) return;
+        // a page that corrects its own address keeps where it came from
+        const before = to.__TSR_index === from.__TSR_index! + 1 ? fromLocation.href : to.__TSR_index === from.__TSR_index ? cameFrom(from) : undefined;
+        if (!before) return;
+        came = [...came.filter(([place]) => place !== to.__TSR_key), [to.__TSR_key, before] as [string, string]].slice(-60);
+        try {
+            sessionStorage.setItem(CAME, JSON.stringify(came));
+        } catch {
+            // storage can be refused; after a reload the links up then start at the top of their page
+        }
+    });
+}
+/** The address a page was opened from, if it was opened in this tab. */
+export const cameFrom = (place: Place) => came.find(([key]) => key === place.__TSR_key)?.[1];

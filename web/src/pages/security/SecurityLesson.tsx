@@ -1,9 +1,10 @@
 // One lesson: its text, the parts to run yourself, and the challenges that use it.
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import type { SecLesson } from "../../api";
+import { ApiError, type SecLesson } from "../../api";
 import { Back, MiniRow, Page, Pager, StepLink, Waiting } from "../../security/bits";
-import { useLesson, useProgress, useSecurity } from "../../security/data";
+import { lessonKey, restart, useLesson, useProgress, useSecurity } from "../../security/data";
 import { Rich, Txt } from "../../security/html";
 import { Chevron } from "../../security/icons";
 import type { Model } from "../../security/model";
@@ -14,12 +15,14 @@ import { jumpTo, useSpy } from "./shared";
 export function SecurityLesson({ id }: { id: string }) {
     const { model: m, failed, retry } = useSecurity();
     const q = useLesson(id);
+    const qc = useQueryClient();
     const title = m?.lesson.get(id)?.title;
+    const none = (m && !title) || (q.error instanceof ApiError && q.error.status === 404);
     return (
-        <Page title={m && !title ? "No such lesson" : title}>
-            {m && !title ? (
+        <Page title={none ? "No such lesson" : title}>
+            {none ? (
                 <div className="hx-empty"><h1>There is no lesson called {id}</h1><Link className="hx-btn" to="/security/lessons">See all lessons</Link></div>
-            ) : m && q.data ? <Lesson key={id} m={m} l={q.data} /> : <Waiting failed={failed || q.error} retry={() => (retry(), void q.refetch())} what="The lesson" shape="lesson" />}
+            ) : m && q.data ? <Lesson key={id} m={m} l={q.data} /> : <Waiting failed={failed || q.error} retry={() => (retry(), restart(qc, lessonKey(id)))} what="The lesson" shape="lesson" />}
         </Page>
     );
 }
@@ -43,7 +46,7 @@ function Lesson({ m, l }: { m: Model; l: SecLesson }) {
         const rest = parts[1] === undefined ? [] : headings(parts[1]).map((title, i) => ({ title, id: `h-${first.length + i}` }));
         return { parts, bench: cut > 0 ? b : null, toc: cut > 0 && b ? [...first, { title: b.title, id: "bench" }, ...rest] : first };
     }, [l]);
-    const [spot, hold] = useSpy(() => toc.flatMap((t) => document.getElementById(t.id) ?? []), 90, [toc]);
+    const [spot, hold] = useSpy(() => toc.flatMap((t) => document.getElementById(t.id) ?? []), 0.4, [toc]);
     const go = (i: number) => {
         setMenu(false);
         hold(i);

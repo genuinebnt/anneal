@@ -876,21 +876,49 @@ export type StreakDay = { date: string; state: StreakState; planned_new: number;
 export type StreakRepair = { date: string; before: number; after: number };
 export type Streaks = { today: string; streak: number; perfect: number; longest: number; freezes: number; earned: number; spent: number; days: StreakDay[]; repairs: StreakRepair[] };
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+/** When the server last answered anything. */
+let heard = 0;
+/** `within`: how long the server may take to answer, in seconds. Without it a request on a stalled connection waits for ever. What it then
+ *  sends may take a minute, for a big answer on a slow connection. `others`: the server asks someone else, so an answer that takes too
+ *  long says nothing about the server itself. */
+async function request<T>(method: string, path: string, body?: unknown, within?: number, others = false): Promise<T> {
+  const stop = new AbortController();
+  const limit = (s: number) => setTimeout(() => stop.abort(new DOMException("No answer in time", "TimeoutError")), s * 1000);
+  const began = Date.now();
+  let timer = within === undefined ? undefined : limit(within);
+  try {
+    return await ask<T>(method, path, body, stop.signal, () => {
+      heard = Date.now();
+      clearTimeout(timer);
+      if (within !== undefined) timer = limit(60);
+    });
+  } catch (e) {
+    // one stalled request doesn't mean that the server is gone when it answered another one meanwhile
+    if (stop.signal.aborted && heard < began && !others) markDown();
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function ask<T>(method: string, path: string, body: unknown, signal: AbortSignal, answered: () => void): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
       method,
       headers: body === undefined ? undefined : { "content-type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
     });
   } catch (e) {
     // no answer at all (the server is down or the network dropped): the connection bar says so at once, not after the retries
-    markDown();
+    if (!signal.aborted) markDown();
     throw e;
   }
-  // the gateway's answer while the app restarts for a deploy: say "updating" rather than an error on every page
-  if (res.status === 502 || res.status === 503 || res.status === 504) markUpdating();
+  answered();
+  // the gateway's answer while the app restarts for a deploy: say "updating" rather than an error on every page. The app's own 502, for a
+  // service it asked that did not answer, is JSON and only an error.
+  if ((res.status === 502 || res.status === 503 || res.status === 504) && !res.headers.get("content-type")?.includes("json")) markUpdating();
   else markUp();
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: "unknown", message: res.statusText }));
@@ -1116,6 +1144,8 @@ export interface VimStats {
     keys: (VimKeyStat & { stage: number | null; due: string | null })[];
 }
 
+/** How long the Security section waits for an answer, in seconds. The compiler gets longer: the server itself gives up on it after 25. */
+const SOON = 15;
 // ---- Security (crates/api/src/security.rs, content/security; docs/SECURITY.md) ----
 export type SecPriority = "must" | "practice" | "optional";
 export type SecGroupKind = "level" | "track" | "library" | "contest";
@@ -1159,16 +1189,16 @@ export interface SecListing { ok: boolean; lines: string[]; from: number[]; mess
 export interface SecStepView { group: string; step: SecStepFull; snippet: string | null; state: SecStepState }
 
 export const api = {
-    security: () => request<SecOverview>("GET", "/security"),
-    securityProgress: () => request<SecOverview["progress"]>("GET", "/security/progress"),
+    security: () => request<SecOverview>("GET", "/security", undefined, SOON),
+    securityProgress: () => request<SecOverview["progress"]>("GET", "/security/progress", undefined, SOON),
     securityCount: () => request<{ done: number; total: number }>("GET", "/security/count"),
-    securityStep: (id: string) => request<SecStepView>("GET", `/security/steps/${encodeURIComponent(id)}`),
-    saveSecurityStep: (id: string, b: { solved?: boolean; task?: { at: number; done: boolean }; note?: string; note_from?: string }) => request<SecStepState>("PUT", `/security/steps/${encodeURIComponent(id)}`, b),
-    securityLesson: (id: string) => request<SecLesson>("GET", `/security/lessons/${encodeURIComponent(id)}`),
-    saveSecurityLesson: (id: string, read: boolean) => request<{ read: boolean }>("PUT", `/security/lessons/${encodeURIComponent(id)}`, { read }),
-    securityBench: () => request<SecBench>("GET", "/security/bench"),
-    securityCompile: (b: { compiler: string; flags: string; source: string }) => request<SecListing>("POST", "/security/compile", b),
-    saveSecurityCheck: (level: number, passed: boolean) => request<{ passed: boolean }>("PUT", `/security/checks/${level}`, { passed }),
+    securityStep: (id: string) => request<SecStepView>("GET", `/security/steps/${encodeURIComponent(id)}`, undefined, SOON),
+    saveSecurityStep: (id: string, b: { solved?: boolean; task?: { at: number; done: boolean }; note?: string; note_from?: string }) => request<SecStepState>("PUT", `/security/steps/${encodeURIComponent(id)}`, b, SOON),
+    securityLesson: (id: string) => request<SecLesson>("GET", `/security/lessons/${encodeURIComponent(id)}`, undefined, SOON),
+    saveSecurityLesson: (id: string, read: boolean) => request<{ read: boolean }>("PUT", `/security/lessons/${encodeURIComponent(id)}`, { read }, SOON),
+    securityBench: () => request<SecBench>("GET", "/security/bench", undefined, SOON),
+    securityCompile: (b: { compiler: string; flags: string; source: string }) => request<SecListing>("POST", "/security/compile", b, 30, true),
+    saveSecurityCheck: (level: number, passed: boolean) => request<{ passed: boolean }>("PUT", `/security/checks/${level}`, { passed }, SOON),
     vim: () => request<VimOverview>("GET", "/vim"),
     vimLesson: (id: string) => request<VimLessonView>("GET", `/vim/lessons/${id.split("/").map(encodeURIComponent).join("/")}`),
     vimRep: (r: VimRepResult) => request<{ id: number; par: number; ghost_ms: number; stars: number | null }>("POST", "/vim/reps", r),

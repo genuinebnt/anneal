@@ -1,13 +1,13 @@
 // Every challenge in one list, with a search and filters. They live in the address, so a reload, Back and a bookmark bring the same list.
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useBlocker, useNavigate, useSearch } from "@tanstack/react-router";
+import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { SecPriority } from "../../api";
 import { toast } from "../../components/toasts";
-import { Page, StepRow, Waiting } from "../../security/bits";
+import { NextContext, Page, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Chevron, Small } from "../../security/icons";
 import { useNarrow } from "../../security/narrow";
-import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, instead, isIn, meant, readFilters, readSearch, tone, within, worth, type Filters, type From, type Model } from "../../security/model";
+import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, instead, isIn, meant, nextUp, readFilters, readSearch, skillsFor, tone, within, worth, type Filters, type From, type Model } from "../../security/model";
 import { pick } from "../../security/pick";
 import { keep as note, kept } from "../../security/reload";
 import { TrailContext, useFollow } from "../../security/trail";
@@ -29,7 +29,11 @@ const shown = new Map<string, number>();
 
 function List({ m }: { m: Model }) {
     const given = useSearch({ strict: false });
-    const f = useMemo(() => readFilters(given), [given]);
+    const f = useMemo((): Filters => {
+        const { language, ...rest } = readFilters(given);
+        const known = language && m.languages.find(([l]) => l.toLowerCase() === language.toLowerCase())?.[0];
+        return known ? { ...rest, language: known } : rest;
+    }, [given, m.languages]);
     const navigate = useNavigate();
     const box = useRef<HTMLInputElement>(null);
     const [text, setText] = useState(f.q ?? "");
@@ -62,6 +66,7 @@ function List({ m }: { m: Model }) {
     // what a code means is said unless the search was clearly for a name
     const codes = found[0]?.hay[0].includes(search.text) && search.text.length > 2 ? [] : search.codes;
 
+    const ways = found.length && !live.state ? skillsFor(m, live.q ?? "") : [];
     const close = found.length || !live.q ? undefined : meant(m, live.q);
     const guess = close && find(m, { ...f, q: close }).length ? close : undefined;
 
@@ -82,12 +87,14 @@ function List({ m }: { m: Model }) {
         const top = document.getElementById("res")!.getBoundingClientRect().top;
         if (top < row) scrollBy({ top: top - row - 8, behavior: "instant" });
     };
+    // the phone's Back shuts them before it leaves the page
+    useBlocker({ shouldBlockFn: ({ action }) => (action === "BACK" ? (shut(), true) : false), disabled: !(panel && phone), enableBeforeUnload: false });
     const any = () => {
         const open = found.filter((s) => !m.solved.has(s.id));
         // a difficulty that was asked for is kept to
         const from = !open.length ? found : f.diff ? free(m, open) : within(m, on.length ? open : worth(open));
         if (!open.length) toast("in", "You have solved all of these", "So here is one to do again.");
-        const id = pick(from.map((s) => s.id));
+        const id = pick(from.map((s) => s.id), !open.length ? "solved" : f.diff ? "asked" : "level", on.length ? `${count(found.length)} results: ${on.map(([name]) => name).join(", ")}` : undefined);
         follow(id);
         void navigate({ to: "/security/c/$id", params: { id } });
     };
@@ -106,6 +113,7 @@ function List({ m }: { m: Model }) {
         ...[...(f.diff ?? "")].map((d): [string, Partial<Filters>] => [DIFFICULTY[Number(d)]!, { diff: f.diff!.replace(d, "") }]),
         ...(f.priority ? [[PRIORITY[f.priority], { priority: undefined }] as [string, Partial<Filters>]] : []),
         ...(f.platform ? [[PLATFORM[f.platform]!, { platform: undefined }] as [string, Partial<Filters>]] : []),
+        ...(f.language ? [[f.language, { language: undefined }] as [string, Partial<Filters>]] : []),
         ...(f.from ? [[FROM[f.from], { from: undefined }] as [string, Partial<Filters>]] : []),
         ...(f.state ? [[STATE[f.state], { state: undefined }] as [string, Partial<Filters>]] : []),
         ...(f.topic !== undefined && m.topics[f.topic] ? [[m.topics[f.topic]!, { topic: undefined }] as [string, Partial<Filters>]] : []),
@@ -117,6 +125,13 @@ function List({ m }: { m: Model }) {
         return { name, change, n: find(m, g).filter((s) => !g.state || isIn(m, s, g.state)).length };
     }).filter((w) => w.n).sort((a, b) => b.n - a.n);
     const inPanel = on.length - (f.topic !== undefined ? 1 : 0) - (f.q?.trim() ? 1 : 0);
+    const order = <Pick name="Order" wide any={f.q?.trim() ? "Best match first" : "As in the guide"} value={f.sort} of={[["easy", "Easiest first"], ["hard", "Hardest first"]]} onChange={(v) => set({ sort: v as Filters["sort"] })} />;
+    /** The languages of what the other choices leave. */
+    const written = useMemo(() => {
+        const n = new Map<string, number>();
+        for (const s of find(m, { ...live, language: undefined })) if (s.language) n.set(s.language, (n.get(s.language) ?? 0) + 1);
+        return m.languages.flatMap(([l]): [string, string][] => (n.has(l) || l === f.language ? [[l, `${l} (${count(n.get(l) ?? 0)})`]] : [])).sort((a, b) => (n.get(b[0]) ?? 0) - (n.get(a[0]) ?? 0));
+    }, [m, live, f.language]);
     const filters = (
         <div className={`hx-fp${panel ? " on" : ""}`} id="filters">
             <div className="hx-lab">
@@ -130,9 +145,10 @@ function List({ m }: { m: Model }) {
             </div>
             <Pick name="Priority" any="Any priority" value={f.priority} of={Object.entries(PRIORITY)} onChange={(v) => set({ priority: v as SecPriority })} />
             <Pick name="Platform" any="All platforms" value={f.platform} of={Object.entries(PLATFORM).filter(([k]) => m.steps.some((s) => s.platform === k))} onChange={(v) => set({ platform: v })} />
+            <Pick name="Language" wide any="Any language" value={f.language} of={written} onChange={(v) => set({ language: v })} />
             <Pick name="From" any="Anywhere" value={f.from} of={Object.entries(FROM).filter(([k]) => k !== "more" || f.from === "more")} onChange={(v) => set({ from: v as From })} />
             <Pick name="Progress" any="Solved or not" value={f.state} of={Object.entries(STATE)} onChange={(v) => set({ state: v as Filters["state"] })} />
-            <Pick name="Order" wide any={f.q?.trim() ? "Best match first" : "As in the guide"} value={f.sort} of={[["easy", "Easiest first"], ["hard", "Hardest first"]]} onChange={(v) => set({ sort: v as Filters["sort"] })} />
+            {phone && order}
             {phone && <button type="button" className="hx-btn wide" onClick={shut}>Show {count(fits)} challenge{fits === 1 ? "" : "s"}</button>}
         </div>
     );
@@ -140,11 +156,13 @@ function List({ m }: { m: Model }) {
         <TrailContext value={list}>
             <div className="hx-top">
                 <h1 className="hx-h1 sm">Challenges</h1>
-                <div className="hx-find" onKeyDown={(e) => e.key === "Escape" && panel && phone && (e.stopPropagation(), shut())}>
+                <div className="hx-find" onBlur={(e) => panel && phone && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && setPanel(false)} onKeyDown={(e) => e.key === "Escape" && panel && phone && (e.stopPropagation(), shut())}>
                     <input ref={box} type="search" enterKeyHint="search" autoComplete="off" placeholder="Try 63, keygen or level 3" aria-label="Search challenges" value={text} onChange={(e) => (setText(e.target.value), set({ q: e.target.value.trim() || undefined }))} />
                     <button type="button" className="hx-btn hx-quiet hx-ft" aria-expanded={panel} aria-controls="filters" onClick={() => setPanel(!panel)}>Filters<b>{inPanel || ""}</b></button>
                     {phone && filters}
                 </div>
+                {/* a tap beside the open filters shuts them, and does nothing to the list under them */}
+                {phone && panel && <div className="hx-veil" onClick={shut} aria-hidden="true" />}
                 {!phone && filters}
                 <Topics m={m} value={f.topic} onChange={(topic) => set({ topic })} />
                 <div id="res">
@@ -152,21 +170,23 @@ function List({ m }: { m: Model }) {
                         <strong role="status">{count(fits)} challenge{fits === 1 ? "" : "s"}</strong>
                         {on.map(([name, change]) => <button key={name} type="button" className="hx-rm" aria-label={`Remove ${name}`} onClick={() => drop(change)}>{name}<Small /></button>)}
                         {on.length > 0 && <button type="button" className="hx-lk" onClick={clear}>Clear all</button>}
-                        {found.length > 1 && <button type="button" id="rnd" className="hx-btn hx-quiet" onClick={any}>Pick one for me</button>}
+                        {found.length > 1 && <span className="hx-ord">{!phone && order}<button type="button" id="rnd" className="hx-btn hx-quiet" onClick={any}>Pick one for me</button></span>}
                     </div>
                     {search.level && <p className="hx-code1">Level {search.level} is {m.groups.find((g) => g.kind === "level" && g.number === search.level)?.name}. Its challenges come first.</p>}
                     {search.state && !live.state && <p className="hx-code1">Only the ones you have {search.state === "done" ? "solved" : "not solved"}.</p>}
+                    {search.language && !live.language && <Spoken m={m} names={search.language} onOnly={(l) => (setText(""), set({ q: undefined, language: l }))} />}
                     {codes.map((c) => (
-                        <p key={c} className="hx-code1" style={tone(parseInt(c[0]!, 16))}><b>{c}</b>means {m.topics[parseInt(c[0]!, 16)]}{c[1] && `, ${DIFFICULTY[Number(c[1])]!.toLowerCase()}`}</p>
+                        <p key={c} className="hx-code1" style={tone(parseInt(c[0]!, 16))}><b>{c}</b>means {m.topics[parseInt(c[0]!, 16)]}{c[1] && `, ${DIFFICULTY[Number(c[1])]!.toLowerCase()}`}{c === search.text && !live.language && m.languages.filter(([l]) => l.toLowerCase() === c).map(([l, x]) => <Fragment key={l}>. For the language, <button type="button" className="hx-lk" onClick={() => (setText(""), set({ q: undefined, language: l }))}>show only {l}</button> ({count(x)}).</Fragment>)}</p>
                     ))}
+                    {ways.length > 0 && <p className="hx-code1">In order, as {ways.length > 1 ? "skills" : "a skill"}: {ways.map((k, i) => <Fragment key={k.id}>{i > 0 && " and "}<Link className="hx-x" to="/security/skills/$id" params={{ id: k.id }}>{k.name}</Link> ({count(k.once.length)} challenges)</Fragment>)}.</p>}
                     {found.length ? (
-                        <ol className="hx-steps">{found.slice(0, n).map((s) => <StepRow key={s.id} m={m} s={s} where marks={search.marks} note={state === "note"} onTick={() => state && setKeep(new Set([...keep, s.id]))} />)}</ol>
+                        <NextContext value={nextUp(m)?.id}><ol className="hx-steps">{found.slice(0, n).map((s) => <StepRow key={s.id} m={m} s={s} where marks={search.marks} note={state === "note"} onTick={() => state && setKeep(new Set([...keep, s.id]))} />)}</ol></NextContext>
                     ) : (
                         <div className="hx-empty">
+                            {guess && <p>Nothing has “{f.q}”. Did you mean <button type="button" className="hx-lk" onClick={() => (setText(guess), set({ q: guess }))}>{guess}</button>? {count(find(m, { ...f, q: guess }).length)} challenge{find(m, { ...f, q: guess }).length === 1 ? "" : "s"}.</p>}
                             {!guess && <p>{f.state === "note" && !m.notes.size ? "You have no notes yet. Every challenge's page has a place for them." : on.length > (f.q?.trim() ? 1 : 0) ? without.length ? "Nothing matches all of that." : "Nothing matches all of that, or all but one of it. Clear some filters, or search for something wider." : others?.words.length ? level && others.words.length === 2 ? `Level ${level} has no challenge with “${others.words.find(([w]) => w !== `level ${level}`)![0]}”.` : "No challenge has all of those words." : search.state && !search.text ? search.state === "done" ? "You have not solved any yet." : "You have solved them all." : "No challenge has those words. Try fewer, or a tool, a topic or a site."}</p>}
                             {without.length > 0 && <div className="hx-row">{without.map((w) => <button key={w.name} type="button" className="hx-btn hx-quiet" onClick={() => drop(w.change)}><span>Without {w.name}<small>{count(w.n)}<span className="vh"> challenge{w.n === 1 ? "" : "s"}</span></small></span></button>)}</div>}
                             {!!others?.words.length && <div className="hx-row">{others.words.map(([w, n]) => <button key={w} type="button" className="hx-btn hx-quiet" onClick={() => (setText(w), set({ q: w }), box.current?.focus({ preventScroll: true }))}><span>Only “{w}”<small>{count(n)}<span className="vh"> challenge{n === 1 ? "" : "s"}</span></small></span></button>)}</div>}
-                            {guess && <p>Nothing has “{f.q}”. Did you mean <button type="button" className="hx-lk" onClick={() => (setText(guess), set({ q: guess }))}>{guess}</button>? {count(find(m, { ...f, q: guess }).length)} challenges.</p>}
                             {!!others && others.skills.length + others.lessons.length > 0 && (
                                 <ul className="hx-read">
                                     {others.skills.map((k) => <li key={k.id}><Link className="hx-x" to="/security/skills/$id" params={{ id: k.id }}>{k.name}</Link> <small>a skill, {k.once.length} challenges</small></li>)}
@@ -177,13 +197,25 @@ function List({ m }: { m: Model }) {
                     )}
                     {found.length > n && (
                         <>
-                            <button type="button" className="hx-btn hx-quiet" style={{ marginTop: 14 }} onClick={more}>Show {PAGE} more</button>
+                            <button type="button" className="hx-btn hx-quiet" style={{ marginTop: 14 }} onClick={more}>{found.length - n > PAGE ? `Show ${PAGE} more` : `Show the last ${found.length - n}`}</button>
                             <span className="hx-dim" style={{ marginLeft: 14, fontSize: 14 }}>{n} of {count(found.length)}</span>
                         </>
                     )}
                 </div>
             </div>
         </TrailContext>
+    );
+}
+
+/** What is said when a language is all that was searched for, with the way to only that one. */
+function Spoken({ m, names, onOnly }: { m: Model; names: string[]; onOnly: (l: string) => void }) {
+    const of = names.map((l) => [l, m.languages.find(([x]) => x === l)![1]] as const);
+    const n = of.reduce((sum, [, x]) => sum + x, 0);
+    return (
+        <p className="hx-code1">
+            {names.length > 1 ? "These are languages" : `${names[0]} is a language`}, and the {n === 1 ? "challenge" : `${count(n)} challenges`} written in {names.length > 1 ? "them" : "it"} come{n === 1 ? "s" : ""} first.{" "}
+            {of.length === 1 ? <button type="button" className="hx-lk" onClick={() => onOnly(names[0]!)}>Show only {names[0]}</button> : <>Show only {of.map(([l, x], i) => <Fragment key={l}>{i > 0 && (i < of.length - 1 ? ", " : " or ")}<button type="button" className="hx-lk" onClick={() => onOnly(l)}>{l}</button>{` (${count(x)})`}</Fragment>)}.</>}
+        </p>
     );
 }
 

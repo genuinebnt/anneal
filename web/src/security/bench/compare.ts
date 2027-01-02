@@ -79,11 +79,41 @@ export function change(all: readonly Compiler[], x: Build, part: Partial<Build>)
     return y;
 }
 
+/** The processor and the system a build had before its compiler took them away. */
+export type Before = Partial<Pick<Build, "a" | "o">>;
+/** `change`, where a processor or a system that a compiler does not have comes back with the next compiler that has it, unless another
+ *  one was chosen meanwhile. */
+export function remake(all: readonly Compiler[], x: Build, part: Partial<Build>, before: Before = {}): [Build, Before] {
+    if (!part.c) {
+        const left = { ...before };
+        if (part.a) delete left.a;
+        if (part.o) delete left.o;
+        return [change(all, x, part), left];
+    }
+    const want = { a: x.a, o: x.o, ...before };
+    const y = change(all, { ...x, ...want }, part);
+    return [y, { ...(y.a !== want.a && { a: want.a }), ...(y.o !== want.o && { o: want.o }) }];
+}
+
 /** The recorded listing of a build, or undefined when it has to be compiled. */
 export const recorded = (r: Recorded, program: string, x: Build): Listing | undefined =>
     x.c === "msvc" || x.x.trim() ? undefined : r.out[r.run[`${program}.${x.c}.${x.a}.${x.o}.${x.l}.${Number(x.g)}`] ?? -1];
 export const decompiled = (r: Recorded, program: string, x: Build): string | undefined =>
     x.c === "msvc" || x.x.trim() || x.g ? undefined : r.dec.out[r.dec.run[`${program}.${x.c}.${x.a}.${x.o}.${x.l}`] ?? -1];
+/** What to change in a build to see it decompiled. */
+export function toDecompile(r: Recorded, program: string, x: Build): string {
+    const near: Build = { ...x, c: x.c === "msvc" ? "gcc" : x.c, o: "linux", g: false, x: "" };
+    const have = (Object.keys(ARCH) as Arch[]).filter((a) => decompiled(r, program, { ...near, a }) !== undefined);
+    const steps = [
+        x.c === "msvc" && "choose GCC or Clang",
+        x.c !== "msvc" && x.o !== "linux" && `choose ${OS.linux}`,
+        !have.includes(x.a) && `choose ${listed(have.map((a) => ARCH[a]), "or")}`,
+        x.g && "turn the stack canary off",
+        x.x.trim() && "clear the extra flags",
+    ].filter((t) => typeof t === "string" && t !== "");
+    return listed(steps as string[], "and");
+}
+const listed = (of: string[], word: string) => (of.length < 2 ? of.join("") : `${of.slice(0, -1).join(", ")} ${word} ${of.at(-1)}`);
 
 const capital = (s: string) => s && s[0]!.toUpperCase() + s.slice(1);
 /** Where a build stands. */
@@ -187,6 +217,8 @@ const opOf = (t: string) => t.trim().split(/\s/)[0]!;
 const codes = (l: string[]) => l.map((k) => `\`${k}\``);
 const isBranch = (k: string) => /^(j(?!mp$)[a-z]+|b\.[a-z]+|[ct]bn?z|b(eq|ne|cs|cc|mi|pl|hi|ls|ge|lt|gt|le|eqz|nez|ltu|geu|gez|lez)|cbn?z)$/.test(k);
 const isChoice = (k: string) => /^(cmov[a-z]+|csel|csinc|csinv|csneg|cset)$/.test(k);
+/** Where a program reads the value of its canary from. */
+const CANARY = /[fg]s:(?:0x)?\[?\d+\]?|__stack_chk_guard|__security_cookie/;
 const NUMBERS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
 /** The letter a byte is compared with, when it is one: the `r` of `cmp byte ptr [rbx], 114`. */
@@ -212,7 +244,7 @@ export function why(p: readonly Build[], lists: readonly (Listing | undefined)[]
         const n = c.filter(touchesMemory).length;
         const hi = Math.max(m, n);
         const lo = Math.min(m, n);
-        if (m === n) return `Both builds touch memory in ${m} instruction${m === 1 ? "" : "s"}.`;
+        if (m === n) return m ? `Both builds touch memory in ${m} instruction${m === 1 ? "" : "s"}.` : "Neither build touches memory.";
         const less = m < n ? 0 : 1;
         return `${capital(say(p, 1 - less))}, ${hi === 1 ? "one instruction touches" : `${hi} instructions touch`} memory. ${capital(say(p, less))}, ${lo || "none"} do${lo === 1 ? "es" : ""}.${lo * 2 <= hi ? " The values moved into registers." : ""}`;
     }
@@ -248,6 +280,17 @@ export function why(p: readonly Build[], lists: readonly (Listing | undefined)[]
         const times = all.map((l) => l.map(opOf).find((k) => /^(i?mul|umull|umulh|smull|mulhu|mulw)$/.test(k)));
         if (!out.length && times.every(Boolean)) out.push(`Both multiply by a large constant instead of dividing: ${codes([...new Set(times as string[])]).join(" and ")}.`);
     }
+    // more than the compiler was changed: what the canary and the optimisation did is worth more than a list of instructions
+    if (f.includes("g") && two) {
+        const i = p[0]!.g ? 0 : 1;
+        const secret = all[i]!.find((t) => CANARY.test(t))?.match(CANARY)?.[0];
+        if (secret) out.unshift(`Only ${name(i)} has the canary: it puts a secret value, \`${secret}\`, on the stack and compares it before returning.`);
+    }
+    if (f.includes("l") && !f.includes("a") && two && out.length < 2) {
+        const n = all.map((l) => l.filter(touchesMemory).length);
+        const hi = n[0]! > n[1]! ? 0 : 1;
+        if (n[1 - hi]! * 2 <= n[hi]! && n[hi]! > 1) out.push(`${capital(name(hi))} touches memory in ${NUMBERS[n[hi]!] ?? n[hi]} instructions, ${name(1 - hi)} in ${NUMBERS[n[1 - hi]!] ?? n[1 - hi]}: at ${optFlag(p[1 - hi]!)} ${n[1 - hi] ? "most" : "the"} values stay in registers.`);
+    }
     if (f.includes("o") && two) {
         const w = p.find((x) => x.o === "windows");
         const o = p.find((x) => x.o !== "windows");
@@ -261,6 +304,7 @@ export function why(p: readonly Build[], lists: readonly (Listing | undefined)[]
         const u = ops(a).filter((k) => !ops(c).includes(k)).slice(0, 3);
         const v = ops(c).filter((k) => !ops(a).includes(k)).slice(0, 3);
         out.push([u.length && `Only ${name(0)} uses ${codes(u).join(", ")}.`, v.length && `Only ${name(1)} uses ${codes(v).join(", ")}.`].filter(Boolean).join(" ") || "Both use the same kinds of instruction.");
+        if (f.includes("g") && !all.some((l) => l.some((t) => CANARY.test(t)))) out.unshift("This function has no array on its stack, so the canary changes nothing.");
     }
     return out.join(" ");
 }

@@ -6,7 +6,7 @@
 @keyframes k-tout{to{opacity:0;transform:translateX(40px)}}
 .k-root .k-tact{margin-top:6px;display:inline-block;font:600 11px var(--mono);letter-spacing:.08em;color:var(--grn)}
 /* the line runs for as long as the toast stays, and stops with it */
-.k-root .k-tt::after{animation-duration:var(--stay,4s)}@media (hover:hover){.k-root .k-tt:hover::after{animation-play-state:paused}}.k-root .k-tt:focus-within::after{animation-play-state:paused}
+.k-root .k-tt::after{animation-duration:var(--stay,4s)}.k-root .k-tt.k-stays::after{content:none}@media (hover:hover){.k-root .k-tt:hover::after{animation-play-state:paused}}.k-root .k-tt:focus-within::after{animation-play-state:paused}
 .k-root .k-tstack{pointer-events:none}.k-root .k-tstack>*{pointer-events:auto}
 .k-root .k-sol pre .k-l,.k-root .k-cb pre .k-l{display:block}
 /* The line numbers: one per line, in a column that is exactly as tall as the code beside it. */

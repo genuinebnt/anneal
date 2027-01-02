@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { align, buildCommand, change, differs, flagsOf, hues, instructions, recorded, say, why, PAIRS, type Compiler, type Recorded } from "./security/bench/compare.ts";
+import { align, buildCommand, change, decompiled, differs, flagsOf, hues, instructions, recorded, remake, say, toDecompile, why, PAIRS, type Compiler, type Recorded } from "./security/bench/compare.ts";
 import { hex, serial, trace } from "./security/bench/cpu.ts";
 import { BYTES, TARGET, runLock } from "./security/bench/hexdata.ts";
 import { withDraft } from "./security/drafts.ts";
@@ -72,6 +72,27 @@ test("a build never asks for what the compiler cannot make", () => {
     assert.equal(buildCommand(all, change(all, PAIRS.mac.of[1], {}), "lock"), "clang --target=arm64-apple-macos -O1 -fno-stack-protector -c lock.c -o lock.o");
 });
 
+test("what a compiler took away from a build comes back with the next one", () => {
+    const arm = PAIRS.arm.of[1]; // ARM64 on Linux
+    const [ms, before] = remake(all, arm, { c: "msvc" });
+    assert.deepEqual([ms.a, ms.o], ["x64", "windows"]);
+    const [back, none] = remake(all, ms, { c: "gcc" }, before);
+    assert.deepEqual([back.a, back.o, none], ["arm64", "linux", {}]);
+    // a processor chosen meanwhile stays
+    const [chosen, left] = remake(all, ms, { a: "x64" }, before);
+    const [gcc] = remake(all, chosen, { c: "gcc" }, left);
+    assert.deepEqual([gcc.a, gcc.o], ["x64", "linux"]);
+});
+
+test("a build without a decompiled view says what to change, and that gives one", () => {
+    const x = PAIRS.opt.of[0];
+    assert.equal(toDecompile(r, "make", { ...x, x: " -Wall" }), "clear the extra flags");
+    assert.equal(toDecompile(r, "make", { ...x, g: true, x: "-Wall" }), "turn the stack canary off and clear the extra flags");
+    assert.equal(toDecompile(r, "make", { ...x, a: "rv64" }).startsWith("choose x64"), true);
+    assert.equal(toDecompile(r, "make", PAIRS.ms.of[1]), "choose GCC or Clang");
+    for (const program of Object.keys(r.prog)) assert.ok(decompiled(r, program, x), program);
+});
+
 test("lines next to each other never share a colour", () => {
     const h = hues([1, 2, 3, 4, 5, 6, 3, 0]);
     assert.equal(new Set(h.values()).size, 6);
@@ -110,13 +131,19 @@ test("walkthroughs are told from the challenge itself", () => {
 });
 
 test("solved and unsolved are a filter, but not inside the name of a challenge", () => {
-    const g = { topics: ["Crypto"], steps: [{ hay: ["rsa numbers nobody has solved here", "", "", ""], topic: 0, difficulty: 1 }] } as unknown as Parameters<typeof readSearch>[0];
+    const g = { topics: ["Crypto"], languages: [], steps: [{ hay: ["rsa numbers nobody has solved here", "", "", ""], topic: 0, difficulty: 1 }] } as unknown as Parameters<typeof readSearch>[0];
     const state = (q: string) => readSearch(g, q).state;
     assert.equal(state("RSA numbers nobody has solved here"), undefined);
     assert.equal(state("nobody has solved"), undefined);
     assert.equal(state("rsa solved"), "done");
     assert.equal(state("solved"), "done");
     assert.equal(state("rsa not solved"), "todo");
+});
+
+test("a language answers to its names, and a plain word is one only beside the word language", () => {
+    const g = { topics: ["Crypto"], languages: [["C", 9], ["Go", 9], ["Shell", 9], ["Objective-C", 9], ["C#", 9], ["F#", 1]], steps: [] } as unknown as Parameters<typeof readSearch>[0];
+    for (const [typed, names] of [["go", ["Go"]], ["golang", ["Go"]], [".NET", ["C#", "F#"]], ["dotnet", ["C#", "F#"]], ["f#", undefined], ["c", undefined], ["C language", ["C"]], ["language c", ["C"]], ["objective-c", ["Objective-C"]], ["shell", undefined], ["shell language", ["Shell"]], ["google", undefined], ["go crackme", undefined]] as const)
+        assert.deepEqual(readSearch(g, typed).language, names, typed);
 });
 
 test("a track by job counts its own part of the shared challenges, and one tick counts in all of them", () => {
@@ -135,4 +162,17 @@ test("a track by job counts its own part of the shared challenges, and one tick 
     assert.notEqual(nextInRole(m, b!), first);
     assert.equal(named(g.roles.slice(0, 2)), "Reverse engineer and Protection breaker");
     assert.match(named(g.roles), /^Reverse engineer, Protection breaker, Malware analyst and 10 more$/);
+});
+
+test("with more than one thing changed the canary is explained before a list of instructions", () => {
+    const [off, on] = PAIRS.can.of;
+    const both = [PAIRS.opt.of[0], { ...PAIRS.opt.of[1], g: true }];
+    assert.match(why(both, both.map((b) => recorded(r, "greet", b)), null), /^Only the right build has the canary: it puts a secret value, `fs:40`/);
+    const clang = [{ ...off, c: "clang" as const }, on];
+    const text = why(clang, clang.map((b) => recorded(r, "greet", b)), null);
+    assert.match(text, /^Only the (left|right) build has the canary/);
+    assert.doesNotMatch(text, / uses `/);
+    assert.match(why(clang, clang.map((b) => recorded(r, "make", b)), null), /^This function has no array on its stack, so the canary changes nothing\./);
+    const opt = [{ ...PAIRS.opt.of[0], c: "clang" as const }, PAIRS.opt.of[1]];
+    assert.match(why(opt, opt.map((b) => recorded(r, "make", b)), null), /^The left build touches memory in 11 instructions, the right build in two: at -O2 most values stay in registers/);
 });

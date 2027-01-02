@@ -1,8 +1,8 @@
 // One track, library or contest. A track with a route is walked in stages, which borrow steps from the path and from other tracks;
 // the rest are lists, split by kind when they are long.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from "react";
 import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
-import { Back, Page, PickStep, Progress, ReadTick, StepRow, Waiting } from "../../security/bits";
+import { Back, NextContext, Page, PickStep, Progress, ReadTick, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Rich, Txt } from "../../security/html";
 import { Book, TickMark } from "../../security/icons";
@@ -50,14 +50,18 @@ function Track({ m, g }: { m: Model; g: Group }) {
         <TrailContext value={{ to: `/security/tracks/${g.id}`, label: capital(g.name), within: g.kind === "track" ? " in this track" : " in this list", ids: all.map((s) => s.id) }}>
             <div className="hx-top">
                 <Back to="/security/tracks">All tracks</Back>
-                <h1 className="hx-h1 sm">{capital(g.name)}</h1>
-                <p className="hx-sub">{route?.summary ? <Rich html={route.summary} /> : g.summary}{common && <> <Txt>{common}</Txt></>}{folder && ` ${folder}`}{system && (system === "Any system" ? " They run on any system." : ` All of them: ${system}.`)}</p>
-                <div className="hx-way">
-                    <Progress m={m} steps={all} more=" solved" />
-                    {next && <PickStep s={next} why={done(m, all) ? "Carry on with" : "Start with"} />}
-                </div>
+                <header className="hx-lead">
+                    <div>
+                        <h1 className="hx-h1 sm">{capital(g.name)}</h1>
+                        <p className="hx-sub">{route?.summary ? <Rich html={route.summary} /> : g.summary}{common && <> <Txt>{common}</Txt></>}{folder && ` ${folder}`}{system && (system === "Any system" ? " They run on any system." : ` All of them: ${system}.`)}</p>
+                    </div>
+                    <div className="hx-way">
+                        <Progress m={m} steps={all} more={g.kind === "library" ? " entries solved" : " solved"} />
+                        {next && <PickStep s={next} why={done(m, all) ? "Carry on with" : "Start with"} />}
+                    </div>
+                </header>
                 {all.length > g.steps.length && <p className="hx-n2">{g.steps.length} belong to this track. The other {all.length - g.steps.length} are borrowed from the path and other tracks, and count in both places.</p>}
-                {route ? <Stages m={m} id={g.id} stages={route.stages.map((s) => ({ ...s, steps: stepsOf(m, s.items), beside: s.links.length > 0 && <ul className="hx-read">{s.links.map(([label, url]) => <li key={url}><a className="hx-x" href={url} target="_blank" rel="noopener">{label}</a></li>)}</ul>, rows: s.items.map((item) => <Item key={item} m={m} item={item} />) }))} rest={rest} step={step} /> : <List m={m} parts={parts} common={common} bare={!!system} />}
+                <NextContext value={next?.id}>{route ? <Stages m={m} id={g.id} stages={route.stages.map((s) => ({ ...s, steps: stepsOf(m, s.items), beside: s.links.length > 0 && <ul className="hx-read">{s.links.map(([label, url]) => <li key={url}><a className="hx-x" href={url} target="_blank" rel="noopener">{label}</a></li>)}</ul>, rows: s.items.map((item) => <Item key={item} m={m} item={item} />) }))} rest={rest} step={step} /> : <List m={m} parts={parts} common={common} bare={!!system} />}</NextContext>
             </div>
         </TrailContext>
     );
@@ -116,6 +120,14 @@ export function Stages({ m, id, role = false, stages, rest = [], step, bar }: { 
         hold(i);
         requestAnimationFrame(() => jumpTo(`stage-${i}`, 6));
     };
+    /** The numbers stay over the column beside the rows: a link the keyboard comes to is moved out from under them. */
+    const uncovered = (e: FocusEvent<HTMLDivElement>) => {
+        const nav = e.currentTarget.querySelector<HTMLElement>(".hx-jmp.on");
+        if (!nav || nav.contains(e.target) || !e.target.matches(":focus-visible")) return;
+        const over = nav.getBoundingClientRect();
+        const r = e.target.getBoundingClientRect();
+        if (r.left < over.right && r.top < over.bottom && r.bottom > 0) scrollBy({ top: r.top - over.bottom - 8, behavior: "instant" });
+    };
     const fold = (i: number) => <button type="button" className="hx-lk hx-fo" aria-expanded={open === i} onClick={() => (setOpen(open === i ? -1 : i), name(open === i ? undefined : i))}>{open === i ? "Hide the steps" : "Show the steps"}</button>;
     return (
         <>
@@ -124,22 +136,22 @@ export function Stages({ m, id, role = false, stages, rest = [], step, bar }: { 
                     {stages.map((s, i) => {
                         const { steps } = s;
                         const n = done(m, steps);
-                        // a title that brings its own number keeps that one
-                        const own = s.title.match(/^(\d+(?:\.\d+)+|\d+(?=\.))\.? /);
+                        const own = ownNumber(s);
                         const here = i === now && left(s);
                         return (
-                            <button key={s.title} type="button" className={`${at === i ? "on" : ""}${here ? " now" : ""}`} aria-current={at === i ? "true" : undefined} onClick={() => go(i)}>
+                            <button key={s.title} type="button" className={here ? "now" : undefined} aria-current={here ? "step" : undefined} onClick={() => go(i)}>
                                 <b>{own?.[1] ?? i + 1}{here && <em>you are here</em>}</b>
                                 <span>{s.title.slice(own?.[0].length ?? 0)}</span>
                                 {steps.length > 0 && n === steps.length ? <small className="ok" role="img" aria-label="All solved"><TickMark /></small> : <small>{n}/{steps.length}</small>}
-                                {n > 0 && n < steps.length && <i style={{ transform: `scaleX(${n / steps.length})` }} />}
+                                {n < steps.length && <i style={{ "--p": n / steps.length } as CSSProperties} />}
                             </button>
                         );
                     })}
                 </nav>
             )}
             {bar}
-            <div style={{ marginTop: bar ? 20 : 30 }}>
+            <div className="hx-sgs" style={{ marginTop: bar ? 20 : 30 }} onFocus={uncovered}>
+                {stages.length > 3 && <Numbers m={m} stages={stages} at={at} now={left(stages[now]!) ? now : -1} go={go} />}
                 {stages.map((s, i) => (
                     <section key={s.title} id={`stage-${i}`} className={`hx-stage fold${open === i ? " open" : ""}`}>
                         <div>
@@ -160,6 +172,54 @@ export function Stages({ m, id, role = false, stages, rest = [], step, bar }: { 
                 )}
             </div>
         </>
+    );
+}
+
+/** The number a title brings itself. */
+const ownNumber = (s: StageView) => s.title.match(/^(\d+(?:\.\d+)+|\d+(?=\.))\.? /);
+
+/** The stages as numbers, which stay above the title of the stage in view once the tiles are out of sight. The text of a first stage with
+ *  few rows cannot wait under them: then they come once it has scrolled away. */
+function Numbers({ m, stages, at, now, go }: { m: Model; stages: StageView[]; at: number; now: number; go: (i: number) => void }) {
+    const box = useRef<HTMLElement>(null);
+    const [on, setOn] = useState(false);
+    // the titles stop under it, however many rows it takes
+    useLayoutEffect(() => {
+        const nav = box.current!;
+        const all = nav.closest<HTMLElement>(".hx-sgs")!;
+        const first = all.querySelector<HTMLElement>(".hx-stage")!;
+        const [text, rows] = first.children as unknown as [HTMLElement, HTMLElement];
+        let seen: IntersectionObserver | undefined;
+        const fit = () => {
+            const tall = nav.offsetHeight;
+            all.style.setProperty("--sj", `${tall}px`);
+            const hdr = Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0);
+            const waits = rows.offsetHeight - text.offsetHeight > 2 * tall;
+            seen?.disconnect();
+            // on once the stages reach the header, or once the first one's text is under it
+            seen = new IntersectionObserver(([e]) => setOn(waits ? e!.isIntersecting : !e!.isIntersecting && e!.boundingClientRect.top < 0), { rootMargin: waits ? `-${hdr}px 0px ${hdr + 1 - innerHeight}px` : `-${hdr + tall}px 0px 0px` });
+            seen.observe(waits ? all : first);
+        };
+        fit();
+        const ro = new ResizeObserver(fit);
+        [nav, text, rows].forEach((e) => ro.observe(e));
+        addEventListener("resize", fit);
+        return () => {
+            removeEventListener("resize", fit);
+            ro.disconnect();
+            seen?.disconnect();
+        };
+    }, []);
+    return (
+        <div className="hx-sgn">
+            <nav ref={box} className={`hx-jmp${on ? " on" : ""}`} aria-label="Stages">
+                {stages.map((s, i) => {
+                    const n = done(m, s.steps);
+                    const full = s.steps.length > 0 && n === s.steps.length;
+                    return <button key={s.title} type="button" className={`hx-ib${full ? " full" : i === now ? " cur" : ""}`} aria-current={i === at || undefined} title={s.title} aria-label={`Stage ${ownNumber(s)?.[1] ?? i + 1}, ${s.title}, ${full ? "all solved" : `${n} of ${s.steps.length} solved`}${i === now ? ", you are here" : ""}`} onClick={() => go(i)}>{ownNumber(s)?.[1] ?? i + 1}</button>;
+                })}
+            </nav>
+        </div>
     );
 }
 

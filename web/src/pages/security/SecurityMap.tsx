@@ -10,6 +10,7 @@ import { Txt } from "../../security/html";
 import { Close, Left, Right, TickMark } from "../../security/icons";
 import { DIFFICULTY, PRIORITY, byteOf, capital, count, done, facts, label, levelOf, listed, nextAbout, nextUp, notesOf, ofKind, tone, tonight, type Group, type Model, type Step } from "../../security/model";
 import { calm } from "../../security/morph";
+import { sight } from "../../security/sight";
 import { TrailContext } from "../../security/trail";
 import { Topics } from "./shared";
 
@@ -43,6 +44,10 @@ function Dump({ m }: { m: Model }) {
         return was && (topic === undefined || was.topic === topic) ? was.id : start(topic).id;
     });
     const [sheet, setSheet] = useState(false);
+    /** The sheet is one line while its byte is out of sight, so that it covers less of what is being looked through. */
+    const [small, setSmall] = useState(false);
+    /** Until when the page is on its way to a byte by itself. */
+    const going = useRef(0);
     const [names, setNames] = useState(() => getPref(NAMES, false));
     const [tip, setTip] = useState<Tip | null>(null);
     const dump = useRef<HTMLDivElement>(null);
@@ -63,6 +68,7 @@ function Dump({ m }: { m: Model }) {
         last = id;
         setPicked(id);
         setSheet(bar);
+        setSmall(false);
     }, []);
     const byteEl = (id: string) => dump.current?.querySelector<HTMLElement>(`[data-b="${CSS.escape(id)}"]`);
     const move = (by: number) => {
@@ -70,31 +76,92 @@ function Dump({ m }: { m: Model }) {
         const to = order[at < 0 ? 0 : (at + by + order.length) % order.length];
         if (!to) return;
         pick(to.id, sheet);
+        say(to, true);
         reveal(to, sheet);
     };
+    /** Where a byte is in the window: a square of its own, or one in a topic's strip, which has to be drawn with it chosen. */
+    const spot = (to: Step) => {
+        const r = byteEl(to.id)?.getBoundingClientRect();
+        if (r) return { x: r.left, y: r.top, w: r.width, h: r.height };
+        const strip = dump.current?.querySelector<HTMLElement>(`[data-strip="${to.topic}"]`);
+        if (!strip) return null;
+        const b = strip.getBoundingClientRect();
+        const size = Number(strip.dataset.size ?? 0);
+        return { x: b.left + Number(strip.dataset.x ?? 0), y: b.top + Number(strip.dataset.y ?? 0), w: size, h: size, strip: b };
+    };
     /** Keeps a byte in sight, above the sheet on a phone. */
-    const reveal = (to: Step, sheet: boolean, middle = false) =>
+    const reveal = (to: Step, sheet: boolean, middle = false, jump = false) => {
+        going.current = performance.now() + 700;
         requestAnimationFrame(() => {
-            const el = byteEl(to.id);
-            const strip = dump.current?.querySelector<HTMLElement>(`[data-strip="${to.topic}"]`);
-            const top = el ? el.getBoundingClientRect().top : strip ? strip.getBoundingClientRect().top + Number(strip.dataset.y ?? 0) : null;
-            if (top === null) return;
-            const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
-            const low = hdr + 30;
+            const at = spot(to);
+            if (!at) return;
+            const low = sight()[0] + 30;
             const high = innerHeight - (sheet ? 300 : 80);
-            if (middle || top < low || top > high) scrollBy({ top: top - (low + high) / 2, behavior: calm() ? "instant" : "smooth" });
+            if (middle || at.y < low || at.y > high) scrollBy({ top: at.y - (low + high) / 2, behavior: jump || calm() ? "instant" : "smooth" });
         });
+    };
+    /** How tall the whole card is, known from when it was last shown. */
+    const tall = useRef(200);
+    /** Whether a byte is where the whole card leaves it in sight: under the header, and not behind the card. */
+    const clear = (at: { y: number; h: number }) => {
+        const card = document.querySelector<HTMLElement>(".hx-sheet");
+        if (card && !card.querySelector(".min")) tall.current = card.offsetHeight;
+        const [top, bottom] = sight();
+        return at.y + at.h >= top && at.y + at.h / 2 <= bottom - (card?.offsetHeight ? tall.current + 10 : 0);
+    };
+    /** What a screen reader says of a chosen byte besides its label: all of it when a button chose it and the focus stays there. */
+    const [said, setSaid] = useState("");
+    const say = (to: Step, whole: boolean) => setSaid(`${whole ? `${label(m, to)}. ` : ""}${to.new.replaceAll("`", "")} ${PRIORITY[to.priority]}.`);
+    const telling = useRef(0);
+    /** Names the byte the arrows came to where no panel stands beside the map and the sheet is shut. Scrolling takes a name away, so it waits for that. */
+    const tell = (to: Step) => {
+        clearTimeout(telling.current);
+        if (innerWidth > 980 || (names && byteEl(to.id))) return;
+        telling.current = window.setTimeout(() => {
+            const at = spot(to);
+            if (!at || !dump.current?.contains(document.activeElement)) return;
+            setTip(at.strip ? { x: at.x + at.w / 2, y: at.strip.top, s: to, at: { x: at.x, y: at.y, size: at.w, end: at.strip.bottom } } : { x: at.x + at.w / 2, y: at.y + 4, s: to });
+        }, 80);
+    };
+    useEffect(() => () => clearTimeout(telling.current), []);
+    /** An arrow key came to this byte: the sheet goes along if it is open. */
+    const step = (to: Step) => {
+        pick(to.id, sheet);
+        say(to, false);
+        reveal(to, sheet, false, !sheet);
+        if (!sheet) tell(to);
+    };
+    useEffect(() => {
+        if (!sheet) return;
+        let late = 0;
+        const look = () => {
+            clearTimeout(late);
+            const wait = going.current - performance.now();
+            if (wait > 0) return void (late = window.setTimeout(look, wait));
+            const at = spot(s);
+            // the buttons the keyboard is on stay where they are
+            if (at && !document.querySelector(".hx-sheet :focus-visible")) setSmall(!clear(at));
+        };
+        addEventListener("scroll", look, { passive: true });
+        return () => {
+            clearTimeout(late);
+            removeEventListener("scroll", look);
+        };
+    }, [sheet, picked]); // eslint-disable-line react-hooks/exhaustive-deps
     const tap = (id: string) => {
         pick(id);
+        say(m.step.get(id)!, false);
         setTip(null); // the panel says it now
         if (innerWidth <= 980) reveal(m.step.get(id)!, true);
     };
+    const home = () => (byteEl(s.id) ?? dump.current?.querySelector<HTMLElement>(`[data-strip="${s.topic}"]`))?.focus({ preventScroll: true });
     const shut = () => {
         if (sheet) setSheet(false);
-        (byteEl(s.id) ?? dump.current?.querySelector<HTMLElement>(`[data-strip="${s.topic}"]`))?.focus({ preventScroll: true });
+        home();
     };
     const keys = (e: KeyboardEvent<HTMLElement>) => {
-        setTip(null);
+        // the arrows bring the next name themselves
+        if (!e.key.startsWith("Arrow")) setTip(null);
         if (e.key === "Escape" && (sheet || (e.target as Element).closest(".hx-insp"))) return shut();
         const b = (e.target as Element).closest<HTMLElement>("[data-b], [data-strip]");
         if (!b) return;
@@ -109,9 +176,10 @@ function Dump({ m }: { m: Model }) {
             return;
         }
         if (packed) return; // a strip moves its own squares
-        const all = [...dump.current!.querySelectorAll<HTMLElement>("[data-b]")].filter((x) => x.offsetParent);
-        const at = all.indexOf(b);
-        let to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];
+        // only the bytes of the chosen topic. A faded one can still be tapped, and the way on from it is to the nearest that counts
+        const all = [...dump.current!.querySelectorAll<HTMLElement>("[data-b]:not(.off)")].filter((x) => x.offsetParent);
+        const before = all.filter((x) => x.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING).length;
+        let to = { ArrowRight: before + Number(all[before] === b), ArrowLeft: before - 1, Home: 0, End: all.length - 1 }[e.key];
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             const r = b.getBoundingClientRect();
             const way = e.key === "ArrowDown" ? 1 : -1;
@@ -123,9 +191,9 @@ function Dump({ m }: { m: Model }) {
         const el = to === undefined ? undefined : all[to];
         if (!el) return;
         e.preventDefault();
-        pick(el.dataset.b!, false);
+        step(m.step.get(el.dataset.b!)!);
         el.focus({ preventScroll: true });
-        el.scrollIntoView({ block: "nearest" });
+        if (!sheet) el.scrollIntoView({ block: "nearest" });
     };
     const hover = (e: PointerEvent<HTMLElement>) => {
         if (e.pointerType === "touch") return;
@@ -157,21 +225,26 @@ function Dump({ m }: { m: Model }) {
     };
     const show = (on: boolean) => {
         const top = dump.current!.getBoundingClientRect().top;
+        const from = calm() ? null : places(dump.current!);
         setNames(on);
         setPref(NAMES, on);
         requestAnimationFrame(() => {
             if (!dump.current) return;
             scrollBy({ top: dump.current.getBoundingClientRect().top - top, behavior: "instant" });
-            // a card that is open stays with its byte, wherever the other view has put it
-            if (sheet) reveal(s, true, true);
+            // the page stays with the switch that was pressed. A card whose byte is now somewhere else gets small and leads to it
+            const at = sheet && spot(s);
+            if (at) setSmall(!clear(at));
+            if (from) turn(dump.current, from, on);
         });
     };
 
+    /** The byte with the folded corner: what is next of what is shown. */
+    const nextHere = topic === undefined ? next : nextAbout(m, topic);
     let offset = 0;
     const row = (g: Group, steps: Step[]) => {
         const at = offset;
         offset += steps.length;
-        return <Row key={g.id} m={m} g={g} steps={steps} offset={at} names={names} topic={topic} next={next?.id} picked={s.id} tab={byteIn(s, topic) ? s.id : order[0]?.id} />;
+        return <Row key={g.id} m={m} g={g} steps={steps} offset={at} names={names} topic={topic} next={nextHere?.id} picked={s.id} tab={byteIn(s, topic) ? s.id : order[0]?.id} />;
     };
     const level = path.map((g) => row(g, g.steps));
     const track = tracks.map((t) => row(t.g, t.steps));
@@ -192,13 +265,13 @@ function Dump({ m }: { m: Model }) {
                 <Topics m={m} value={topic} onChange={choose} />
                 <p className="hx-hm" role="status">{topic !== undefined && <HowMany m={m} topic={topic} onClear={() => choose(undefined)} />}</p>
                 <div className="hx-map">
-                    <div className={`hx-dump${names ? " nms" : ""}${topic === undefined ? "" : " flt"}`} ref={dump} onPointerMove={hover} onPointerLeave={() => setTip(null)} onClick={(e) => {
+                    <div className={`hx-dump${names ? " nms" : ""}${topic === undefined ? "" : " flt"}`} ref={dump} onPointerMove={hover} onPointerLeave={() => setTip(null)} onBlur={() => setTip(null)} onClick={(e) => {
                         const b = (e.target as Element).closest<HTMLElement>("[data-b]");
                         if (b) tap(b.dataset.b!);
                     }}>
                         <div className="hx-seg top">
                             <div className="hx-key2">
-                                {(["done:solved", ":to do", "opt:optional", "next:next for you"] as const).map((k) => <span key={k}><i className={`hx-b ${k.split(":")[0]}`} style={tone(0)}>01</i>{k.split(":")[1]}</span>)}
+                                {(["done:solved", ":to do", "opt:optional", "next:next"] as const).map((k) => <span key={k}><i className={`hx-b ${k.split(":")[0]}`} style={tone(topic ?? 0)}>{(topic ?? 0).toString(16).toUpperCase()}1</i>{k.split(":")[1]}</span>)}
                             </div>
                             <div className="hx-segm" role="group" aria-label="Show">
                                 <button type="button" aria-pressed={!names} onClick={() => show(false)}>Digits</button>
@@ -217,16 +290,34 @@ function Dump({ m }: { m: Model }) {
                             const at = offset;
                             offset += l.length;
                             if (!l.length || !(topic === undefined || topic === i)) return null;
-                            return <StripRow key={i} m={m} topic={i} strip={l} offset={at} picked={s.topic === i ? s.id : null} onPick={tap} onMove={(x) => (pick(x.id, false), reveal(x, false))} onTip={setTip} />;
+                            return <StripRow key={i} m={m} topic={i} strip={l} offset={at} picked={s.topic === i ? s.id : null} onPick={tap} onMove={step} onTip={setTip} />;
                         })}
                     </div>
                     <Inspector m={m} s={s} why={m.solved.has(s.id) ? undefined : topic !== undefined && s === start(topic) ? `Next in ${m.topics[topic]}` : s === next ? "Next for you" : undefined} then={topic === undefined ? next : start(topic)} thenIs={topic === undefined ? "Next for you" : `Next in ${m.topics[topic]}`} onMove={move} />
                 </div>
             </div>
-            <Sheet m={m} s={s} open={sheet} onMove={move} onClose={shut} />
+            <Sheet m={m} s={s} open={sheet} small={small} onMove={move} onClose={shut} onBack={() => (setSmall(false), reveal(s, true, true), home())} />
             <ByteTip m={m} tip={tip} />
+            <p className="vh" role="status" id="said">{said}</p>
         </TrailContext>
     );
+}
+
+/** Where the digits of every byte stand in the window. */
+const places = (dump: HTMLElement) => new Map([...dump.querySelectorAll<HTMLElement>("[data-b]")].flatMap((b): [string, DOMRect][] => (b.offsetParent ? [[b.dataset.b!, b.firstElementChild!.getBoundingClientRect()]] : [])));
+/** Digits to names and back: each byte that is in the window goes from where it was to where it is now, and its name comes in after it. */
+function turn(dump: HTMLElement, from: Map<string, DOMRect>, names: boolean) {
+    const [low, high] = sight();
+    for (const [id, r] of places(dump)) {
+        if (r.bottom < low || r.top > high) continue;
+        const b = dump.querySelector<HTMLElement>(`[data-b="${CSS.escape(id)}"]`)!;
+        const was = from.get(id);
+        const near = was && was.bottom > low && was.top < high;
+        const moving = names ? (b.firstElementChild as HTMLElement) : b;
+        if (near) moving.animate([{ transform: `translate(${was.x + was.width / 2 - r.x - r.width / 2}px,${was.y + was.height / 2 - r.y - r.height / 2}px)` }, {}], { duration: 240, easing: "cubic-bezier(.16,1,.3,1)" });
+        else moving.animate([{ opacity: 0 }, {}], { duration: 200, easing: "ease-out" });
+        b.querySelector("em")?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, {}], { duration: 300, easing: "ease-out" });
+    }
 }
 
 const byteIn = (s: Step, topic?: number) => (topic === undefined || s.topic === topic) && (!!s.level || s.group.kind === "track");
@@ -303,6 +394,8 @@ function StripRow({ m, topic, strip, offset, picked, onPick, onMove, onTip }: { 
                 x.fillRect(X, Y, size - 2, size - 2);
                 if (s.id !== picked) return;
                 c.dataset.y = String(Y);
+                c.dataset.x = String(X - 1);
+                c.dataset.size = String(size);
                 x.globalAlpha = 1;
                 x.strokeStyle = css.getPropertyValue("--fg");
                 x.lineWidth = 2;
@@ -368,6 +461,7 @@ function StripRow({ m, topic, strip, offset, picked, onPick, onMove, onTip }: { 
             <canvas
                 ref={canvas}
                 data-strip={topic}
+                data-at={chosen?.s.id}
                 style={{ color: "var(--t)" }}
                 role="slider"
                 aria-roledescription="strip of bytes"
@@ -416,7 +510,7 @@ function Inspector({ m, s, why, then, thenIs, onMove }: { m: Model; s: Step; why
                     <span className="hx-where">{m.solved.has(s.id) ? <><span className="hx-sv"><TickMark />Solved</span><br /></> : why && <><b>{why}</b><br /></>}{g.kind === "level" ? `Level ${g.number}, ${g.name}` : capital(g.name)}</span>
                     <span className="hx-nav"><MoveButtons onMove={onMove} /></span>
                 </div>
-                <div aria-live="polite">
+                <div>
                     <div className="hx-fade" key={s.id}>
                         <div className="hx-op">
                             <b><Digits code={byteOf(s)} lit={m.solved.has(s.id)} /></b>
@@ -436,15 +530,20 @@ function Inspector({ m, s, why, then, thenIs, onMove }: { m: Model; s: Step; why
     );
 }
 
-/** The same on a phone: a small sheet above the dock. */
-function Sheet({ m, s, open, onMove, onClose }: { m: Model; s: Step; open: boolean; onMove: (by: number) => void; onClose: () => void }) {
+/** The same on a phone: a small sheet above the dock. `small`: its byte is out of sight, and `onBack` goes there. */
+function Sheet({ m, s, open, small, onMove, onClose, onBack }: { m: Model; s: Step; open: boolean; small: boolean; onMove: (by: number) => void; onClose: () => void; onBack: () => void }) {
     return (
         <section className={`hx-sheet${open ? " on" : ""}`} style={tone(s.topic)} inert={!open} aria-label="The chosen byte" onKeyDown={(e) => e.key === "Escape" && onClose()}>
-            <div className="hx-s1">
-                <StepLink id={s.id} within=".hx-sheet"><b>{byteOf(s)}</b><span><small className="wh">{label(m, s).slice(s.title.length + 2)}</small><strong>{s.title}</strong><small><Txt>{s.new}</Txt></small></span></StepLink>
+            <div className={`hx-s1${small ? " min" : ""}`}>
+                {small ? (
+                    <>
+                        <button type="button" className="bk" onClick={onBack} aria-label={`${s.title}, back to its byte`}><b>{byteOf(s)}</b><strong>{s.title}</strong></button>
+                        <StepLink id={s.id} within=".hx-sheet" className={`hx-btn${m.solved.has(s.id) ? " hx-quiet" : ""}`}>Open</StepLink>
+                    </>
+                ) : <StepLink id={s.id} within=".hx-sheet"><b>{byteOf(s)}</b><span><small className="wh">{label(m, s).slice(s.title.length + 2)}</small><strong>{s.title}</strong><small><Txt>{s.new}</Txt></small></span></StepLink>}
                 <button type="button" className="hx-ib" onClick={onClose} aria-label="Close"><Close /></button>
             </div>
-            <div className="hx-s2"><Actions m={m} s={s} open small /><span><MoveButtons onMove={onMove} /></span></div>
+            {!small && <div className="hx-s2"><Actions m={m} s={s} open small /><span><MoveButtons onMove={onMove} /></span></div>}
         </section>
     );
 }
@@ -484,9 +583,11 @@ function Tonight({ m }: { m: Model }) {
 
 function HowMany({ m, topic, onClear }: { m: Model; topic: number; onClear: () => void }) {
     const n = (...kinds: Group["kind"][]) => ofKind(m, ...kinds).reduce((a, g) => a + g.steps.filter((s) => s.topic === topic && (g.kind === "level" || !s.level)).length, 0);
+    // the tracks by job share the challenges of the others, so these are the ones that are nowhere else
+    const parts = ([["on the path", n("level")], ["only in a track", n("track")], ["in libraries and contests", n("library", "contest")]] as const).filter(([, k]) => k);
     return (
         <>
-            <span><b>{m.topics[topic]}</b>: {n("level")} on the path, {n("track")} in tracks, {count(n("library", "contest"))} in libraries and contests.</span>
+            <span><b>{m.topics[topic]}</b>: {parts.map(([where, k]) => `${count(k)} ${where}`).join(", ")}.</span>
             <button type="button" className="hx-lk" onClick={onClear}>Show every topic</button>
         </>
     );

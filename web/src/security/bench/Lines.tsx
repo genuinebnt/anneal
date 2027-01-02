@@ -30,9 +30,21 @@ export interface Follow {
 
 /** How tall a line is drawn: taller where a finger picks it. */
 const rowOf = (b: HTMLElement) => parseFloat(getComputedStyle(b).lineHeight) || 21;
+/** Where the page starts to show a build's listing: under the header, or under the message and the build's name that stay in sight over it. */
+function topOf(b: HTMLElement, shift: number): number {
+    const over = b.closest(".cpane") && !b.closest("[data-beside]") ? [...b.closest(".cmp")!.querySelectorAll<HTMLElement>(".hx-cdw,.hx-cd")] : [];
+    const name = b.closest(".cpane")?.querySelector<HTMLElement>(".cnm");
+    if (name?.offsetHeight) over.push(name);
+    return Math.max(sight()[0], ...over.map((e) => {
+        const r = e.getBoundingClientRect();
+        const css = getComputedStyle(e);
+        return (css.position === "sticky" ? Math.max(r.top - shift, parseFloat(css.top)) : r.top - shift) + r.height;
+    }));
+}
 /** The part of a list that can be seen once the page has scrolled by `shift`, counted from its top edge. */
 function seenOf(b: HTMLElement, shift = 0): [number, number] {
-    const [top, bottom] = sight();
+    const top = topOf(b, shift);
+    const bottom = sight()[1];
     const y = b.getBoundingClientRect().top - shift;
     return [Math.min(Math.max(0, top - y), b.clientHeight), Math.max(0, Math.min(b.clientHeight, bottom - y))];
 }
@@ -45,6 +57,12 @@ export function missing(b: HTMLElement, line: number): number {
     const end = Math.min(t[0]! + 5 * row, t.at(-1)! + row);
     const lowest = end - (b.scrollHeight - b.clientHeight);
     return Math.max(0, Math.max(lowest, Math.min(end, 6 * row)) + 12 - (sight()[1] - b.getBoundingClientRect().top));
+}
+
+/** How far the page can scroll with the first instruction of a line still under what stays in sight over the list. */
+export function spare(b: HTMLElement, line: number): number {
+    const e = b.querySelector<HTMLElement>(`:scope>[data-c="${line}"]`);
+    return e ? Math.max(0, b.getBoundingClientRect().top + e.offsetTop - topOf(b, innerHeight) - rowOf(b)) : Infinity;
 }
 
 /** How far the page has to scroll so a list shows this many of the rows it starts with; 0 when it does already. */
@@ -77,10 +95,11 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
         const [start, end] = seenOf(b);
         const t = name !== "source" && end - start > 40 ? tops() : [];
         b.parentElement!.style.setProperty("--lift", `${b.clientHeight - end}px`);
+        b.parentElement!.style.setProperty("--drop", `${start}px`);
         const next = {
             right: b.scrollWidth - b.scrollLeft - b.clientWidth > 4,
             below: b.scrollHeight - b.scrollTop - b.clientHeight > 12,
-            up: t.filter((y) => y < b.scrollTop - 4).length,
+            up: t.filter((y) => y < b.scrollTop + start - 4).length,
             down: t.filter((y) => y + rowOf(b) > b.scrollTop + end + 4).length,
         };
         setEdge((e) => (Object.entries(next).every(([k, v]) => e[k as keyof typeof e] === v) ? e : next));
@@ -152,16 +171,30 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
         setCursor(live[to]!.id);
         if (!live[to]!.asks) onPin(live[to]!.line, true, live[to]!.id);
     };
+    /** The instruction a finger has just chosen comes out from behind the button that says how many more there are. */
+    const foot = useRef<HTMLButtonElement>(null);
+    const pressed = useRef({ id: "", at: 0 });
+    useEffect(() => {
+        const e = document.getElementById(pressed.current.id);
+        if (!e || !foot.current || performance.now() - pressed.current.at > 1500 || !matchMedia("(pointer:coarse)").matches) return;
+        const over = e.getBoundingClientRect().bottom - foot.current.getBoundingClientRect().top + 6;
+        if (over <= 0 || over > 90) return;
+        const b = box.current!;
+        const own = Math.min(over, b.scrollHeight - b.clientHeight - b.scrollTop);
+        if (own > 1) b.scrollBy({ top: own, behavior: calm() ? "instant" : "smooth" });
+        scrollPage(over - Math.max(0, own));
+    }, [edge.down, lit]);
     const jump = (up: boolean) => {
         const b = box.current!;
         const t = tops();
-        const hi = seenOf(b)[1];
-        const to = up ? t.filter((y) => y < b.scrollTop - 4).at(-1) : t.find((y) => y + rowOf(b) > b.scrollTop + hi + 4);
+        const [lo, hi] = seenOf(b);
+        const to = up ? t.filter((y) => y < b.scrollTop + lo - 4).at(-1) : t.find((y) => y + rowOf(b) > b.scrollTop + hi + 4);
         if (to === undefined) return;
-        const top = Math.max(0, Math.min(up ? to - b.clientHeight / 2 : to - 30, b.scrollHeight - b.clientHeight));
+        const top = Math.max(0, Math.min(to - lo - (up ? (hi - lo) / 2 : 30), b.scrollHeight - b.clientHeight));
         b.scrollTo({ top, behavior: calm() ? "instant" : "smooth" });
-        // the end of a list can only come up with the page
-        if (!up) scrollPage(Math.max(0, to - top + 3 * rowOf(b) - hi));
+        // what the list cannot bring into view itself, the page does
+        if (up) scrollPage(Math.min(0, Math.max(-lo, to - top - 2 * rowOf(b) - lo)));
+        else scrollPage(Math.max(0, to - top + 3 * rowOf(b) - hi));
     };
     return (
         <>
@@ -179,15 +212,16 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
                     const line = Number((e.target as HTMLElement).closest<HTMLElement>(".cl.u")?.dataset.c ?? 0);
                     onHover(line);
                 }}
+                onPointerLeave={() => onHover(0)}
             >
                 {rows.map((r) => (
-                    <RowView key={r.id} r={r} style={r.tinted ? hue(r.line) : undefined} hot={hot(r)} cur={name !== "source" && cursor === r.id} picked={name === "source" && pinned > 0 && pinned === r.line} onPick={() => (setCursor(r.id), onPin(r.line, false, r.id))}>
+                    <RowView key={r.id} r={r} style={r.tinted ? hue(r.line) : undefined} hot={hot(r)} cur={name !== "source" && cursor === r.id} picked={name === "source" && pinned > 0 && pinned === r.line} onPick={() => ((pressed.current = { id: r.id, at: performance.now() }), setCursor(r.id), onPin(r.line, false, r.id))}>
                         {name === "source" && pinned > 0 && pinned === r.line && under}
                     </RowView>
                 ))}
             </div>
             {edge.up > 0 && <button type="button" className="cmo up" tabIndex={-1} onClick={() => jump(true)}>{edge.up} more above</button>}
-            {edge.down > 0 && <button type="button" className="cmo dn" tabIndex={-1} onClick={() => jump(false)}>{edge.down} more below</button>}
+            {edge.down > 0 && <button type="button" className="cmo dn" ref={foot} tabIndex={-1} onClick={() => jump(false)}>{edge.down} more below</button>}
         </>
     );
 }

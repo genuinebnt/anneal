@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { markDown, markUp, useConnectionDown, useUpdating } from "../connection";
+import { markDown, markUp, useConnectionDown, useUndone, useUpdating } from "../connection";
 
 /** Full screen while the server restarts for a deploy: the gateway answers 502, 503 or 504 meanwhile. It asks the server every few
  *  seconds and reloads the page once it answers, so the new version is what comes back. */
@@ -35,6 +35,7 @@ function Updating() {
 export function ConnectionBanner() {
     const qc = useQueryClient();
     const down = useConnectionDown();
+    const undone = useUndone();
     useEffect(() => {
         const off = () => markDown();
         const on = () => void qc.refetchQueries({ type: "active" });
@@ -50,7 +51,7 @@ export function ConnectionBanner() {
     if (!down) return null;
     return (
         <div className="cn-bar" role="alert">
-            <span>Can't reach anneal. Your changes are not lost; what you see may be out of date.</span>
+            <span>Can't reach anneal. {undone ? "Your last change was not saved; what" : "Your changes are not lost; what"} you see may be out of date.</span>
             <button
                 className="ui-btn"
                 onClick={() => {

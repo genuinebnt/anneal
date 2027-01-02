@@ -22,6 +22,8 @@ import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "content/security"
 PRI = {"must", "practice", "optional"}
+# Other names the guide uses for a platform the app knows.
+PLATFORMS = {"win32": "win", "win64": "win", "mac": "macho"}
 LANGUAGES = {"c#": "C#", "objective-c": "Objective-C", "javascript": "JavaScript", "typescript": "TypeScript", "powershell": "PowerShell", "php": "PHP", "vba": "VBA", "vb": "Visual Basic", "ocaml": "OCaml", "emacs-lisp": "Emacs Lisp", "webassembly": "WebAssembly", "wasm": "WebAssembly", "autoit": "AutoIt", "autohotkey": "AutoHotkey", "sql": "SQL", "css": "CSS", "html": "HTML", "glsl": "GLSL", "hlsl": "HLSL", "vhdl": "VHDL", ".net": ".NET",
              "visual basic 6": "Visual Basic 6", "visual basic": "Visual Basic", "visual-basic": "Visual Basic", "vbscript": "VBScript", "vim-script": "Vimscript", "yara": "YARA", "yaml": "YAML",
              "torquescript": "TorqueScript", "mcfunction": "Minecraft functions", "gdscript": "GDScript", "openqasm": "OpenQASM", "latex": "LaTeX", "kql": "KQL", "go-template": "Go templates", "func": "FunC",
@@ -119,7 +121,7 @@ def step(s, areas, shown, contest=False):
     return {
         "id": s["id"], "title": s["title"], "new": clean(s["new"]), "topic": areas.index(s["area"]), "subtopic": s["subtopic"],
         "difficulty": s["diff"], "estimated": bool(s.get("est")), "priority": s["pri"], "relevance": s["rel"] or None, "feel": s.get("feel"),
-        "platform": s["platform"], "format": s["format"] if s["format"] != "Any" else None, "kind": s["kind"], "own": s["source"] == "c",
+        "platform": PLATFORMS.get(s["platform"], s["platform"]), "format": s["format"] if s["format"] != "Any" else None, "kind": s["kind"], "own": s["source"] == "c",
         "builds": s.get("builds"), "with": clean(s.get("with")), "lessons": [x.removeprefix("lesson-") for x in s.get("lessons") or []],
         "links": s.get("urls"), "password": s.get("pw"), "tasks": clean(s.get("do")), "done_when": clean(s.get("ok")), "hint": clean(s.get("hint")),
         "alternative": clean(s.get("alt")), "snippet": s.get("code"), "gap": clean(s.get("gap")), "rest": s.get("rest"),

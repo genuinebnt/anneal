@@ -1,10 +1,7 @@
 // What several Security pages use beside the small parts in security/bits.tsx.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { tone, type Model } from "../../security/model";
+import { split, tone, type Model } from "../../security/model";
 import { calm } from "../../security/morph";
-
-/** Long topic names drop their second half where the row is tight. */
-const split = (name: string): [string, string] => (name.length > 14 && name.includes(" and ") ? [name.slice(0, name.indexOf(" and ")), name.slice(name.indexOf(" and "))] : [name, ""]);
 
 /** One chip for each topic, in the order of its digit. The chosen one stays in sight on a phone, where the row scrolls. */
 /** `here`: the topic the reader has scrolled to, where nothing is chosen. */
@@ -69,7 +66,8 @@ export function jumpTo(id: string, room: number) {
     title?.focus({ preventScroll: true });
 }
 
-/** The index of the last of `elements()` that has scrolled past the top, following the scroll. `hold(i)` keeps one marked that was
+/** The index of the last of `elements()` that has scrolled past the top, following the scroll. `room`: how far under the header that is,
+ *  or below 1 the part of the window. `hold(i)` keeps one marked that was
  *  chosen by hand, until the reader scrolls themselves. */
 export function useSpy(elements: () => HTMLElement[], room: number, deps: unknown[]): [number, (i: number) => void] {
     const [at, setAt] = useState(0);
@@ -79,7 +77,7 @@ export function useSpy(elements: () => HTMLElement[], room: number, deps: unknow
         const look = () => {
             frame = 0;
             if (held.current !== null) return setAt(held.current);
-            const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0) + room;
+            const top = room < 1 ? innerHeight * room : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0) + room;
             // over the last screenful the line that counts as read goes down to the bottom, so the last parts get their turn too
             const all = document.documentElement.scrollHeight - innerHeight;
             const near = Math.min(innerHeight, all);

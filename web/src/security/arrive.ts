@@ -11,7 +11,7 @@ let back = false;
 
 const address = () => location.pathname + location.search;
 
-/** What was opened from this page before. From the map's panel that is its byte. */
+/** What was opened from this page before. From the map's panel that is its byte, or the block that it is in. */
 function opened(main: HTMLElement): HTMLElement | undefined {
     const to = followed.get(address());
     return to ? [...main.querySelectorAll<HTMLElement>(to)].find((e) => e.offsetParent) : undefined;
@@ -51,6 +51,7 @@ export function useArrival(main: RefObject<HTMLElement | null>) {
         const a = (e.target as Element).closest("a");
         const href = a?.getAttribute("href");
         if (!a || !href) return;
-        followed.set(address(), a.closest(".hx-insp,.hx-sheet") ? `[data-b="${CSS.escape(href.split("/").at(-1)!)}"]` : `a[href="${CSS.escape(href)}"]`);
+        const id = CSS.escape(href.split("/").at(-1)!);
+        followed.set(address(), a.closest(".hx-insp,.hx-sheet") ? `[data-b="${id}"],[data-at="${id}"]` : `a[href="${CSS.escape(href)}"]`);
     };
 }

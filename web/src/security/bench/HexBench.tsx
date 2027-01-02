@@ -19,16 +19,20 @@ function kept(): readonly number[] {
     }
     return BYTES;
 }
+/** What one step changed: each byte's place and what it was. Reset changes many at once. */
+type Change = [at: number, was: number][];
 /** What the changed bytes were before, oldest first, so Undo goes on after a reload. */
-function keptPast(): [number, number][] {
+function keptPast(): Change[] {
     const now = kept();
     try {
         const t = JSON.parse(localStorage.getItem(`${KEY}.past`) ?? "") as unknown;
-        if (Array.isArray(t) && t.length && t.every((e) => Array.isArray(e) && BYTES[e[0]] !== undefined && Number.isInteger(e[1]) && e[1] >= 0 && e[1] < 256)) return t as [number, number][];
+        // a step used to be a single byte, kept without the list around it
+        const l = Array.isArray(t) ? t.map((e) => (Array.isArray(e) && typeof e[0] === "number" ? [e] : e)) : [];
+        if (l.length && l.every((c) => Array.isArray(c) && c.length && c.every((e) => Array.isArray(e) && BYTES[e[0]] !== undefined && Number.isInteger(e[1]) && e[1] >= 0 && e[1] < 256))) return l as Change[];
     } catch {
         // kept without its order, or not at all: back to the real bytes one by one
     }
-    return BYTES.flatMap((v, i): [number, number][] => (v === now[i] ? [] : [[i, v]]));
+    return BYTES.flatMap((v, i): Change[] => (v === now[i] ? [] : [[[i, v]]]));
 }
 
 /** `onOpen`: the lock was opened with its real password. */
@@ -42,7 +46,8 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
     const [past, setPast] = useState(keptPast);
     /** Why what was typed into Hex or Letter is not a byte. */
     const [bad, setBad] = useState("");
-    const [password, setPassword] = useState("");
+    // a wrong one, so the first run after the change says what the lesson is about: the program prints what the bytes tell it to
+    const [password, setPassword] = useState("nope1234");
     const [run, setRun] = useState<{ password: string; prints: string; why: [string, number, string]; ok: boolean; of: readonly number[] } | null>(null);
     const [wide, setWide] = useState(true);
     /** Set when the next drawing should put the focus on the chosen byte. */
@@ -64,7 +69,7 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
     /** What was printed came from other bytes than these. */
     const old = !!run && run.of.some((v, i) => v !== bytes[i]);
     const changed = bytes.filter((v, i) => v !== BYTES[i]).length;
-    const write = (m: readonly number[], before: [number, number][]) => {
+    const write = (m: readonly number[], before: Change[]) => {
         setBytes(m);
         setPast(before);
         try {
@@ -86,16 +91,22 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
     };
     /** Puts a byte at the cursor and moves on. */
     const put = (v: number) => {
-        if (bytes[cur] !== v) write(bytes.map((x, i) => (i === cur ? v : x)), [...past, [cur, bytes[cur]!]].slice(-500) as [number, number][]);
+        if (bytes[cur] !== v) write(bytes.map((x, i) => (i === cur ? v : x)), [...past, [[cur, bytes[cur]!]] as Change].slice(-500));
         setHalf("");
         setCur(Math.min(bytes.length - 1, cur + 1));
     };
     const undo = () => {
         const last = past.at(-1);
         if (!last) return;
-        write(bytes.map((x, i) => (i === last[0] ? last[1] : x)), past.slice(0, -1));
+        const was = new Map(last);
+        write(bytes.map((x, i) => was.get(i) ?? x), past.slice(0, -1));
         setHalf("");
-        setCur(last[0]);
+        setCur(last[0]![0]);
+    };
+    const reset = () => {
+        if (!changed) return;
+        setHalf("");
+        write(BYTES, [...past, bytes.flatMap((v, i): Change => (v === BYTES[i] ? [] : [[i, v]]))].slice(-500));
     };
     const keys = (e: KeyboardEvent) => {
         const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n }[e.key];
@@ -116,7 +127,7 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
     };
     const rows = Array.from({ length: Math.ceil(bytes.length / n) }, (_, r) => bytes.slice(r * n, r * n + n).map((v, j) => ({ v, i: r * n + j })));
     return (
-        <div className="hx-bench" role="group" aria-label="Hex editor" ref={box}>
+        <div className="hx-bench" role="group" aria-label="Hex editor: the program's read-only data" ref={box}>
             <header>
                 <h2>The program's read-only data</h2>
                 <p><Txt>These are the real bytes of `lock`, built with GCC. Change some, then run the program and see what it prints.</Txt></p>
@@ -147,7 +158,7 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
                     <span id="hn" hidden={!!bad}>{changed} changed</span>
                     <span role="status" id="hxbad">{bad}</span>
                     <button type="button" className="hx-btn hx-quiet" aria-disabled={!past.length} onClick={undo}>Undo</button>
-                    <button type="button" className="hx-btn hx-quiet" aria-disabled={!changed} onClick={() => changed && (setHalf(""), write(BYTES, []))}>Reset</button>
+                    <button type="button" className="hx-btn hx-quiet" aria-disabled={!changed} onClick={reset}>Reset</button>
                 </div>
             </div>
             <div className="hx-run">
@@ -157,7 +168,7 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
                     setRun({ password, ...went, of: bytes });
                     if (real) onOpen?.();
                     // on a phone the letters go away, and what it printed comes up over the dock
-                    if (matchMedia("(pointer:coarse)").matches) (document.activeElement as HTMLElement | null)?.blur();
+                    if (matchMedia("(pointer:coarse)").matches && document.activeElement instanceof HTMLInputElement) out.current?.focus({ preventScroll: true });
                     requestAnimationFrame(() => {
                         const [top, low] = sight();
                         const r = out.current!.getBoundingClientRect();
@@ -167,7 +178,7 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
                     <label>Password to try<input className="hx-in2" id="pw" value={password} maxLength={32} autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={(e) => setPassword(e.target.value)} /></label>
                     <button className="hx-btn" type="submit">Run lock</button>
                 </form>
-                <div className={`hx-out${old ? " old" : ""}`} aria-live="polite" ref={out}>
+                <div className={`hx-out${old ? " old" : ""}`} aria-live="polite" ref={out} tabIndex={-1}>
                     {run ? (
                         <>
                             <span>$ ./lock {run.password}<br /><b className={run.ok ? "g" : undefined}>{[...run.prints].map((c) => shown(c.charCodeAt(0))).join("") || "(an empty line)"}</b></span>

@@ -3,9 +3,9 @@
 import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { SecCheck } from "../../api";
-import { Bar, Byte, Intro, Page, StepLink, StepRow, Waiting } from "../../security/bits";
+import { Bar, Intro, NextContext, Page, PickStep, StepRow, Waiting } from "../../security/bits";
 import { useProgress, useSecurity } from "../../security/data";
-import { Rich, Txt } from "../../security/html";
+import { Rich } from "../../security/html";
 import { Chevron, Right, TickMark } from "../../security/icons";
 import { done, levelOf, levels, listed, mastered, nextUp, tone, type Group, type Model } from "../../security/model";
 import { calm } from "../../security/morph";
@@ -118,18 +118,15 @@ function Flow({ m }: { m: Model }) {
                 <div className="hx-two">
                     <div className="hx-flow" ref={flow}>
                         <Jumps m={m} open={open} />
-                        {all.map((g, i) => (
+                        <NextContext value={next?.id}>{all.map((g, i) => (
                             <Level key={g.id} m={m} g={g} before={all[i - 1]} current={g === current} open={open.has(g.id)} hit={hit?.level === g.number && !hit.row} redo={redo && Number(redo.back) === g.number ? redo : undefined} onToggle={(on) => toggle(g, on)} onJump={jump} />
-                        ))}
+                        ))}</NextContext>
                     </div>
                     <aside className="hx-rail">
                         <section>
-                            <h2>{!next ? "All eight levels done" : started ? "Carry on" : "Start here"}</h2>
+                            {!next && <h2>All eight levels done</h2>}
                             {!next && <p>That was the whole path. <Link className="hx-x" to="/security/tracks">The tracks and contests</Link> are next, or <Link className="hx-x" to="/security/challenges" search={{ state: "todo", diff: "5" }}>the hardest challenges you have left</Link>.</p>}
-                            {next && <StepLink id={next.id} within=".hx-go" className="hx-go" style={tone(next.topic)}>
-                                <Byte m={m} s={next} />
-                                <span><strong>{next.title}</strong><small><Txt>{next.new}</Txt></small></span>
-                            </StepLink>}
+                            {next && <PickStep s={next} why={started ? "Carry on with" : "Start with"} />}
                         </section>
                         <section>
                             <h2>Jump to a level</h2>
@@ -147,7 +144,7 @@ function Flow({ m }: { m: Model }) {
                         </section>
                         <section>
                             <h2>Your balance of topics</h2>
-                            <p>Solved on the path, by topic. A short bar is a good place to switch to: press it for what is left there.</p>
+                            <p>Press a topic for what is left of it.</p>
                             <ul className="hx-bal">
                                 {topics.map((t) => (
                                     <li key={t.i}><Link to="/security/challenges" search={{ topic: t.i, from: "level", state: "todo" }} aria-label={`${t.name}: ${done(m, t.steps)} of ${t.steps.length} solved. Show the rest.`}><span>{t.name}</span><Bar value={done(m, t.steps)} of={t.steps.length} color={`var(--tp${t.i})`} /><b>{done(m, t.steps)}/{t.steps.length}</b></Link></li>
